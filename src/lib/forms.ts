@@ -62,7 +62,7 @@ export const FORMS: Record<string, FieldDef[]> = {
     { name: "name", label: "Location Name", type: "text", required: true, placeholder: "e.g. Main Office" },
     { name: "location_type", label: "Type", type: "select", pickList: "location_type" },
     { name: "is_primary", label: "Primary Location", type: "check", help: "Shown on the Company Profile. Only one location can be primary." },
-    { name: "address1", label: "Street Address", type: "address", full: true, help: "Start typing and pick a match to fill in city, state and ZIP." },
+    { name: "address1", label: "Street Address", type: "address", full: true, help: "Type the street with the city and state (or ZIP), then pick the verified match to fill in the rest." },
     { name: "address2", label: "Suite / Unit", type: "text" },
     { name: "city", label: "City", type: "text", tidy: true },
     { name: "state", label: "State", type: "state", placeholder: "TN" },

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { AddressSuggestion } from "@/app/api/address/route";
 
 /** Street address field with type-ahead suggestions that fill city, state and ZIP. */
-export function AddressInput({ id, value, onChange, onPick, placeholder = "Start typing an address…" }: {
+export function AddressInput({ id, value, onChange, onPick, placeholder = "e.g. 1900 E Main St, Chattanooga, TN" }: {
   id: string; value: string; onChange: (v: string) => void;
   onPick: (a: { address1: string; city: string; state: string; postal_code: string }) => void; placeholder?: string;
 }) {
@@ -11,18 +11,19 @@ export function AddressInput({ id, value, onChange, onPick, placeholder = "Start
   const [open, setOpen] = useState(false);
   const [hi, setHi] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [none, setNone] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const typed = useRef(false);
 
   useEffect(() => {
     if (!typed.current) return;
     const q = value.trim();
-    if (q.length < 4) { setList([]); return; }
+    if (q.length < 8) { setList([]); setNone(false); return; }
     const t = setTimeout(async () => {
       setLoading(true);
-      try { const r = await fetch(`/api/address?q=${encodeURIComponent(q)}`); setList(await r.json()); setOpen(true); setHi(0); } catch { setList([]); }
+      try { const r = await fetch(`/api/address?q=${encodeURIComponent(q)}`); const l = await r.json(); setList(l); setNone(Array.isArray(l) && l.length === 0); setOpen(true); setHi(0); } catch { setList([]); }
       setLoading(false);
-    }, 300);
+    }, 600);
     return () => clearTimeout(t);
   }, [value]);
   useEffect(() => {
@@ -52,6 +53,7 @@ export function AddressInput({ id, value, onChange, onPick, placeholder = "Start
           if (e.key === "Escape") setOpen(false);
         }} />
       {loading && <span className="note" style={{ position: "absolute", right: 12, top: 11 }}>Searching…</span>}
+      {open && none && !loading && <span className="note" style={{ display: "block", marginTop: 4 }}>No verified match yet. Include the city and state (or ZIP), or just keep typing it in by hand.</span>}
       {open && list.length > 0 && (
         <div className="card" role="listbox" id={`${id}-list`} style={{ background: "var(--sl-panel)", position: "absolute", left: 0, right: 0, top: "calc(100% + 4px)", zIndex: 30, padding: 6, maxHeight: 280, overflowY: "auto", gap: 2 }}>
           {list.map((s, i) => (
@@ -61,7 +63,7 @@ export function AddressInput({ id, value, onChange, onPick, placeholder = "Start
               {s.sub && <span className="note ell" style={{ maxWidth: "100%" }}>{s.sub}</span>}
             </button>
           ))}
-          <div className="note" style={{ padding: "4px 10px" }}>Pick one to fill in city, state and ZIP.</div>
+          <div className="note" style={{ padding: "4px 10px" }}>Pick it to fill in city, state and ZIP.</div>
         </div>
       )}
     </div>

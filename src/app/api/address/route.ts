@@ -3,8 +3,9 @@ import { getSessionProfile } from "@/lib/supabase/server";
 import { formatState, formatZip } from "@/lib/format";
 
 /**
- * Address autocomplete. Uses Google Places when GOOGLE_MAPS_API_KEY is set,
- * otherwise the free Photon (OpenStreetMap) service. Signed-in admins only.
+ * Address lookup. Uses Google Places autocomplete when GOOGLE_MAPS_API_KEY is set,
+ * otherwise the free US Census Bureau geocoder, which verifies full street addresses
+ * (it needs the city/state or ZIP and does not suggest as you type). Signed-in admins only.
  */
 export type AddressSuggestion = { id: string; label: string; sub?: string; address1?: string; city?: string; state?: string; postal_code?: string };
 
@@ -20,26 +21,27 @@ export async function GET(req: Request) {
   try {
     if (key && place) return NextResponse.json(await googleDetails(place, key));
     if (q.length < 3) return NextResponse.json([]);
-    return NextResponse.json(key ? await googleSearch(q, key) : await photonSearch(q));
+    return NextResponse.json(key ? await googleSearch(q, key) : await censusSearch(q));
   } catch {
     return NextResponse.json([], { status: 200 });
   }
 }
 
-async function photonSearch(q: string): Promise<AddressSuggestion[]> {
-  const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&lang=en&bbox=-170,15,-60,72`, { headers: { "User-Agent": UA }, next: { revalidate: 3600 } });
-  const j = (await r.json()) as { features: { properties: Record<string, string> }[] };
-  const seen = new Set<string>();
-  return j.features.filter((f) => f.properties.countrycode === "US").map((f, i) => {
-    const p = f.properties;
-    const street = [p.housenumber, p.street].filter(Boolean).join(" ") || (p.type === "street" ? p.name : "");
-    const address1 = street || p.name || "";
-    const city = p.city || p.town || p.village || p.district || "";
-    const state = formatState(p.state || "");
-    const sub = [city, state, p.postcode].filter(Boolean).join(", ");
-    const label = p.name && street && p.name !== street ? `${p.name} — ${street}` : address1;
-    return { id: `p${i}`, label, sub, address1, city, state, postal_code: p.postcode ? formatZip(p.postcode) : "" };
-  }).filter((s) => { const k = `${s.address1}|${s.sub}`; if (!s.address1 || seen.has(k)) return false; seen.add(k); return true; });
+const KEEP_UPPER = new Set(["N", "S", "E", "W", "NE", "NW", "SE", "SW", "PO"]);
+const nice = (t: string) => t.toLowerCase().split(" ").map((w) => (KEEP_UPPER.has(w.toUpperCase()) ? w.toUpperCase() : /^\d/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(" ");
+
+async function censusSearch(q: string): Promise<AddressSuggestion[]> {
+  // Needs a house number plus a city/state or ZIP to match.
+  if (!/^\s*\d+/.test(q) || !(/,/.test(q) || /\b\d{5}\b/.test(q) || q.trim().split(/\s+/).length >= 5)) return [];
+  const r = await fetch(`https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?address=${encodeURIComponent(q)}&benchmark=Public_AR_Current&format=json`, { headers: { "User-Agent": UA }, next: { revalidate: 86400 } });
+  const j = (await r.json()) as { result?: { addressMatches?: { matchedAddress: string; addressComponents: { city: string; state: string; zip: string } }[] } };
+  return (j.result?.addressMatches ?? []).slice(0, 5).map((m, i) => {
+    const street = nice(m.matchedAddress.split(",")[0] ?? "");
+    const city = nice(m.addressComponents.city ?? "");
+    const state = formatState(m.addressComponents.state ?? "");
+    const zip = formatZip(m.addressComponents.zip ?? "");
+    return { id: `c${i}`, label: street, sub: `${[city, state].filter(Boolean).join(", ")} ${zip} · Verified Address`.trim(), address1: street, city, state, postal_code: zip };
+  });
 }
 
 async function googleSearch(q: string, key: string): Promise<AddressSuggestion[]> {
