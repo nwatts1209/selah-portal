@@ -1,10 +1,11 @@
 /** Form definitions for every editable record. One RecordForm renders all of them. */
-export type FieldType = "text" | "textarea" | "number" | "money" | "date" | "select" | "check" | "tags" | "company" | "contact" | "url" | "email" | "phone";
+export type FieldType = "text" | "textarea" | "number" | "money" | "date" | "select" | "check" | "tags" | "company" | "contact" | "url" | "email" | "phone" | "ein" | "zip" | "state" | "domain" | "address";
 export type FieldDef = {
   name: string; label: string; type: FieldType;
   options?: string[];      // fixed choices
   pickList?: string;       // choices from pick_list_items
   required?: boolean; full?: boolean; placeholder?: string; help?: string;
+  tidy?: boolean;          // fix ALL CAPS / all lowercase into Title Case on save
   phase?: "Intake" | "Discovery";
 };
 
@@ -27,10 +28,10 @@ export const FORMS: Record<string, FieldDef[]> = {
     { name: "year_founded", label: "Year Founded", type: "number", phase: "Intake" },
     { name: "ownership_type", label: "Ownership", type: "select", pickList: "ownership_type", phase: "Intake" },
     { name: "entity_type", label: "Entity Type", type: "select", pickList: "entity_type", phase: "Intake" },
-    { name: "ein", label: "EIN", type: "text", placeholder: "12-3456789", phase: "Intake" },
+    { name: "ein", label: "EIN", type: "ein", placeholder: "12-3456789", phase: "Intake" },
     { name: "fiscal_year_end", label: "Fiscal Year End", type: "select", options: ["January 31", "February 28", "March 31", "April 30", "May 31", "June 30", "July 31", "August 31", "September 30", "October 31", "November 30", "December 31"], phase: "Intake" },
     { name: "main_phone", label: "Main Phone", type: "phone", phase: "Intake" },
-    { name: "website", label: "Website", type: "text", placeholder: "example.com", phase: "Intake" },
+    { name: "website", label: "Website", type: "domain", placeholder: "example.com", phase: "Intake" },
     { name: "customer_since", label: "Client Since", type: "date" },
     { name: "brand_color", label: "Brand Color", type: "text", placeholder: "#C2410C", help: "Used for the logo tile until a logo is uploaded." },
     { name: "linkedin_url", label: "LinkedIn", type: "url" },
@@ -41,8 +42,8 @@ export const FORMS: Record<string, FieldDef[]> = {
     { name: "notes", label: "Internal Notes", type: "textarea", full: true },
   ],
   contacts: [
-    { name: "first_name", label: "First Name", type: "text", required: true },
-    { name: "last_name", label: "Last Name", type: "text" },
+    { name: "first_name", label: "First Name", type: "text", required: true, tidy: true },
+    { name: "last_name", label: "Last Name", type: "text", tidy: true },
     { name: "job_title", label: "Job Title", type: "text" },
     { name: "department", label: "Department", type: "text" },
     { name: "company_id", label: "Company", type: "company", help: "Leave empty for people not tied to a company." },
@@ -60,18 +61,18 @@ export const FORMS: Record<string, FieldDef[]> = {
   company_locations: [
     { name: "name", label: "Location Name", type: "text", required: true, placeholder: "e.g. Main Office" },
     { name: "location_type", label: "Type", type: "select", pickList: "location_type" },
-    { name: "is_headquarters", label: "Headquarters", type: "check" },
-    { name: "address1", label: "Street Address", type: "text", full: true },
+    { name: "is_primary", label: "Primary Location", type: "check", help: "Shown on the Company Profile. Only one location can be primary." },
+    { name: "address1", label: "Street Address", type: "address", full: true, help: "Start typing and pick a match to fill in city, state and ZIP." },
     { name: "address2", label: "Suite / Unit", type: "text" },
-    { name: "city", label: "City", type: "text" },
-    { name: "state", label: "State", type: "text" },
-    { name: "postal_code", label: "ZIP", type: "text" },
+    { name: "city", label: "City", type: "text", tidy: true },
+    { name: "state", label: "State", type: "state", placeholder: "TN" },
+    { name: "postal_code", label: "ZIP", type: "zip" },
     { name: "phone", label: "Phone", type: "phone" },
     { name: "employee_count", label: "Staff At This Location", type: "number" },
     { name: "notes", label: "Notes", type: "textarea", full: true },
   ],
   company_domains: [
-    { name: "domain", label: "Domain", type: "text", required: true, placeholder: "example.com" },
+    { name: "domain", label: "Domain", type: "domain", required: true, placeholder: "example.com" },
     { name: "used_for", label: "Used For", type: "select", pickList: "domain_used_for" },
     { name: "registrar", label: "Registrar", type: "text" },
     { name: "dns_host", label: "DNS Host", type: "text" },

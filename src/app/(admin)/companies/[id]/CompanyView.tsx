@@ -43,7 +43,7 @@ export function CompanyView(p: Props) {
   const monthly = services.reduce((a, s) => a + Number(s.monthly_cost ?? 0), 0);
   const pct = intakePct(c);
   const keyRoles = roles.filter((r) => r.is_key);
-  const hq = locations.find((l) => l.is_headquarters) ?? locations[0];
+  const hq = locations.find((l) => l.is_primary) ?? locations[0];
 
   const TABS: [string, string, number | "soon" | undefined][] = [
     ["overview", "Overview", undefined], ["contacts", term("contact").plural, contacts.length], ["org", "Org Chart", undefined],
@@ -75,7 +75,7 @@ export function CompanyView(p: Props) {
         <div className="fields">
           {field("Legal Name", c.legal_name)}{field("DBA / Also Known As", c.dba)}{field("Entity Type", c.entity_type)}{field("EIN", c.ein)}
           {field("Fiscal Year End", c.fiscal_year_end)}{field("Ownership", c.ownership_type)}{field("NAICS Code", c.naics_code)}{field("Main Phone", c.main_phone)}
-          {field("Website", c.website)}{field("Lead Source", c.lead_source)}{field("Client Since", c.customer_since ? fmtDate(c.customer_since) : null)}{field("Other Names", c.aliases.join(", "))}
+          {field("Website", c.website)}{field("Primary Location", hq ? [hq.address1, hq.city, hq.state, hq.postal_code].filter(Boolean).join(", ") || hq.name : null)}{field("Lead Source", c.lead_source)}{field("Client Since", c.customer_since ? fmtDate(c.customer_since) : null)}{field("Other Names", c.aliases.join(", "))}
         </div>
         {c.description && <p className="note" style={{ margin: "12px 0 0" }}>{c.description}</p>}
         {c.tags.length > 0 && <div className="chips" style={{ marginTop: 10 }}>{c.tags.map((t) => <span key={t} className="tag">{t}</span>)}</div>}
@@ -87,7 +87,7 @@ export function CompanyView(p: Props) {
         <div className="stat"><div className="k">{term("location").plural}</div><div className="v">{locations.length}</div></div>
         <div className="stat"><div className="k">Founded</div><div className="v">{c.year_founded ?? "—"}</div></div>
       </div> },
-    { id: "keyc", title: "Key Contacts", w: 8, color: "var(--sl-blue-soft)",
+    { id: "keyc", title: "Key Contacts", w: 8, color: "var(--sl-blue-soft)", action: <button className="kebab" onClick={() => setContactOpen("new")} title="Add Contact" aria-label="Add Contact"><Icon name="plus" /></button>,
       body: <div className="list">
         {contacts.filter((x) => x.role_ids.some((r) => roleById[r]?.is_key)).map((x) => (
           <button key={x.id} className="li" onClick={() => setContactOpen(x.id)}><span className="avatar">{initials(x)}</span>
@@ -107,19 +107,19 @@ export function CompanyView(p: Props) {
           <div className="progress" style={{ marginTop: 6, "--c": "var(--sl-blue-soft)" } as React.CSSProperties}><i style={{ width: `${Math.min(100, services.length * 9)}%` }} /></div></div>
         <p className="note" style={{ margin: 0 }}>Intake is gathered at onboarding. Bills &amp; Services are gathered during the engagement.</p>
       </div> },
-    { id: "locs", title: term("location").plural, meta: "Intake", w: 12, color: "var(--sl-blue-soft)",
+    { id: "locs", title: term("location").plural, meta: "Intake", w: 12, color: "var(--sl-blue-soft)", action: <button className="kebab" onClick={() => add("company_locations", "Add Location", { is_primary: locations.length === 0 })} title="Add Location" aria-label="Add Location"><Icon name="plus" /></button>,
       body: locations.length ? <div className="list">{locations.map((l) => (
-        <button key={l.id} className="li" onClick={() => add("company_locations", "Edit Location", l as unknown as Record<string, unknown>)}><div className="grow"><div className="t ell">{l.name} {l.is_headquarters && <span className="pill p-att" style={{ marginLeft: 4 }}>HQ</span>}</div><div className="s ell">{[l.address1, l.city, l.state].filter(Boolean).join(", ")}</div></div>{l.employee_count != null && <span className="mono note">{l.employee_count} Staff</span>}</button>
+        <button key={l.id} className="li" onClick={() => add("company_locations", "Edit Location", l as unknown as Record<string, unknown>)}><div className="grow"><div className="t ell">{l.name} {l.is_primary && <span className="pill p-att" style={{ marginLeft: 4 }}>Primary</span>}</div><div className="s ell">{[l.address1, l.city, l.state].filter(Boolean).join(", ")}</div></div>{l.employee_count != null && <span className="mono note">{l.employee_count} Staff</span>}</button>
       ))}</div> : <p className="note">No locations yet.</p> },
-    { id: "doms", title: term("domain").plural, meta: "Intake", w: 12, color: "var(--sl-blue-soft)",
+    { id: "doms", title: term("domain").plural, meta: "Intake", w: 12, color: "var(--sl-blue-soft)", action: <button className="kebab" onClick={() => add("company_domains", "Add Domain")} title="Add Domain" aria-label="Add Domain"><Icon name="plus" /></button>,
       body: domains.length ? <div className="list">{domains.map((d) => (
         <button key={d.id} className="li" onClick={() => add("company_domains", "Edit Domain", d as unknown as Record<string, unknown>)}><div className="grow"><div className="t ell mono">{d.domain}</div><div className="s ell">{[d.used_for, d.registrar].filter(Boolean).join(" · ")}</div></div><span className="mono note">Renews {fmtDate(d.renewal_date)}</span></button>
       ))}</div> : <p className="note">No domains yet.</p> },
-    { id: "recent", title: `Latest ${term("note").plural}`, w: 12,
+    { id: "recent", title: `Latest ${term("note").plural}`, w: 12, action: <button className="kebab" onClick={() => add("research_notes", `Add ${term("note").singular}`, { noted_on: new Date().toISOString().slice(0, 10) })} title="Add Research Note" aria-label="Add Research Note"><Icon name="plus" /></button>,
       body: notes.length ? <div className="list">{notes.slice(0, 4).map((n) => (
         <div key={n.id} className="li"><div className="grow"><div className="t ell">{n.label}: {n.value}</div><div className="s ell">{n.category} · {n.source}</div></div><span className="mono note">{fmtDate(n.noted_on)}</span></div>
       ))}</div> : <p className="note">No research notes yet.</p> },
-    { id: "spend", title: `${term("service").plural} Snapshot`, meta: "Discovery", w: 12, color: "var(--sl-blue-soft)",
+    { id: "spend", title: `${term("service").plural} Snapshot`, meta: "Discovery", w: 12, color: "var(--sl-blue-soft)", action: <button className="kebab" onClick={() => add("company_services", "Add Bill Or Service", { kind: "Vendor / Service" })} title="Add Bill Or Service" aria-label="Add Bill Or Service"><Icon name="plus" /></button>,
       body: services.length ? <div className="statrow">
         <div className="stat"><div className="k">Monthly Spend Found</div><div className="v">{money(monthly)}</div></div>
         <div className="stat"><div className="k">Software Tools</div><div className="v">{software.length}</div></div>
@@ -171,9 +171,9 @@ export function CompanyView(p: Props) {
         <OrgChart contacts={contacts.filter((x) => x.status !== "Former")} roles={roles} onOpen={setContactOpen} /></section>}
 
       {tab === "locations" && <div className="grid">
-        <section className="card size-xl"><div className="c-h"><span className="dot" /><h3>{term("location").plural}</h3><span className="meta">Intake</span><button className="btn sm" onClick={() => add("company_locations", "Add Location")}><Icon name="plus" />Add Location</button></div>
+        <section className="card size-xl"><div className="c-h"><span className="dot" /><h3>{term("location").plural}</h3><span className="meta">Intake</span><button className="btn sm" onClick={() => add("company_locations", "Add Location", { is_primary: locations.length === 0 })}><Icon name="plus" />Add Location</button></div>
           <DataTable tableKey="locations" rows={locations} onRowClick={(l) => add("company_locations", "Edit Location", l as unknown as Record<string, unknown>)} empty="No locations yet." columns={[
-            { key: "name", label: "Name", width: 2, text: (l) => l.name, render: (l) => <>{l.name} {l.is_headquarters && <span className="pill p-att">HQ</span>}</> },
+            { key: "name", label: "Name", width: 2, text: (l) => l.name, render: (l) => <>{l.name} {l.is_primary && <span className="pill p-att">Primary</span>}</> },
             { key: "location_type", label: "Type", width: 1.2, text: (l) => l.location_type ?? "" },
             { key: "address", label: "Address", width: 3.4, text: (l) => [l.address1, l.address2, l.city, l.state, l.postal_code].filter(Boolean).join(", ") },
             { key: "phone", label: "Phone", width: 1.6, text: (l) => l.phone ?? "", render: (l) => <span className="mono">{l.phone}</span> },

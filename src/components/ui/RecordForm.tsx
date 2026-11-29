@@ -3,6 +3,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Drawer } from "./Drawer";
 import { Picker } from "./Picker";
+import { AddressInput } from "./AddressInput";
+import { formatPhone, formatEin, formatZip, formatState, formatDomain, formatUrl, formatEmail, tidyCase } from "@/lib/format";
 import { useToast } from "./Toast";
 import { saveRecord, deleteRecord } from "@/lib/actions";
 import type { FieldDef } from "@/lib/forms";
@@ -42,7 +44,11 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
       const x = v[f.name];
       if (f.type === "tags") out[f.name] = String(x ?? "").split(",").map((s) => s.trim()).filter(Boolean);
       else if (f.type === "number" || f.type === "money") out[f.name] = x === "" || x == null ? null : Number(x);
-      else out[f.name] = x;
+      else if (typeof x === "string" && x.trim()) {
+        const t = f.type;
+        out[f.name] = t === "phone" ? formatPhone(x) : t === "ein" ? formatEin(x) : t === "zip" ? formatZip(x) : t === "state" ? formatState(x)
+          : t === "domain" ? formatDomain(x) : t === "url" ? formatUrl(x) : t === "email" ? formatEmail(x) : f.tidy ? tidyCase(x) : x.trim();
+      } else out[f.name] = x;
     });
     const r = await saveRecord(table, initial?.id ?? null, out);
     if (!r.ok) { setErr(r.error); setBusy(false); return; }
@@ -96,10 +102,15 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
                     ) : f.type === "contact" ? (
                       <Picker id={id} value={(v[f.name] as string) || null} onChange={(x) => set(f.name, x ?? "")} emptyLabel="— Nobody (Top Of Org Chart) —"
                         options={(ctx.contacts ?? []).filter((c) => c.id !== excludeContactId && (!v.company_id || c.company_id === v.company_id)).map((c) => ({ value: c.id, label: fullName(c), sub: c.job_title ?? undefined }))} />
+                    ) : f.type === "address" ? (
+                      <AddressInput id={id} value={String(v[f.name] ?? "")} onChange={(x) => set(f.name, x)}
+                        onPick={(a) => setV((prev) => ({ ...prev, [f.name]: a.address1, city: a.city || prev.city, state: a.state || prev.state, postal_code: a.postal_code || prev.postal_code }))} />
                     ) : (
                       <input id={id} className="inp" value={String(v[f.name] ?? "")} onChange={(e) => set(f.name, e.target.value)} placeholder={f.placeholder}
-                        type={f.type === "number" || f.type === "money" ? "number" : f.type === "date" ? "date" : f.type === "email" ? "email" : f.type === "url" ? "url" : f.type === "phone" ? "tel" : "text"}
-                        step={f.type === "money" ? "0.01" : undefined} inputMode={f.type === "money" ? "decimal" : undefined} />
+                        type={f.type === "number" || f.type === "money" ? "number" : f.type === "date" ? "date" : f.type === "email" ? "email" : f.type === "phone" ? "tel" : "text"}
+                        inputMode={f.type === "phone" ? "tel" : f.type === "zip" || f.type === "ein" ? "numeric" : undefined}
+                        onBlur={(e) => { const x = e.target.value; if (!x.trim()) return; const t = f.type; const nv = t === "phone" ? formatPhone(x) : t === "ein" ? formatEin(x) : t === "zip" ? formatZip(x) : t === "state" ? formatState(x) : t === "domain" ? formatDomain(x) : null; if (nv !== null && nv !== x) set(f.name, nv); }}
+                        step={f.type === "money" ? "0.01" : undefined} />
                     )}
                   {f.help && <span className="note" style={{ marginTop: 4 }}>{f.help}</span>}
                 </>

@@ -31,6 +31,9 @@ export function Tiles({ pageKey, tiles, editing, setEditing }: {
   const clip = useRef<{ w: number; h: number | null } | null>(null);
   const board = useRef<HTMLDivElement>(null);
   const dragId = useRef<string | null>(null);
+  const [dragging, setDragging] = useState<string | null>(null);
+  const lastTarget = useRef<string | null>(null);
+  const flip = useRef<Map<string, DOMRect> | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const [active, setActive] = useState<string | null>(null);
   const [resizing, setResizing] = useState<string | null>(null);
@@ -83,16 +86,36 @@ export function Tiles({ pageKey, tiles, editing, setEditing }: {
     handle.addEventListener("pointermove", move); handle.addEventListener("pointerup", up); handle.addEventListener("pointercancel", up);
   }
 
-  function drop(targetId: string) {
-    const from = dragId.current; dragId.current = null; setOver(null);
-    if (!from || from === targetId) return;
+  // Live reorder while dragging: the dragged tile takes the target's slot and the others slide over.
+  function moveTo(targetId: string) {
+    const from = dragId.current;
+    if (!from || from === targetId || lastTarget.current === targetId) return;
+    lastTarget.current = targetId;
+    // Remember where every tile is now, so they can glide to their new spots (FLIP animation).
+    const rects = new Map<string, DOMRect>();
+    board.current?.querySelectorAll<HTMLElement>(".tile[data-tile]").forEach((el) => rects.set(el.dataset.tile!, el.getBoundingClientRect()));
+    flip.current = rects;
     set((l) => {
       const o = order.filter((x) => x !== from);
-      const ti = o.indexOf(targetId); const fi = order.indexOf(from);
-      o.splice(fi < order.indexOf(targetId) ? ti + 1 : ti, 0, from);
+      const ti = o.indexOf(targetId);
+      o.splice(order.indexOf(from) < order.indexOf(targetId) ? ti + 1 : ti, 0, from);
       l.order = o; return l;
     });
   }
+  function endDrag() { dragId.current = null; lastTarget.current = null; setDragging(null); setOver(null); }
+
+  useLayoutEffect(() => {
+    const rects = flip.current; if (!rects || !board.current) return;
+    flip.current = null;
+    board.current.querySelectorAll<HTMLElement>(".tile[data-tile]").forEach((el) => {
+      const was = rects.get(el.dataset.tile!); if (!was) return;
+      const now = el.getBoundingClientRect();
+      const dx = was.left - now.left, dy = was.top - now.top;
+      if (!dx && !dy) return;
+      el.style.transition = "none"; el.style.transform = `translate(${dx}px, ${dy}px)`;
+      requestAnimationFrame(() => { el.style.transition = "transform .22s ease"; el.style.transform = ""; });
+    });
+  });
 
   const hiddenTiles = tiles.filter((t) => layout.hidden.includes(t.id));
 
@@ -117,16 +140,22 @@ export function Tiles({ pageKey, tiles, editing, setEditing }: {
           const t = tiles.find((x) => x.id === id)!;
           const fr = fixedRows(id); const rows = fr ?? autoRows[id] ?? 20; const w = widthOf(id);
           return (
-            <div key={id} className={`tile ${fr ? "fixed" : ""} ${over === id ? "drag-over" : ""} ${(resizing ?? active) === id ? "active" : ""}`}
+            <div key={id} data-tile={id} className={`tile ${fr ? "fixed" : ""} ${over === id ? "drag-over" : ""} ${dragging === id ? "dragging" : ""} ${!dragging && (resizing ?? active) === id ? "active" : ""}`}
               onPointerEnter={() => { if (editing && !resizing) setActive(id); }}
               onPointerLeave={() => { if (!resizing) setActive((a) => (a === id ? null : a)); }}
               style={{ gridColumn: `span ${w}`, gridRow: `span ${rows}` }}
-              onDragOver={(e) => { if (editing && dragId.current) { e.preventDefault(); setOver(id); } }}
-              onDragLeave={() => setOver((o) => (o === id ? null : o))}
-              onDrop={(e) => { e.preventDefault(); drop(id); }}>
+              onDragOver={(e) => { if (editing && dragId.current) { e.preventDefault(); e.dataTransfer.dropEffect = "move"; if (id !== dragId.current) moveTo(id); else lastTarget.current = null; } }}
+              onDrop={(e) => { e.preventDefault(); endDrag(); }}>
               <section className="card" data-card={id} style={{ "--c": t.color ?? "var(--sl-yellow)", height: fr ? "100%" : "auto" } as React.CSSProperties}>
                 <div className="c-h">
-                  <button className="kebab tmove" draggable={editing} onDragStart={(e) => { dragId.current = id; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", id); }} title="Drag To Move" aria-label="Drag To Move"><Icon name="move" /></button>
+                  <button className="kebab tmove" draggable={editing}
+                    onDragStart={(e) => {
+                      dragId.current = id; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", id);
+                      const tileEl = e.currentTarget.closest(".tile") as HTMLElement; const r = tileEl.getBoundingClientRect();
+                      e.dataTransfer.setDragImage(tileEl, e.clientX - r.left, e.clientY - r.top);
+                      requestAnimationFrame(() => setDragging(id));
+                    }}
+                    onDragEnd={endDrag} title="Drag To Move" aria-label="Drag To Move"><Icon name="move" /></button>
                   <span className="dot" /><h3 title={t.title}>{t.title}</h3>
                   {t.meta && <span className="meta">{t.meta}</span>}
                   {!editing && t.action}

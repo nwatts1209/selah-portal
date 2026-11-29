@@ -19,3 +19,4 @@ Later migrations:
 | Version | Name | What It Does |
 |---|---|---|
 | (applied) | more_pick_lists | Industry, domain-use and billing-frequency pick lists |
+| (applied) | primary_location_and_formatting | Renames is_headquarters to is_primary, one primary per company, reformats saved phone numbers |

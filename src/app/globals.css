@@ -142,7 +142,8 @@ button.tag.on{border-color:var(--sl-yellow)}
 .tedit .tile.active>.card{border-style:solid;border-color:var(--sl-yellow);box-shadow:var(--sl-glow)}
 .tboard.resizing .tile:not(.active){opacity:.5}
 .tedit .tile.drag-over>.card{box-shadow:0 0 0 2px var(--sl-yellow),0 0 22px rgba(255,196,0,.35)}
-.tile.dragging{opacity:.4}
+.tile.dragging>.card{opacity:.35;border:2px dashed var(--sl-yellow)!important;box-shadow:none!important}
+.tile.dragging>.card>*{visibility:hidden}
 .tmove{display:none;cursor:grab}
 .tedit .tmove{display:grid}
 .tedit .c-h .meta{display:none}

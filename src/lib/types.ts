@@ -17,7 +17,7 @@ export type Contact = {
   portal_access: boolean; portal_role: string | null; notes: string | null;
   role_ids: string[];
 };
-export type Location = { id: string; company_id: string; name: string; location_type: string | null; address1: string | null; address2: string | null; city: string | null; state: string | null; postal_code: string | null; phone: string | null; is_headquarters: boolean; employee_count: number | null; notes: string | null };
+export type Location = { id: string; company_id: string; name: string; location_type: string | null; address1: string | null; address2: string | null; city: string | null; state: string | null; postal_code: string | null; phone: string | null; is_primary: boolean; employee_count: number | null; notes: string | null };
 export type Domain = { id: string; company_id: string; domain: string; used_for: string | null; registrar: string | null; dns_host: string | null; email_provider: string | null; renewal_date: string | null; auto_renew: boolean | null; notes: string | null };
 export type Service = { id: string; company_id: string; kind: string; category: string | null; name: string; vendor: string | null; account_ref: string | null; users_count: number | null; monthly_cost: number | null; billing_frequency: string | null; contract_end: string | null; auto_renew: boolean | null; notes: string | null };
 export type Note = { id: string; company_id: string; category: string | null; label: string; value: string | null; source: string | null; noted_on: string | null };

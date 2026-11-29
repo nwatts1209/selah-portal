@@ -17,6 +17,7 @@ export function ContactView({ contact: c, allContacts, roles, pickLists, compani
 }) {
   const [editing, setEditing] = useState(false);
   const [edit, setEdit] = useState(false);
+  const [newFor, setNewFor] = useState<Partial<Contact> | null>(null);
   const router = useRouter();
   const byId = Object.fromEntries(allContacts.map((x) => [x.id, x]));
   const myRoles = c.role_ids.map((r) => roles.find((x) => x.id === r)).filter(Boolean).sort((a, b) => a!.sort_order - b!.sort_order) as Role[];
@@ -47,7 +48,7 @@ export function ContactView({ contact: c, allContacts, roles, pickLists, compani
       body: myRoles.length ? <div className="list">{myRoles.map((r) => (
         <div key={r.id} className="li"><div className="grow"><RoleChip role={r} /><div className="s" style={{ marginTop: 4, whiteSpace: "normal" }}>{r.description}</div></div></div>
       ))}</div> : <p className="note">No roles yet. Use Edit Contact to add them.</p> },
-    { id: "reporting", title: "Reporting", w: 12, color: "var(--sl-yellow)",
+    { id: "reporting", title: "Reporting", w: 12, color: "var(--sl-yellow)", action: <button className="kebab" onClick={() => setNewFor({ company_id: c.company_id, reports_to_id: c.id, status: "Active" })} title="Add A Direct Report" aria-label="Add A Direct Report"><Icon name="plus" /></button>,
       body: <div className="list" style={{ gap: 14 }}>
         <div><div className="fl">Reports To</div>{boss ? person(boss) : <p className="note" style={{ margin: 0 }}>Nobody. This person is at the top of the org chart.</p>}</div>
         <div><div className="fl">Direct Reports ({directs.length})</div>{directs.length ? <div className="list">{directs.map((d) => person(d))}</div> : <p className="note" style={{ margin: 0 }}>No direct reports yet.</p>}</div>
@@ -66,7 +67,7 @@ export function ContactView({ contact: c, allContacts, roles, pickLists, compani
         {field("Access", c.portal_access ? <span className="pill p-done">Active</span> : <span className="pill p-mute">No Login</span>)}
         {field("Portal Role", c.portal_role)}
       </div> },
-    { id: "coworkers", title: "Others At This Company", w: 8, color: "var(--sl-blue-soft)",
+    { id: "coworkers", title: "Others At This Company", w: 8, color: "var(--sl-blue-soft)", action: c.company_id ? <button className="kebab" onClick={() => setNewFor({ company_id: c.company_id, status: "Active" })} title="Add Someone At This Company" aria-label="Add Someone At This Company"><Icon name="plus" /></button> : undefined,
       body: coworkers.length ? <div className="list">{coworkers.map((x) => person(x))}</div> : <p className="note">No one else yet.</p> },
     { id: "notes", title: "Notes", w: 8,
       body: c.notes ? <p style={{ margin: 0, whiteSpace: "pre-wrap", lineHeight: 1.5 }}>{c.notes}</p> : <p className="note">No notes yet. Call logs and meeting history will also show here later.</p> },
@@ -93,6 +94,7 @@ export function ContactView({ contact: c, allContacts, roles, pickLists, compani
         </div>
       </div>
       <Tiles pageKey="contact-detail" tiles={tiles} editing={editing} setEditing={setEditing} />
+      {newFor && <ContactForm contact={null} defaults={newFor} roles={roles} ctx={{ pickLists, companies, contacts: allContacts }} allContacts={allContacts} onClose={() => setNewFor(null)} />}
       {edit && <ContactForm contact={c} roles={roles} ctx={{ pickLists, companies, contacts: allContacts }} allContacts={allContacts} hideOpenLink
         onClose={() => setEdit(false)} onOpen={(id) => router.push(`/contacts/${id}`)} />}
     </>

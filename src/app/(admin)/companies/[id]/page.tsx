@@ -13,7 +13,7 @@ export default async function CompanyPage({ params, searchParams }: { params: Pr
   if (!company) notFound();
   const [contacts, allContacts, roles, pickLists, companies, files, loc, dom, svc, notes] = await Promise.all([
     getContacts(id), getContacts(), getRoles(), getPickLists(), getCompanyLites(), getFiles(),
-    sb.from("company_locations").select("*").eq("company_id", id).order("is_headquarters", { ascending: false }).order("name"),
+    sb.from("company_locations").select("*").eq("company_id", id).order("is_primary", { ascending: false }).order("name"),
     sb.from("company_domains").select("*").eq("company_id", id).order("domain"),
     sb.from("company_services").select("*").eq("company_id", id).order("kind").order("category"),
     sb.from("research_notes").select("*").eq("company_id", id).order("noted_on", { ascending: false }),
