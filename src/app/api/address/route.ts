@@ -17,7 +17,7 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const q = (url.searchParams.get("q") ?? "").trim();
   const place = url.searchParams.get("place");
-  const key = process.env.GOOGLE_MAPS_API_KEY;
+  const key = process.env.GOOGLE_MAPS_API_KEY || process.env.Google_Maps_Api_Key;
   try {
     if (key && place) return NextResponse.json(await googleDetails(place, key));
     if (q.length < 3) return NextResponse.json([]);
