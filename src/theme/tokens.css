@@ -1,0 +1,51 @@
+/* Selah theme tokens — the only place colors, fonts, radii and shadows are defined.
+   See design/DESIGN.md section 2. Dark is the default; light follows the system or the toggle. */
+:root {
+  --sl-bg: #060A13;          --sl-panel: #0D1424;
+  --sl-surface: rgba(13,20,36,.94);   --sl-surface-2: rgba(22,32,54,.90);
+  --sl-line: rgba(150,180,255,.17);   --sl-line-strong: rgba(150,180,255,.32);
+  --sl-text: #F4F7FF;        --sl-muted: #A9B6D0;   --sl-faint: #8E9BB8;
+  --sl-yellow: #FFC400;      --sl-yellow-ink: #FFC400;  --sl-on-yellow: #060A13;
+  --sl-lime: #C6FF3D;
+  --sl-blue: #2F7BFF;        --sl-blue-soft: #7FB0FF;
+  --sl-red: #FF5F4A;
+  --sl-glow: 0 0 0 1px rgba(255,196,0,.45), 0 0 18px rgba(255,196,0,.28);
+  --sl-glow-soft: 0 0 14px rgba(255,196,0,.32);
+  --sl-shadow: 0 10px 30px rgba(0,0,0,.35);
+  --sl-rail-a: #141E34;      --sl-rail-b: #0D1424;   --sl-rail-text: #F4F7FF;
+  --sl-topo: rgba(169,182,208,.09);
+  --sl-scrim: rgba(3,6,12,.55);
+  --sl-paper: #FFFFFF;       --sl-paper-ink: #141A26;  --sl-paper-line: #E3E8F2;
+  --sl-radius: 16px;         --sl-radius-sm: 10px;
+  --sl-gap: 14px;
+  --sl-font: var(--font-inter), Inter, "Segoe UI", system-ui, sans-serif;
+  --sl-font-display: var(--font-oswald), Oswald, "Arial Narrow", sans-serif;
+  --sl-font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --sl-bg: #EEF1F7;  --sl-panel: #FFFFFF;  --sl-surface: rgba(255,255,255,.94);  --sl-surface-2: #F3F5FA;
+    --sl-line: rgba(20,40,90,.14);  --sl-line-strong: rgba(20,40,90,.28);
+    --sl-text: #0B1222;  --sl-muted: #44506A;  --sl-faint: #5B6782;
+    --sl-yellow-ink: #8A6400;  --sl-lime: #3F7A00;  --sl-blue: #1F5FD6;  --sl-blue-soft: #1F5FD6;  --sl-red: #C8341F;
+    --sl-glow: 0 0 0 1px rgba(200,150,0,.45), 0 0 14px rgba(255,196,0,.25);
+    --sl-glow-soft: 0 0 12px rgba(255,196,0,.28);
+    --sl-shadow: 0 8px 24px rgba(20,40,90,.10);
+    --sl-rail-a: #E3E8F2;  --sl-rail-b: #D7DEEB;  --sl-rail-text: #0B1222;  --sl-topo: rgba(20,40,90,.07);
+    --sl-scrim: rgba(20,30,50,.35);
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --sl-bg: #EEF1F7;  --sl-panel: #FFFFFF;  --sl-surface: rgba(255,255,255,.94);  --sl-surface-2: #F3F5FA;
+  --sl-line: rgba(20,40,90,.14);  --sl-line-strong: rgba(20,40,90,.28);
+  --sl-text: #0B1222;  --sl-muted: #44506A;  --sl-faint: #5B6782;
+  --sl-yellow-ink: #8A6400;  --sl-lime: #3F7A00;  --sl-blue: #1F5FD6;  --sl-blue-soft: #1F5FD6;  --sl-red: #C8341F;
+  --sl-glow: 0 0 0 1px rgba(200,150,0,.45), 0 0 14px rgba(255,196,0,.25);
+  --sl-glow-soft: 0 0 12px rgba(255,196,0,.28);
+  --sl-shadow: 0 8px 24px rgba(20,40,90,.10);
+  --sl-rail-a: #E3E8F2;  --sl-rail-b: #D7DEEB;  --sl-rail-text: #0B1222;  --sl-topo: rgba(20,40,90,.07);
+  --sl-scrim: rgba(20,30,50,.35);
+  color-scheme: light;
+}

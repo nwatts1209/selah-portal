@@ -1,0 +1,70 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Icon } from "./Icon";
+import { term } from "@/lib/terms";
+import { useToast } from "./Toast";
+
+type Item = { href: string; label: string; icon: string; soon?: boolean };
+const SECTIONS: { label?: string; items: Item[] }[] = [
+  { items: [{ href: "/home", label: "Home", icon: "home", soon: true }] },
+  { label: "CRM", items: [
+    { href: "/companies", label: term("company").plural, icon: "building" },
+    { href: "/contacts", label: term("contact").plural, icon: "users" },
+    { href: "/files", label: term("file").plural, icon: "folder" },
+  ] },
+  { label: "Work", items: [
+    { href: "/engagements", label: term("engagement").plural, icon: "list", soon: true },
+    { href: "/billing", label: "Proposals & Invoices", icon: "doc", soon: true },
+  ] },
+];
+
+export function Shell({ children, userName }: { children: React.ReactNode; userName: string }) {
+  const path = usePathname();
+  const [open, setOpen] = useState(false);
+  const toast = useToast();
+  useEffect(() => setOpen(false), [path]);
+  return (
+    <div className="app">
+      <aside className={`side ${open ? "open" : ""}`} aria-label="Main Menu">
+        <Link href="/companies" className="brand"><div className="logo">S</div><div><b>Selah Portal</b><small>Admin</small></div></Link>
+        {SECTIONS.map((s, i) => (
+          <nav className="nav" key={i}>
+            {s.label && <div className="navlab">{s.label}</div>}
+            {s.items.map((it) =>
+              it.soon ? (
+                <button key={it.href} className="navitem soon" onClick={() => toast("Coming In A Later Phase")}><Icon name={it.icon} />{it.label}<span className="soon-t">Later</span></button>
+              ) : (
+                <Link key={it.href} href={it.href} className={path.startsWith(it.href) ? "on" : ""}><Icon name={it.icon} />{it.label}</Link>
+              ),
+            )}
+          </nav>
+        ))}
+        <div className="spacer" />
+        <nav className="nav">
+          <Link href="/settings" className={path.startsWith("/settings") ? "on" : ""}><Icon name="gear" />Settings</Link>
+          <form action="/auth/signout" method="post"><button className="navitem" type="submit"><Icon name="logout" />Sign Out</button></form>
+        </nav>
+      </aside>
+      <div className="mtop">
+        <button className="btn icon" onClick={() => setOpen(true)} aria-label="Open Menu"><Icon name="menu" /></button>
+        <div className="logo" style={{ width: 30, height: 30, fontSize: 15 }}>S</div>
+        <b style={{ fontFamily: "var(--sl-font-display)", fontWeight: 600 }}>Selah Portal</b>
+      </div>
+      {open && <div className="scrim" onClick={() => setOpen(false)} />}
+      <main className="main" data-user={userName}>{children}</main>
+    </div>
+  );
+}
+
+export function ThemeToggle() {
+  function flip() {
+    const root = document.documentElement;
+    const cur = root.dataset.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+    const nx = cur === "dark" ? "light" : "dark";
+    root.dataset.theme = nx;
+    try { localStorage.setItem("sl-theme", nx); } catch {}
+  }
+  return <button className="btn icon" onClick={flip} aria-label="Switch Light Or Dark Mode" title="Switch Light Or Dark Mode"><Icon name="sun" /></button>;
+}

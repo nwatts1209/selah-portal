@@ -1,0 +1,53 @@
+"use client";
+import { useEffect, useMemo, useRef, useState } from "react";
+
+export type PickerOption = { value: string; label: string; sub?: string; search?: string };
+
+/** Searchable picker (DESIGN.md §1 #13): type to filter by name, alias, domain, etc. */
+export function Picker({ id, value, options, onChange, placeholder = "Search…", allowEmpty = true, emptyLabel = "— None —" }: {
+  id: string; value: string | null; options: PickerOption[]; onChange: (v: string | null) => void;
+  placeholder?: string; allowEmpty?: boolean; emptyLabel?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const [hi, setHi] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
+  const current = options.find((o) => o.value === value);
+  const list = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    const f = s ? options.filter((o) => `${o.label} ${o.sub ?? ""} ${o.search ?? ""}`.toLowerCase().includes(s)) : options;
+    return allowEmpty ? [{ value: "", label: emptyLabel }, ...f] : f;
+  }, [q, options, allowEmpty, emptyLabel]);
+  useEffect(() => {
+    const close = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, []);
+  const pick = (v: string) => { onChange(v || null); setOpen(false); setQ(""); };
+  return (
+    <div ref={box} style={{ position: "relative" }}>
+      <input id={id} className="inp" role="combobox" aria-expanded={open} autoComplete="off"
+        value={open ? q : current?.label ?? ""} placeholder={current ? current.label : placeholder}
+        onFocus={() => { setOpen(true); setHi(0); }} onChange={(e) => { setQ(e.target.value); setOpen(true); setHi(0); }}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown") { e.preventDefault(); setHi((h) => Math.min(h + 1, list.length - 1)); }
+          if (e.key === "ArrowUp") { e.preventDefault(); setHi((h) => Math.max(h - 1, 0)); }
+          if (e.key === "Enter" && open && list[hi]) { e.preventDefault(); pick(list[hi].value); }
+          if (e.key === "Escape") setOpen(false);
+        }} />
+      {open && (
+        <div className="card" role="listbox" style={{ position: "absolute", left: 0, right: 0, top: "calc(100% + 4px)", zIndex: 30, padding: 6, maxHeight: 260, overflowY: "auto", gap: 2 }}>
+          {list.length === 0 && <div className="note" style={{ padding: 8 }}>No matches.</div>}
+          {list.map((o, i) => (
+            <button type="button" key={o.value || "_none"} role="option" aria-selected={o.value === (value ?? "")}
+              onMouseDown={(e) => e.preventDefault()} onClick={() => pick(o.value)} onMouseEnter={() => setHi(i)}
+              style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 1, padding: "8px 10px", borderRadius: 8, border: 0, textAlign: "left", background: i === hi ? "color-mix(in srgb, var(--sl-yellow) 12%, transparent)" : "transparent", color: "var(--sl-text)" }}>
+              <span className="ell" style={{ maxWidth: "100%", fontWeight: 600 }}>{o.label}</span>
+              {o.sub && <span className="note ell" style={{ maxWidth: "100%" }}>{o.sub}</span>}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,250 @@
+"use client";
+import { useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Tiles } from "@/components/ui/Tiles";
+import { DataTable } from "@/components/ui/DataTable";
+import { RecordForm } from "@/components/ui/RecordForm";
+import { Icon } from "@/components/ui/Icon";
+import { useToast } from "@/components/ui/Toast";
+import { CompanyLogo } from "@/components/crm/CompanyLogo";
+import { ContactForm, RoleChip } from "@/components/crm/ContactForm";
+import { ContactsTable } from "@/components/crm/ContactsTable";
+import { OrgChart } from "@/components/crm/OrgChart";
+import { FileBrowser } from "@/components/crm/FileBrowser";
+import { intakePct } from "../CompaniesView";
+import { FORMS, STATUS_PILL } from "@/lib/forms";
+import { term } from "@/lib/terms";
+import { saveRecord } from "@/lib/actions";
+import { supabaseBrowser } from "@/lib/supabase/client";
+import type { Company, Contact, Domain, FileRow, Folder, Location, Note, PickLists, Role, Service, CompanyLite } from "@/lib/types";
+import { fullName, initials, money, fmtDate } from "@/lib/types";
+
+type Props = {
+  company: Company; logoUrl?: string; tab: string; contacts: Contact[]; allContacts: Contact[]; roles: Role[];
+  pickLists: PickLists; companies: CompanyLite[]; folders: Folder[]; files: FileRow[]; userName: string;
+  locations: Location[]; domains: Domain[]; services: Service[]; notes: Note[];
+};
+type FormState = { table: string; title: string; initial?: Record<string, unknown> & { id?: string } } | null;
+
+export function CompanyView(p: Props) {
+  const { company: c, contacts, roles, locations, domains, services, notes } = p;
+  const [editing, setEditing] = useState(false);
+  const [form, setForm] = useState<FormState>(null);
+  const [contactOpen, setContactOpen] = useState<string | "new" | null>(null);
+  const [noteCat, setNoteCat] = useState("");
+  const logoInput = useRef<HTMLInputElement>(null);
+  const router = useRouter(); const toast = useToast();
+  const ctx = { pickLists: p.pickLists, companies: p.companies, contacts: p.allContacts };
+  const roleById = Object.fromEntries(roles.map((r) => [r.id, r]));
+  const companyFiles = p.files.filter((f) => f.company_id === c.id);
+  const software = services.filter((s) => s.kind === "Software"), vendors = services.filter((s) => s.kind !== "Software");
+  const monthly = services.reduce((a, s) => a + Number(s.monthly_cost ?? 0), 0);
+  const pct = intakePct(c);
+  const keyRoles = roles.filter((r) => r.is_key);
+  const hq = locations.find((l) => l.is_headquarters) ?? locations[0];
+
+  const TABS: [string, string, number | "soon" | undefined][] = [
+    ["overview", "Overview", undefined], ["contacts", term("contact").plural, contacts.length], ["org", "Org Chart", undefined],
+    ["locations", `${term("location").plural} & ${term("domain").plural}`, locations.length + domains.length],
+    ["services", term("service").plural, services.length], ["engagements", term("engagement").plural, "soon"],
+    ["billing", `${term("invoice").plural} & ${term("expense").plural}`, "soon"], ["research", term("note").plural, notes.length], ["files", term("file").plural, companyFiles.length],
+  ];
+  const tab = TABS.some((t) => t[0] === p.tab) ? p.tab : "overview";
+
+  async function uploadLogo(file: File | undefined) {
+    if (!file) return;
+    const path = `${c.id}/logo-${Date.now()}-${file.name.replace(/[^\w.\-]+/g, "_")}`;
+    const { error } = await supabaseBrowser().storage.from("company-files").upload(path, file, { contentType: file.type });
+    if (error) return toast(`Logo upload failed: ${error.message}`, true);
+    const r = await saveRecord("companies", c.id, { logo_path: path });
+    if (!r.ok) return toast(r.error, true);
+    toast("Logo Updated"); router.refresh();
+  }
+
+  const field = (k: string, v: React.ReactNode, phase?: string) => (
+    <div className="field" key={k}><div className="k">{k}{phase === "Discovery" && <span className="phase disc">Discovery</span>}</div>
+      <div className={`v ${v ? "" : "empty"}`} title={typeof v === "string" ? v : undefined}>{v || "Not Collected Yet"}</div></div>
+  );
+  const add = (table: string, title: string, initial?: Record<string, unknown>) => setForm({ table, title, initial });
+
+  const tiles = [
+    { id: "profile", title: "Company Profile", meta: "Intake", w: 16, action: <button className="kebab" onClick={() => add("companies", "Edit Company", c as unknown as Record<string, unknown>)} title="Edit" aria-label="Edit Company"><Icon name="edit" /></button>,
+      body: <>
+        <div className="fields">
+          {field("Legal Name", c.legal_name)}{field("DBA / Also Known As", c.dba)}{field("Entity Type", c.entity_type)}{field("EIN", c.ein)}
+          {field("Fiscal Year End", c.fiscal_year_end)}{field("Ownership", c.ownership_type)}{field("NAICS Code", c.naics_code)}{field("Main Phone", c.main_phone)}
+          {field("Website", c.website)}{field("Lead Source", c.lead_source)}{field("Client Since", c.customer_since ? fmtDate(c.customer_since) : null)}{field("Other Names", c.aliases.join(", "))}
+        </div>
+        {c.description && <p className="note" style={{ margin: "12px 0 0" }}>{c.description}</p>}
+        {c.tags.length > 0 && <div className="chips" style={{ marginTop: 10 }}>{c.tags.map((t) => <span key={t} className="tag">{t}</span>)}</div>}
+      </> },
+    { id: "numbers", title: "Key Numbers", meta: "Intake", w: 8,
+      body: <div className="statrow">
+        <div className="stat"><div className="k">Employees</div><div className="v">{c.employee_count ?? "—"}</div></div>
+        <div className="stat"><div className="k">Annual Revenue</div><div className="v" style={{ fontSize: 19 }}>{c.revenue_range ?? "—"}</div></div>
+        <div className="stat"><div className="k">{term("location").plural}</div><div className="v">{locations.length}</div></div>
+        <div className="stat"><div className="k">Founded</div><div className="v">{c.year_founded ?? "—"}</div></div>
+      </div> },
+    { id: "keyc", title: "Key Contacts", w: 8, color: "var(--sl-blue-soft)",
+      body: <div className="list">
+        {contacts.filter((x) => x.role_ids.some((r) => roleById[r]?.is_key)).map((x) => (
+          <button key={x.id} className="li" onClick={() => setContactOpen(x.id)}><span className="avatar">{initials(x)}</span>
+            <div className="grow"><div className="t ell">{fullName(x)} <span className="s">· {x.job_title}</span></div>
+              <div className="chips" style={{ marginTop: 4 }}>{x.role_ids.map((r) => roleById[r]).filter((r) => r?.is_key).map((r) => <RoleChip key={r.id} role={r} />)}</div></div></button>
+        ))}
+        {keyRoles.filter((r) => !contacts.some((x) => x.role_ids.includes(r.id))).map((r) => (
+          <div key={r.id} className="li"><span className="avatar" style={{ background: "color-mix(in srgb,var(--sl-yellow) 18%,transparent)", color: "var(--sl-yellow-ink)" }}>?</span>
+            <div className="grow"><div className="t">No {r.name} Yet</div><div className="s">Assign this role to a contact</div></div></div>
+        ))}
+      </div> },
+    { id: "collect", title: "Data Collection", w: 8, color: "var(--sl-lime)",
+      body: <div className="list" style={{ gap: 14 }}>
+        <div><div className="krow"><span><span className="phase">Intake</span> Standard Company Info</span><b className="mono">{pct}%</b></div>
+          <div className="progress" style={{ marginTop: 6, "--c": pct === 100 ? "var(--sl-lime)" : "var(--sl-yellow)" } as React.CSSProperties}><i style={{ width: `${pct}%` }} /></div></div>
+        <div><div className="krow"><span><span className="phase disc">Discovery</span> {term("service").plural}</span><b className="mono">{services.length} Items</b></div>
+          <div className="progress" style={{ marginTop: 6, "--c": "var(--sl-blue-soft)" } as React.CSSProperties}><i style={{ width: `${Math.min(100, services.length * 9)}%` }} /></div></div>
+        <p className="note" style={{ margin: 0 }}>Intake is gathered at onboarding. Bills &amp; Services are gathered during the engagement.</p>
+      </div> },
+    { id: "locs", title: term("location").plural, meta: "Intake", w: 12, color: "var(--sl-blue-soft)",
+      body: locations.length ? <div className="list">{locations.map((l) => (
+        <button key={l.id} className="li" onClick={() => add("company_locations", "Edit Location", l as unknown as Record<string, unknown>)}><div className="grow"><div className="t ell">{l.name} {l.is_headquarters && <span className="pill p-att" style={{ marginLeft: 4 }}>HQ</span>}</div><div className="s ell">{[l.address1, l.city, l.state].filter(Boolean).join(", ")}</div></div>{l.employee_count != null && <span className="mono note">{l.employee_count} Staff</span>}</button>
+      ))}</div> : <p className="note">No locations yet.</p> },
+    { id: "doms", title: term("domain").plural, meta: "Intake", w: 12, color: "var(--sl-blue-soft)",
+      body: domains.length ? <div className="list">{domains.map((d) => (
+        <button key={d.id} className="li" onClick={() => add("company_domains", "Edit Domain", d as unknown as Record<string, unknown>)}><div className="grow"><div className="t ell mono">{d.domain}</div><div className="s ell">{[d.used_for, d.registrar].filter(Boolean).join(" · ")}</div></div><span className="mono note">Renews {fmtDate(d.renewal_date)}</span></button>
+      ))}</div> : <p className="note">No domains yet.</p> },
+    { id: "recent", title: `Latest ${term("note").plural}`, w: 12,
+      body: notes.length ? <div className="list">{notes.slice(0, 4).map((n) => (
+        <div key={n.id} className="li"><div className="grow"><div className="t ell">{n.label}: {n.value}</div><div className="s ell">{n.category} · {n.source}</div></div><span className="mono note">{fmtDate(n.noted_on)}</span></div>
+      ))}</div> : <p className="note">No research notes yet.</p> },
+    { id: "spend", title: `${term("service").plural} Snapshot`, meta: "Discovery", w: 12, color: "var(--sl-blue-soft)",
+      body: services.length ? <div className="statrow">
+        <div className="stat"><div className="k">Monthly Spend Found</div><div className="v">{money(monthly)}</div></div>
+        <div className="stat"><div className="k">Software Tools</div><div className="v">{software.length}</div></div>
+        <div className="stat"><div className="k">Vendors &amp; Services</div><div className="v">{vendors.length}</div></div>
+        <div className="stat"><div className="k">Auto-Renewing</div><div className="v">{services.filter((s) => s.auto_renew).length}</div></div>
+      </div> : <p className="note">Nothing collected yet. Bills &amp; Services are gathered during the engagement.</p> },
+  ];
+
+  const openContact = contactOpen && contactOpen !== "new" ? p.allContacts.find((x) => x.id === contactOpen) ?? null : null;
+
+  return (
+    <>
+      <PageHeader crumb={<div className="crumb"><Link href="/companies">{term("company").plural}</Link><span>/</span><span className="ell">{c.name}</span></div>} />
+      <div className="chead">
+        <button className="btn ghost" style={{ padding: 0, border: 0, minHeight: 0 }} onClick={() => logoInput.current?.click()} title="Click To Upload A Logo" aria-label="Upload Logo">
+          <CompanyLogo company={c} url={p.logoUrl} big />
+        </button>
+        <input ref={logoInput} type="file" accept="image/*" hidden onChange={(e) => uploadLogo(e.target.files?.[0])} />
+        <div className="info">
+          <h1 className="ell">{c.name}</h1>
+          <div className="line2">
+            <span className={`pill ${STATUS_PILL[c.status]}`}>{c.status}</span>
+            {c.dba && <><span>DBA {c.dba}</span><span>·</span></>}
+            {c.industry && <><span>{c.industry}</span><span>·</span></>}
+            {c.website && <><span className="mono">{c.website}</span><span>·</span></>}
+            {hq && <span>{[hq.city, hq.state].filter(Boolean).join(", ")}</span>}
+            {c.is_example && <span className="pill p-mute">Example Data</span>}
+          </div>
+        </div>
+        <div className="acts">
+          {tab === "overview" && !editing && <span className="tilebtn"><button className="btn" onClick={() => setEditing(true)}><Icon name="edit" />Rearrange Tiles</button></span>}
+          <button className="btn" onClick={() => add("companies", "Edit Company", c as unknown as Record<string, unknown>)}><Icon name="edit" />Edit Details</button>
+          <button className="btn primary shimmer" onClick={() => setContactOpen("new")}><Icon name="plus" />Add {term("contact").singular}</button>
+        </div>
+      </div>
+      <div className="tabs" role="tablist">
+        {TABS.map(([k, l, n]) => (
+          <Link key={k} href={`/companies/${c.id}?tab=${k}`} scroll={false} role="tab" aria-selected={tab === k} className={`tab ${tab === k ? "on" : ""}`}>
+            {l}{n === "soon" ? <span className="soon-t">Soon</span> : n !== undefined ? <span className="cnt">{n}</span> : null}
+          </Link>
+        ))}
+      </div>
+
+      {tab === "overview" && <Tiles pageKey="company-overview" tiles={tiles} editing={editing} setEditing={setEditing} />}
+
+      {tab === "contacts" && <ContactsTable tableKey="company-contacts" contacts={contacts} allContacts={p.allContacts} roles={roles} onOpen={setContactOpen} />}
+
+      {tab === "org" && <section className="card"><div className="c-h"><span className="dot" /><h3>Org Chart</h3><span className="meta">Built From &quot;Reports To&quot;</span></div>
+        <OrgChart contacts={contacts.filter((x) => x.status !== "Former")} roles={roles} onOpen={setContactOpen} /></section>}
+
+      {tab === "locations" && <div className="grid">
+        <section className="card size-xl"><div className="c-h"><span className="dot" /><h3>{term("location").plural}</h3><span className="meta">Intake</span><button className="btn sm" onClick={() => add("company_locations", "Add Location")}><Icon name="plus" />Add Location</button></div>
+          <DataTable tableKey="locations" rows={locations} onRowClick={(l) => add("company_locations", "Edit Location", l as unknown as Record<string, unknown>)} empty="No locations yet." columns={[
+            { key: "name", label: "Name", width: 2, text: (l) => l.name, render: (l) => <>{l.name} {l.is_headquarters && <span className="pill p-att">HQ</span>}</> },
+            { key: "location_type", label: "Type", width: 1.2, text: (l) => l.location_type ?? "" },
+            { key: "address", label: "Address", width: 3.4, text: (l) => [l.address1, l.address2, l.city, l.state, l.postal_code].filter(Boolean).join(", ") },
+            { key: "phone", label: "Phone", width: 1.6, text: (l) => l.phone ?? "", render: (l) => <span className="mono">{l.phone}</span> },
+            { key: "employee_count", label: "Staff", width: 0.9, numeric: true, text: (l) => l.employee_count?.toString() ?? "—", sortValue: (l) => l.employee_count ?? 0 },
+          ]} /></section>
+        <section className="card size-xl" style={{ "--c": "var(--sl-blue-soft)" } as React.CSSProperties}><div className="c-h"><span className="dot" /><h3>{term("domain").plural}</h3><span className="meta">Intake</span><button className="btn sm" onClick={() => add("company_domains", "Add Domain")}><Icon name="plus" />Add Domain</button></div>
+          <DataTable tableKey="domains" rows={domains} onRowClick={(d) => add("company_domains", "Edit Domain", d as unknown as Record<string, unknown>)} empty="No domains yet." columns={[
+            { key: "domain", label: "Domain", width: 2.2, render: (d) => <span className="mono">{d.domain}</span>, text: (d) => d.domain },
+            { key: "used_for", label: "Used For", width: 1.6, text: (d) => d.used_for ?? "" },
+            { key: "registrar", label: "Registrar", width: 1.5, text: (d) => d.registrar ?? "" },
+            { key: "dns_host", label: "DNS Host", width: 1.4, text: (d) => d.dns_host ?? "" },
+            { key: "email_provider", label: "Email Provider", width: 1.7, text: (d) => d.email_provider ?? "" },
+            { key: "renewal_date", label: "Renews", width: 1.4, text: (d) => fmtDate(d.renewal_date), sortValue: (d) => d.renewal_date ?? "", render: (d) => <span className="mono">{fmtDate(d.renewal_date)}</span> },
+          ]} /></section>
+      </div>}
+
+      {tab === "services" && <>
+        <p className="note" style={{ margin: "0 0 12px" }}>This is where the company&apos;s bills, services, software and other recurring costs live. Most of it is collected during an engagement, and every item can be compared, totaled and flagged for savings.</p>
+        <div className="grid">
+          {([["Software", software, "Software Used", "Add Software"], ["Vendor / Service", vendors, "Vendors, Bills & Services", "Add Vendor Or Service"]] as const).map(([kind, rows, title, btn]) => (
+            <section key={kind} className="card size-xl" style={{ "--c": "var(--sl-blue-soft)" } as React.CSSProperties}>
+              <div className="c-h"><span className="dot" /><h3>{title}</h3><span className="meta">{money(rows.reduce((a, s) => a + Number(s.monthly_cost ?? 0), 0))}/Mo</span><button className="btn sm" onClick={() => add("company_services", btn, { kind })}><Icon name="plus" />{btn}</button></div>
+              <DataTable tableKey={`services-${kind}`} rows={rows as Service[]} onRowClick={(s) => add("company_services", "Edit Item", s as unknown as Record<string, unknown>)} empty="Nothing collected yet." columns={[
+                { key: "category", label: "Category", width: 1.7, text: (s) => s.category ?? "" },
+                { key: "name", label: kind === "Software" ? "Product" : "Service", width: 2.2, text: (s) => s.name, render: (s) => <b>{s.name}</b> },
+                { key: "vendor", label: "Vendor", width: 1.7, text: (s) => s.vendor ?? "" },
+                ...(kind === "Software" ? [{ key: "users_count", label: "Users", width: 0.8, numeric: true, text: (s: Service) => s.users_count?.toString() ?? "—", sortValue: (s: Service) => s.users_count ?? 0 }] : [{ key: "account_ref", label: "Account", width: 1.2, text: (s: Service) => s.account_ref ?? "", render: (s: Service) => <span className="mono">{s.account_ref}</span> }]),
+                { key: "monthly_cost", label: "Cost / Mo", width: 1.1, numeric: true, text: (s) => money(s.monthly_cost), sortValue: (s) => Number(s.monthly_cost ?? 0) },
+                { key: "contract_end", label: "Contract Ends", width: 1.4, text: (s) => s.contract_end ?? "—", render: (s) => <span className="mono">{s.contract_end ?? "—"}</span> },
+                { key: "notes", label: "Notes", width: 1.8, text: (s) => s.notes ?? "" },
+              ]} />
+            </section>
+          ))}
+        </div>
+      </>}
+
+      {(tab === "engagements" || tab === "billing") && (
+        <section className="card"><div className="soon-panel">
+          <div className="eyebrow">Coming Soon</div>
+          <h3>{tab === "engagements" ? term("engagement").plural : `${term("invoice").plural} & ${term("expense").plural}`}</h3>
+          <p className="note" style={{ maxWidth: 560 }}>{tab === "engagements"
+            ? "Every project with this company will show here, from Lead through Discovery, Audit and Recommendations to Closed, with tasks, findings and documents."
+            : "The invoices Selah sends this company for the services they choose, payments received, and any expenses you incur while working with them."}</p>
+        </div></section>
+      )}
+
+      {tab === "research" && <>
+        <p className="note" style={{ margin: "0 0 12px" }}>A flexible place for anything you learn: numbers, pain points, opportunities. Each note keeps where it came from and when.</p>
+        <div className="toolbar">
+          <div className="field-row"><label className="fl" htmlFor="ncat">Category</label><select id="ncat" className="sel" value={noteCat} onChange={(e) => setNoteCat(e.target.value)}><option value="">All Categories</option>{(p.pickLists.note_category ?? []).map((x) => <option key={x}>{x}</option>)}</select></div>
+          <button className="btn primary shimmer" onClick={() => add("research_notes", `Add ${term("note").singular}`, { noted_on: new Date().toISOString().slice(0, 10) })}><Icon name="plus" />Add {term("note").singular}</button>
+        </div>
+        <DataTable tableKey="notes" rows={notes.filter((n) => !noteCat || n.category === noteCat)} onRowClick={(n) => add("research_notes", "Edit Note", n as unknown as Record<string, unknown>)} empty="No research notes yet." columns={[
+          { key: "category", label: "Category", width: 1.3, text: (n) => n.category ?? "", render: (n) => n.category ? <span className="tag">{n.category}</span> : null },
+          { key: "label", label: "What", width: 2.4 },
+          { key: "value", label: "Value / Finding", width: 2.4, text: (n) => n.value ?? "", render: (n) => <b>{n.value}</b> },
+          { key: "source", label: "Source", width: 1.8, text: (n) => n.source ?? "" },
+          { key: "noted_on", label: "Date", width: 1.3, text: (n) => fmtDate(n.noted_on), sortValue: (n) => n.noted_on ?? "", render: (n) => <span className="mono">{fmtDate(n.noted_on)}</span> },
+        ]} />
+      </>}
+
+      {tab === "files" && <FileBrowser folders={p.folders} files={p.files} pickLists={p.pickLists} companies={p.companies} companyId={c.id} userName={p.userName} />}
+
+      {form && (
+        <RecordForm table={form.table} title={form.title} fields={FORMS[form.table]} initial={form.initial} ctx={ctx}
+          fixed={form.table === "companies" ? undefined : { company_id: c.id }} deletable={form.table !== "companies"} onClose={() => setForm(null)} />
+      )}
+      {contactOpen && (
+        <ContactForm key={contactOpen} contact={openContact} defaults={{ company_id: c.id, status: "Active" }} roles={roles} ctx={ctx}
+          allContacts={p.allContacts} onClose={() => setContactOpen(null)} onOpen={(id) => setContactOpen(id)} />
+      )}
+    </>
+  );
+}

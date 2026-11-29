@@ -1,0 +1,111 @@
+"use client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Drawer } from "./Drawer";
+import { Picker } from "./Picker";
+import { useToast } from "./Toast";
+import { saveRecord, deleteRecord } from "@/lib/actions";
+import type { FieldDef } from "@/lib/forms";
+import type { CompanyLite, ContactLite, PickLists } from "@/lib/types";
+import { fullName } from "@/lib/types";
+
+export type FormCtx = { pickLists: PickLists; companies?: CompanyLite[]; contacts?: ContactLite[] };
+
+/** One drawer form for every record type. Fields come from lib/forms.ts. */
+export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose, afterSave, extra, deletable, excludeContactId }: {
+  table: string; title: string; fields: FieldDef[]; initial?: Record<string, unknown> & { id?: string };
+  fixed?: Record<string, unknown>; ctx: FormCtx; onClose: () => void;
+  afterSave?: (id: string) => Promise<void> | void; extra?: React.ReactNode; deletable?: boolean; excludeContactId?: string;
+}) {
+  const [v, setV] = useState<Record<string, unknown>>(() => {
+    const o: Record<string, unknown> = {};
+    fields.forEach((f) => {
+      const x = initial?.[f.name];
+      o[f.name] = f.type === "tags" ? ((x as string[] | undefined) ?? []).join(", ") : f.type === "check" ? Boolean(x) : (x ?? "");
+    });
+    return o;
+  });
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [confirmDel, setConfirmDel] = useState(false);
+  const router = useRouter();
+  const toast = useToast();
+  const set = (k: string, x: unknown) => setV((p) => ({ ...p, [k]: x }));
+
+  async function submit(e?: React.FormEvent) {
+    e?.preventDefault();
+    for (const f of fields) if (f.required && !String(v[f.name] ?? "").trim()) { setErr(`${f.label} is required.`); return; }
+    setBusy(true); setErr("");
+    const out: Record<string, unknown> = { ...fixed };
+    fields.forEach((f) => {
+      const x = v[f.name];
+      if (f.type === "tags") out[f.name] = String(x ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+      else if (f.type === "number" || f.type === "money") out[f.name] = x === "" || x == null ? null : Number(x);
+      else out[f.name] = x;
+    });
+    const r = await saveRecord(table, initial?.id ?? null, out);
+    if (!r.ok) { setErr(r.error); setBusy(false); return; }
+    if (afterSave && r.id) await afterSave(r.id);
+    toast(initial?.id ? "Saved" : `${title.replace(/^(Add|New) /, "")} Added`);
+    setBusy(false); router.refresh(); onClose();
+  }
+  async function del() {
+    if (!initial?.id) return;
+    setBusy(true);
+    const r = await deleteRecord(table, initial.id);
+    if (!r.ok) { setErr(r.error); setBusy(false); return; }
+    toast("Deleted"); router.refresh(); onClose();
+  }
+
+  const opts = (f: FieldDef) => f.options ?? (f.pickList ? ctx.pickLists[f.pickList] ?? [] : []);
+
+  return (
+    <Drawer title={title} onClose={onClose} footer={
+      <>
+        {deletable && initial?.id && (confirmDel
+          ? <button type="button" className="btn danger" onClick={del} disabled={busy}>Yes, Delete It</button>
+          : <button type="button" className="btn ghost danger" onClick={() => setConfirmDel(true)} style={{ marginRight: "auto" }}>Delete</button>)}
+        <button type="button" className="btn" onClick={onClose}>Cancel</button>
+        <button type="button" className="btn primary shimmer" onClick={() => submit()} disabled={busy}>{busy ? "Saving…" : initial?.id ? "Save Changes" : "Save"}</button>
+      </>
+    }>
+      <form className="form-grid" onSubmit={submit}>
+        {fields.map((f) => {
+          const id = `f-${table}-${f.name}`;
+          return (
+            <div key={f.name} className={`field-row ${f.full || f.type === "textarea" ? "full" : ""}`}>
+              {f.type === "check" ? (
+                <label className="check" htmlFor={id}><input id={id} type="checkbox" checked={Boolean(v[f.name])} onChange={(e) => set(f.name, e.target.checked)} />{f.label}</label>
+              ) : (
+                <>
+                  <label className="fl" htmlFor={id}>{f.label}{f.required && " *"}{f.phase === "Discovery" && <span className="phase disc" style={{ marginLeft: 6 }}>Discovery</span>}</label>
+                  {f.type === "textarea" ? <textarea id={id} className="inp" value={String(v[f.name] ?? "")} onChange={(e) => set(f.name, e.target.value)} placeholder={f.placeholder} />
+                    : f.type === "select" ? (
+                      <select id={id} className="sel" value={String(v[f.name] ?? "")} onChange={(e) => set(f.name, e.target.value)}>
+                        <option value="">— Choose —</option>
+                        {[...new Set([...opts(f), ...(v[f.name] ? [String(v[f.name])] : [])])].map((o) => <option key={o} value={o}>{o}</option>)}
+                      </select>
+                    ) : f.type === "company" ? (
+                      <Picker id={id} value={(v[f.name] as string) || null} onChange={(x) => set(f.name, x ?? "")} emptyLabel="— No Company —"
+                        options={(ctx.companies ?? []).map((c) => ({ value: c.id, label: c.name, sub: [c.dba, c.website].filter(Boolean).join(" · "), search: (c.aliases ?? []).join(" ") }))} />
+                    ) : f.type === "contact" ? (
+                      <Picker id={id} value={(v[f.name] as string) || null} onChange={(x) => set(f.name, x ?? "")} emptyLabel="— Nobody (Top Of Org Chart) —"
+                        options={(ctx.contacts ?? []).filter((c) => c.id !== excludeContactId && (!v.company_id || c.company_id === v.company_id)).map((c) => ({ value: c.id, label: fullName(c), sub: c.job_title ?? undefined }))} />
+                    ) : (
+                      <input id={id} className="inp" value={String(v[f.name] ?? "")} onChange={(e) => set(f.name, e.target.value)} placeholder={f.placeholder}
+                        type={f.type === "number" || f.type === "money" ? "number" : f.type === "date" ? "date" : f.type === "email" ? "email" : f.type === "url" ? "url" : f.type === "phone" ? "tel" : "text"}
+                        step={f.type === "money" ? "0.01" : undefined} inputMode={f.type === "money" ? "decimal" : undefined} />
+                    )}
+                  {f.help && <span className="note" style={{ marginTop: 4 }}>{f.help}</span>}
+                </>
+              )}
+            </div>
+          );
+        })}
+        {extra && <div className="full">{extra}</div>}
+        <button type="submit" hidden />
+      </form>
+      {err && <p className="err">{err}</p>}
+    </Drawer>
+  );
+}
