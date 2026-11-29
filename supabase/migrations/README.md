@@ -1,0 +1,15 @@
+# Database Migrations
+
+Migrations are applied to the Supabase project "Selah Portal" and recorded in its
+migration history (`supabase_migrations.schema_migrations`):
+
+| Version | Name | What It Does |
+|---|---|---|
+| 20261129211800 | create_test_items | Starter test table (dropped by the next migration) |
+| 20261129223254 | crm_core_schema | Profiles, companies, locations, domains, contacts, roles, bills & services, research notes, folders, files, pick lists, user layouts, RLS, storage bucket |
+| 20261129223543 | crm_seed_lists_and_examples | Contact roles, pick lists, and example companies/contacts (flagged `is_example = true`) |
+| 20261129225112 | harden_functions | Locks down security-definer functions |
+
+To pull the exact SQL into this folder: `supabase db pull` (needs the database password),
+or copy it from the Supabase dashboard → Database → Migrations.
+New migrations should be added here as `<version>_<name>.sql` when they are applied.

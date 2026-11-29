@@ -18,9 +18,9 @@
   --sl-paper: #FFFFFF;       --sl-paper-ink: #141A26;  --sl-paper-line: #E3E8F2;
   --sl-radius: 16px;         --sl-radius-sm: 10px;
   --sl-gap: 14px;
-  --sl-font: var(--font-inter), Inter, "Segoe UI", system-ui, sans-serif;
-  --sl-font-display: var(--font-oswald), Oswald, "Arial Narrow", sans-serif;
-  --sl-font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+  --sl-font: Inter, "Segoe UI", system-ui, sans-serif;
+  --sl-font-display: Oswald, "Arial Narrow", sans-serif;
+  --sl-font-mono: "JetBrains Mono", ui-monospace, monospace;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: light) {
