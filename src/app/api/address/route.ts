@@ -48,7 +48,8 @@ async function googleSearch(q: string, key: string): Promise<AddressSuggestion[]
   const r = await fetch("https://places.googleapis.com/v1/places:autocomplete", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Goog-Api-Key": key },
-    body: JSON.stringify({ input: q, includedRegionCodes: ["us"] }),
+    // Favor results near Chattanooga (Selah's home base) without excluding the rest of the US.
+    body: JSON.stringify({ input: q, includedRegionCodes: ["us"], locationBias: { circle: { center: { latitude: 35.0456, longitude: -85.3097 }, radius: 50000 } } }),
   });
   const j = (await r.json()) as { suggestions?: { placePrediction?: { placeId: string; structuredFormat?: { mainText?: { text: string }; secondaryText?: { text: string } } } }[] };
   return (j.suggestions ?? []).filter((s) => s.placePrediction).map((s) => ({
@@ -62,6 +63,6 @@ async function googleDetails(id: string, key: string): Promise<AddressSuggestion
   const r = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(id)}`, { headers: { "X-Goog-Api-Key": key, "X-Goog-FieldMask": "addressComponents" } });
   const j = (await r.json()) as { addressComponents?: { longText: string; shortText: string; types: string[] }[] };
   const get = (t: string, short = false) => { const c = j.addressComponents?.find((x) => x.types.includes(t)); return c ? (short ? c.shortText : c.longText) : ""; };
-  const address1 = [get("street_number"), get("route")].filter(Boolean).join(" ");
+  const address1 = [get("street_number"), get("route", true)].filter(Boolean).join(" ");
   return { id, label: address1, address1, city: get("locality") || get("sublocality") || get("postal_town"), state: get("administrative_area_level_1", true), postal_code: get("postal_code") };
 }
