@@ -32,6 +32,8 @@ export function Tiles({ pageKey, tiles, editing, setEditing }: {
   const board = useRef<HTMLDivElement>(null);
   const dragId = useRef<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
+  const [active, setActive] = useState<string | null>(null);
+  const [resizing, setResizing] = useState<string | null>(null);
   const toast = useToast();
 
   useEffect(() => { if (!editing) setLayout(saved); }, [saved, editing]);
@@ -63,7 +65,7 @@ export function Tiles({ pageKey, tiles, editing, setEditing }: {
 
   function startResize(id: string, dir: "e" | "w" | "s" | "n" | "se", e: React.PointerEvent<HTMLSpanElement>) {
     e.preventDefault(); e.stopPropagation();
-    const handle = e.currentTarget; handle.setPointerCapture(e.pointerId); handle.classList.add("on");
+    const handle = e.currentTarget; handle.setPointerCapture(e.pointerId); handle.classList.add("on"); setResizing(id);
     const bw = board.current!.getBoundingClientRect().width;
     const colW = (bw - GAP * (COLS - 1)) / COLS, stepX = colW + GAP;
     const sw = widthOf(id); const tileEl = handle.closest(".tile") as HTMLElement;
@@ -77,8 +79,8 @@ export function Tiles({ pageKey, tiles, editing, setEditing }: {
       const hpx = nh != null ? nh * STEP_Y - GAP : tileEl.offsetHeight;
       setHud({ id, text: `${nw ?? sw}/24 Wide · ${Math.round(hpx)}px Tall` });
     };
-    const up = () => { handle.classList.remove("on"); handle.removeEventListener("pointermove", move); handle.removeEventListener("pointerup", up); setHud(null); };
-    handle.addEventListener("pointermove", move); handle.addEventListener("pointerup", up);
+    const up = () => { handle.classList.remove("on"); handle.removeEventListener("pointermove", move); handle.removeEventListener("pointerup", up); handle.removeEventListener("pointercancel", up); setHud(null); setResizing(null); };
+    handle.addEventListener("pointermove", move); handle.addEventListener("pointerup", up); handle.addEventListener("pointercancel", up);
   }
 
   function drop(targetId: string) {
@@ -110,12 +112,14 @@ export function Tiles({ pageKey, tiles, editing, setEditing }: {
           </div>
         </div>
       )}
-      <div className="tboard" ref={board}>
+      <div className={`tboard ${resizing ? "resizing" : ""}`} ref={board}>
         {order.filter((id) => !layout.hidden.includes(id)).map((id) => {
           const t = tiles.find((x) => x.id === id)!;
           const fr = fixedRows(id); const rows = fr ?? autoRows[id] ?? 20; const w = widthOf(id);
           return (
-            <div key={id} className={`tile ${fr ? "fixed" : ""} ${over === id ? "drag-over" : ""}`}
+            <div key={id} className={`tile ${fr ? "fixed" : ""} ${over === id ? "drag-over" : ""} ${(resizing ?? active) === id ? "active" : ""}`}
+              onPointerEnter={() => { if (editing && !resizing) setActive(id); }}
+              onPointerLeave={() => { if (!resizing) setActive((a) => (a === id ? null : a)); }}
               style={{ gridColumn: `span ${w}`, gridRow: `span ${rows}` }}
               onDragOver={(e) => { if (editing && dragId.current) { e.preventDefault(); setOver(id); } }}
               onDragLeave={() => setOver((o) => (o === id ? null : o))}
@@ -130,7 +134,7 @@ export function Tiles({ pageKey, tiles, editing, setEditing }: {
                   <div style={{ position: "relative" }} className="tedit-only">
                     <button className="kebab" onClick={() => setMenu(menu === id ? null : id)} title="Size Options" aria-label="Size Options"><Icon name="ruler" /></button>
                     {menu === id && (
-                      <div className="card" style={{ position: "absolute", right: 0, top: 36, zIndex: 20, padding: 6, minWidth: 210, gap: 2 }} onMouseLeave={() => setMenu(null)}>
+                      <div className="card" style={{ background: "var(--sl-panel)", position: "absolute", right: 0, top: 36, zIndex: 20, padding: 6, minWidth: 210, gap: 2 }} onMouseLeave={() => setMenu(null)}>
                         {[
                           ["Auto Height" + (fr ? "" : " ✓"), () => set((x) => { x.h[id] = null; return x; })],
                           ["Copy Size", () => { clip.current = { w, h: fr }; toast("Size Copied"); }],
@@ -148,7 +152,7 @@ export function Tiles({ pageKey, tiles, editing, setEditing }: {
                 </div>
                 <div className="c-b">{t.body}</div>
               </section>
-              {(["n", "s", "e", "w", "se"] as const).map((d) => <span key={d} className={`thandle ${d}`} onPointerDown={(e) => startResize(id, d, e)} title="Drag To Resize" />)}
+              {(["n", "s", "e", "w", "se"] as const).map((d) => <span key={d} className={`thandle ${d}`} onPointerDown={(e) => startResize(id, d, e)} title={d === "e" || d === "w" ? "Drag To Change Width" : d === "se" ? "Drag To Change Width And Height" : "Drag To Change Height"} />)}
               {hud?.id === id && <span className="sizehud">{hud.text}</span>}
             </div>
           );

@@ -12,10 +12,10 @@ import { fullName } from "@/lib/types";
 export type FormCtx = { pickLists: PickLists; companies?: CompanyLite[]; contacts?: ContactLite[] };
 
 /** One drawer form for every record type. Fields come from lib/forms.ts. */
-export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose, afterSave, extra, deletable, excludeContactId }: {
+export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose, afterSave, extra, deletable, excludeContactId, headerExtra }: {
   table: string; title: string; fields: FieldDef[]; initial?: Record<string, unknown> & { id?: string };
   fixed?: Record<string, unknown>; ctx: FormCtx; onClose: () => void;
-  afterSave?: (id: string) => Promise<void> | void; extra?: React.ReactNode; deletable?: boolean; excludeContactId?: string;
+  afterSave?: (id: string) => Promise<void> | void; extra?: React.ReactNode; deletable?: boolean; excludeContactId?: string; headerExtra?: React.ReactNode;
 }) {
   const [v, setV] = useState<Record<string, unknown>>(() => {
     const o: Record<string, unknown> = {};
@@ -28,6 +28,7 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [confirmDel, setConfirmDel] = useState(false);
+  const [added, setAdded] = useState<Record<string, string[]>>({});
   const router = useRouter();
   const toast = useToast();
   const set = (k: string, x: unknown) => setV((p) => ({ ...p, [k]: x }));
@@ -60,7 +61,7 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
   const opts = (f: FieldDef) => f.options ?? (f.pickList ? ctx.pickLists[f.pickList] ?? [] : []);
 
   return (
-    <Drawer title={title} onClose={onClose} footer={
+    <Drawer title={title} onClose={onClose} headerExtra={headerExtra} footer={
       <>
         {deletable && initial?.id && (confirmDel
           ? <button type="button" className="btn danger" onClick={del} disabled={busy}>Yes, Delete It</button>
@@ -81,10 +82,14 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
                   <label className="fl" htmlFor={id}>{f.label}{f.required && " *"}{f.phase === "Discovery" && <span className="phase disc" style={{ marginLeft: 6 }}>Discovery</span>}</label>
                   {f.type === "textarea" ? <textarea id={id} className="inp" value={String(v[f.name] ?? "")} onChange={(e) => set(f.name, e.target.value)} placeholder={f.placeholder} />
                     : f.type === "select" ? (
-                      <select id={id} className="sel" value={String(v[f.name] ?? "")} onChange={(e) => set(f.name, e.target.value)}>
-                        <option value="">— Choose —</option>
-                        {[...new Set([...opts(f), ...(v[f.name] ? [String(v[f.name])] : [])])].map((o) => <option key={o} value={o}>{o}</option>)}
-                      </select>
+                      <Picker id={id} value={(v[f.name] as string) || null} onChange={(x) => set(f.name, x ?? "")} emptyLabel="— Choose —" placeholder="Search or choose…"
+                        options={[...new Set([...opts(f), ...(added[f.pickList ?? ""] ?? []), ...(v[f.name] ? [String(v[f.name])] : [])])].map((o) => ({ value: o, label: o }))}
+                        onCreate={f.pickList ? async (label) => {
+                          const r = await saveRecord("pick_list_items", null, { list_key: f.pickList, value: label, sort_order: 999 });
+                          if (!r.ok && !r.error.includes("already exists")) { toast(r.error, true); return null; }
+                          setAdded((a) => ({ ...a, [f.pickList!]: [...(a[f.pickList!] ?? []), label] }));
+                          toast(`Added "${label}"`); return label;
+                        } : undefined} />
                     ) : f.type === "company" ? (
                       <Picker id={id} value={(v[f.name] as string) || null} onChange={(x) => set(f.name, x ?? "")} emptyLabel="— No Company —"
                         options={(ctx.companies ?? []).map((c) => ({ value: c.id, label: c.name, sub: [c.dba, c.website].filter(Boolean).join(" · "), search: (c.aliases ?? []).join(" ") }))} />

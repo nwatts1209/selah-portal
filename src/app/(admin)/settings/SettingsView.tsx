@@ -12,6 +12,7 @@ import { saveRecord } from "@/lib/actions";
 import type { PickLists, Role } from "@/lib/types";
 
 const LISTS: [string, string][] = [
+  ["industry", "Industries"], ["domain_used_for", "Domain Uses"], ["billing_frequency", "Billing Frequencies"],
   ["note_category", "Research Note Categories"], ["service_category", "Bill & Service Categories"], ["lead_source", "Lead Sources"],
   ["revenue_range", "Revenue Ranges"], ["ownership_type", "Ownership Types"], ["entity_type", "Entity Types"], ["location_type", "Location Types"],
 ];

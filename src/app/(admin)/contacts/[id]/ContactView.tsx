@@ -1,0 +1,100 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Tiles } from "@/components/ui/Tiles";
+import { Icon } from "@/components/ui/Icon";
+import { ContactForm, RoleChip } from "@/components/crm/ContactForm";
+import { CompanyLogo } from "@/components/crm/CompanyLogo";
+import { STATUS_PILL } from "@/lib/forms";
+import { term } from "@/lib/terms";
+import type { Company, CompanyLite, Contact, PickLists, Role } from "@/lib/types";
+import { fullName, initials, fmtDate } from "@/lib/types";
+
+export function ContactView({ contact: c, allContacts, roles, pickLists, companies, company, logoUrl }: {
+  contact: Contact; allContacts: Contact[]; roles: Role[]; pickLists: PickLists; companies: CompanyLite[]; company: Company | null; logoUrl?: string;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [edit, setEdit] = useState(false);
+  const router = useRouter();
+  const byId = Object.fromEntries(allContacts.map((x) => [x.id, x]));
+  const myRoles = c.role_ids.map((r) => roles.find((x) => x.id === r)).filter(Boolean).sort((a, b) => a!.sort_order - b!.sort_order) as Role[];
+  const boss = c.reports_to_id ? byId[c.reports_to_id] : undefined;
+  const directs = allContacts.filter((x) => x.reports_to_id === c.id);
+  const coworkers = c.company_id ? allContacts.filter((x) => x.company_id === c.company_id && x.id !== c.id && x.id !== boss?.id && !directs.includes(x)) : [];
+  const chain: Contact[] = []; { let b = boss; const seen = new Set<string>(); while (b && !seen.has(b.id)) { chain.unshift(b); seen.add(b.id); b = b.reports_to_id ? byId[b.reports_to_id] : undefined; } }
+
+  const person = (x: Contact, sub?: string) => (
+    <Link key={x.id} href={`/contacts/${x.id}`} className="li" style={{ textDecoration: "none" }}>
+      <span className="avatar">{initials(x)}</span>
+      <div className="grow"><div className="t ell">{fullName(x)}</div><div className="s ell">{sub ?? x.job_title ?? "No Title Yet"}</div></div>
+    </Link>
+  );
+  const field = (k: string, v: React.ReactNode) => (
+    <div className="field" key={k}><div className="k">{k}</div><div className={`v ${v ? "" : "empty"}`} title={typeof v === "string" ? v : undefined}>{v || "Not Collected"}</div></div>
+  );
+
+  const tiles = [
+    { id: "info", title: "Contact Info", w: 12, action: <button className="kebab" onClick={() => setEdit(true)} title="Edit" aria-label="Edit Contact"><Icon name="edit" /></button>,
+      body: <div className="fields">
+        {field("Email", c.email ? <span className="mono" style={{ fontSize: 13 }}>{c.email}</span> : null)}
+        {field("Mobile Phone", c.phone_mobile)}{field("Office Phone", c.phone_office)}
+        {field("Preferred Contact Method", c.preferred_contact_method)}{field("Department", c.department)}
+        {field("LinkedIn", c.linkedin_url ? <a href={c.linkedin_url} target="_blank" rel="noreferrer" style={{ color: "var(--sl-yellow-ink)" }}>View Profile</a> : null)}
+      </div> },
+    { id: "roles", title: "Roles", w: 12, color: "var(--sl-blue-soft)",
+      body: myRoles.length ? <div className="list">{myRoles.map((r) => (
+        <div key={r.id} className="li"><div className="grow"><RoleChip role={r} /><div className="s" style={{ marginTop: 4, whiteSpace: "normal" }}>{r.description}</div></div></div>
+      ))}</div> : <p className="note">No roles yet. Use Edit Contact to add them.</p> },
+    { id: "reporting", title: "Reporting", w: 12, color: "var(--sl-yellow)",
+      body: <div className="list" style={{ gap: 14 }}>
+        <div><div className="fl">Reports To</div>{boss ? person(boss) : <p className="note" style={{ margin: 0 }}>Nobody. This person is at the top of the org chart.</p>}</div>
+        <div><div className="fl">Direct Reports ({directs.length})</div>{directs.length ? <div className="list">{directs.map((d) => person(d))}</div> : <p className="note" style={{ margin: 0 }}>No direct reports yet.</p>}</div>
+        {chain.length > 1 && <div><div className="fl">Chain Of Command</div><div className="chips">{chain.map((x, i) => <span key={x.id} className="chip">{i > 0 && "→ "}{fullName(x)}</span>)}<span className="chip r-key">→ {fullName(c)}</span></div></div>}
+      </div> },
+    { id: "company", title: term("company").singular, w: 12, color: "var(--sl-blue-soft)",
+      body: company ? <div className="list">
+        <Link href={`/companies/${company.id}`} className="li" style={{ textDecoration: "none" }}>
+          <CompanyLogo company={company} url={logoUrl} /><div className="grow"><div className="t ell">{company.name}</div><div className="s ell">{[company.industry, company.website].filter(Boolean).join(" · ")}</div></div>
+          <span className={`pill ${STATUS_PILL[company.status]}`}>{company.status}</span>
+        </Link>
+        <Link href={`/companies/${company.id}?tab=org`} className="btn sm" style={{ alignSelf: "flex-start" }}>View Org Chart</Link>
+      </div> : <p className="note">Not linked to a company. Use Edit Contact to link one.</p> },
+    { id: "portal", title: "Client Portal", w: 8, color: "var(--sl-lime)",
+      body: <div className="fields">
+        {field("Access", c.portal_access ? <span className="pill p-done">Active</span> : <span className="pill p-mute">No Login</span>)}
+        {field("Portal Role", c.portal_role)}
+      </div> },
+    { id: "coworkers", title: "Others At This Company", w: 8, color: "var(--sl-blue-soft)",
+      body: coworkers.length ? <div className="list">{coworkers.map((x) => person(x))}</div> : <p className="note">No one else yet.</p> },
+    { id: "notes", title: "Notes", w: 8,
+      body: c.notes ? <p style={{ margin: 0, whiteSpace: "pre-wrap", lineHeight: 1.5 }}>{c.notes}</p> : <p className="note">No notes yet. Call logs and meeting history will also show here later.</p> },
+  ];
+
+  return (
+    <>
+      <PageHeader crumb={<div className="crumb"><Link href="/contacts">{term("contact").plural}</Link><span>/</span>{company && <><Link href={`/companies/${company.id}?tab=contacts`} className="ell">{company.name}</Link><span>/</span></>}<span className="ell">{fullName(c)}</span></div>} />
+      <div className="chead">
+        <span className="bigLogo" style={{ borderRadius: "50%", background: "var(--sl-panel)", color: "var(--sl-blue-soft)", border: "3px solid var(--sl-blue-soft)" }}>{initials(c)}</span>
+        <div className="info">
+          <h1 className="ell">{fullName(c)}</h1>
+          <div className="line2">
+            {c.job_title && <span>{c.job_title}</span>}
+            {company && <><span>·</span><Link href={`/companies/${company.id}`} style={{ color: "var(--sl-yellow-ink)", fontWeight: 600, textDecoration: "none" }}>{company.name}</Link></>}
+            {c.status === "Former" && <span className="pill p-mute">Former</span>}
+            <span className="mono note">Updated {fmtDate((c as unknown as { updated_at?: string }).updated_at)}</span>
+          </div>
+          {myRoles.length > 0 && <div className="chips" style={{ marginTop: 8 }}>{myRoles.map((r) => <RoleChip key={r.id} role={r} />)}</div>}
+        </div>
+        <div className="acts">
+          {!editing && <span className="tilebtn"><button className="btn" onClick={() => setEditing(true)}><Icon name="edit" />Rearrange Tiles</button></span>}
+          <button className="btn primary shimmer" onClick={() => setEdit(true)}><Icon name="edit" />Edit {term("contact").singular}</button>
+        </div>
+      </div>
+      <Tiles pageKey="contact-detail" tiles={tiles} editing={editing} setEditing={setEditing} />
+      {edit && <ContactForm contact={c} roles={roles} ctx={{ pickLists, companies, contacts: allContacts }} allContacts={allContacts} hideOpenLink
+        onClose={() => setEdit(false)} onOpen={(id) => router.push(`/contacts/${id}`)} />}
+    </>
+  );
+}

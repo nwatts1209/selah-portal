@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
+import { Icon } from "@/components/ui/Icon";
 import { RecordForm, type FormCtx } from "@/components/ui/RecordForm";
 import { FORMS } from "@/lib/forms";
 import { setContactRoles } from "@/lib/actions";
@@ -10,9 +12,9 @@ export function RoleChip({ role }: { role: Role }) {
   return <span className={`chip ${role.is_key ? "r-key" : ""} ${role.is_internal ? "r-int" : ""}`} title={role.description ?? ""}>{role.name}</span>;
 }
 
-export function ContactForm({ contact, defaults, roles, ctx, allContacts, onClose, onOpen }: {
+export function ContactForm({ contact, defaults, roles, ctx, allContacts, onClose, onOpen, hideOpenLink }: {
   contact: Contact | null; defaults?: Partial<Contact>; roles: Role[]; ctx: FormCtx; allContacts: Contact[];
-  onClose: () => void; onOpen?: (id: string) => void;
+  onClose: () => void; onOpen?: (id: string) => void; hideOpenLink?: boolean;
 }) {
   const [picked, setPicked] = useState<string[]>(contact?.role_ids ?? []);
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
@@ -28,6 +30,7 @@ export function ContactForm({ contact, defaults, roles, ctx, allContacts, onClos
       excludeContactId={contact?.id}
       deletable
       onClose={onClose}
+      headerExtra={contact && !hideOpenLink ? <Link className="btn sm primary" href={`/contacts/${contact.id}`}><Icon name="doc" />Open Contact</Link> : undefined}
       afterSave={async (id) => { await setContactRoles(id, picked); }}
       extra={
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>

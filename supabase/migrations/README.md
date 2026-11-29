@@ -13,3 +13,9 @@ migration history (`supabase_migrations.schema_migrations`):
 To pull the exact SQL into this folder: `supabase db pull` (needs the database password),
 or copy it from the Supabase dashboard → Database → Migrations.
 New migrations should be added here as `<version>_<name>.sql` when they are applied.
+
+Later migrations:
+
+| Version | Name | What It Does |
+|---|---|---|
+| (applied) | more_pick_lists | Industry, domain-use and billing-frequency pick lists |
