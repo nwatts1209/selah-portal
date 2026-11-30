@@ -93,3 +93,10 @@ export const term = (k: TermKey): Term => (cache[k] ??= resolveTerm(k));
 
 /** Kept for older imports: the current terms (with renames). */
 export const TERMS = new Proxy({} as Record<TermKey, Term>, { get: (_t, k: string) => term(k as TermKey) });
+
+/** "a project" / "an engagement": picks the right article for a (possibly renamed) word. */
+export function withArticle(word: string, capital = false): string {
+  const w = word.trim();
+  const an = /^(?:[aeio]|u(?!ni|se|sa|su|ro|ti|re)|hour|honest|heir)/i.test(w) && !/^one/i.test(w);
+  return `${capital ? (an ? "An" : "A") : (an ? "an" : "a")} ${w}`;
+}

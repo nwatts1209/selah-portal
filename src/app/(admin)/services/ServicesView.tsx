@@ -7,7 +7,7 @@ import { DataTable } from "@/components/ui/DataTable";
 import { Icon } from "@/components/ui/Icon";
 import { ServiceForm } from "@/components/crm/ServiceForm";
 import { useLayoutStore } from "@/lib/useLayout";
-import { term } from "@/lib/terms";
+import { term, withArticle } from "@/lib/terms";
 import { KIND_PILL, priceText } from "@/lib/services";
 import type { CatalogService, EngagementType, PickLists } from "@/lib/types";
 
@@ -46,7 +46,7 @@ export function ServicesView({ services, types, pickLists, usedThisYear, openNew
         <KpiTile title={`Core ${T.plural}`} value={core.length} back="Your main offers clients can buy." />
         <KpiTile title="Add-Ons" value={live.filter((s) => s.kind === "Add-On").length} back={`Extras you can add to any ${term("proposal").inSentence} or ${term("invoice").inSentence}.`} />
         <KpiTile title="Typical Timeline" value={typical} back={`Shortest to longest core ${T.inSentence}, from kickoff to final delivery.`} />
-        <KpiTile title="Used This Year" value={used} color="var(--sl-blue-soft)" back={`Times a ${T.inSentence} was added to a ${term("proposal").inSentence}, ${term("invoice").inSentence} or ${term("engagement").inSentence} this year.`} />
+        <KpiTile title="Used This Year" value={used} color="var(--sl-blue-soft)" back={`Times ${withArticle(T.inSentence)} was added to ${withArticle(term("proposal").inSentence)}, ${term("invoice").inSentence} or ${term("engagement").inSentence} this year.`} />
       </div>
       <div className="svc-bar">
         <div className="chips" role="group" aria-label="Filter By Type">

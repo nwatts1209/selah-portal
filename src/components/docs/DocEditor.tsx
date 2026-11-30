@@ -8,7 +8,7 @@ import { RichText } from "@/components/ui/RichText";
 import { useToast } from "@/components/ui/Toast";
 import { ThemeToggle } from "@/components/ui/Shell";
 import { useLayoutStore } from "@/lib/useLayout";
-import { term } from "@/lib/terms";
+import { term, withArticle } from "@/lib/terms";
 import { computeTotals, contractSummary, dueDateFromTerms, effectiveStatus, lineAmount, milestoneAmounts, round2 } from "@/lib/docs/pricing";
 import { applyCompany, applyEngagement, blankLine, fileName, lineFromService, withServiceScope } from "@/lib/docs/convert";
 import { priceShort } from "@/lib/services";
@@ -63,7 +63,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
   // ---------- Saving ----------
   async function save(nextStatus?: string, override?: DocFull) {
     const base = override ?? doc;
-    if (!base.company_id) { toast(`Pick a ${term("company").inSentence} first.`, true); return null; }
+    if (!base.company_id) { toast(`Pick ${withArticle(term("company").inSentence)} first.`, true); return null; }
     setBusy("Saving…");
     const r = await saveDocument({ ...base, status: nextStatus ?? base.status });
     setBusy("");
@@ -105,7 +105,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
 
   // ---------- Engagement numbers ----------
   function fillFromEngagement() {
-    if (!doc.engagement_id) { toast(`Pick an ${term("engagement").inSentence} first.`, true); return; }
+    if (!doc.engagement_id) { toast(`Pick ${withArticle(term("engagement").inSentence)} first.`, true); return; }
     const mine = rows.filter((r) => r.engagement_id === doc.engagement_id && r.id !== doc.id);
     const contracts = mine.filter((r) => r.doc_type === "contract" || r.doc_type === "proposal");
     const original = contractedValue(contracts, today) || Number(lookups.engagements.find((e) => e.id === doc.engagement_id)?.fee_amount ?? 0);

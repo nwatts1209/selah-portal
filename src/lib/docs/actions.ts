@@ -5,7 +5,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { computeTotals, paymentStatus } from "./pricing";
 import { sanitizeHtml } from "./sanitize";
 import type { DocFull } from "./types";
-import { term } from "@/lib/terms";
+import { term, withArticle } from "@/lib/terms";
 
 type Result = { ok: true; id: string; number?: string; status?: string } | { ok: false; error: string };
 const nul = (v: unknown) => (v === "" || v === undefined ? null : v);
@@ -13,13 +13,13 @@ const nul = (v: unknown) => (v === "" || v === undefined ? null : v);
 function friendly(msg: string) {
   if (msg.includes("row-level security") || msg.includes("permission")) return "Your account doesn't have permission to do that.";
   if (msg.includes("violates foreign key")) return "That record is linked to something else and can't be changed this way.";
-  if (msg.includes("company_id") && msg.includes("null")) return `Pick a ${term("company").inSentence} first.`;
+  if (msg.includes("company_id") && msg.includes("null")) return `Pick ${withArticle(term("company").inSentence)} first.`;
   return msg;
 }
 
 /** Saves the whole document. Totals are recomputed here so stored numbers always match the pricing rules. */
 export async function saveDocument(doc: DocFull): Promise<Result> {
-  if (!doc.company_id) return { ok: false, error: `Pick a ${term("company").inSentence} first.` };
+  if (!doc.company_id) return { ok: false, error: `Pick ${withArticle(term("company").inSentence)} first.` };
   const t = computeTotals(doc);
   const status = paymentStatus(doc.doc_type, doc.status, t);
   const sentAt = doc.sent_at ?? (["Sent", "Pending Approval", "Signed"].includes(status) ? new Date().toISOString() : null);

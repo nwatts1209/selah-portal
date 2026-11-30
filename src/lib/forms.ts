@@ -1,5 +1,6 @@
 /** Form definitions for every editable record. One RecordForm renders all of them. */
 import { term, getTermOverrides } from "./terms";
+import { withArticle } from "@/lib/terms";
 export type FieldType = "text" | "textarea" | "number" | "money" | "date" | "datetime" | "select" | "check" | "tags" | "company" | "contact" | "url" | "email" | "phone" | "ein" | "zip" | "state" | "domain" | "address" | "lines" | "phases" | "multi";
 export type FieldDef = {
   name: string; label: string; type: FieldType;
@@ -166,7 +167,7 @@ function buildForms(): Record<string, FieldDef[]> {
     { name: "duration_minutes", label: "Length (Minutes)", type: "number" },
     { name: "location", label: "Location", type: "text", placeholder: "Address, Zoom, Phone…" },
     { name: "attendees", label: "Attendees", type: "text", full: true },
-    { name: "summary", label: "Summary", type: "textarea", full: true, help: `Paste the cleaned-up AI summary here, or upload it as a ${term("file").inSentence} below.` },
+    { name: "summary", label: "Summary", type: "textarea", full: true, help: `Paste the cleaned-up AI summary here, or upload it as ${withArticle(term("file").inSentence)} below.` },
     { name: "key_points", label: "Key Points", type: "textarea", full: true },
     { name: "action_items", label: "Action Items", type: "textarea", full: true },
   ],
