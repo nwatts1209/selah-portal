@@ -6,6 +6,7 @@ import { contractImpact, contractSummary, milestoneAmounts, NO_SECTION, lineAmou
 import { CO_REASONS, DOC_TYPES } from "@/lib/docs/types";
 import type { DocFull, DocLookups, OrgSettings } from "@/lib/docs/types";
 import { d, m2, pctFmt, qtyFmt } from "./format";
+import { term, pluralOf } from "@/lib/terms";
 
 const PAPER_PILL: Record<string, string> = { Paid: "good", Accepted: "good", Signed: "good", Approved: "good", Completed: "good", Active: "good",
   Overdue: "bad", Declined: "bad", Expired: "bad", Void: "bad", "Partially Paid": "att", "Pending Approval": "att", Sent: "att" };
@@ -20,6 +21,7 @@ export const fillTokens = (html: string, client: string, selah: string) => html.
 
 export function DocTemplate({ doc, totals: t, org, lookups, status, sourceNumber, onToggleOption }: TemplateProps) {
   const info = DOC_TYPES[doc.doc_type];
+  const tCo = term("company"), tEng = term("engagement"), tInv = term("invoice"), tPro = term("proposal"), tCtr = term("contract");
   const co = lookups.companies.find((c) => c.id === doc.company_id);
   const eng = lookups.engagements.find((e) => e.id === doc.engagement_id);
   const ct = lookups.contacts.find((c) => c.id === doc.contact_id);
@@ -31,22 +33,22 @@ export function DocTemplate({ doc, totals: t, org, lookups, status, sourceNumber
   const orgAddr = [org.address1, [org.city, [org.state, org.postal_code].filter(Boolean).join(" ")].filter(Boolean).join(", ")].filter(Boolean).join(", ");
 
   const meta: [string, string, boolean?][] =
-    doc.doc_type === "invoice" ? [["Invoice Date", d(doc.issue_date)], ["Due Date", d(doc.due_date)], ["Terms", doc.terms || "—"], ["Amount Due", m2(t.balanceDue), true]]
-    : doc.doc_type === "proposal" ? [["Proposal Date", d(doc.issue_date)], ["Valid Until", d(doc.valid_until)], ["Estimated Duration", x.duration || "—"], ["Proposal Total", m2(t.total), true]]
-    : doc.doc_type === "contract" ? [["Effective Date", d(doc.issue_date)], ["Term", x.term || "—"], ["Fee Type", x.fee_type || "—"], ["Contract Value", m2(t.total), true]]
+    doc.doc_type === "invoice" ? [[`${tInv.singular} Date`, d(doc.issue_date)], ["Due Date", d(doc.due_date)], ["Terms", doc.terms || "—"], ["Amount Due", m2(t.balanceDue), true]]
+    : doc.doc_type === "proposal" ? [[`${tPro.singular} Date`, d(doc.issue_date)], ["Valid Until", d(doc.valid_until)], ["Estimated Duration", x.duration || "—"], [`${tPro.singular} Total`, m2(t.total), true]]
+    : doc.doc_type === "contract" ? [["Effective Date", d(doc.issue_date)], ["Term", x.term || "—"], ["Fee Type", x.fee_type || "—"], [`${tCtr.singular} Value`, m2(t.total), true]]
     : [["Issued", d(doc.issue_date)], ["Respond By", d(x.respond_by)], ["Schedule Impact", scheduleText(x.schedule_days)], ["Net Change", (t.total > 0 ? "+" : "") + m2(t.total), true]];
 
   const billTo = (
-    <p><b>{co?.name || "Choose A Company"}</b>{ctName ? `\nAttn: ${ctName}` : ""}{doc.bill_to_address ? `\n${doc.bill_to_address}` : ""}{ct?.email || co?.billing_email ? `\n${co?.billing_email || ct?.email}` : ""}</p>
+    <p><b>{co?.name || `Choose A ${tCo.singular}`}</b>{ctName ? `\nAttn: ${ctName}` : ""}{doc.bill_to_address ? `\n${doc.bill_to_address}` : ""}{ct?.email || co?.billing_email ? `\n${co?.billing_email || ct?.email}` : ""}</p>
   );
-  const engBlock = <p><b>{eng ? eng.name : "Company Account"}</b>{eng?.type_name ? `\n${eng.type_name}` : eng ? "" : "\nBilled to the company account"}</p>;
+  const engBlock = <p><b>{eng ? eng.name : `${tCo.singular} Account`}</b>{eng?.type_name ? `\n${eng.type_name}` : eng ? "" : `\nBilled to the ${tCo.inSentence} account`}</p>;
   const selahBlock = <p><b>{org.company_name}</b>{`\n${org.signer_name || ""}${org.signer_title ? `, ${org.signer_title}` : ""}\n${orgAddr}`}</p>;
   const parties: [string, React.ReactNode][] =
-    doc.doc_type === "invoice" ? [["Bill To", billTo], [eng ? "Engagement" : "Account", engBlock],
+    doc.doc_type === "invoice" ? [["Bill To", billTo], [eng ? tEng.singular : "Account", engBlock],
       ["Reference", <p key="r">{doc.client_po ? <>Client PO: <b>{doc.client_po}</b></> : "No Client PO"}{x.billing_period ? `\nBilling Period: ${x.billing_period}` : ""}{sourceNumber ? `\nRef: ${sourceNumber}` : ""}</p>]]
-    : doc.doc_type === "proposal" ? [["Prepared For", billTo], ["Prepared By", selahBlock], ["Engagement", engBlock]]
-    : doc.doc_type === "contract" ? [["Client", billTo], ["Consultant", selahBlock], ["Engagement", engBlock]]
-    : [["Client", billTo], ["Engagement", engBlock], ["Original Agreement", <p key="o"><b>{sourceNumber || "Engagement Agreement"}</b>{doc.client_po ? `\nClient PO: ${doc.client_po}` : ""}</p>]];
+    : doc.doc_type === "proposal" ? [["Prepared For", billTo], ["Prepared By", selahBlock], [tEng.singular, engBlock]]
+    : doc.doc_type === "contract" ? [["Client", billTo], ["Consultant", selahBlock], [tEng.singular, engBlock]]
+    : [["Client", billTo], [tEng.singular, engBlock], ["Original Agreement", <p key="o"><b>{sourceNumber || `${tEng.singular} Agreement`}</b>{doc.client_po ? `\nClient PO: ${doc.client_po}` : ""}</p>]];
 
   return (
     <div className="dpaper">
@@ -81,7 +83,7 @@ export function DocTemplate({ doc, totals: t, org, lookups, status, sourceNumber
                 <div className="r"><span>Subtotal</span><span>{m2(t.subtotal)}</span></div>
                 {t.discountTotal > 0 && <div className="r good"><span>Discounts &amp; Credits</span><span>−{m2(t.discountTotal)}</span></div>}
                 {doc.tax_rate > 0 && <div className="r"><span>Tax ({pctFmt(doc.tax_rate)})</span><span>{m2(t.taxAmount)}</span></div>}
-                <div className="grand"><span>Invoice Total</span><b>{m2(t.total)}</b></div>
+                <div className="grand"><span>{tInv.singular} Total</span><b>{m2(t.total)}</b></div>
                 {t.retainageAmount > 0 && <div className="r"><span>Less Retainage ({pctFmt(doc.retainage_pct)})</span><span>−{m2(t.retainageAmount)}</span></div>}
                 {t.amountPaid > 0 && <div className="r good"><span>Payments Received</span><span>−{m2(t.amountPaid)}</span></div>}
                 <div className="due"><span>Balance Due</span><span>{m2(t.balanceDue)}</span></div>
@@ -113,11 +115,11 @@ export function DocTemplate({ doc, totals: t, org, lookups, status, sourceNumber
               {t.discountTotal > 0 && <div className="r good"><span>Discounts &amp; Credits</span><span>−{m2(t.discountTotal)}</span></div>}
               {t.optionsTotal > 0 && <div className="r"><span>Selected Add-Ons</span><span>{m2(t.optionsTotal)}</span></div>}
               {doc.tax_rate > 0 && <div className="r"><span>Tax ({pctFmt(doc.tax_rate)})</span><span>{m2(t.taxAmount)}</span></div>}
-              <div className="grand"><span>Proposal Total</span><b>{m2(t.total)}</b></div>
+              <div className="grand"><span>{tPro.singular} Total</span><b>{m2(t.total)}</b></div>
             </div>{t.savings > 0 && <div className="dp-saved">You Saved {m2(t.savings)}</div>}</div>
           </div>
           <Schedule doc={doc} total={t.total} />
-          <Signatures doc={doc} org={org} clientName={co?.name ?? ""} lead="By signing, the client accepts this proposal, including the add-ons checked above." />
+          <Signatures doc={doc} org={org} clientName={co?.name ?? ""} lead={`By signing, the client accepts this ${tPro.inSentence}, including the add-ons checked above.`} />
         </>}
 
         {doc.doc_type === "contract" && <>
@@ -133,7 +135,7 @@ export function DocTemplate({ doc, totals: t, org, lookups, status, sourceNumber
               <div className="r"><span>Fees</span><span>{m2(t.subtotal)}</span></div>
               {t.discountTotal > 0 && <div className="r good"><span>Discounts &amp; Credits</span><span>−{m2(t.discountTotal)}</span></div>}
               {doc.tax_rate > 0 && <div className="r"><span>Tax ({pctFmt(doc.tax_rate)})</span><span>{m2(t.taxAmount)}</span></div>}
-              <div className="grand"><span>Contract Value</span><b>{m2(t.total)}</b></div>
+              <div className="grand"><span>{tCtr.singular} Value</span><b>{m2(t.total)}</b></div>
             </div>
           </div>
           <Schedule doc={doc} total={t.total} />
@@ -148,7 +150,7 @@ export function DocTemplate({ doc, totals: t, org, lookups, status, sourceNumber
           {doc.summary && <section className="dp-sec"><h3>Description Of Change</h3><RichHtml className="dp-rich" html={doc.summary} /></section>}
           <LineTable doc={doc} t={t} showQur={showQur} />
           <div className="dp-bottom"><div>
-            <div className="dp-h">Contract Impact</div>
+            <div className="dp-h">{tCtr.singular} Impact</div>
             <ImpactFlow doc={doc} t={t} />
           </div>
             <div className="dp-totals">
@@ -160,7 +162,7 @@ export function DocTemplate({ doc, totals: t, org, lookups, status, sourceNumber
           </div>
           <div className="dp-two">
             <div className="dp-box"><div className="dp-h">Schedule Impact</div><b>{scheduleText(x.schedule_days)}</b>{x.schedule_text && <div>{x.schedule_text}</div>}</div>
-            <div className="dp-box"><div className="dp-h">Billing Impact</div>{x.billing_impact || "The net change will be added to the next invoice."}</div>
+            <div className="dp-box"><div className="dp-h">Billing Impact</div>{x.billing_impact || `The net change will be added to the next ${tInv.inSentence}.`}</div>
           </div>
           {doc.notes && <section className="dp-sec"><h3>Terms</h3><RichHtml className="dp-rich" html={doc.notes} /></section>}
           <Signatures doc={doc} org={org} clientName={co?.name ?? ""} lead="All other terms of the original agreement stay the same. Work on this change begins once both parties sign." />
@@ -219,19 +221,20 @@ function LineTable({ doc, t, showQur }: { doc: DocFull; t: Totals; showQur: bool
 
 function ContractSummary({ doc, t }: { doc: DocFull; t: Totals }) {
   const c = contractSummary(doc.extras.contract, t.total);
+  const ctr = term("contract").singular;
   return (
     <div className="dp-box">
-      <div className="dp-h">Contract Summary</div>
+      <div className="dp-h">{ctr} Summary</div>
       <div className="dp-cs">
-        <div><span>Original Contract</span><b>{m2(c.original)}</b></div>
-        <div><span>Approved Change Orders</span><b>{m2(c.approvedCos)}</b></div>
-        <div><span>Revised Contract</span><b>{m2(c.revised)}</b></div>
+        <div><span>Original {ctr}</span><b>{m2(c.original)}</b></div>
+        <div><span>Approved {term("changeOrder").plural}</span><b>{m2(c.approvedCos)}</b></div>
+        <div><span>Revised {ctr}</span><b>{m2(c.revised)}</b></div>
         <div><span>Remaining After This</span><b>{m2(c.remaining)}</b></div>
       </div>
       <div className="dp-prog" aria-label={`${c.pctBilled}% billed`}><i className="prev" style={{ width: `${c.prevPct}%` }} /><i className="this" style={{ width: `${c.thisPct}%` }} /></div>
       <div className="dp-legend">
         <span><i style={{ background: "var(--sl-doc-navy)" }} />Previously Billed {m2(c.previouslyBilled)}</span>
-        <span><i style={{ background: "var(--sl-doc-yellow)" }} />This Invoice {m2(c.thisInvoice)}</span>
+        <span><i style={{ background: "var(--sl-doc-yellow)" }} />This {term("invoice").singular} {m2(c.thisInvoice)}</span>
         <span><b>{pctFmt(c.pctBilled)} Billed</b></span>
       </div>
     </div>
@@ -243,8 +246,8 @@ function ImpactFlow({ doc, t }: { doc: DocFull; t: Totals }) {
   return (
     <div className="dp-flow">
       <div><span>Original</span><b>{m2(c.original)}</b></div><em>+</em>
-      <div><span>Prior COs</span><b>{m2(c.prior)}</b></div><em>+</em>
-      <div><span>This CO</span><b className={c.change < 0 ? "dp-good" : ""}>{m2(c.change)}</b></div><em>=</em>
+      <div><span>Prior {pluralOf(term("changeOrder").short)}</span><b>{m2(c.prior)}</b></div><em>+</em>
+      <div><span>This {term("changeOrder").short}</span><b className={c.change < 0 ? "dp-good" : ""}>{m2(c.change)}</b></div><em>=</em>
       <div className="key"><span>New Total</span><b>{m2(c.newTotal)}</b></div>
     </div>
   );
