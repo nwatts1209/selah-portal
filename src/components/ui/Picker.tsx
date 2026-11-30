@@ -4,11 +4,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 export type PickerOption = { value: string; label: string; sub?: string; search?: string };
 
 /** Searchable picker (DESIGN.md §1 #13): type to filter by name, alias, domain, etc. */
-export function Picker({ id, value, options, onChange, placeholder = "Search…", allowEmpty = true, emptyLabel = "— None —", onCreate }: {
+export function Picker({ id, value, options, onChange, placeholder = "Search…", allowEmpty = true, emptyLabel = "— None —", onCreate, createHint = "Adds it to this list for next time" }: {
   id: string; value: string | null; options: PickerOption[]; onChange: (v: string | null) => void;
   placeholder?: string; allowEmpty?: boolean; emptyLabel?: string;
   /** When set, typing something not in the list offers "Add New". Return the new value to select. */
   onCreate?: (label: string) => Promise<string | null> | string | null;
+  /** Small text under the "Add New" option. */
+  createHint?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
@@ -19,9 +21,9 @@ export function Picker({ id, value, options, onChange, placeholder = "Search…"
     const s = q.trim().toLowerCase();
     const f = s ? options.filter((o) => `${o.label} ${o.sub ?? ""} ${o.search ?? ""}`.toLowerCase().includes(s)) : options;
     const exact = options.some((o) => o.label.toLowerCase() === s);
-    const create = onCreate && s && !exact ? [{ value: "__create__", label: `＋ Add New: "${q.trim()}"`, sub: "Adds it to this list for next time" }] : [];
+    const create = onCreate && s && !exact ? [{ value: "__create__", label: `＋ Add New: "${q.trim()}"`, sub: createHint }] : [];
     return [...(allowEmpty && !s ? [{ value: "", label: emptyLabel }] : []), ...f, ...create];
-  }, [q, options, allowEmpty, emptyLabel, onCreate]);
+  }, [q, options, allowEmpty, emptyLabel, onCreate, createHint]);
   useEffect(() => {
     const close = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
     document.addEventListener("mousedown", close);

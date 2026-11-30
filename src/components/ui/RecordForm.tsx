@@ -37,6 +37,7 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
   const [err, setErr] = useState("");
   const [confirmDel, setConfirmDel] = useState(false);
   const [added, setAdded] = useState<Record<string, string[]>>({});
+  const [newCos, setNewCos] = useState<CompanyLite[]>([]); // companies added from the company picker
   const router = useRouter();
   const toast = useToast();
   const set = (k: string, x: unknown) => {
@@ -121,7 +122,14 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
                         } : undefined} />
                     ) : f.type === "company" ? (
                       <Picker id={id} value={(v[f.name] as string) || null} onChange={(x) => set(f.name, x ?? "")} emptyLabel={`— No ${term("company").singular} —`}
-                        options={(ctx.companies ?? []).map((c) => ({ value: c.id, label: c.name, sub: [c.dba, c.website].filter(Boolean).join(" · "), search: (c.aliases ?? []).join(" ") }))} />
+                        createHint={`Creates a new ${term("company").inSentence} you can fill in later`}
+                        onCreate={async (label) => {
+                          const r = await saveRecord("companies", null, { name: tidyCase(label), status: "Lead" });
+                          if (!r.ok || !r.id) { toast(r.ok ? "Could not add it." : r.error, true); return null; }
+                          setNewCos((a) => [...a, { id: r.id!, name: tidyCase(label), dba: null, aliases: [], website: null }]);
+                          toast(`Added ${term("company").singular} "${tidyCase(label)}"`); return r.id!;
+                        }}
+                        options={[...(ctx.companies ?? []), ...newCos].map((c) => ({ value: c.id, label: c.name, sub: [c.dba, c.website].filter(Boolean).join(" · "), search: (c.aliases ?? []).join(" ") }))} />
                     ) : f.type === "contact" ? (
                       <Picker id={id} value={(v[f.name] as string) || null} onChange={(x) => set(f.name, x ?? "")} emptyLabel="— Nobody (Top Of Org Chart) —"
                         options={(ctx.contacts ?? []).filter((c) => c.id !== excludeContactId && (!v.company_id || c.company_id === v.company_id)).map((c) => ({ value: c.id, label: fullName(c), sub: c.job_title ?? undefined }))} />
