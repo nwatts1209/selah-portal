@@ -1,0 +1,273 @@
+<title>Company Profile Redesign</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Oswald:wght@500;600;700&display=swap">
+<style>
+/* Layout: option switcher on top, the profile card rendered in a resizable frame below. Tokens mirror src/theme/tokens.css. */
+:root{
+  --sl-bg:#060A13;--sl-panel:#0D1424;--sl-surface:rgba(13,20,36,.94);--sl-surface-2:rgba(22,32,54,.90);
+  --sl-line:rgba(150,180,255,.17);--sl-line-strong:rgba(150,180,255,.32);
+  --sl-text:#F4F7FF;--sl-muted:#A9B6D0;--sl-faint:#8E9BB8;
+  --sl-yellow:#FFC400;--sl-yellow-ink:#FFC400;--sl-on-yellow:#060A13;
+  --sl-lime:#C6FF3D;--sl-blue:#2F7BFF;--sl-blue-soft:#7FB0FF;--sl-red:#FF5F4A;
+  --sl-glow:0 0 0 1px rgba(255,196,0,.45),0 0 18px rgba(255,196,0,.28);
+  --sl-shadow:0 10px 30px rgba(0,0,0,.35);
+  --sl-brand:#C2410C;
+  --sl-radius:16px;--sl-radius-sm:10px;
+  --sl-font:Inter,"Segoe UI",system-ui,sans-serif;--sl-font-display:Oswald,"Arial Narrow",sans-serif;--sl-font-mono:"JetBrains Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
+  --sl-bg:#EEF1F7;--sl-panel:#FFFFFF;--sl-surface:rgba(255,255,255,.96);--sl-surface-2:#F3F5FA;
+  --sl-line:rgba(20,40,90,.14);--sl-line-strong:rgba(20,40,90,.28);
+  --sl-text:#0B1222;--sl-muted:#44506A;--sl-faint:#5B6782;
+  --sl-yellow-ink:#8A6400;--sl-lime:#3F7A00;--sl-blue:#1F5FD6;--sl-blue-soft:#1F5FD6;--sl-red:#C8341F;
+  --sl-glow:0 0 0 1px rgba(200,150,0,.45),0 0 14px rgba(255,196,0,.25);--sl-shadow:0 8px 24px rgba(20,40,90,.10);color-scheme:light}}
+:root[data-theme="light"]{
+  --sl-bg:#EEF1F7;--sl-panel:#FFFFFF;--sl-surface:rgba(255,255,255,.96);--sl-surface-2:#F3F5FA;
+  --sl-line:rgba(20,40,90,.14);--sl-line-strong:rgba(20,40,90,.28);
+  --sl-text:#0B1222;--sl-muted:#44506A;--sl-faint:#5B6782;
+  --sl-yellow-ink:#8A6400;--sl-lime:#3F7A00;--sl-blue:#1F5FD6;--sl-blue-soft:#1F5FD6;--sl-red:#C8341F;
+  --sl-glow:0 0 0 1px rgba(200,150,0,.45),0 0 14px rgba(255,196,0,.25);--sl-shadow:0 8px 24px rgba(20,40,90,.10);color-scheme:light}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font-family:var(--sl-font);font-size:14px;color:var(--sl-text);background:var(--sl-bg);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--sl-yellow);outline-offset:2px}
+.ic{width:16px;height:16px;flex:none}
+.wrap{padding-block:22px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-family:var(--sl-font-mono);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sl-yellow-ink)}
+h1{margin:4px 0 0;font-family:var(--sl-font-display);font-size:28px;font-weight:600}
+.lede{color:var(--sl-muted);margin:4px 0 0;max-width:70ch;line-height:1.5}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tab{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--sl-line);background:var(--sl-surface);color:var(--sl-muted);font-weight:600}
+.tab.on{color:var(--sl-text);border-color:var(--sl-yellow);box-shadow:var(--sl-glow)}
+.tab b{font-family:var(--sl-font-mono);color:var(--sl-yellow-ink)}
+.spacer{flex:1}
+.why{border:1px dashed var(--sl-line-strong);border-radius:12px;padding:12px 14px;color:var(--sl-muted);line-height:1.5;font-size:13.5px}
+.why b{color:var(--sl-text)}
+.stage{display:flex;justify-content:center}
+.frame{width:100%;transition:max-width .25s}
+.frame.phone{max-width:390px}
+.frame.half{max-width:760px}
+
+/* shared bits */
+.card{background:var(--sl-surface);border:1px solid var(--sl-line);border-radius:var(--sl-radius);box-shadow:var(--sl-shadow);min-width:0;position:relative}
+.ch{display:flex;align-items:center;gap:10px;padding:14px 16px 0}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--sl-yellow);box-shadow:0 0 10px var(--sl-yellow)}
+.ch h3{margin:0;font-family:var(--sl-font-display);font-size:15.5px;font-weight:600;letter-spacing:.02em;flex:1}
+.meta{font-family:var(--sl-font-mono);font-size:11.5px;color:var(--sl-muted)}
+.kebab{width:32px;height:32px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--sl-muted);display:grid;place-items:center}
+.kebab:hover{border-color:var(--sl-line-strong);color:var(--sl-text)}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-done{color:var(--sl-lime);background:color-mix(in srgb,var(--sl-lime) 14%,transparent)}
+.p-att{color:var(--sl-yellow-ink);background:color-mix(in srgb,var(--sl-yellow) 16%,transparent)}
+.tag{display:inline-flex;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--sl-blue) 14%,transparent);color:var(--sl-blue-soft)}
+.add{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px dashed color-mix(in srgb,var(--sl-yellow) 60%,transparent);color:var(--sl-yellow-ink);background:transparent}
+.add:hover{background:color-mix(in srgb,var(--sl-yellow) 10%,transparent)}
+.mono{font-family:var(--sl-font-mono)}
+.copy{opacity:0;border:0;background:none;color:var(--sl-muted);padding:2px;border-radius:6px;display:inline-grid;place-items:center}
+.row:hover .copy,.fact:hover .copy{opacity:1}
+.copy:hover{color:var(--sl-yellow-ink)}
+.logo{border-radius:14px;display:grid;place-items:center;font-family:var(--sl-font-display);font-weight:600;color:#fff;background:var(--sl-brand);flex:none}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.social{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;border:1px solid var(--sl-line);color:var(--sl-muted);background:var(--sl-surface-2)}
+.social:hover{color:var(--sl-text);border-color:var(--sl-yellow)}
+
+/* ---------- Option A: Identity Card ---------- */
+.a-hero{display:flex;gap:16px;align-items:center;padding:16px;flex-wrap:wrap}
+.a-hero .logo{width:56px;height:56px;font-size:24px}
+.a-hero .who{flex:1 1 220px;min-width:0}
+.a-hero .nm{font-family:var(--sl-font-display);font-size:22px;font-weight:600;line-height:1.1}
+.a-hero .sub{color:var(--sl-muted);font-size:13px;margin-top:3px}
+.a-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--sl-line);border-bottom:1px solid var(--sl-line)}
+.a-facts>div{padding:12px 16px;min-width:0}
+.a-facts>div+div{border-left:1px solid var(--sl-line)}
+.a-facts .k{font-family:var(--sl-font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--sl-muted)}
+.a-facts .v{font-family:var(--sl-font-display);font-size:22px;font-weight:600;color:var(--sl-yellow-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.a-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;padding:16px}
+.grp{border:1px solid var(--sl-line);border-radius:12px;background:var(--sl-surface-2);padding:12px 14px;min-width:0}
+.grp h4{margin:0 0 8px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.grp h4 .gi{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--sl-yellow) 14%,transparent);color:var(--sl-yellow-ink)}
+.row{display:grid;grid-template-columns:minmax(96px,40%) minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--sl-line)}
+.row:first-of-type{border-top:0}
+.row .k{color:var(--sl-muted);font-size:13px}
+.row .v{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a-about{padding:0 16px 16px;display:flex;flex-direction:column;gap:10px}
+.a-about p{margin:0;color:var(--sl-muted);line-height:1.55;max-width:80ch}
+@media (max-width:700px){.a-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.a-facts>div:nth-child(3){border-left:0}.a-facts>div:nth-child(n+3){border-top:1px solid var(--sl-line)}}
+
+/* ---------- Option B: Sectioned With Completeness ---------- */
+.b-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:16px;align-items:center}
+.b-top .who{display:flex;gap:14px;align-items:center;min-width:0}
+.b-top .logo{width:52px;height:52px;font-size:22px}
+.b-top .nm{font-family:var(--sl-font-display);font-size:21px;font-weight:600}
+.b-top .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.ring{display:flex;align-items:center;gap:10px}
+.ring svg{width:58px;height:58px}
+.ring .t{font-size:12.5px;color:var(--sl-muted);line-height:1.35}
+.ring .t b{display:block;color:var(--sl-text);font-size:13.5px}
+.b-nav{display:flex;gap:4px;padding:0 16px;border-bottom:1px solid var(--sl-line);flex-wrap:wrap}
+.b-nav button{border:0;background:none;padding:10px 10px;color:var(--sl-muted);font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;gap:6px;align-items:center}
+.b-nav button.on{color:var(--sl-text);border-bottom-color:var(--sl-yellow)}
+.b-nav .cnt{font-family:var(--sl-font-mono);font-size:11px;color:var(--sl-faint)}
+.b-nav .miss{width:7px;height:7px;border-radius:50%;background:var(--sl-yellow)}
+.b-body{padding:6px 16px 16px}
+.b-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));column-gap:28px}
+.b-list .row{border-top:1px solid var(--sl-line)}
+.b-desc{margin-top:12px;padding:12px 14px;border-left:3px solid var(--sl-yellow);background:color-mix(in srgb,var(--sl-yellow) 6%,transparent);border-radius:0 10px 10px 0;color:var(--sl-muted);line-height:1.55}
+@media (max-width:620px){.b-top{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- Option C: Fact Tiles ---------- */
+.c-band{display:flex;gap:16px;align-items:center;padding:18px 88px 18px 18px;flex-wrap:wrap;border-radius:var(--sl-radius) var(--sl-radius) 0 0;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--sl-brand) 32%,transparent),transparent 60%),var(--sl-surface)}
+.c-band .logo{width:64px;height:64px;font-size:28px;box-shadow:0 0 0 4px var(--sl-bg)}
+.c-band .who{flex:1 1 240px;min-width:0}
+.c-band .nm{font-family:var(--sl-font-display);font-size:24px;font-weight:600;line-height:1.1}
+.c-band .sub{color:var(--sl-muted);margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px}
+.c-big{display:flex;gap:22px;flex-wrap:wrap}
+.c-big div{display:flex;flex-direction:column}
+.c-big b{font-family:var(--sl-font-display);font-size:26px;font-weight:600;color:var(--sl-yellow-ink);line-height:1;font-variant-numeric:tabular-nums}
+.c-big span{font-family:var(--sl-font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--sl-muted);margin-top:4px}
+.c-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;padding:16px}
+.fact{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--sl-line);border-radius:12px;background:var(--sl-surface-2);min-width:0;transition:border-color .15s}
+.fact:hover{border-color:color-mix(in srgb,var(--sl-yellow) 55%,transparent)}
+.fact .fi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--sl-blue) 16%,transparent);color:var(--sl-blue-soft)}
+.fact.y .fi{background:color-mix(in srgb,var(--sl-yellow) 15%,transparent);color:var(--sl-yellow-ink)}
+.fact .tx{flex:1;min-width:0}
+.fact .k{font-size:11.5px;color:var(--sl-muted);font-weight:600}
+.fact .v{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fact.empty{border-style:dashed}
+.fact.empty .v{color:var(--sl-yellow-ink);font-weight:600}
+.c-foot{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;padding:0 16px 16px}
+.c-foot p{flex:1 1 320px;margin:0;color:var(--sl-muted);line-height:1.55}
+.c-foot .right{display:flex;flex-direction:column;gap:8px}
+.fp{position:absolute;right:12px;top:48px;z-index:20;width:min(340px,calc(100% - 24px));background:var(--sl-panel);border:1px solid var(--sl-line-strong);border-radius:14px;box-shadow:var(--sl-shadow);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.fp h5{margin:0;font-family:var(--sl-font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--sl-yellow-ink)}
+.fp .g{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
+.fp label{display:flex;align-items:center;gap:8px;min-height:30px;font-size:13px;cursor:pointer}
+.fp input{width:16px;height:16px;accent-color:var(--sl-yellow)}
+.fp .acts{display:flex;gap:8px;justify-content:space-between;align-items:center;border-top:1px solid var(--sl-line);padding-top:10px}
+.lnk{border:0;background:none;color:var(--sl-yellow-ink);font-weight:600;font-size:12.5px;padding:0}
+.done{border:0;border-radius:8px;background:var(--sl-yellow);color:var(--sl-on-yellow);font-weight:700;padding:6px 12px}
+.kebab.on{border-color:var(--sl-yellow);color:var(--sl-yellow-ink)}
+@media (max-width:520px){.c-big{gap:16px}.c-big b{font-size:22px}}
+</style>
+
+<div class="wrap">
+  <div>
+    <div class="eyebrow">Mockup · Company Page · Overview</div>
+    <h1>Company Profile Card — 3 Directions</h1>
+    <p class="lede">Same Ridgeline example data in three layouts. Switch options, try phone width, and hover rows to see copy buttons. Missing info shows as a yellow <b>+ Add</b> button instead of grey "Not Collected Yet". Use the <b>sliders button</b> on the card to choose which fields show; your choice is remembered.</p>
+  </div>
+  <div class="bar" role="tablist">
+    <button class="tab on" data-opt="a"><b>A</b>Identity Card</button>
+    <button class="tab" data-opt="b"><b>B</b>Sections + Progress</button>
+    <button class="tab" data-opt="c"><b>C</b>Fact Tiles</button>
+    <span class="spacer"></span>
+    <button class="tab" data-w="full">Full Width</button>
+    <button class="tab" data-w="half">Half Width</button>
+    <button class="tab" data-w="phone">Phone</button>
+  </div>
+  <div class="why" id="why"></div>
+  <div class="stage"><div class="frame" id="frame"></div></div>
+</div>
+
+<script>
+const I={
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+ scale:'<path d="M12 3v18M5 21h14M6 7h12M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/>',phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',pin:'<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+ handshake:'<path d="M3 12l4-4 5 3 5-3 4 4-9 7z"/>',id:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2.5"/><path d="M14 10h4M14 14h3"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+ li:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/>',fb:'<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/>',ig:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/>',
+ bldg:'<path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M3 21h18"/>',hash:'<path d="M5 9h14M5 15h14M10 3L8 21M16 3l-2 18"/>',sliders:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>'
+};
+const ic=(n)=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const C={name:'Ridgeline HVAC Services',legal:'Ridgeline HVAC Services, Inc.',dba:'Ridgeline Comfort',status:'Client',industry:'HVAC & Mechanical',naics:'238220',entity:'S-Corp',ein:'••-•••4417',fye:'December 31',own:'Family-Owned',phone:'(423) 555-0142',site:'ridgelinehvac.com',addr:'4120 Brainerd Rd',city:'Chattanooga, TN 37411',source:'Referral',since:'Mar 04, 2026',employees:48,revenue:'$5M–$10M',founded:2009,locations:2,aliases:'',desc:'Residential and light-commercial HVAC installs and service across the Chattanooga metro. Two service yards and a 9-truck fleet.',tags:['Field Service','Multi-Location']};
+const FIELDS=[
+ ['Key Numbers',[['employees','Employees'],['revenue','Revenue'],['founded','Founded'],['locations','Locations']]],
+ ['Identity',[['legal','Legal Name'],['dba','DBA'],['industry','Industry'],['naics','NAICS Code'],['aliases','Other Names']]],
+ ['Legal & Tax',[['entity','Entity Type'],['ein','EIN'],['fye','Fiscal Year End'],['own','Ownership']]],
+ ['Contact & Web',[['phone','Main Phone'],['site','Website'],['addr','Primary Location'],['social','Social Links']]],
+ ['Relationship',[['source','Lead Source'],['since','Client Since'],['desc','Description'],['tags','Tags']]],
+];
+const DEFAULT_HIDDEN=['naics','aliases'];
+let hidden=new Set(DEFAULT_HIDDEN); let picker=false;
+try{const h=localStorage.getItem('cp-hidden');if(h)hidden=new Set(JSON.parse(h))}catch(e){}
+const on=(k)=>!hidden.has(k);
+const LABEL2KEY={'Legal Name':'legal','DBA':'dba','Industry':'industry','NAICS Code':'naics','Other Names':'aliases','Entity Type':'entity','EIN':'ein','Fiscal Year End':'fye','Ownership':'own','Main Phone':'phone','Website':'site','Primary Location':'addr','Lead Source':'source','Client Since':'since','Employees':'employees','Annual Revenue':'revenue','Year Founded':'founded','Locations':'locations','LinkedIn':'social','Facebook':'social','Instagram':'social','Status':'_'};
+const pickerHtml=()=>picker?`<div class="fp" role="dialog" aria-label="Choose Fields"><h5>Show On This Card</h5>${FIELDS.map(([g,fs])=>`<div><div style="font-size:12px;font-weight:700;color:var(--sl-muted);margin-bottom:2px">${g}</div><div class="g">${fs.map(([k,l])=>`<label><input type="checkbox" data-f="${k}" ${on(k)?'checked':''}>${l}</label>`).join('')}</div></div>`).join('')}<div class="acts"><span style="display:flex;gap:12px"><button class="lnk" data-all>Show All</button><button class="lnk" data-reset>Reset</button></span><button class="done" data-done>Done</button></div></div>`:'';
+const copyBtn=(v)=>`<button class="copy" title="Copy ${v}" aria-label="Copy">${ic('copy')}</button>`;
+const val=(v,label)=>v?`<span class="v" title="${v}">${v}</span>`:`<span><button class="add">${ic('plus')}Add ${label}</button></span>`;
+const row=(k,v,copy)=>(LABEL2KEY[k]&&LABEL2KEY[k]!=='_'&&!on(LABEL2KEY[k]))?'':`<div class="row"><span class="k">${k}</span>${val(v,k)}${v&&copy?copyBtn(v):'<span></span>'}</div>`;
+const socialsHtml=`<span style="display:inline-flex;gap:6px"><a class="social" title="LinkedIn" aria-label="LinkedIn">${ic('li')}</a><a class="social" title="Add Facebook" aria-label="Add Facebook" style="border-style:dashed">${ic('fb')}</a><a class="social" title="Add Instagram" aria-label="Add Instagram" style="border-style:dashed">${ic('ig')}</a></span>`;
+const socials0=0;
+const head=()=>`<div class="ch"><span class="dot"></span><h3>Company Profile</h3><span class="meta">Intake · 94%</span><button class="kebab ${picker?'on':''}" data-pick title="Choose Fields" aria-label="Choose Fields">${ic('sliders')}</button><button class="kebab" title="Edit" aria-label="Edit">${ic('edit')}</button></div>${pickerHtml()}`;
+
+const grp=(i,t,rows)=>rows?`<div class="grp"><h4><span class="gi">${ic(i)}</span>${t}</h4>${rows}</div>`:'';
+const A=()=>`<section class="card">${head()}
+ <div class="a-hero"><div class="logo">R</div><div class="who"><div class="nm">${on('legal')?C.legal:C.name}</div><div class="sub">${[on('dba')&&'DBA '+C.dba,on('industry')&&C.industry,on('naics')&&'NAICS '+C.naics].filter(Boolean).join(' · ')}</div></div>${on('social')?socialsHtml:''}</div>
+ ${(()=>{const f=[['employees','Employees',C.employees],['revenue','Revenue',C.revenue],['founded','Founded',C.founded],['locations','Locations',C.locations]].filter(x=>on(x[0]));return f.length?`<div class="a-facts" style="grid-template-columns:repeat(${f.length},minmax(0,1fr))">${f.map(x=>`<div><div class="k">${x[1]}</div><div class="v">${x[2]}</div></div>`).join('')}</div>`:''})()}
+ <div class="a-groups">
+  ${grp('scale','Legal &amp; Tax',row('Entity Type',C.entity)+row('EIN',C.ein,1)+row('Fiscal Year End',C.fye)+row('Ownership',C.own))}
+  ${grp('phone','Contact &amp; Web',row('Main Phone',C.phone,1)+row('Website',C.site,1)+row('Primary Location',C.addr+', '+C.city,1))}
+  ${grp('handshake','Relationship',row('Lead Source',C.source)+row('Client Since',C.since)+row('Other Names',C.aliases))}
+ </div>
+ ${on('desc')||on('tags')?`<div class="a-about">${on('desc')?`<p>${C.desc}</p>`:''}${on('tags')?`<div style="display:flex;gap:6px;flex-wrap:wrap">${C.tags.map(t=>`<span class="tag">${t}</span>`).join('')}<button class="add">${ic('plus')}Tag</button></div>`:''}</div>`:''}
+</section>`;
+
+let bTab='overview';
+const bSections={
+ overview:{l:'Overview',rows:[['Legal Name',C.legal,1],['DBA',C.dba],['Industry',C.industry],['NAICS Code',C.naics,1],['Employees',String(C.employees)],['Annual Revenue',C.revenue],['Year Founded',String(C.founded)],['Locations',String(C.locations)]]},
+ legal:{l:'Legal & Tax',rows:[['Entity Type',C.entity],['EIN',C.ein,1],['Fiscal Year End',C.fye],['Ownership',C.own]]},
+ contact:{l:'Contact & Web',rows:[['Main Phone',C.phone,1],['Website',C.site,1],['Primary Location',C.addr+', '+C.city,1],['LinkedIn','linkedin.com/company/ridgeline',1],['Facebook',''],['Instagram','']]},
+ rel:{l:'Relationship',rows:[['Status',C.status],['Lead Source',C.source],['Client Since',C.since],['Other Names',C.aliases]]},
+};
+const B=()=>{const s=bSections[bTab];const pct=94,r=22,cf=2*Math.PI*r;
+ return `<section class="card">${head()}
+ <div class="b-top"><div class="who"><div class="logo">R</div><div style="min-width:0"><div class="nm ell">${C.name}</div><div class="chips"><span class="pill p-done">● ${C.status}</span><span class="tag">${C.industry}</span>${on('tags')?C.tags.map(t=>`<span class="tag">${t}</span>`).join(''):''}</div></div></div>
+  <div class="ring"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="${r}" fill="none" stroke="var(--sl-line)" stroke-width="6"/><circle cx="29" cy="29" r="${r}" fill="none" stroke="var(--sl-yellow)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${cf*pct/100} ${cf}" transform="rotate(-90 29 29)" style="filter:drop-shadow(0 0 4px var(--sl-yellow))"/><text x="29" y="33" text-anchor="middle" fill="var(--sl-text)" style="font:600 13px var(--sl-font-display)">${pct}%</text></svg><div class="t"><b>Intake 94% Done</b>3 fields left to collect</div></div></div>
+ <div class="b-nav">${Object.entries(bSections).map(([k,v])=>`<button data-b="${k}" class="${k===bTab?'on':''}">${v.l}${v.rows.some(x=>!x[1])?'<span class="miss" title="Has missing fields"></span>':''}<span class="cnt">${v.rows.filter(x=>x[1]).length}/${v.rows.length}</span></button>`).join('')}</div>
+ <div class="b-body"><div class="b-list">${s.rows.map(x=>row(x[0],x[1],x[2])).join('')||'<p style="color:var(--sl-muted)">All fields in this section are hidden. Use Choose Fields to show them.</p>'}</div>${bTab==='overview'&&on('desc')?`<div class="b-desc">${C.desc}</div>`:''}</div>
+</section>`};
+
+const fact=(icon,k,v,copy,y)=>(LABEL2KEY[k]&&!on(LABEL2KEY[k]))?'':`<div class="fact ${y?'y':''} ${v?'':'empty'}"><span class="fi">${ic(icon)}</span><div class="tx"><div class="k">${k}</div><div class="v" title="${v||''}">${v||'+ Add'}</div></div>${v&&copy?copyBtn(v):''}</div>`;
+const Cc=()=>`<section class="card" style="overflow:hidden">
+ <div class="c-band"><div class="logo">R</div><div class="who"><div class="nm">${C.name}</div><div class="sub"><span class="pill p-done">● ${C.status}</span><span>DBA ${C.dba}</span><span>·</span><span class="mono">${C.site}</span></div></div>
+  <div class="c-big">${[['employees',C.employees,'Employees'],['revenue',C.revenue,'Revenue'],['founded',C.founded,'Founded'],['locations',C.locations,'Locations']].filter(x=>on(x[0])).map(x=>`<div><b>${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div>
+  <span style="position:absolute;top:10px;right:10px;display:flex;gap:4px"><button class="kebab ${picker?'on':''}" data-pick title="Choose Fields" aria-label="Choose Fields">${ic('sliders')}</button><button class="kebab" title="Edit" aria-label="Edit">${ic('edit')}</button></span></div>${pickerHtml()}
+ <div class="c-grid">
+  ${fact('bldg','Legal Name',C.legal,1,1)}${fact('tag','Industry',C.industry,0,1)}${fact('scale','Entity Type',C.entity)}${fact('id','EIN',C.ein,1)}
+  ${fact('cal','Fiscal Year End',C.fye)}${fact('user','Ownership',C.own)}${fact('hash','NAICS Code',C.naics,1)}${fact('phone','Main Phone',C.phone,1,1)}
+  ${fact('pin','Primary Location',C.addr+', '+C.city,1,1)}${fact('handshake','Lead Source',C.source)}${fact('cal','Client Since',C.since)}${fact('tag','Other Names',C.aliases)}
+ </div>
+ <div class="c-foot">${on('desc')?`<p>${C.desc}</p>`:''}<div class="right">${on('social')?socialsHtml:''}${on('tags')?`<div style="display:flex;gap:6px;flex-wrap:wrap">${C.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>`:''}</div></div>
+</section>`;
+
+const WHY={
+ a:'<b>A · Identity Card.</b> A header with the logo and legal name, a strip of key numbers, then three labeled groups (Legal &amp; Tax, Contact &amp; Web, Relationship) as clean label/value rows. Easy to scan, and the Key Numbers tile could be retired since its numbers live here.',
+ b:'<b>B · Sections + Progress.</b> Compact header with a completion ring, then sub-tabs inside the card. A yellow dot marks sections with missing info, and each tab shows how many fields are filled. Best when the profile keeps growing; takes the least height.',
+ c:'<b>C · Fact Tiles.</b> A brand-tinted banner with big numbers, then every field as an icon tile. Most visual and modern; missing fields are dashed tiles with "+ Add". Takes the most space.'
+};
+let opt='a',w='full';
+function render(){
+  const f=document.getElementById('frame');
+  f.className='frame '+(w==='phone'?'phone':w==='half'?'half':'');
+  f.innerHTML=opt==='a'?A():opt==='b'?B():Cc();
+  document.getElementById('why').innerHTML=WHY[opt];
+  document.querySelectorAll('[data-opt]').forEach(b=>b.classList.toggle('on',b.dataset.opt===opt));
+  document.querySelectorAll('[data-w]').forEach(b=>b.classList.toggle('on',b.dataset.w===w));
+  f.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{bTab=b.dataset.b;render()});
+  const save=()=>{try{localStorage.setItem('cp-hidden',JSON.stringify([...hidden]))}catch(e){}};
+  f.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{picker=!picker;render()});
+  f.querySelectorAll('[data-f]').forEach(c=>c.onchange=()=>{c.checked?hidden.delete(c.dataset.f):hidden.add(c.dataset.f);save();render()});
+  f.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{hidden.clear();save();render()});
+  f.querySelectorAll('[data-reset]').forEach(b=>b.onclick=()=>{hidden=new Set(DEFAULT_HIDDEN);save();render()});
+  f.querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>{picker=false;render()});
+  f.querySelectorAll('.copy').forEach(b=>b.onclick=async()=>{const t=b.title.replace(/^Copy /,'');try{await navigator.clipboard.writeText(t);b.style.color='var(--sl-lime)';setTimeout(()=>b.style.color='',900)}catch(e){}});
+}
+document.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{opt=b.dataset.opt;render()});
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{w=b.dataset.w;render()});
+render();
+</script>
