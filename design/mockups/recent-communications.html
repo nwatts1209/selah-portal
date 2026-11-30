@@ -105,6 +105,37 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(22px,3vw,28px);margi
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .note{font-size:12.5px;color:var(--faint);margin:0}
 .callout{border:1px dashed var(--line2);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--muted);background:var(--panel)}
+
+.ptabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:2px}
+.ptab{border:1px solid var(--line);background:var(--panel);padding:8px 14px;border-radius:99px;font-weight:600;color:var(--muted);cursor:pointer;display:inline-flex;gap:8px;align-items:center;margin-bottom:6px}
+.ptab span{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.ptab.on{color:var(--text);border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 14px rgba(197,160,89,.25)}
+.ov{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.ov .tile{grid-column:span 4}.ov .tile.w6{grid-column:span 6}
+@media (max-width:1100px){.ov .tile,.ov .tile.w6{grid-column:span 12}}
+.kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 10px;font-size:13px}.kv span{color:var(--faint)}
+.tag{display:inline-block;border:1px solid var(--gold);color:var(--gold-ink);border-radius:99px;padding:1px 9px;font-size:12px;font-weight:600;margin:0 4px 4px 0}
+.atts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.att-card{border:1px solid var(--line);border-radius:12px;background:var(--panel2);overflow:hidden}
+.att-h{display:flex;align-items:center;gap:10px;padding:8px 10px;min-width:0}
+.ftype{width:34px;height:40px;border-radius:6px;display:grid;place-items:center;font-size:10px;font-weight:800;flex:none;color:#fff}
+.ftype.pdf{background:#B4443A}.ftype.png{background:#2F5FB0}
+.att-n{flex:1;min-width:0}.att-n b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.att-n small{color:var(--faint);font-size:11.5px}
+.att-a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ib{min-height:30px;padding:0 9px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.ib.g{border-color:var(--gold);color:var(--gold-ink)}
+.viewer{border-top:1px solid var(--line);background:color-mix(in srgb,var(--text) 6%,var(--panel2));padding:12px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.vbar{display:flex;gap:8px;align-items:center;justify-content:space-between;width:100%;font-size:12px;color:var(--faint);font-family:var(--mono)}
+.page{width:100%;max-width:400px;aspect-ratio:8.5/11;background:#fff;color:#222;border-radius:4px;box-shadow:0 4px 18px rgba(0,0,0,.18);padding:22px 20px;font-size:10px;line-height:1.5;overflow:hidden}
+.page h6{font-size:13px;margin:0 0 2px;color:#C8102E;font-family:Arial,sans-serif}
+.page .ln{display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:3px 0}
+.page .tot{display:flex;justify-content:space-between;font-weight:700;margin-top:6px;font-size:11px}
+.shot{width:100%;max-width:400px;aspect-ratio:16/10;border-radius:6px;background:repeating-linear-gradient(0deg,#e9eef6 0 22px,#fff 22px 44px);border:1px solid #d7deea;position:relative;overflow:hidden}
+.shot i{position:absolute;height:16px;border-radius:4px;background:#2F5FB0;opacity:.75}
+.savebox{border-top:1px dashed var(--line2);padding:10px;display:flex;flex-direction:column;gap:8px;background:color-mix(in srgb,var(--gold) 6%,var(--panel))}
+.savebox label{font-size:12px;font-weight:700;color:var(--muted)}
+.savebox select{min-height:36px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);padding:0 10px}
+.saved{font-size:12px;color:var(--ok);font-weight:600;padding:0 10px 8px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -115,31 +146,44 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(22px,3vw,28px);margi
     <div class="navlab">Work</div><div class="nav">Engagements</div><div class="nav">Services</div><div class="nav">Document Studio</div>
   </aside>
   <main>
-    <div class="callout"><b>Mockup.</b> Emails and meetings come live from your Outlook (nothing is copied into the portal) unless you choose <b>Log To Engagement</b>. Sample data. Click any item.</div>
+    <div class="callout"><b>Mockup.</b> Recent Communications is a tab next to the contact's Overview. Emails and meetings come live from Outlook unless you Log them or Save attachments. Sample data: open an email with attachments to preview, download or save them.</div>
     <div class="crumb">Contacts / Marcus Reyes</div>
     <div class="ph"><span class="av">MR</span><div style="flex:1;min-width:200px"><h1>Marcus Reyes</h1><small>General Manager · Ridgeline HVAC Services · marcus@ridgelinehvac.com</small></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn">Edit</button><button class="btn p">✉ Email In Outlook</button></div></div>
+    <div class="ptabs" role="tablist"><button class="ptab" data-tab="ov" role="tab">Overview</button><button class="ptab" data-tab="rc" role="tab">Recent Communications <span>10</span></button></div>
+    <div id="tab-ov">
+      <div class="ov">
+        <section class="tile"><div class="th"><i></i><h3>Contact Info</h3></div><div class="tb"><div class="kv"><span>Email</span><b>marcus@ridgelinehvac.com</b><span>Mobile</span><b>(423) 555-0187</b><span>Office</span><b>(423) 555-0142 x12</b><span>Department</span><b>Operations</b></div></div></section>
+        <section class="tile" style="--c:var(--info)"><div class="th"><i></i><h3>Roles</h3></div><div class="tb"><div><span class="tag">Primary POC</span><span class="tag">Decision Maker</span></div></div></section>
+        <section class="tile" style="--c:var(--gold)"><div class="th"><i></i><h3>Reporting</h3></div><div class="tb"><div class="kv"><span>Reports To</span><b>Dana Whitfield</b><span>Direct Reports</span><b>3</b></div></div></section>
+        <section class="tile w6" style="--c:var(--info)"><div class="th"><i></i><h3>Company</h3></div><div class="tb"><b>Ridgeline HVAC Services</b><span class="note">HVAC & Mechanical · Chattanooga, TN</span></div></section>
+        <section class="tile w6" style="--c:var(--ok)"><div class="th"><i></i><h3>Client Portal</h3></div><div class="tb"><span class="note">No portal access yet.</span></div></section>
+      </div>
+      <p class="note" style="margin-top:10px">Overview is the contact page you have today, unchanged (tiles, Rearrange Tiles and all).</p>
+    </div>
+    <div id="tab-rc">
     <div class="kpis">
-      <div class="kpi"><span>Last Contact</span><b>2 Days Ago</b><small>You emailed · Nov 28</small></div>
-      <div class="kpi" style="--c:var(--info)"><span>Emails (90 Days)</span><b>14</b><small>8 received · 6 sent</small></div>
-      <div class="kpi" style="--c:var(--violet)"><span>Meetings (90 Days)</span><b>3</b><small>Next: Dec 03, 10:00 AM</small></div>
-      <div class="kpi" style="--c:var(--ok)"><span>Logged To Engagements</span><b>4</b><small>Kept on the engagement</small></div>
-    </div>
-    <div class="tiles">
-      <section class="tile w8"><div class="th"><i></i><h3>Recent Communications</h3><span class="sync"><b></b>Live From Outlook · Updated Just Now</span></div>
-        <div class="tb">
-          <div class="bar"><div class="chips" id="chips"></div><input class="search" id="q" placeholder="Search subject or text…" aria-label="Search communications"></div>
-          <div id="list" style="display:flex;flex-direction:column;gap:8px"></div>
-          <button class="btn sm more">Show Older</button>
-        </div>
-      </section>
-      <section class="tile w4" style="--c:var(--violet)"><div class="th"><i></i><h3>Upcoming</h3><span class="meta">Calendar</span></div>
-        <div class="tb side-list" id="upcoming"></div>
-      </section>
-      <section class="tile w4" style="--c:var(--ok)"><div class="th"><i></i><h3>Logged To Engagements</h3></div>
-        <div class="tb"><div class="row"><span>Vendor & Telecom Cost Review</span><b>3</b></div><div class="row"><span>Dispatch & Operations Audit</span><b>1</b></div><p class="note">Logged emails and meetings stay on the engagement even if they're deleted from Outlook later.</p></div>
-      </section>
-    </div>
+        <div class="kpi"><span>Last Contact</span><b>2 Days Ago</b><small>You emailed · Nov 28</small></div>
+        <div class="kpi" style="--c:var(--info)"><span>Emails (90 Days)</span><b>14</b><small>8 received · 6 sent</small></div>
+        <div class="kpi" style="--c:var(--violet)"><span>Meetings (90 Days)</span><b>3</b><small>Next: Dec 03, 10:00 AM</small></div>
+        <div class="kpi" style="--c:var(--ok)"><span>Logged To Engagements</span><b>4</b><small>Kept on the engagement</small></div>
+      </div>
+      <div class="tiles">
+        <section class="tile w8"><div class="th"><i></i><h3>Recent Communications</h3><span class="sync"><b></b>Live From Outlook · Updated Just Now</span></div>
+          <div class="tb">
+            <div class="bar"><div class="chips" id="chips"></div><input class="search" id="q" placeholder="Search subject or text…" aria-label="Search communications"></div>
+            <div id="list" style="display:flex;flex-direction:column;gap:8px"></div>
+            <button class="btn sm more">Show Older</button>
+          </div>
+        </section>
+        <section class="tile w4" style="--c:var(--violet)"><div class="th"><i></i><h3>Upcoming</h3><span class="meta">Calendar</span></div>
+          <div class="tb side-list" id="upcoming"></div>
+        </section>
+        <section class="tile w4" style="--c:var(--ok)"><div class="th"><i></i><h3>Logged To Engagements</h3></div>
+          <div class="tb"><div class="row"><span>Vendor & Telecom Cost Review</span><b>3</b></div><div class="row"><span>Dispatch & Operations Audit</span><b>1</b></div><p class="note">Logged emails and meetings stay on the engagement even if they're deleted from Outlook later.</p></div>
+        </section>
+      </div>
+      </div>
   </main>
 </div>
 <div class="scrim" id="scrim"></div>
@@ -150,15 +194,27 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(22px,3vw,28px);margi
 const ENG=['Vendor & Telecom Cost Review','Dispatch & Operations Audit'];
 const D=[
  {id:1,k:'out',g:'This Week',when:'Nov 28 · 4:12 PM',subj:'Re: Verizon bills, last 3 months',who:'You → Marcus Reyes · cc Dana Whitfield',prev:'Thanks Marcus, got them. I\'ll have the line-by-line review back to you by Wednesday.',att:0,logged:ENG[0]},
- {id:2,k:'in',g:'This Week',when:'Nov 27 · 9:03 AM',subj:'Verizon bills, last 3 months',who:'Marcus Reyes → You',prev:'Here are the PDFs you asked for. Note the October one has the extra hotspot lines we talked about.',att:3,files:['Verizon_Sep.pdf','Verizon_Oct.pdf','Verizon_Nov.pdf'],logged:ENG[0]},
+ {id:2,k:'in',g:'This Week',when:'Nov 27 · 9:03 AM',subj:'Verizon bills, last 3 months',who:'Marcus Reyes → You',prev:'Here are the PDFs you asked for. Note the October one has the extra hotspot lines we talked about.',att:3,files:[['Verizon_Sep.pdf','pdf','212 KB',3],['Verizon_Oct.pdf','pdf','236 KB',3],['Verizon_Nov.pdf','pdf','219 KB',3]],logged:ENG[0]},
  {id:3,k:'cal',g:'This Week',when:'Nov 26 · 2:00 PM · 60 min',subj:'Findings preview with Priya & Marcus',who:'Teams meeting · 4 attendees',prev:'Agenda: telecom findings, dispatch double-booking, next steps.',att:0,logged:ENG[1]},
- {id:4,k:'in',g:'Earlier',when:'Nov 18 · 11:40 AM',subj:'Dispatch board screenshots',who:'Marcus Reyes → You',prev:'As promised, here is how we see the board each morning. The double-booking shows up around 7:30.',att:2,files:['Dispatch_Board_Mon.png','Dispatch_Board_Tue.png'],logged:null},
- {id:5,k:'out',g:'Earlier',when:'Nov 14 · 3:25 PM',subj:'Proposal: Vendor & Telecom Cost Review',who:'You → Marcus Reyes, Dana Whitfield',prev:'Attached is the proposal we discussed. Contingency at 35% of verified first-year savings.',att:1,files:['Selah_Proposal_P-1007.pdf'],logged:ENG[0]},
+ {id:4,k:'in',g:'Earlier',when:'Nov 18 · 11:40 AM',subj:'Dispatch board screenshots',who:'Marcus Reyes → You',prev:'As promised, here is how we see the board each morning. The double-booking shows up around 7:30.',att:2,files:[['Dispatch_Board_Mon.png','png','1.2 MB',1],['Dispatch_Board_Tue.png','png','1.1 MB',1]],logged:null},
+ {id:5,k:'out',g:'Earlier',when:'Nov 14 · 3:25 PM',subj:'Proposal: Vendor & Telecom Cost Review',who:'You → Marcus Reyes, Dana Whitfield',prev:'Attached is the proposal we discussed. Contingency at 35% of verified first-year savings.',att:1,files:[['Selah_Proposal_P-1007.pdf','pdf','188 KB',4]],logged:ENG[0]},
  {id:6,k:'cal',g:'Earlier',when:'Nov 12 · 10:00 AM · 45 min',subj:'Discovery call',who:'Phone · 2 attendees',prev:'Notes in the portal: dispatch process, software stack, vendor list.',att:0,logged:null},
  {id:7,k:'in',g:'Earlier',when:'Nov 05 · 8:51 AM',subj:'Intro from Dana',who:'Dana Whitfield → You · cc Marcus Reyes',prev:'Nathan, meet Marcus, our GM. He knows where every dollar goes better than I do.',att:0,logged:null},
 ];
 const UP=[{t:'Weekly check-in',w:'Wed, Dec 03 · 10:00 AM',m:'Teams · 30 min'},{t:'On-site: dispatch shadow day',w:'Tue, Dec 09 · 7:00 AM',m:'4120 Brainerd Rd · All day'}];
-let f='All',q='',sel=null;
+
+const FOLDERS=['Ridgeline HVAC Services / Bills & Statements','Ridgeline HVAC Services / Discovery','Ridgeline HVAC Services / Contracts & Proposals','Ridgeline HVAC Services / Photos','+ New Folder…'];
+const openView=new Set(), openSave=new Set(), savedTo={};
+function pdfPage(name){const m=name.includes('Verizon');return `<div class="page">${m?`<h6>verizon</h6><div>Ridgeline HVAC Services · Account 482-117-09</div><div style="margin:8px 0 6px;font-weight:700">Statement · ${name.match(/_(\w+)\./)[1]} 2026</div>
+  <div class="ln"><span>Business Unlimited (14 lines)</span><span>$1,036.00</span></div><div class="ln"><span>Mobile Hotspot (6 lines)</span><span>$270.00</span></div><div class="ln"><span>Device Payments</span><span>$412.50</span></div><div class="ln"><span>Taxes & Fees</span><span>$188.21</span></div><div class="tot"><span>Total Due</span><span>$1,906.71</span></div>`
+  :`<div style="font-family:Cinzel,serif;color:#111A2E;font-size:13px">Selah Consulting</div><div style="color:#8C6A2C;font-weight:600">Proposal P-1007</div><div style="margin:8px 0">Vendor & Telecom Cost Review for Ridgeline HVAC Services</div><div class="ln"><span>Bill & Vendor Cost Audit</span><span>35% of savings</span></div><div class="ln"><span>Timeline</span><span>6–10 Weeks</span></div>`}</div>`}
+function attCard(x,f,i){const [n,t,sz,pg]=f,k=x.id+':'+i,v=openView.has(k),sv=openSave.has(k);
+  return `<div class="att-card"><div class="att-h"><span class="ftype ${t}">${t.toUpperCase()}</span><span class="att-n"><b title="${n}">${n}</b><small>${sz}${t==='pdf'?` · ${pg} pages`:''}</small></span>
+   <span class="att-a"><button class="ib" data-view="${k}">${v?'Hide':'Preview'}</button><button class="ib" data-dl="${n}">Download</button><button class="ib g" data-save="${k}">Save To Files</button></span></div>
+   ${savedTo[k]?`<div class="saved">✓ Saved to Files › ${savedTo[k]}</div>`:''}
+   ${sv?`<div class="savebox"><label for="fo-${i}">Save To Folder</label><select id="fo-${i}">${FOLDERS.map(o=>`<option>${o}</option>`).join('')}</select><div style="display:flex;gap:8px"><button class="ib g" data-dosave="${k}" data-sel="fo-${i}">Save</button><button class="ib" data-save="${k}">Cancel</button></div></div>`:''}
+   ${v?`<div class="viewer"><div class="vbar"><span>${t==='pdf'?`Page 1 of ${pg}`:'Image'}</span><span>− 100% +</span></div>${t==='pdf'?pdfPage(n):`<div class="shot"><i style="left:8%;top:14%;width:30%"></i><i style="left:42%;top:14%;width:22%;background:#B4443A"></i><i style="left:42%;top:38%;width:22%;background:#B4443A"></i><i style="left:8%;top:62%;width:44%"></i></div>`}</div>`:''}</div>`}
+let f='All',q='',sel=null,tab='rc';
 const icon={in:'↙',out:'↗',cal:'▦'}, kname={in:'Received',out:'Sent',cal:'Meeting'};
 function render(){
   const n={All:D.length,Emails:D.filter(x=>x.k!=='cal').length,Meetings:D.filter(x=>x.k==='cal').length,'With Attachments':D.filter(x=>x.att).length,Logged:D.filter(x=>x.logged).length};
@@ -178,10 +234,10 @@ function open(id){
     <div class="meta2">${isCal?`<span>When</span><b>${x.when}</b><span>Where</span><b>${x.who.split(' · ')[0]}</b><span>Who</span><b>Nathan Watts, Marcus Reyes, Priya Shah, Dana Whitfield</b>`:
       `<span>From</span><b>${x.k==='in'?'Marcus Reyes &lt;marcus@ridgelinehvac.com&gt;':'Nathan Watts &lt;nathan@selahimpact.com&gt;'}</b><span>To</span><b>${x.k==='in'?'Nathan Watts':'Marcus Reyes'}</b><span>Date</span><b>${x.when}</b>`}</div></div>
     <div class="db"><p>${x.prev}</p><p>${isCal?'Meeting notes and the transcript can be added once it is logged. It becomes a Meeting on the engagement (Meetings & Transcripts tab).':'Full message text shows here, read straight from Outlook. Replies and forwards stay in Outlook.'}</p>
-      ${x.att?`<div class="att">${(x.files||[]).map(n=>`<span>📎 ${n}</span>`).join('')}</div><p class="note" style="margin-top:6px">Logging also copies attachments into the engagement's Files.</p>`:''}</div>
+      ${x.att?`<div class="atts">${(x.files||[]).map((f,i)=>attCard(x,f,i)).join('')}</div>`:''}</div>
     <div class="df">${x.logged?`<div class="logbox" style="border-color:var(--ok)"><b style="color:var(--ok)">✓ Logged to ${x.logged}</b><span class="note">A copy is kept on the engagement.</span><button class="btn sm" data-unlog="${x.id}" style="align-self:flex-start">Remove From Engagement</button></div>`:
       `<div class="logbox"><label for="eng">Log To Engagement</label><select id="eng">${ENG.map(e=>`<option>${e}</option>`).join('')}</select>
-        <div class="opts"><label><input type="checkbox" checked> ${isCal?'Create a Meeting record':'Keep a copy of the text'}</label>${x.att?'<label><input type="checkbox" checked> Save attachments to Files</label>':''}</div>
+        <div class="opts"><label><input type="checkbox" checked> ${isCal?'Create a Meeting record':'Keep a copy of the text'}</label>${x.att?'<label><input type="checkbox" checked> Also save attachments to Files</label>':''}</div>
         <button class="btn p sm" data-log="${x.id}" style="align-self:flex-start">Log It</button></div>`}
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm">Open In Outlook ↗</button>${isCal?'':'<button class="btn sm">Reply In Outlook ↗</button>'}</div></div>`;
   drawer.classList.add('on'); scrim.classList.add('on');
@@ -189,6 +245,11 @@ function open(id){
 function close(){drawer.classList.remove('on');scrim.classList.remove('on');sel=null;render()}
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
 document.addEventListener('click',e=>{
+  const tb=e.target.closest('[data-tab]'); if(tb){tab=tb.dataset.tab;showTab();return}
+  const vw=e.target.closest('[data-view]'); if(vw){const k=vw.dataset.view; openView.has(k)?openView.delete(k):openView.add(k); open(sel); return}
+  const svb=e.target.closest('[data-save]'); if(svb){const k=svb.dataset.save; openSave.has(k)?openSave.delete(k):openSave.add(k); open(sel); return}
+  const ds=e.target.closest('[data-dosave]'); if(ds){const k=ds.dataset.dosave,v=document.getElementById(ds.dataset.sel).value; savedTo[k]=v.replace(/^.*\/ /,''); openSave.delete(k); toast('Saved To Files'); open(sel); return}
+  const dl=e.target.closest('[data-dl]'); if(dl){toast('Downloading '+dl.dataset.dl); return}
   const c=e.target.closest('[data-f]'); if(c){f=c.dataset.f;render();return}
   const it=e.target.closest('.item[data-id]'); if(it){open(+it.dataset.id);return}
   const lg=e.target.closest('[data-log]'); if(lg){const x=D.find(d=>d.id===+lg.dataset.log); x.logged=document.getElementById('eng').value; toast('Logged To '+x.logged); open(x.id); return}
@@ -197,5 +258,6 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 q_=document.getElementById('q'); q_.addEventListener('input',()=>{q=q_.value.toLowerCase();render()});
-render();
+function showTab(){document.getElementById('tab-ov').hidden=tab!=='ov';document.getElementById('tab-rc').hidden=tab!=='rc';document.querySelectorAll('.ptab').forEach(b=>{b.classList.toggle('on',b.dataset.tab===tab);b.setAttribute('aria-selected',b.dataset.tab===tab)})}
+render();showTab();
 </script>
