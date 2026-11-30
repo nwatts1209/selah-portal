@@ -21,6 +21,9 @@ const sections = (): { label?: string; items: Item[] }[] => [
     { href: "/services", label: term("catalogService").plural, icon: "layers" },
     { href: "/documents", label: `${term("document").singular} Studio`, icon: "doc" },
   ] },
+  { label: "Marketing", items: [
+    { href: "/website", label: "Website", icon: "globe" },
+  ] },
 ];
 
 export function Shell({ children, userName }: { children: React.ReactNode; userName: string }) {
