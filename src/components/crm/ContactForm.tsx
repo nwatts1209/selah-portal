@@ -7,6 +7,7 @@ import { FORMS } from "@/lib/forms";
 import { setContactRoles } from "@/lib/actions";
 import type { Contact, Role } from "@/lib/types";
 import { fullName, initials } from "@/lib/types";
+import { term, pluralOf } from "@/lib/terms";
 
 export function RoleChip({ role }: { role: Role }) {
   return <span className={`chip ${role.is_key ? "r-key" : ""} ${role.is_internal ? "r-int" : ""}`} title={role.description ?? ""}>{role.name}</span>;
@@ -18,31 +19,32 @@ export function ContactForm({ contact, defaults, roles, ctx, allContacts, onClos
 }) {
   const [picked, setPicked] = useState<string[]>(contact?.role_ids ?? []);
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+  const ct = term("contact"), roleWord = term("role").short;
   const directs = contact ? allContacts.filter((c) => c.reports_to_id === contact.id) : [];
   return (
     <RecordForm
       key={contact?.id ?? "new"}
       table="contacts"
-      title={contact ? fullName(contact) : "New Contact"}
+      title={contact ? fullName(contact) : `New ${ct.singular}`}
       fields={FORMS.contacts}
       initial={contact ? (contact as unknown as Record<string, unknown> & { id: string }) : (defaults as Record<string, unknown>)}
       ctx={ctx}
       excludeContactId={contact?.id}
       deletable
       onClose={onClose}
-      headerExtra={contact && !hideOpenLink ? <Link className="btn sm primary" href={`/contacts/${contact.id}`}><Icon name="doc" />Open Contact</Link> : undefined}
+      headerExtra={contact && !hideOpenLink ? <Link className="btn sm primary" href={`/contacts/${contact.id}`}><Icon name="doc" />Open {ct.singular}</Link> : undefined}
       afterSave={async (id) => { await setContactRoles(id, picked); }}
       extra={
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div className="sect">
-            <h4>Roles</h4>
+            <h4>{pluralOf(roleWord)}</h4>
             <div className="chips">
               {roles.map((r) => (
                 <button type="button" key={r.id} className={`chip ${r.is_key ? "r-key" : ""} ${r.is_internal ? "r-int" : ""} ${picked.includes(r.id) ? "on" : ""}`}
                   aria-pressed={picked.includes(r.id)} title={r.description ?? ""} onClick={() => toggle(r.id)}>{r.name}</button>
               ))}
             </div>
-            <p className="note" style={{ margin: "6px 0 0" }}>Tap to turn a role on or off. Dashed roles are internal only and never show in the Client Portal.</p>
+            <p className="note" style={{ margin: "6px 0 0" }}>Tap to turn a {roleWord.toLowerCase()} on or off. Dashed {pluralOf(roleWord).toLowerCase()} are internal only and never show in the Client Portal.</p>
           </div>
           {contact && (
             <div className="sect">
