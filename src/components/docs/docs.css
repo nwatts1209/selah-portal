@@ -85,6 +85,7 @@
 .dp-in{padding:30px 40px 22px}
 .dp-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
 .dp-brand{display:flex;gap:12px;align-items:flex-start;min-width:0}
+.dp-lion{width:54px;height:auto;flex:none;display:block}
 .dp-mono{width:52px;height:52px;border-radius:10px;background:var(--sl-doc-navy);color:var(--sl-doc-yellow);display:grid;place-items:center;font-family:var(--sl-font-display);font-weight:700;font-size:28px;flex:none}
 .dp-brand b{display:block;font-family:var(--sl-font-display);font-size:22px;font-weight:600;letter-spacing:.02em;color:var(--sl-doc-navy);line-height:1.1}
 .dp-brand i{display:block;font-style:normal;color:var(--sl-doc-yellow-ink);font-weight:600;font-size:12px;margin:2px 0 4px}

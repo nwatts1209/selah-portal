@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { BrandMark } from "@/components/ui/BrandMark";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Icon } from "./Icon";
@@ -28,7 +29,7 @@ export function Shell({ children, userName }: { children: React.ReactNode; userN
   return (
     <div className="app">
       <aside className={`side ${open ? "open" : ""}`} aria-label="Main Menu">
-        <Link href="/home" className="brand"><div className="logo">S</div><div><b>Selah Portal</b><small>Admin</small></div></Link>
+        <Link href="/home" className="brand"><BrandMark size={38} /><div><b>Selah Portal</b><small>Admin</small></div></Link>
         {SECTIONS.map((s, i) => (
           <nav className="nav" key={i}>
             {s.label && <div className="navlab">{s.label}</div>}
@@ -49,7 +50,7 @@ export function Shell({ children, userName }: { children: React.ReactNode; userN
       </aside>
       <div className="mtop">
         <button className="btn icon" onClick={() => setOpen(true)} aria-label="Open Menu"><Icon name="menu" /></button>
-        <div className="logo" style={{ width: 30, height: 30, fontSize: 15 }}>S</div>
+        <BrandMark size={30} />
         <b style={{ fontFamily: "var(--sl-font-display)", fontWeight: 600 }}>Selah Portal</b>
       </div>
       {open && <div className="scrim" onClick={() => setOpen(false)} />}

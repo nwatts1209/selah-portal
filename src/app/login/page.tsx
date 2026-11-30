@@ -1,5 +1,6 @@
 "use client";
 import { Suspense, useState } from "react";
+import { BrandLockup } from "@/components/ui/BrandMark";
 import { useSearchParams } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
 
@@ -23,8 +24,8 @@ function LoginForm() {
   return (
     <main className="login">
       <form className="card" onSubmit={submit}>
-        <div className="cellrow"><div className="logo">S</div><div className="eyebrow">Turn Insight Into Action</div></div>
-        <h1>Sign In To Selah Portal</h1>
+        <BrandLockup />
+        <h1>Sign In</h1>
         {state === "sent" ? (
           <p className="note" style={{ fontSize: 14 }}>Check <b>{email}</b> for a sign-in link. You can close this tab once you click it.</p>
         ) : (

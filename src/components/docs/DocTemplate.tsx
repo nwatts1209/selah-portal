@@ -53,7 +53,7 @@ export function DocTemplate({ doc, totals: t, org, lookups, status, sourceNumber
       <div className="dp-in">
         <header className="dp-head">
           <div className="dp-brand">
-            <div className="dp-mono">S</div>
+            <img className="dp-lion" src="/brand/lion-bronze.png" alt="Selah Consulting" />
             <div><b>{org.company_name}</b>{org.tagline && <i>{org.tagline}</i>}
               <small>{[org.website, org.email, org.phone].filter(Boolean).join("  ·  ")}<br />{orgAddr}</small></div>
           </div>

@@ -21,6 +21,7 @@ a{color:inherit}
 .app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
 .side{--sl-text:var(--sl-side-text);--sl-muted:var(--sl-side-muted);--sl-faint:var(--sl-side-muted);--sl-line:var(--sl-side-line);--sl-yellow-ink:var(--sl-champagne);color:var(--sl-side-text);position:sticky;top:0;height:100vh;padding:18px 12px;border-right:1px solid var(--sl-side-line);background:var(--sl-side-bg);display:flex;flex-direction:column;gap:4px;z-index:40;overflow-y:auto}
 .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 16px;text-decoration:none}
+.brandmark{display:inline-block;flex:none;background:var(--sl-yellow-ink);-webkit-mask:url(/brand/lion-mask.png) center/contain no-repeat;mask:url(/brand/lion-mask.png) center/contain no-repeat}
 .logo{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--sl-navy);border:1px solid var(--sl-yellow);color:var(--sl-yellow);font-family:var(--sl-font-display);font-weight:700;font-size:18px;box-shadow:var(--sl-glow-soft);flex:none}
 .brand b{font-family:var(--sl-font-display);font-weight:600;font-size:16px;letter-spacing:.02em;display:block}
 .brand small{display:block;font-family:var(--sl-font-mono);font-size:11px;color:var(--sl-muted);letter-spacing:.06em;text-transform:uppercase}
@@ -498,7 +499,12 @@ a.pf-v:hover{color:var(--sl-yellow-ink)}
 /* ---------- Login ---------- */
 .login{min-height:100vh;display:grid;place-items:center;padding-block:32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .login .card{width:min(420px,100%);padding:28px 26px;gap:16px}
-.login h1{margin:0;font-family:var(--sl-font-display);font-size:30px;font-weight:600}
+.login h1{margin:0;font-family:var(--sl-font-display);font-size:24px;font-weight:600;text-align:center}
+.lockup{display:flex;flex-direction:column;align-items:center;color:var(--sl-yellow-ink);padding:4px 0 6px;border-bottom:1px solid var(--sl-line);margin-bottom:4px}
+.lockup-lion{width:118px;height:123px;margin-bottom:12px}
+.lockup-name{font-family:var(--sl-font-display);font-weight:500;font-size:46px;line-height:1;letter-spacing:.06em;text-transform:uppercase}
+.lockup-sub{font-family:var(--sl-font);font-weight:500;font-size:17px;letter-spacing:.42em;margin-right:-.42em;text-transform:uppercase;margin-top:6px}
+.lockup-tag{font-family:var(--sl-font);font-size:10.5px;letter-spacing:.28em;margin-right:-.28em;text-transform:uppercase;margin-top:8px;opacity:.9}
 
 /* ---------- Phone shell ---------- */
 @media (max-width:900px){
