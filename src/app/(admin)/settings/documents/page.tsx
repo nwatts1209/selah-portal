@@ -1,9 +1,6 @@
-import { getClauseLibrary, getDocLookups, getOrgSettings } from "@/lib/docs/data";
-import { DocSettingsView } from "./DocSettingsView";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-
-export default async function DocumentSettingsPage() {
-  const [org, library, lookups] = await Promise.all([getOrgSettings(), getClauseLibrary(), getDocLookups()]);
-  return <DocSettingsView org={org} library={library} terms={lookups.terms} />;
+/** Document settings now live inside Settings (Company Profile, Document Defaults, Clause Library). */
+export default function DocumentSettingsPage() {
+  redirect("/settings?s=docs");
 }

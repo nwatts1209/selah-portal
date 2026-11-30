@@ -1,10 +1,8 @@
 "use client";
 import { formatAs, formatPhone, displayUrl, type FormatKind } from "@/lib/format";
 import "@/components/docs/docs.css";
-import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { Icon } from "@/components/ui/Icon";
 import { RichText, RichHtml } from "@/components/ui/RichText";
 import { Drawer } from "@/components/ui/Drawer";
@@ -24,7 +22,10 @@ const FIELDS: { k: keyof OrgSettings; label: string; type?: "number" | "area"; f
 
 type ClauseDraft = Partial<LibraryClause> & { title: string; body: string; default_included: boolean; sort: number };
 
-export function DocSettingsView({ org, library, terms }: { org: OrgSettings; library: LibraryClause[]; terms: string[] }) {
+const COMPANY_KEYS = new Set(["company_name", "tagline", "website", "email", "phone", "address1", "city", "state", "postal_code", "signer_name", "signer_title"]);
+
+/** Settings sections built from the old Document Settings page: Company Profile, Document Defaults, Clause Library. */
+export function DocSettingsView({ org, library, terms, part }: { org: OrgSettings; library: LibraryClause[]; terms: string[]; part: "company" | "docs" | "clauses" }) {
   const [v, setV] = useState<OrgSettings>(org);
   const [busy, setBusy] = useState(false);
   const [edit, setEdit] = useState<ClauseDraft | null>(null);
@@ -34,7 +35,7 @@ export function DocSettingsView({ org, library, terms }: { org: OrgSettings; lib
   async function save() {
     setBusy(true); const r = await saveOrgSettings(v as unknown as Record<string, unknown>); setBusy(false);
     if (!r.ok) return toast(r.error ?? "Could not save.", true);
-    toast("Letterhead Saved"); router.refresh();
+    toast("Saved"); router.refresh();
   }
   async function saveC() {
     if (!edit) return;
@@ -49,46 +50,66 @@ export function DocSettingsView({ org, library, terms }: { org: OrgSettings; lib
     toast("Clause Deleted"); setEdit(null); setConfirmDel(false); router.refresh();
   }
 
+  const fields = FIELDS.filter((f) => (part === "company") === COMPANY_KEYS.has(String(f.k)));
+  const dirty = JSON.stringify(v) !== JSON.stringify(org);
+  const saveBtns = <div className="set-acts">
+    <button className="btn" disabled={!dirty || busy} onClick={() => setV(org)}>Cancel</button>
+    <button className="btn primary" onClick={save} disabled={!dirty || busy}>{busy ? "Saving…" : "Save"}</button></div>;
+  const preview = (
+    <section className="card size-m" style={{ "--c": "var(--sl-blue-soft)" } as React.CSSProperties}>
+      <div className="c-h"><span className="dot" /><h3>How It Looks</h3><span className="meta">On Every Document</span></div>
+      <div className="paper" style={{ padding: 14 }}>
+        <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/lion-bronze.png" alt="" style={{ width: 42, height: "auto" }} />
+          <div style={{ minWidth: 0 }}><b style={{ fontFamily: "var(--sl-font-display)", fontSize: 18, color: "var(--sl-doc-navy)" }}>{v.company_name}</b>
+            <div style={{ color: "var(--sl-doc-yellow-ink)", fontWeight: 600, fontSize: 12 }}>{v.tagline}</div>
+            <div style={{ color: "var(--sl-doc-muted)", fontSize: 11 }}>{[displayUrl(v.website), v.email, formatPhone(v.phone ?? "")].filter(Boolean).join(" · ")}</div></div>
+        </div>
+      </div>
+    </section>
+  );
+  const fieldGrid = (
+    <div className="form-grid">
+      {fields.map((f) => (
+        <div key={f.k} className={`field-row ${f.full ? "full" : ""}`}>
+          <label className="fl" htmlFor={`org-${f.k}`}>{f.label}</label>
+          {f.type === "area"
+            ? <textarea id={`org-${f.k}`} className="inp" value={String(v[f.k] ?? "")} onChange={(e) => setV({ ...v, [f.k]: e.target.value })} />
+            : <input id={`org-${f.k}`} className="inp" type={f.type ?? "text"} step="any" value={String(v[f.k] ?? "")} onChange={(e) => setV({ ...v, [f.k]: f.type === "number" ? Number(e.target.value) : e.target.value })}
+                onBlur={(e) => { if (f.fmt) { const nv = formatAs(f.fmt, e.target.value); if (nv !== e.target.value) setV({ ...v, [f.k]: nv }); } }} />}
+        </div>
+      ))}
+      {part === "docs" && (
+        <div className="field-row">
+          <label className="fl" htmlFor="org-terms">Default Invoice Terms</label>
+          <select id="org-terms" className="sel" value={v.default_terms ?? ""} onChange={(e) => setV({ ...v, default_terms: e.target.value })}>{terms.map((t) => <option key={t}>{t}</option>)}</select>
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <>
-      <PageHeader crumb={<div className="crumb"><Link href="/settings">Settings</Link><span>/</span><span>Documents</span></div>}
-        title="Document Settings" sub="Letterhead, defaults and the contract clause library used by Document Studio."
-        actions={<button className="btn primary shimmer" onClick={save} disabled={busy}>{busy ? "Saving…" : "Save Settings"}</button>} />
-      <div className="grid">
-        <section className="card size-w">
-          <div className="c-h"><span className="dot" /><h3>Letterhead & Defaults</h3></div>
-          <div className="form-grid">
-            {FIELDS.map((f) => (
-              <div key={f.k} className={`field-row ${f.full ? "full" : ""}`}>
-                <label className="fl" htmlFor={`org-${f.k}`}>{f.label}</label>
-                {f.type === "area"
-                  ? <textarea id={`org-${f.k}`} className="inp" value={String(v[f.k] ?? "")} onChange={(e) => setV({ ...v, [f.k]: e.target.value })} />
-                  : <input id={`org-${f.k}`} className="inp" type={f.type ?? "text"} step="any" value={String(v[f.k] ?? "")} onChange={(e) => setV({ ...v, [f.k]: f.type === "number" ? Number(e.target.value) : e.target.value })}
-                      onBlur={(e) => { if (f.fmt) { const nv = formatAs(f.fmt, e.target.value); if (nv !== e.target.value) setV({ ...v, [f.k]: nv }); } }} />}
-              </div>
-            ))}
-            <div className="field-row">
-              <label className="fl" htmlFor="org-terms">Default Invoice Terms</label>
-              <select id="org-terms" className="sel" value={v.default_terms ?? ""} onChange={(e) => setV({ ...v, default_terms: e.target.value })}>{terms.map((t) => <option key={t}>{t}</option>)}</select>
-            </div>
-          </div>
-        </section>
-        <section className="card size-m" style={{ "--c": "var(--sl-blue-soft)" } as React.CSSProperties}>
-          <div className="c-h"><span className="dot" /><h3>How It Looks</h3></div>
-          <div className="paper" style={{ padding: 14 }}>
-            <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-              <div className="dp-mono" style={{ width: 40, height: 40, fontSize: 22 }}>S</div>
-              <div style={{ minWidth: 0 }}><b style={{ fontFamily: "var(--sl-font-display)", fontSize: 18, color: "var(--sl-doc-navy)" }}>{v.company_name}</b>
-                <div style={{ color: "var(--sl-doc-yellow-ink)", fontWeight: 600, fontSize: 12 }}>{v.tagline}</div>
-                <div style={{ color: "var(--sl-doc-muted)", fontSize: 11 }}>{[displayUrl(v.website), v.email, formatPhone(v.phone ?? "")].filter(Boolean).join(" · ")}</div></div>
-            </div>
-          </div>
-          <p className="note" style={{ marginTop: 10 }}>Terms, units and payment methods are pick lists on the main Settings page (lists: Doc Terms, Doc Unit, Payment Method).</p>
-        </section>
+      {part === "company" && <>
+        <div className="set-h"><div><h2>Company Profile</h2><p>Your business details. Used on the letterhead, documents, emails and (later) the client portal.</p></div>{saveBtns}</div>
+        <div className="grid">
+          <section className="card size-w"><div className="c-h"><span className="dot" /><h3>Business Details</h3></div>{fieldGrid}</section>
+          {preview}
+        </div>
+      </>}
+      {part === "docs" && <>
+        <div className="set-h"><div><h2>Document Defaults</h2><p>Defaults for invoices, proposals, contracts and change orders made in Document Studio. Terms, units and payment methods are in Pick Lists.</p></div>{saveBtns}</div>
+        <div className="grid">
+          <section className="card size-w"><div className="c-h"><span className="dot" /><h3>Defaults</h3></div>{fieldGrid}</section>
+          {preview}
+        </div>
+      </>}
+      {part === "clauses" && <>
+        <div className="set-h"><div><h2>Clause Library</h2><p>Reusable contract sections. New contracts start with every clause marked &quot;On By Default&quot;. Use <span className="mono">{"{{client}}"}</span> and <span className="mono">{"{{selah}}"}</span> for names.</p></div>
+          <div className="set-acts"><button className="btn primary" onClick={() => setEdit({ title: "", body: "", category: "Legal", default_included: true, sort: (library.at(-1)?.sort ?? 0) + 10 })}><Icon name="plus" />New Clause</button></div></div>
         <section className="card size-xl">
-          <div className="c-h"><span className="dot" /><h3>Contract Clause Library</h3><span className="meta">{library.length} Clauses</span>
-            <button className="btn sm" onClick={() => setEdit({ title: "", body: "", category: "Legal", default_included: true, sort: (library.at(-1)?.sort ?? 0) + 10 })}><Icon name="plus" />New Clause</button></div>
-          <p className="note" style={{ marginTop: 0 }}>New contracts start with every clause marked &quot;On By Default&quot;. Use <span className="mono">{"{{client}}"}</span> and <span className="mono">{"{{selah}}"}</span> for names.</p>
+          <div className="c-h"><span className="dot" /><h3>Clauses</h3><span className="meta">{library.length} Clauses</span></div>
           <div className="list">
             {library.map((c) => (
               <button key={c.id} className="li" onClick={() => setEdit({ ...c })}>
@@ -99,7 +120,7 @@ export function DocSettingsView({ org, library, terms }: { org: OrgSettings; lib
             ))}
           </div>
         </section>
-      </div>
+      </>}
       {edit && (
         <Drawer title={edit.id ? "Edit Clause" : "New Clause"} onClose={() => { setEdit(null); setConfirmDel(false); }}
           footer={<>
