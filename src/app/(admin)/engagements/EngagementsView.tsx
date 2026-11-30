@@ -1,0 +1,87 @@
+"use client";
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { KpiTile } from "@/components/ui/KpiTile";
+import { DataTable } from "@/components/ui/DataTable";
+import { Pipeline } from "@/components/ui/Pipeline";
+import { Icon } from "@/components/ui/Icon";
+import { EngagementForm } from "@/components/crm/EngagementForm";
+import { term } from "@/lib/terms";
+import type { CompanyLite, Contact, Engagement, EngagementType, PickLists } from "@/lib/types";
+import { STAGES, money, fmtDate } from "@/lib/types";
+
+export const STATUS_PILL_E: Record<string, string> = { Active: "p-info", "On Hold": "p-att", Complete: "p-done", Lost: "p-mute" };
+export function feeText(e: Pick<Engagement, "fee_type" | "fee_amount" | "hourly_rate" | "contingency_pct">) {
+  if (e.fee_type === "Contingency") return e.contingency_pct ? `${e.contingency_pct}% Of Savings` : "Contingency";
+  if (e.fee_type === "Hourly") return e.hourly_rate ? `${money(e.hourly_rate)}/Hr` : "Hourly";
+  if (e.fee_amount) return `${money(e.fee_amount)}${e.fee_type === "Retainer" ? "/Mo" : ""}`;
+  return e.fee_type ?? "—";
+}
+/** Rough expected value used for pipeline totals. */
+export function expectedValue(e: Engagement) {
+  if (e.fee_type === "Contingency") return (e.estimated_savings ?? 0) * ((e.contingency_pct ?? 0) / 100);
+  if (e.fee_type === "Hourly") return (e.hourly_rate ?? 0) * (e.estimated_hours ?? 0);
+  return e.fee_amount ?? 0;
+}
+
+export function EngagementsView({ engagements, types, companies, contacts, pickLists, findings, tasks, initialStage, openNew, newCompany }: {
+  engagements: Engagement[]; types: EngagementType[]; companies: CompanyLite[]; contacts: Contact[]; pickLists: PickLists;
+  findings: { engagement_id: string; annual_impact: number | null; status: string }[]; tasks: { engagement_id: string; status: string; due_date: string | null }[];
+  initialStage: string | null; openNew: boolean; newCompany: string | null;
+}) {
+  const [stage, setStage] = useState<string | null>(initialStage);
+  const [q, setQ] = useState(""); const [type, setType] = useState(""); const [status, setStatus] = useState("Active");
+  const [adding, setAdding] = useState(openNew);
+  const router = useRouter();
+  const typeById = Object.fromEntries(types.map((t) => [t.id, t]));
+  const coById = Object.fromEntries(companies.map((c) => [c.id, c]));
+  const savings = (id: string) => findings.filter((f) => f.engagement_id === id && f.status !== "Declined").reduce((a, f) => a + Number(f.annual_impact ?? 0), 0);
+
+  const base = engagements.filter((e) => (!status || e.status === status) && (!type || e.engagement_type_id === type) &&
+    (!q || [e.name, coById[e.company_id]?.name, typeById[e.engagement_type_id ?? ""]?.name].join(" ").toLowerCase().includes(q.toLowerCase())));
+  const rows = useMemo(() => base.filter((e) => !stage || e.stage === stage), [base, stage]);
+  const counts = Object.fromEntries(STAGES.map((s) => [s, base.filter((e) => e.stage === s).length]));
+  const values = Object.fromEntries(STAGES.map((s) => [s, base.filter((e) => e.stage === s).reduce((a, e) => a + expectedValue(e), 0)]));
+  const active = engagements.filter((e) => e.status === "Active");
+  const pipelineValue = active.filter((e) => ["Lead", "Proposal"].includes(e.stage)).reduce((a, e) => a + expectedValue(e), 0);
+  const weekOut = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+  const dueSoon = tasks.filter((t) => t.status !== "Done" && t.due_date && t.due_date <= weekOut).length;
+  const identified = active.reduce((a, e) => a + savings(e.id), 0);
+
+  return (
+    <>
+      <PageHeader eyebrow="Work" title={term("engagement").plural} sub="Every service a client has bought or is considering, from first call to closed."
+        actions={<button className="btn primary shimmer" onClick={() => setAdding(true)}><Icon name="plus" />New {term("engagement").singular}</button>} />
+      <div className="kpis">
+        <KpiTile title="Active Engagements" value={active.length} back="Engagements with status Active, in any stage." />
+        <KpiTile title="Pipeline Value" value={money(pipelineValue)} color="var(--sl-blue-soft)" back="Expected fees from active Leads and Proposals. Contingency uses estimated savings × your %." />
+        <KpiTile title="Savings Identified" value={money(identified)} color="var(--sl-lime)" back="Yearly $ impact of findings on active engagements (not counting declined ones)." />
+        <KpiTile title="Tasks Due This Week" value={dueSoon} color={dueSoon ? "var(--sl-red)" : "var(--sl-yellow)"} back="Open tasks due in the next 7 days or already overdue." />
+      </div>
+      <section className="card" style={{ marginBottom: "var(--sl-gap)" }}>
+        <div className="c-h"><span className="dot" /><h3>Where Every Engagement Stands</h3><span className="meta">{stage ? `Showing ${stage}` : "Click A Stage To Filter"}</span></div>
+        <Pipeline stages={STAGES} counts={counts} values={values} active={stage} onPick={setStage} title="Where Every Engagement Stands" />
+      </section>
+      <div className="toolbar">
+        <div className="grow field-row"><label className="fl" htmlFor="eq">Search Engagements</label><input id="eq" className="inp" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, company or type" /></div>
+        <div className="field-row"><label className="fl" htmlFor="et">Type</label><select id="et" className="sel" value={type} onChange={(e) => setType(e.target.value)}><option value="">All Types</option>{types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></div>
+        <div className="field-row"><label className="fl" htmlFor="es">Status</label><select id="es" className="sel" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All Statuses</option>{["Active", "On Hold", "Complete", "Lost"].map((s) => <option key={s}>{s}</option>)}</select></div>
+      </div>
+      <DataTable tableKey="engagements" rows={rows} onRowClick={(e) => router.push(`/engagements/${e.id}`)}
+        empty={engagements.length ? "No engagements match these filters." : "No engagements yet. Use New Engagement to add your first one."}
+        columns={[
+          { key: "name", label: "Engagement", width: 3, render: (e) => <span className="ell" style={{ fontWeight: 600 }}>{e.name}</span>, text: (e) => e.name },
+          { key: "company", label: "Company", width: 2, text: (e) => coById[e.company_id]?.name ?? "" },
+          { key: "type", label: "Type", width: 1.7, text: (e) => typeById[e.engagement_type_id ?? ""]?.short_name ?? "", render: (e) => { const t = typeById[e.engagement_type_id ?? ""]; return t ? <span className="pill" style={{ color: t.color ?? undefined, background: `color-mix(in srgb, ${t.color ?? "var(--sl-blue)"} 15%, transparent)` }}>{t.short_name}</span> : "—"; } },
+          { key: "stage", label: "Stage", width: 1.5, sortValue: (e) => STAGES.indexOf(e.stage as typeof STAGES[number]), render: (e) => <span className={`pill ${e.stage === "Closed" ? "p-done" : "p-att"}`}>{e.stage}</span> },
+          { key: "status", label: "Status", width: 1.1, render: (e) => <span className={`pill ${STATUS_PILL_E[e.status]}`}>{e.status}</span> },
+          { key: "fee", label: "Fee", width: 1.5, text: feeText, sortValue: expectedValue },
+          { key: "savings", label: "Savings Found", width: 1.4, numeric: true, text: (e) => money(savings(e.id) || null), sortValue: (e) => savings(e.id) },
+          { key: "target_end_date", label: "Target End", width: 1.4, text: (e) => fmtDate(e.target_end_date), sortValue: (e) => e.target_end_date ?? "9", render: (e) => <span className="mono">{fmtDate(e.target_end_date)}</span> },
+        ]} />
+      {adding && <EngagementForm engagement={null} defaults={{ company_id: newCompany ?? undefined }} types={types} companies={companies} contacts={contacts} pickLists={pickLists}
+        onClose={() => setAdding(false)} onSaved={(id) => router.push(`/engagements/${id}`)} />}
+    </>
+  );
+}

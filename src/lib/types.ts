@@ -22,7 +22,7 @@ export type Domain = { id: string; company_id: string; domain: string; used_for:
 export type Service = { id: string; company_id: string; kind: string; category: string | null; name: string; vendor: string | null; account_ref: string | null; users_count: number | null; monthly_cost: number | null; billing_frequency: string | null; contract_end: string | null; auto_renew: boolean | null; notes: string | null };
 export type Note = { id: string; company_id: string; category: string | null; label: string; value: string | null; source: string | null; noted_on: string | null };
 export type Folder = { id: string; name: string; parent_id: string | null; company_id: string | null; default_tags: string[]; default_visibility: string; sort_order: number };
-export type FileRow = { id: string; folder_id: string | null; company_id: string | null; name: string; storage_path: string | null; mime_type: string | null; size_bytes: number | null; tags: string[]; visibility: string; uploaded_by_name: string | null; created_at: string };
+export type FileRow = { id: string; folder_id: string | null; company_id: string | null; engagement_id?: string | null; meeting_id?: string | null; file_role?: string | null; name: string; storage_path: string | null; mime_type: string | null; size_bytes: number | null; tags: string[]; visibility: string; uploaded_by_name: string | null; created_at: string };
 export type PickLists = Record<string, string[]>;
 export type CompanyLite = Pick<Company, "id" | "name" | "dba" | "aliases" | "website">;
 export type ContactLite = Pick<Contact, "id" | "first_name" | "last_name" | "job_title" | "company_id">;
@@ -31,3 +31,20 @@ export const fullName = (c: { first_name: string; last_name: string | null }) =>
 export const initials = (c: { first_name: string; last_name: string | null }) => ((c.first_name[0] || "") + (c.last_name?.[0] || "")).toUpperCase();
 export const money = (n: number | null | undefined) => n == null ? "—" : "$" + Number(n).toLocaleString("en-US", { maximumFractionDigits: 0 });
 export const fmtDate = (d: string | null | undefined) => d ? new Date(d.length === 10 ? d + "T12:00:00" : d).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }) : "—";
+
+export const STAGES = ["Lead", "Proposal", "Discovery", "Audit", "Recommendations", "Implementation", "Closed"] as const;
+export type EngagementType = { id: string; name: string; short_name: string | null; description: string | null; default_fee_type: string | null; color: string | null; sort_order: number; active: boolean };
+export type Engagement = {
+  id: string; company_id: string; engagement_type_id: string | null; name: string; stage: string; status: string;
+  primary_contact_id: string | null; fee_type: string | null; fee_amount: number | null; hourly_rate: number | null;
+  contingency_pct: number | null; estimated_hours: number | null; estimated_savings: number | null;
+  start_date: string | null; target_end_date: string | null; closed_date: string | null;
+  scope_summary: string | null; goals: string | null; internal_notes: string | null; is_example: boolean; created_at: string; updated_at: string;
+};
+export type Question = { id: string; engagement_type_id: string; section: string; prompt: string; help: string | null; field_type: string; options: string[]; required: boolean; sort_order: number };
+export type Finding = { id: string; engagement_id: string; title: string; category: string | null; description: string | null; recommendation: string | null; annual_impact: number | null; one_time_cost: number | null; priority: string; effort: string | null; status: string; client_visible: boolean; sort_order: number };
+export type Task = { id: string; engagement_id: string; title: string; status: string; due_date: string | null; assigned_to: string | null; client_action: boolean; sort_order: number };
+export type Meeting = { id: string; engagement_id: string | null; company_id: string | null; title: string; meeting_type: string | null; scheduled_at: string | null; duration_minutes: number | null; location: string | null; attendees: string | null; summary: string | null; key_points: string | null; action_items: string | null; status: string };
+export type CatalogService = { id: string; name: string; description: string | null; code: string | null; unit: string | null; default_rate: number | null; engagement_type_id: string | null; active: boolean; sort_order: number };
+export const fmtDateTime = (d: string | null | undefined) => d ? new Date(d).toLocaleString("en-US", { month: "short", day: "2-digit", hour: "numeric", minute: "2-digit" }) : "—";
+export const fmtTime = (d: string | null | undefined) => d ? new Date(d).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "—";

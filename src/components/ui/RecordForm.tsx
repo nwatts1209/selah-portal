@@ -11,7 +11,8 @@ import type { FieldDef } from "@/lib/forms";
 import type { CompanyLite, ContactLite, PickLists } from "@/lib/types";
 import { fullName } from "@/lib/types";
 
-export type FormCtx = { pickLists: PickLists; companies?: CompanyLite[]; contacts?: ContactLite[] };
+export type FormCtx = { pickLists: PickLists; companies?: CompanyLite[]; contacts?: ContactLite[]; options?: Record<string, { value: string; label: string }[]> };
+const toLocal = (iso: unknown) => { if (!iso) return ""; const d = new Date(String(iso)); if (isNaN(+d)) return ""; const p = (n: number) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
 
 /** One drawer form for every record type. Fields come from lib/forms.ts. */
 export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose, afterSave, extra, deletable, excludeContactId, headerExtra }: {
@@ -23,7 +24,7 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
     const o: Record<string, unknown> = {};
     fields.forEach((f) => {
       const x = initial?.[f.name];
-      o[f.name] = f.type === "tags" ? ((x as string[] | undefined) ?? []).join(", ") : f.type === "check" ? Boolean(x) : (x ?? "");
+      o[f.name] = f.type === "tags" ? ((x as string[] | undefined) ?? []).join(", ") : f.type === "check" ? Boolean(x) : f.type === "datetime" ? toLocal(x) : (x ?? "");
     });
     return o;
   });
@@ -44,6 +45,7 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
       const x = v[f.name];
       if (f.type === "tags") out[f.name] = String(x ?? "").split(",").map((s) => s.trim()).filter(Boolean);
       else if (f.type === "number" || f.type === "money") out[f.name] = x === "" || x == null ? null : Number(x);
+      else if (f.type === "datetime") out[f.name] = x ? new Date(String(x)).toISOString() : null;
       else if (typeof x === "string" && x.trim()) {
         const t = f.type;
         out[f.name] = t === "phone" ? formatPhone(x) : t === "ein" ? formatEin(x) : t === "zip" ? formatZip(x) : t === "state" ? formatState(x)
@@ -87,7 +89,9 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
                 <>
                   <label className="fl" htmlFor={id}>{f.label}{f.required && " *"}{f.phase === "Discovery" && <span className="phase disc" style={{ marginLeft: 6 }}>Discovery</span>}</label>
                   {f.type === "textarea" ? <textarea id={id} className="inp" value={String(v[f.name] ?? "")} onChange={(e) => set(f.name, e.target.value)} placeholder={f.placeholder} />
-                    : f.type === "select" ? (
+                    : f.type === "select" && ctx.options?.[f.name] ? (
+                      <Picker id={id} value={(v[f.name] as string) || null} onChange={(x) => set(f.name, x ?? "")} emptyLabel="— Choose —" placeholder="Search or choose…" options={ctx.options[f.name]} />
+                    ) : f.type === "select" ? (
                       <Picker id={id} value={(v[f.name] as string) || null} onChange={(x) => set(f.name, x ?? "")} emptyLabel="— Choose —" placeholder="Search or choose…"
                         options={[...new Set([...opts(f), ...(added[f.pickList ?? ""] ?? []), ...(v[f.name] ? [String(v[f.name])] : [])])].map((o) => ({ value: o, label: o }))}
                         onCreate={f.pickList ? async (label) => {
@@ -107,7 +111,7 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
                         onPick={(a) => setV((prev) => ({ ...prev, [f.name]: a.address1, city: a.city || prev.city, state: a.state || prev.state, postal_code: a.postal_code || prev.postal_code }))} />
                     ) : (
                       <input id={id} className="inp" value={String(v[f.name] ?? "")} onChange={(e) => set(f.name, e.target.value)} placeholder={f.placeholder}
-                        type={f.type === "number" || f.type === "money" ? "number" : f.type === "date" ? "date" : f.type === "email" ? "email" : f.type === "phone" ? "tel" : "text"}
+                        type={f.type === "number" || f.type === "money" ? "number" : f.type === "date" ? "date" : f.type === "datetime" ? "datetime-local" : f.type === "email" ? "email" : f.type === "phone" ? "tel" : "text"}
                         inputMode={f.type === "phone" ? "tel" : f.type === "zip" || f.type === "ein" ? "numeric" : undefined}
                         onBlur={(e) => { const x = e.target.value; if (!x.trim()) return; const t = f.type; const nv = t === "phone" ? formatPhone(x) : t === "ein" ? formatEin(x) : t === "zip" ? formatZip(x) : t === "state" ? formatState(x) : t === "domain" ? formatDomain(x) : null; if (nv !== null && nv !== x) set(f.name, nv); }}
                         step={f.type === "money" ? "0.01" : undefined} />

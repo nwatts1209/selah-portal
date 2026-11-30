@@ -8,7 +8,8 @@ import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
 import { useLayoutStore } from "@/lib/useLayout";
 import { supabaseBrowser } from "@/lib/supabase/client";
-import { saveRecord, deleteRecord, signedFileUrl } from "@/lib/actions";
+import { saveRecord, deleteRecord } from "@/lib/actions";
+import { FilePreview } from "@/components/ui/FilePreview";
 import { FORMS, VISIBILITY } from "@/lib/forms";
 import type { FileRow, Folder, PickLists, CompanyLite } from "@/lib/types";
 import { fmtDate } from "@/lib/types";
@@ -136,16 +137,11 @@ export function FileBrowser({ folders, files, pickLists, companies, companyId, u
 }
 
 function FileDrawer({ file, folders, onClose }: { file: FileRow; folders: Folder[]; onClose: () => void }) {
-  const [url, setUrl] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
   const [tags, setTags] = useState(file.tags.join(", "));
   const [vis, setVis] = useState(file.visibility);
   const [fid, setFid] = useState(file.folder_id ?? "");
-  const [zoom, setZoom] = useState(1);
   const [confirm, setConfirm] = useState(false);
   const router = useRouter(); const toast = useToast();
-  const isImg = /^image\//.test(file.mime_type ?? ""); const isPdf = file.mime_type === "application/pdf";
-  async function load() { if (!file.storage_path) return; setLoading(true); setUrl(await signedFileUrl(file.storage_path)); setLoading(false); }
   async function save() {
     const r = await saveRecord("files", file.id, { tags: tags.split(",").map((s) => s.trim()).filter(Boolean), visibility: vis, folder_id: fid || null });
     if (!r.ok) return toast(r.error, true);
@@ -157,23 +153,7 @@ function FileDrawer({ file, folders, onClose }: { file: FileRow; folders: Folder
     <Drawer title={file.name} onClose={onClose} footer={<>
       {confirm ? <button className="btn danger" onClick={del}>Yes, Delete It</button> : <button className="btn ghost danger" style={{ marginRight: "auto" }} onClick={() => setConfirm(true)}>Delete</button>}
       <button className="btn" onClick={onClose}>Cancel</button><button className="btn primary" onClick={save}>Save Changes</button></>}>
-      <div className="sect"><h4>Preview</h4>
-        {!file.storage_path ? <p className="note">This is an example record with no file attached.</p>
-          : !url ? <button className="btn" onClick={load} disabled={loading}>{loading ? "Loading…" : "Show Preview"}</button>
-          : <>
-            <div className="orgzoom" style={{ marginBottom: 8 }}>
-              <button className="btn sm icon" onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))} aria-label="Zoom Out"><Icon name="zoomOut" /></button>
-              <button className="btn sm" onClick={() => setZoom(1)}>Fit To Width</button>
-              <button className="btn sm icon" onClick={() => setZoom((z) => Math.min(3, z + 0.25))} aria-label="Zoom In"><Icon name="zoomIn" /></button>
-              <a className="btn sm" href={url} target="_blank" rel="noreferrer"><Icon name="download" />Open / Download</a>
-            </div>
-            <div className="paper" style={{ overflow: "hidden" }}>
-              {isImg ? <img src={url} alt={file.name} style={{ width: `${zoom * 100}%`, maxWidth: "none" }} />
-                : isPdf ? <iframe src={url} title={file.name} />
-                : <p style={{ padding: 24, margin: 0 }}>No preview for this file type. Use Open / Download.</p>}
-            </div>
-          </>}
-      </div>
+      <div className="sect"><h4>Preview</h4><FilePreview file={file} /></div>
       <div className="form-grid">
         <div className="field-row full"><label className="fl" htmlFor="ft">Tags</label><input id="ft" className="inp" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="Comma separated" /></div>
         <div className="field-row"><label className="fl" htmlFor="fv">Visibility</label><select id="fv" className="sel" value={vis} onChange={(e) => setVis(e.target.value)}>{VISIBILITY.map((v) => <option key={v}>{v}</option>)}</select></div>

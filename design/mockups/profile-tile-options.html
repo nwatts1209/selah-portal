@@ -1,0 +1,187 @@
+<title>Profile Tile Options</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Oswald:wght@500;600;700&display=swap">
+<style>
+/* Layout: option switcher, then the Company Profile tile (details only, no name/banner) inside a page-like tile frame. Tokens mirror src/theme/tokens.css. */
+:root{
+  --sl-bg:#060A13;--sl-panel:#0D1424;--sl-surface:rgba(13,20,36,.94);--sl-surface-2:rgba(22,32,54,.90);
+  --sl-line:rgba(150,180,255,.17);--sl-line-strong:rgba(150,180,255,.32);
+  --sl-text:#F4F7FF;--sl-muted:#A9B6D0;--sl-faint:#8E9BB8;
+  --sl-yellow:#FFC400;--sl-yellow-ink:#FFC400;--sl-on-yellow:#060A13;
+  --sl-lime:#C6FF3D;--sl-blue:#2F7BFF;--sl-blue-soft:#7FB0FF;--sl-red:#FF5F4A;
+  --sl-glow:0 0 0 1px rgba(255,196,0,.45),0 0 18px rgba(255,196,0,.28);--sl-shadow:0 10px 30px rgba(0,0,0,.35);
+  --sl-font:Inter,"Segoe UI",system-ui,sans-serif;--sl-font-display:Oswald,"Arial Narrow",sans-serif;--sl-font-mono:"JetBrains Mono",ui-monospace,monospace;
+  color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--sl-bg:#EEF1F7;--sl-panel:#FFFFFF;--sl-surface:rgba(255,255,255,.96);--sl-surface-2:#F3F5FA;--sl-line:rgba(20,40,90,.14);--sl-line-strong:rgba(20,40,90,.28);--sl-text:#0B1222;--sl-muted:#44506A;--sl-faint:#5B6782;--sl-yellow-ink:#8A6400;--sl-lime:#3F7A00;--sl-blue:#1F5FD6;--sl-blue-soft:#1F5FD6;--sl-glow:0 0 0 1px rgba(200,150,0,.45),0 0 14px rgba(255,196,0,.25);--sl-shadow:0 8px 24px rgba(20,40,90,.10);color-scheme:light}}
+:root[data-theme="light"]{--sl-bg:#EEF1F7;--sl-panel:#FFFFFF;--sl-surface:rgba(255,255,255,.96);--sl-surface-2:#F3F5FA;--sl-line:rgba(20,40,90,.14);--sl-line-strong:rgba(20,40,90,.28);--sl-text:#0B1222;--sl-muted:#44506A;--sl-faint:#5B6782;--sl-yellow-ink:#8A6400;--sl-lime:#3F7A00;--sl-blue:#1F5FD6;--sl-blue-soft:#1F5FD6;--sl-glow:0 0 0 1px rgba(200,150,0,.45),0 0 14px rgba(255,196,0,.25);--sl-shadow:0 8px 24px rgba(20,40,90,.10);color-scheme:light}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font-family:var(--sl-font);font-size:14px;color:var(--sl-text);background:var(--sl-bg);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--sl-yellow);outline-offset:2px}
+.ic{width:16px;height:16px;flex:none}
+.wrap{padding-block:22px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-family:var(--sl-font-mono);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sl-yellow-ink)}
+h1{margin:4px 0 0;font-family:var(--sl-font-display);font-size:28px;font-weight:600}
+.lede{color:var(--sl-muted);margin:4px 0 0;max-width:74ch;line-height:1.5}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tab{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--sl-line);background:var(--sl-surface);color:var(--sl-muted);font-weight:600}
+.tab.on{color:var(--sl-text);border-color:var(--sl-yellow);box-shadow:var(--sl-glow)}
+.tab b{font-family:var(--sl-font-mono);color:var(--sl-yellow-ink)}
+.sp{flex:1}
+.why{border:1px dashed var(--sl-line-strong);border-radius:12px;padding:12px 14px;color:var(--sl-muted);line-height:1.5;font-size:13.5px}
+.why b{color:var(--sl-text)}
+.stage{display:flex;justify-content:center}.frame{width:100%;transition:max-width .25s}.frame.half{max-width:620px}.frame.phone{max-width:390px}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mono{font-family:var(--sl-font-mono)}
+
+/* tile frame (same header as every tile in the app) */
+.card{background:var(--sl-surface);border:1px solid var(--sl-line);border-radius:16px;box-shadow:var(--sl-shadow);padding:14px 16px 16px;min-width:0}
+.ch{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--sl-yellow);box-shadow:0 0 10px var(--sl-yellow)}
+.ch h3{margin:0;font-family:var(--sl-font-display);font-size:15.5px;font-weight:600;letter-spacing:.02em;flex:1;min-width:0}
+.meta{font-family:var(--sl-font-mono);font-size:11.5px;color:var(--sl-muted)}
+.kb{width:32px;height:32px;border-radius:8px;border:1px solid transparent;background:none;color:var(--sl-muted);display:grid;place-items:center}
+.kb:hover{border-color:var(--sl-line-strong);color:var(--sl-text)}
+.add{display:inline-flex;align-items:center;gap:5px;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px dashed color-mix(in srgb,var(--sl-yellow) 60%,transparent);color:var(--sl-yellow-ink);background:none;white-space:nowrap}
+.tag{display:inline-flex;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--sl-blue) 14%,transparent);color:var(--sl-blue-soft)}
+.cp{opacity:0;border:0;background:none;color:var(--sl-muted);padding:2px;border-radius:6px;display:inline-grid;place-items:center}
+.hov:hover .cp{opacity:1}.cp:hover{color:var(--sl-yellow-ink)}
+.stat b{display:block;font-family:var(--sl-font-display);font-size:22px;font-weight:600;color:var(--sl-yellow-ink);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat span{font-family:var(--sl-font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--sl-muted)}
+.sec{font-family:var(--sl-font-mono);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sl-yellow-ink)}
+.desc{color:var(--sl-muted);line-height:1.55;margin:0}
+
+/* 1 Ledger */
+.o1{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 32px}
+.o1 .s{min-width:0}
+.o1 .sec{display:block;padding:10px 0 6px;border-bottom:1px solid var(--sl-line)}
+.o1 .r{display:grid;grid-template-columns:minmax(110px,42%) minmax(0,1fr) 22px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px dotted var(--sl-line)}
+.o1 .k{color:var(--sl-muted)}.o1 .v{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.o1 .foot{grid-column:1/-1;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;padding-top:12px}
+/* 2 Key Strip + Columns */
+.o2 .strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:14px}
+.o2 .strip .stat{padding:10px 12px;border-radius:12px;background:var(--sl-surface-2);border:1px solid var(--sl-line)}
+.o2 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.o2 .col{min-width:0}
+.o2 .col h4{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.o2 .col h4 .gi{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--sl-yellow) 14%,transparent);color:var(--sl-yellow-ink)}
+.o2 .f{padding:6px 0;min-width:0}
+.o2 .f .k{font-size:11.5px;color:var(--sl-muted);font-weight:600}
+.o2 .f .v{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;gap:6px;align-items:center}
+/* 3 Fact Sheet */
+.o3 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));border-top:1px solid var(--sl-line);border-left:1px solid var(--sl-line);border-radius:12px;overflow:hidden}
+.o3 .c{display:flex;gap:10px;align-items:center;padding:11px 12px;border-right:1px solid var(--sl-line);border-bottom:1px solid var(--sl-line);min-width:0}
+.o3 .c .i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--sl-blue) 15%,transparent);color:var(--sl-blue-soft)}
+.o3 .c.y .i{background:color-mix(in srgb,var(--sl-yellow) 14%,transparent);color:var(--sl-yellow-ink)}
+.o3 .c .k{font-size:11.5px;color:var(--sl-muted);font-weight:600}
+.o3 .c .v{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.o3 .c.big .v{font-family:var(--sl-font-display);font-size:20px;color:var(--sl-yellow-ink);font-weight:600}
+/* 4 Accordion */
+.o4 .sec4{border:1px solid var(--sl-line);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.o4 .hd{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;border:0;background:var(--sl-surface-2);text-align:left}
+.o4 .hd b{flex:1;font-size:14px}
+.o4 .hd .prog{width:72px;height:6px;border-radius:999px;background:var(--sl-line);overflow:hidden}
+.o4 .hd .prog i{display:block;height:100%;background:var(--sl-yellow);border-radius:999px}
+.o4 .hd .cnt{font-family:var(--sl-font-mono);font-size:11.5px;color:var(--sl-muted)}
+.o4 .hd .chev{transition:transform .2s;color:var(--sl-muted)}
+.o4 .sec4.open .chev{transform:rotate(90deg)}
+.o4 .bd{display:none;padding:6px 14px 12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 24px}
+.o4 .sec4.open .bd{display:grid}
+.o4 .f{padding:7px 0;min-width:0}.o4 .f .k{font-size:11.5px;color:var(--sl-muted);font-weight:600}.o4 .f .v{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 5 Property List */
+.o5 .find{display:flex;gap:8px;margin-bottom:10px}
+.o5 .find input{flex:1;min-width:0;min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--sl-line-strong);background:var(--sl-surface-2);color:var(--sl-text)}
+.o5 .find input:focus{outline:none;border-color:var(--sl-yellow);box-shadow:var(--sl-glow)}
+.o5 .props{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0 24px}
+.o5 .p{display:grid;grid-template-columns:24px minmax(110px,38%) minmax(0,1fr);gap:10px;align-items:center;min-height:40px;padding:4px 8px;border-radius:9px;cursor:text}
+.o5 .p:hover{background:color-mix(in srgb,var(--sl-yellow) 6%,transparent)}
+.o5 .p .i{color:var(--sl-muted);display:grid;place-items:center}
+.o5 .p .k{color:var(--sl-muted);font-size:13px}
+.o5 .p .v{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.o5 .p .v.empty{color:var(--sl-faint);font-weight:500}
+.o5 .grp{grid-column:1/-1;padding:12px 8px 4px}
+</style>
+
+<div class="wrap">
+  <div>
+    <div class="eyebrow">Mockup · Company Page · Company Profile Tile</div>
+    <h1>Company Profile Tile — 5 Designs</h1>
+    <p class="lede">Details only: no company name or banner, since the page header already shows them. Same Ridgeline example data in each. Every design keeps the <b>Customize</b> mode from last round (eye icons + drag handles in place); it's left out here so you can judge the look.</p>
+  </div>
+  <div class="bar">
+    <button class="tab on" data-o="1"><b>1</b>Ledger</button>
+    <button class="tab" data-o="2"><b>2</b>Key Strip + Columns</button>
+    <button class="tab" data-o="3"><b>3</b>Fact Sheet Grid</button>
+    <button class="tab" data-o="4"><b>4</b>Collapsible Sections</button>
+    <button class="tab" data-o="5"><b>5</b>Property List</button>
+    <span class="sp"></span>
+    <button class="tab on" data-w="full">Full</button><button class="tab" data-w="half">Half</button><button class="tab" data-w="phone">Phone</button>
+  </div>
+  <div class="why" id="why"></div>
+  <div class="stage"><div class="frame" id="frame"></div></div>
+</div>
+
+<script>
+const I={edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',sl:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',bldg:'<path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M3 21h18"/>',tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+ hash:'<path d="M5 9h14M5 15h14M10 3L8 21M16 3l-2 18"/>',scale:'<path d="M12 3v18M5 21h14M6 7h12M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/>',id:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2.5"/><path d="M14 10h4M14 14h3"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',pin:'<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',hand:'<path d="M3 12l4-4 5 3 5-3 4 4-9 7z"/>',
+ alias:'<path d="M4 7h16M4 12h10M4 17h7"/>',people:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',money:'<path d="M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/>',
+ chev:'<path d="M9 6l6 6-6 6"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.01"/>',li:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/>'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const NUMS=[['Employees','48','people'],['Annual Revenue','$5M–$10M','money'],['Founded','2009','cal'],['Locations','2','pin']];
+const G=[
+ ['Identity','bldg',[['Legal Name','Ridgeline HVAC Services, Inc.','bldg',1],['DBA','Ridgeline Comfort','alias'],['Industry','HVAC & Mechanical','tag'],['NAICS Code','238220','hash',1],['Other Names','','alias']]],
+ ['Legal & Tax','scale',[['Entity Type','S-Corp','scale'],['EIN','••-•••4417','id',1],['Fiscal Year End','December 31','cal'],['Ownership','Family-Owned','user']]],
+ ['Contact & Web','phone',[['Main Phone','(423) 555-0142','phone',1],['Website','ridgelinehvac.com','globe',1],['Primary Location','4120 Brainerd Rd, Chattanooga, TN 37411','pin',1],['LinkedIn','linkedin.com/company/ridgeline-hvac','li',1]]],
+ ['Relationship','hand',[['Lead Source','Referral','hand'],['Client Since','Mar 04, 2026','cal'],['Status','Client','info']]],
+];
+const DESC='Residential and light-commercial HVAC installs and service across the Chattanooga metro. Two service yards and a 9-truck fleet.';
+const TAGS=['Field Service','Multi-Location'];
+const head=`<div class="ch"><span class="dot"></span><h3>Company Profile</h3><span class="meta">Intake 94%</span><button class="kb" title="Customize" aria-label="Customize">${ic('sl')}</button><button class="kb" title="Edit" aria-label="Edit">${ic('edit')}</button></div>`;
+const val=(v,k)=>v?v:`<button class="add">${ic('plus')}Add ${k}</button>`;
+const cp=(v,c)=>v&&c?`<button class="cp" title="Copy" aria-label="Copy">${ic('copy')}</button>`:'<span></span>';
+const tags=`<div style="display:flex;gap:6px;flex-wrap:wrap">${TAGS.map(t=>`<span class="tag">${t}</span>`).join('')}<button class="add">${ic('plus')}Tag</button></div>`;
+
+const O={
+ 1:()=>`<section class="card">${head}<div class="o1">
+   <div class="s"><span class="sec">Key Numbers</span>${NUMS.map(([k,v])=>`<div class="r"><span class="k">${k}</span><span class="v" style="font-family:var(--sl-font-display);font-size:17px;color:var(--sl-yellow-ink)">${v}</span><span></span></div>`).join('')}</div>
+   ${G.map(([t,,rows])=>`<div class="s"><span class="sec">${t}</span>${rows.map(([k,v,,c])=>`<div class="r hov"><span class="k">${k}</span><span class="v" title="${v}">${val(v,k)}</span>${cp(v,c)}</div>`).join('')}</div>`).join('')}
+   <div class="foot"><p class="desc" style="flex:1 1 320px">${DESC}</p>${tags}</div></div></section>`,
+ 2:()=>`<section class="card o2">${head}
+   <div class="strip">${NUMS.map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('')}</div>
+   <div class="cols">${G.map(([t,i,rows])=>`<div class="col"><h4><span class="gi">${ic(i)}</span><span class="sec">${t}</span></h4>${rows.map(([k,v,,c])=>`<div class="f hov"><div class="k">${k}</div><div class="v"><span class="ell" title="${v}">${val(v,k)}</span>${v&&c?cp(v,c):''}</div></div>`).join('')}</div>`).join('')}</div>
+   <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--sl-line)"><p class="desc" style="flex:1 1 320px">${DESC}</p>${tags}</div></section>`,
+ 3:()=>`<section class="card o3">${head}<div class="grid">
+   ${NUMS.map(([k,v,i])=>`<div class="c y big"><span class="i">${ic(i)}</span><div style="min-width:0"><div class="k">${k}</div><div class="v">${v}</div></div></div>`).join('')}
+   ${G.flatMap(([,,rows])=>rows).map(([k,v,i,c])=>`<div class="c hov"><span class="i">${ic(i)}</span><div style="min-width:0;flex:1"><div class="k">${k}</div><div class="v" title="${v}">${val(v,k)}</div></div>${v&&c?cp(v,c):''}</div>`).join('')}
+   </div><div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:14px"><p class="desc" style="flex:1 1 320px">${DESC}</p>${tags}</div></section>`,
+ 4:()=>`<section class="card o4">${head}
+   <div class="sec4 open"><button class="hd"><span class="chev">${ic('chev')}</span><b>Key Numbers</b><span class="cnt">4/4</span><span class="prog"><i style="width:100%"></i></span></button><div class="bd">${NUMS.map(([k,v])=>`<div class="f"><div class="k">${k}</div><div class="v" style="font-family:var(--sl-font-display);font-size:19px;color:var(--sl-yellow-ink)">${v}</div></div>`).join('')}</div></div>
+   ${G.map(([t,,rows],gi)=>{const n=rows.filter(r=>r[1]).length;return `<div class="sec4 ${gi<2?'open':''}"><button class="hd"><span class="chev">${ic('chev')}</span><b>${t}</b><span class="cnt">${n}/${rows.length}</span><span class="prog"><i style="width:${Math.round(n/rows.length*100)}%"></i></span></button><div class="bd">${rows.map(([k,v,,c])=>`<div class="f hov"><div class="k">${k}</div><div class="v" title="${v}" style="display:flex;gap:6px;align-items:center"><span class="ell">${val(v,k)}</span>${v&&c?cp(v,c):''}</div></div>`).join('')}</div></div>`}).join('')}
+   <div class="sec4"><button class="hd"><span class="chev">${ic('chev')}</span><b>About</b><span class="cnt">Description · Tags</span></button><div class="bd" style="grid-template-columns:1fr"><p class="desc">${DESC}</p>${tags}</div></div></section>`,
+ 5:()=>`<section class="card o5">${head}
+   <div class="find"><input id="pf" placeholder="Find a field… (e.g. EIN, phone)" aria-label="Find a field"></div>
+   <div class="props" id="props">${[['Key Numbers',NUMS.map(([k,v,i])=>[k,v,i])],...G.map(([t,,rows])=>[t,rows])].map(([t,rows])=>`<div class="grp sec">${t}</div>${rows.map(([k,v,i])=>`<div class="p" data-k="${k.toLowerCase()}"><span class="i">${ic(i)}</span><span class="k">${k}</span><span class="v ${v?'':'empty'}" title="${v||''}">${v||'Empty — click to add'}</span></div>`).join('')}`).join('')}</div>
+   <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;padding:12px 8px 0;border-top:1px solid var(--sl-line)"><p class="desc" style="flex:1 1 320px">${DESC}</p>${tags}</div></section>`,
+};
+const WHY={
+ 1:'<b>1 · Ledger.</b> Classic label/value rows in two columns with dotted dividers, like an accounting ledger. The calmest and most compact; easiest to scan top to bottom.',
+ 2:'<b>2 · Key Strip + Columns.</b> The four key numbers as small tiles on top, then one column per section with an icon in the section header only (not on every field). Modern but uncluttered.',
+ 3:'<b>3 · Fact Sheet Grid.</b> One continuous grid with thin cell borders (no separate cards). Each cell has an icon, label and value; key numbers are the yellow cells at the start. Very visual, fills wide screens well.',
+ 4:'<b>4 · Collapsible Sections.</b> Each section is a bar you open or close, showing how many fields are filled and a progress bar. Best when the profile grows long; open sections are remembered.',
+ 5:'<b>5 · Property List.</b> Like Notion/Airtable properties: icon, label, value on one line, a "find a field" box on top, and click-to-edit on any value. Most efficient for data entry.'
+};
+let o='1',w='full';
+function render(){const f=document.getElementById('frame');f.className='frame '+(w==='half'?'half':w==='phone'?'phone':'');f.innerHTML=O[o]();
+ document.getElementById('why').innerHTML=WHY[o];
+ document.querySelectorAll('[data-o]').forEach(b=>b.classList.toggle('on',b.dataset.o===o));document.querySelectorAll('[data-w]').forEach(b=>b.classList.toggle('on',b.dataset.w===w));
+ f.querySelectorAll('.o4 .hd').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('open'));
+ const pf=f.querySelector('#pf'); if(pf) pf.oninput=()=>{const q=pf.value.toLowerCase();f.querySelectorAll('.o5 .p').forEach(p=>p.style.display=!q||p.dataset.k.includes(q)?'':'none')};
+}
+document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{o=b.dataset.o;render()});
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{w=b.dataset.w;render()});
+render();
+</script>

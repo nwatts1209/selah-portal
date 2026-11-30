@@ -1,5 +1,5 @@
 /** Form definitions for every editable record. One RecordForm renders all of them. */
-export type FieldType = "text" | "textarea" | "number" | "money" | "date" | "select" | "check" | "tags" | "company" | "contact" | "url" | "email" | "phone" | "ein" | "zip" | "state" | "domain" | "address";
+export type FieldType = "text" | "textarea" | "number" | "money" | "date" | "datetime" | "select" | "check" | "tags" | "company" | "contact" | "url" | "email" | "phone" | "ein" | "zip" | "state" | "domain" | "address";
 export type FieldDef = {
   name: string; label: string; type: FieldType;
   options?: string[];      // fixed choices
@@ -113,6 +113,83 @@ export const FORMS: Record<string, FieldDef[]> = {
     { name: "is_internal", label: "Internal Only (Hidden From Clients)", type: "check" },
     { name: "sort_order", label: "Sort Order", type: "number" },
   ],
+  engagements: [
+    { name: "name", label: "Engagement Name", type: "text", required: true, placeholder: "e.g. Ridgeline — Vendor Cost Review", full: true },
+    { name: "company_id", label: "Company", type: "company", required: true },
+    { name: "engagement_type_id", label: "Engagement Type", type: "select", required: true },
+    { name: "stage", label: "Stage", type: "select", options: ["Lead", "Proposal", "Discovery", "Audit", "Recommendations", "Implementation", "Closed"], required: true },
+    { name: "status", label: "Status", type: "select", options: ["Active", "On Hold", "Complete", "Lost"], required: true },
+    { name: "primary_contact_id", label: "Primary Contact", type: "contact" },
+    { name: "fee_type", label: "Fee Type", type: "select", options: ["Fixed Fee", "Hourly", "Contingency", "Retainer", "Hybrid"] },
+    { name: "fee_amount", label: "Fixed Fee / Retainer Amount", type: "money" },
+    { name: "hourly_rate", label: "Hourly Rate", type: "money" },
+    { name: "contingency_pct", label: "Contingency % Of Savings", type: "number" },
+    { name: "estimated_hours", label: "Estimated Hours", type: "number" },
+    { name: "estimated_savings", label: "Estimated Annual Savings", type: "money" },
+    { name: "start_date", label: "Start Date", type: "date" },
+    { name: "target_end_date", label: "Target End Date", type: "date" },
+    { name: "scope_summary", label: "Scope Summary", type: "textarea", full: true },
+    { name: "goals", label: "Client Goals", type: "textarea", full: true },
+    { name: "internal_notes", label: "Internal Notes", type: "textarea", full: true },
+  ],
+  findings: [
+    { name: "title", label: "Finding", type: "text", required: true, full: true },
+    { name: "category", label: "Category", type: "select", pickList: "service_category" },
+    { name: "priority", label: "Priority", type: "select", options: ["High", "Medium", "Low"], required: true },
+    { name: "effort", label: "Effort", type: "select", options: ["Quick Win", "Moderate", "Major Project"] },
+    { name: "status", label: "Status", type: "select", options: ["Identified", "Recommended", "Approved", "Implemented", "Declined"], required: true },
+    { name: "annual_impact", label: "Annual $ Impact", type: "money", help: "Yearly savings or added profit if implemented." },
+    { name: "one_time_cost", label: "One-Time Cost To Implement", type: "money" },
+    { name: "client_visible", label: "Show In Client Portal", type: "check" },
+    { name: "description", label: "What We Found", type: "textarea", full: true },
+    { name: "recommendation", label: "Recommendation", type: "textarea", full: true },
+  ],
+  engagement_tasks: [
+    { name: "title", label: "Task", type: "text", required: true, full: true },
+    { name: "status", label: "Status", type: "select", options: ["To Do", "In Progress", "Waiting On Client", "Done"], required: true },
+    { name: "due_date", label: "Due Date", type: "date" },
+    { name: "assigned_to", label: "Assigned To", type: "text", placeholder: "e.g. Nathan" },
+    { name: "client_action", label: "Client Needs To Do This", type: "check", help: "Shows in their Waiting On You list later." },
+  ],
+  engagement_meetings: [
+    { name: "title", label: "Meeting Title", type: "text", required: true, full: true },
+    { name: "meeting_type", label: "Type", type: "select", options: ["Discovery Call", "Site Visit", "Interview", "Check-In", "Presentation", "Other"] },
+    { name: "status", label: "Status", type: "select", options: ["Scheduled", "Completed", "Canceled"], required: true },
+    { name: "scheduled_at", label: "Date & Time", type: "datetime" },
+    { name: "duration_minutes", label: "Length (Minutes)", type: "number" },
+    { name: "location", label: "Location", type: "text", placeholder: "Address, Zoom, Phone…" },
+    { name: "attendees", label: "Attendees", type: "text", full: true },
+    { name: "summary", label: "Summary", type: "textarea", full: true, help: "Paste the cleaned-up AI summary here, or upload it as a file below." },
+    { name: "key_points", label: "Key Points", type: "textarea", full: true },
+    { name: "action_items", label: "Action Items", type: "textarea", full: true },
+  ],
+  services: [
+    { name: "name", label: "Service Name", type: "text", required: true, full: true },
+    { name: "code", label: "Code", type: "text" },
+    { name: "unit", label: "Unit", type: "select", options: ["Each", "Hour", "Day", "Month", "Mile", "Project"] },
+    { name: "default_rate", label: "Default Rate", type: "money" },
+    { name: "engagement_type_id", label: "Engagement Type", type: "select" },
+    { name: "active", label: "Active", type: "check" },
+    { name: "description", label: "Description", type: "textarea", full: true },
+  ],
+  discovery_questions: [
+    { name: "section", label: "Section", type: "text", required: true, placeholder: "e.g. Scope" },
+    { name: "field_type", label: "Answer Type", type: "select", options: ["text", "textarea", "number", "money", "percent", "date", "select", "multiselect", "yes_no", "file"], required: true },
+    { name: "prompt", label: "Question", type: "text", required: true, full: true },
+    { name: "help", label: "Help Text", type: "text", full: true },
+    { name: "options", label: "Choices (For Pick Lists)", type: "tags", help: "Comma separated. Used for select and multiselect." },
+    { name: "sort_order", label: "Sort Order", type: "number" },
+    { name: "required", label: "Required", type: "check" },
+  ],
+  engagement_types: [
+    { name: "name", label: "Engagement Type", type: "text", required: true, full: true },
+    { name: "short_name", label: "Short Name", type: "text" },
+    { name: "default_fee_type", label: "Default Fee Type", type: "select", options: ["Fixed Fee", "Hourly", "Contingency", "Retainer", "Hybrid"] },
+    { name: "color", label: "Color", type: "text", placeholder: "#FFC400" },
+    { name: "sort_order", label: "Sort Order", type: "number" },
+    { name: "active", label: "Active", type: "check" },
+    { name: "description", label: "Description", type: "textarea", full: true },
+  ],
 };
 
 /** Columns that server actions may write, per table. */
@@ -125,7 +202,11 @@ WRITABLE.company_services.push("company_id");
 WRITABLE.research_notes.push("company_id");
 WRITABLE.folders.push("parent_id", "company_id");
 WRITABLE.companies.push("logo_path");
-WRITABLE.files = ["name", "folder_id", "company_id", "tags", "visibility", "storage_path", "mime_type", "size_bytes", "uploaded_by_name"];
+WRITABLE.files = ["name", "folder_id", "company_id", "engagement_id", "meeting_id", "file_role", "tags", "visibility", "storage_path", "mime_type", "size_bytes", "uploaded_by_name"];
+WRITABLE.findings.push("engagement_id");
+WRITABLE.engagement_tasks.push("engagement_id");
+WRITABLE.engagement_meetings.push("engagement_id", "company_id");
+WRITABLE.discovery_questions.push("engagement_type_id");
 WRITABLE.pick_list_items = ["list_key", "value", "sort_order"];
 
 export const INTAKE_FIELDS = FORMS.companies.filter((f) => f.phase === "Intake").map((f) => f.name);

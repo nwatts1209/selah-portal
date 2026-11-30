@@ -17,9 +17,9 @@ export const intakePct = (c: Company) => {
   return Math.round((filled / INTAKE_FIELDS.length) * 100);
 };
 
-export function CompaniesView({ companies, contacts, roles, pickLists, logos }: { companies: Company[]; contacts: Contact[]; roles: Role[]; pickLists: PickLists; logos: Record<string, string> }) {
+export function CompaniesView({ companies, contacts, roles, pickLists, logos, openNew = false }: { companies: Company[]; contacts: Contact[]; roles: Role[]; pickLists: PickLists; logos: Record<string, string>; openNew?: boolean }) {
   const [q, setQ] = useState(""); const [status, setStatus] = useState(""); const [industry, setIndustry] = useState("");
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(openNew);
   const router = useRouter();
   const poc = roles.find((r) => r.name === "Primary POC");
   const pocOf = (c: Company) => contacts.find((x) => x.company_id === c.id && poc && x.role_ids.includes(poc.id));

@@ -64,3 +64,10 @@ export async function signedFileUrl(path: string): Promise<string | null> {
   const { data } = await sb.storage.from("company-files").createSignedUrl(path, 60 * 10);
   return data?.signedUrl ?? null;
 }
+
+export async function saveAnswer(engagementId: string, questionId: string, value: unknown): Promise<Result> {
+  const sb = await supabaseServer();
+  const { error } = await sb.from("discovery_answers").upsert({ engagement_id: engagementId, question_id: questionId, value, updated_at: new Date().toISOString() });
+  if (error) return { ok: false, error: friendly(error.message) };
+  return { ok: true };
+}

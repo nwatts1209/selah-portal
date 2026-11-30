@@ -8,9 +8,9 @@ import { term } from "@/lib/terms";
 import type { CompanyLite, Contact, PickLists, Role } from "@/lib/types";
 import { fullName } from "@/lib/types";
 
-export function ContactsView({ contacts, roles, pickLists, companies }: { contacts: Contact[]; roles: Role[]; pickLists: PickLists; companies: CompanyLite[] }) {
+export function ContactsView({ contacts, roles, pickLists, companies, openNew = false }: { contacts: Contact[]; roles: Role[]; pickLists: PickLists; companies: CompanyLite[]; openNew?: boolean }) {
   const [q, setQ] = useState(""); const [role, setRole] = useState(""); const [co, setCo] = useState("");
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(openNew ? "new" : null);
   const rows = contacts.filter((c) =>
     (!role || c.role_ids.includes(role)) && (!co || (co === "none" ? !c.company_id : c.company_id === co)) &&
     (!q || [fullName(c), c.job_title, c.email, companies.find((x) => x.id === c.company_id)?.name].join(" ").toLowerCase().includes(q.toLowerCase())));

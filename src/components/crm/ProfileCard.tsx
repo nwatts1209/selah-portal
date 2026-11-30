@@ -3,10 +3,8 @@ import { useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
 import { useLayoutStore } from "@/lib/useLayout";
-import { STATUS_PILL } from "@/lib/forms";
 import type { Company, Location } from "@/lib/types";
 import { fmtDate } from "@/lib/types";
-import { CompanyLogo } from "./CompanyLogo";
 
 type FieldKey = string;
 type Layout = { nums: FieldKey[]; groups: { id: string; title: string; fields: FieldKey[] }[] };
@@ -15,21 +13,22 @@ type Saved = { hidden: FieldKey[]; layout: Layout };
 const DEFAULT_LAYOUT: Layout = {
   nums: ["employees", "revenue", "founded", "locations"],
   groups: [
-    { id: "identity", title: "Identity", fields: ["legal", "industry", "naics", "aliases"] },
+    { id: "identity", title: "Identity", fields: ["legal", "dba", "industry", "naics", "aliases"] },
     { id: "legal", title: "Legal & Tax", fields: ["entity", "ein", "fye", "own"] },
-    { id: "contact", title: "Contact & Web", fields: ["phone", "site", "addr"] },
-    { id: "rel", title: "Relationship", fields: ["source", "since"] },
+    { id: "contact", title: "Contact & Web", fields: ["phone", "site", "addr", "linkedin"] },
+    { id: "rel", title: "Relationship", fields: ["status", "source", "since"] },
   ],
 };
 const DEFAULT: Saved = { hidden: ["naics"], layout: DEFAULT_LAYOUT };
+const GROUP_ICON: Record<string, string> = { identity: "building", legal: "scale", contact: "phone", rel: "handshake" };
 const clone = <T,>(o: T): T => JSON.parse(JSON.stringify(o));
 
 /**
  * Company Profile card: banner + key numbers + grouped icon rows.
  * Customize mode: eye toggles in place, drag ⋮⋮ handles to move fields, sections and numbers. Saved per user.
  */
-export function ProfileCard({ company: c, logoUrl, locations, intake, customizing, setCustomizing, onEdit }: {
-  company: Company; logoUrl?: string; locations: Location[]; intake: number;
+export function ProfileCard({ company: c, locations, customizing, setCustomizing, onEdit }: {
+  company: Company; locations: Location[];
   customizing: boolean; setCustomizing: (v: boolean) => void; onEdit: () => void;
 }) {
   const [saved, save] = useLayoutStore<Saved>("card:company-profile", DEFAULT);
@@ -52,6 +51,9 @@ export function ProfileCard({ company: c, logoUrl, locations, intake, customizin
     founded: { label: "Founded", value: c.year_founded?.toString() ?? "" },
     locations: { label: "Locations", value: String(locations.length) },
     legal: { label: "Legal Name", value: c.legal_name ?? "", icon: "building", copy: true },
+    dba: { label: "DBA", value: c.dba ?? "", icon: "list" },
+    linkedin: { label: "LinkedIn", value: c.linkedin_url ?? "", icon: "linkedin", copy: true },
+    status: { label: "Status", value: c.status, icon: "target" },
     industry: { label: "Industry", value: c.industry ?? "", icon: "tag" },
     naics: { label: "NAICS Code", value: c.naics_code ?? "", icon: "hash", copy: true },
     aliases: { label: "Other Names", value: c.aliases.join(", "), icon: "list" },
@@ -127,7 +129,7 @@ export function ProfileCard({ company: c, logoUrl, locations, intake, customizin
   const socials = [["linkedin", c.linkedin_url, "LinkedIn"], ["facebook", c.facebook_url, "Facebook"], ["instagram", c.instagram_url, "Instagram"]] as const;
 
   return (
-    <div className={`pc ${customizing ? "pc-cust" : ""}`}>
+    <div className={`pc pc2 ${customizing ? "pc-cust" : ""}`}>
       {customizing && (
         <div className="pc-bar">
           <div className="grow"><b>Customizing Company Profile.</b> Click an eye to show or hide. Drag the ⋮⋮ handles to move fields, sections and numbers.</div>
@@ -137,31 +139,25 @@ export function ProfileCard({ company: c, logoUrl, locations, intake, customizin
           <button className="btn sm primary" onClick={() => { save(cur); setDraft(null); setCustomizing(false); toast("Profile Card Saved"); }}>Done</button>
         </div>
       )}
-      <div className="pc-band" style={c.brand_color ? ({ "--pc-brand": c.brand_color } as React.CSSProperties) : undefined}>
-        <CompanyLogo company={c} url={logoUrl} big />
-        <div className="pc-who">
-          <div className="pc-nm">{c.name}</div>
-          <div className="pc-sub"><span className={`pill ${STATUS_PILL[c.status]}`}>{c.status}</span>{c.dba && <span>DBA {c.dba}</span>}{c.website && <span className="mono">{c.website}</span>}<span className="mono">Intake {intake}%</span></div>
-        </div>
-      </div>
       {nums.length > 0 && (
-        <div className="pc-nums">{nums.map((k) => (
-          <div key={k} data-pc className={`pc-num ${off(k) ? "is-off" : ""} ${dragging === k ? "pc-dragging" : ""}`} onDragOver={(e) => overNum(e, k)} onDrop={(e) => e.preventDefault()}>
+        <div className="pc2-strip">{nums.map((k) => (
+          <div key={k} data-pc className={`pc2-stat ${off(k) ? "is-off" : ""} ${dragging === k ? "pc-dragging" : ""}`} onDragOver={(e) => overNum(e, k)} onDrop={(e) => e.preventDefault()}>
             {grip("num", k, F[k].label)}
             <div className="nv"><b>{F[k].value || "—"}</b><span>{F[k].label}</span></div>
             {eye(k, F[k].label)}
           </div>
         ))}</div>
       )}
-      <div className="pc-groups">
+      <div className="pc2-cols">
         {layout.groups.map((g) => {
           const rows = g.fields.filter(show);
           const gOff = g.fields.length > 0 && g.fields.every(off);
           if (!customizing && rows.length === 0) return null;
           return (
-            <div key={g.id} data-pc className={`pc-grp ${customizing && gOff ? "is-off" : ""} ${dragging === g.id ? "pc-dragging" : ""}`} onDragOver={(e) => overGroup(e, g.id)} onDrop={(e) => e.preventDefault()}>
+            <div key={g.id} data-pc className={`pc2-col ${customizing && gOff ? "is-off" : ""} ${dragging === g.id ? "pc-dragging" : ""}`} onDragOver={(e) => overGroup(e, g.id)} onDrop={(e) => e.preventDefault()}>
               <div className="pc-gh">
                 {grip("group", g.id, `${g.title} Section`)}
+                <span className="pc2-gi"><Icon name={GROUP_ICON[g.id] ?? "doc"} size={15} /></span>
                 <h4>{g.title}</h4>
                 {customizing && <button type="button" className={`pc-eye ${gOff ? "off" : ""}`} title={`${gOff ? "Show" : "Hide"} the whole ${g.title} section`} aria-label={`${gOff ? "Show" : "Hide"} the whole section`}
                   onClick={() => set((s) => { s.hidden = gOff ? s.hidden.filter((x) => !g.fields.includes(x)) : [...new Set([...s.hidden, ...g.fields])]; })}><Icon name={gOff ? "hide" : "eye"} size={15} /></button>}
@@ -169,9 +165,8 @@ export function ProfileCard({ company: c, logoUrl, locations, intake, customizin
               {rows.map((k) => {
                 const f = F[k];
                 return (
-                  <div key={k} data-pc className={`pc-row ${off(k) ? "is-off" : ""} ${dragging === k ? "pc-dragging" : ""}`} onDragOver={(e) => overField(e, g.id, k)}>
+                  <div key={k} data-pc className={`pc2-row ${off(k) ? "is-off" : ""} ${dragging === k ? "pc-dragging" : ""}`} onDragOver={(e) => overField(e, g.id, k)}>
                     {grip("field", k, f.label)}
-                    <span className="pc-ri"><Icon name={f.icon ?? "doc"} size={15} /></span>
                     <div style={{ minWidth: 0 }}>
                       <div className="pc-k">{f.label}</div>
                       {f.value ? <div className="pc-v" title={f.value}>{f.value}</div> : <button type="button" className="pc-add" onClick={onEdit}><Icon name="plus" size={13} />Add {f.label}</button>}

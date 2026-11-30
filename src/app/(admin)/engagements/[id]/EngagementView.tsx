@@ -1,0 +1,208 @@
+"use client";
+import { useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { KpiTile } from "@/components/ui/KpiTile";
+import { Tiles } from "@/components/ui/Tiles";
+import { DataTable } from "@/components/ui/DataTable";
+import { RecordForm } from "@/components/ui/RecordForm";
+import { Icon } from "@/components/ui/Icon";
+import { useToast } from "@/components/ui/Toast";
+import { EngagementForm } from "@/components/crm/EngagementForm";
+import { DiscoveryForm } from "@/components/crm/DiscoveryForm";
+import { MeetingsPanel } from "@/components/crm/MeetingsPanel";
+import { AttachmentList } from "@/components/crm/AttachmentList";
+import { feeText, STATUS_PILL_E } from "../EngagementsView";
+import { FORMS } from "@/lib/forms";
+import { term } from "@/lib/terms";
+import { saveRecord } from "@/lib/actions";
+import { uploadFiles } from "@/lib/upload";
+import type { Company, CompanyLite, Contact, Engagement, EngagementType, FileRow, Finding, Meeting, PickLists, Question, Task } from "@/lib/types";
+import { STAGES, fmtDate, fmtDateTime, fullName, initials, money } from "@/lib/types";
+
+type Props = {
+  engagement: Engagement; company: Company; types: EngagementType[]; companies: CompanyLite[]; contacts: Contact[]; pickLists: PickLists;
+  questions: Question[]; answers: { question_id: string; value: unknown; updated_at: string }[];
+  findings: Finding[]; tasks: Task[]; meetings: Meeting[]; files: FileRow[]; tab: string; userName: string;
+};
+const PRI: Record<string, string> = { High: "p-bad", Medium: "p-att", Low: "p-info" };
+const FST: Record<string, string> = { Identified: "p-info", Recommended: "p-att", Approved: "p-att", Implemented: "p-done", Declined: "p-mute" };
+const TST: Record<string, string> = { "To Do": "p-info", "In Progress": "p-att", "Waiting On Client": "p-att", Done: "p-done" };
+
+export function EngagementView(p: Props) {
+  const { engagement: e, company: c, findings, tasks, meetings, files } = p;
+  const [editing, setEditing] = useState(false);
+  const [edit, setEdit] = useState(false);
+  const [form, setForm] = useState<{ table: string; title: string; initial?: Record<string, unknown> & { id?: string } } | null>(null);
+  const [busy, setBusy] = useState("");
+  const fileInput = useRef<HTMLInputElement>(null);
+  const router = useRouter(); const toast = useToast();
+  const type = p.types.find((t) => t.id === e.engagement_type_id);
+  const poc = p.contacts.find((x) => x.id === e.primary_contact_id);
+  const live = findings.filter((f) => f.status !== "Declined");
+  const identified = live.reduce((a, f) => a + Number(f.annual_impact ?? 0), 0);
+  const implemented = findings.filter((f) => f.status === "Implemented").reduce((a, f) => a + Number(f.annual_impact ?? 0), 0);
+  const done = tasks.filter((t) => t.status === "Done").length;
+  const now = new Date().toISOString();
+  const next = [...meetings].filter((m) => m.status === "Scheduled" && m.scheduled_at && m.scheduled_at >= now).sort((a, b) => a.scheduled_at!.localeCompare(b.scheduled_at!))[0];
+  const lastSummary = meetings.find((m) => m.summary);
+  const answered = p.answers.filter((a) => a.value !== null && a.value !== "" && !(Array.isArray(a.value) && !a.value.length)).length;
+  const stageIdx = STAGES.indexOf(e.stage as typeof STAGES[number]);
+
+  const TABS: [string, string, number | undefined][] = [
+    ["overview", "Overview", undefined], ["discovery", "Discovery", p.questions.length ? answered : undefined], ["meetings", "Meetings & Transcripts", meetings.length],
+    ["findings", "Findings", findings.length], ["tasks", "Tasks", tasks.length], ["documents", "Documents", undefined], ["files", term("file").plural, files.length],
+  ];
+  const tab = TABS.some((t) => t[0] === p.tab) ? p.tab : "overview";
+  const add = (table: string, title: string, initial?: Record<string, unknown>) => setForm({ table, title, initial });
+  async function setStage(s: string) {
+    const r = await saveRecord("engagements", e.id, { stage: s, ...(s === "Closed" && !e.closed_date ? { closed_date: new Date().toISOString().slice(0, 10) } : {}) } as Record<string, unknown>);
+    if (!r.ok) return toast(r.error, true);
+    toast(`Moved To ${s}`); router.refresh();
+  }
+  async function toggleTask(t: Task) {
+    const r = await saveRecord("engagement_tasks", t.id, { status: t.status === "Done" ? "To Do" : "Done" });
+    if (!r.ok) return toast(r.error, true); router.refresh();
+  }
+  async function uploadGeneral(list: FileList | null) {
+    if (!list?.length) return;
+    const { errors } = await uploadFiles(list, { company_id: c.id, engagement_id: e.id, file_role: "Supporting Document", uploaded_by_name: p.userName }, setBusy);
+    errors.forEach((x) => toast(x, true)); setBusy(""); toast("Uploaded"); router.refresh();
+  }
+  const plus = (onClick: () => void, label: string) => <button className="kebab" onClick={onClick} title={label} aria-label={label}><Icon name="plus" /></button>;
+
+  const tiles = [
+    { id: "scope", title: "Scope & Goals", w: 12, action: <button className="kebab" onClick={() => setEdit(true)} title="Edit" aria-label="Edit Scope"><Icon name="edit" /></button>,
+      body: <div className="list" style={{ gap: 12 }}>
+        <div><div className="fl">Scope</div><p style={{ margin: 0, lineHeight: 1.55, whiteSpace: "pre-wrap" }}>{e.scope_summary || <span className="note">No scope written yet.</span>}</p></div>
+        <div><div className="fl">Client Goals</div><p style={{ margin: 0, lineHeight: 1.55, whiteSpace: "pre-wrap" }}>{e.goals || <span className="note">No goals captured yet.</span>}</p></div>
+      </div> },
+    { id: "terms", title: "Fee & Timeline", w: 12, color: "var(--sl-blue-soft)",
+      body: <div className="fields">
+        <div className="field"><div className="k">Fee Type</div><div className="v">{e.fee_type ?? "—"}</div></div>
+        <div className="field"><div className="k">Fee</div><div className="v">{feeText(e)}</div></div>
+        <div className="field"><div className="k">Est. Annual Savings</div><div className="v">{money(e.estimated_savings)}</div></div>
+        <div className="field"><div className="k">Est. Hours</div><div className="v">{e.estimated_hours ?? "—"}</div></div>
+        <div className="field"><div className="k">Start</div><div className="v mono">{fmtDate(e.start_date)}</div></div>
+        <div className="field"><div className="k">Target End</div><div className="v mono">{fmtDate(e.target_end_date)}</div></div>
+      </div> },
+    { id: "next", title: "Next Meeting", w: 8, color: "var(--sl-lime)", action: plus(() => router.push(`?tab=meetings`), "Add Meeting"),
+      body: next ? <div className="list"><Link href="?tab=meetings" className="li" style={{ textDecoration: "none" }}><div className="when" style={{ width: 48, minWidth: 48, height: 48 }}><span>{new Date(next.scheduled_at!).toLocaleDateString("en-US", { month: "short" })}</span><b style={{ fontSize: 17 }}>{new Date(next.scheduled_at!).getDate()}</b></div>
+        <div className="grow"><div className="t ell">{next.title}</div><div className="s ell">{fmtDateTime(next.scheduled_at)} · {next.location ?? "No location"}</div></div></Link></div> : <p className="note">Nothing scheduled.</p> },
+    { id: "contact", title: "Primary Contact", w: 8, color: "var(--sl-blue-soft)",
+      body: poc ? <Link href={`/contacts/${poc.id}`} className="li" style={{ textDecoration: "none" }}><span className="avatar">{initials(poc)}</span><div className="grow"><div className="t ell">{fullName(poc)}</div><div className="s ell">{[poc.job_title, poc.email].filter(Boolean).join(" · ")}</div></div></Link>
+        : <p className="note">No primary contact. <button className="linkbtn" onClick={() => setEdit(true)}>Choose One</button></p> },
+    { id: "progress", title: "Progress", w: 8,
+      body: <div className="list" style={{ gap: 12 }}>
+        <div><div className="krow"><span>Discovery Answered</span><b className="mono">{answered}/{p.questions.length}</b></div><div className="progress" style={{ marginTop: 6 }}><i style={{ width: `${p.questions.length ? (answered / p.questions.length) * 100 : 0}%` }} /></div></div>
+        <div><div className="krow"><span>Tasks Done</span><b className="mono">{done}/{tasks.length}</b></div><div className="progress" style={{ marginTop: 6, "--c": "var(--sl-lime)" } as React.CSSProperties}><i style={{ width: `${tasks.length ? (done / tasks.length) * 100 : 0}%` }} /></div></div>
+      </div> },
+    { id: "tasks", title: "Open Tasks", w: 12, action: plus(() => add("engagement_tasks", "Add Task", { status: "To Do" }), "Add Task"),
+      body: tasks.filter((t) => t.status !== "Done").length ? <div>{tasks.filter((t) => t.status !== "Done").slice(0, 6).map((t) => (
+        <div key={t.id} className="need"><input type="checkbox" checked={false} onChange={() => toggleTask(t)} aria-label={`Mark ${t.title} done`} />
+          <div style={{ minWidth: 0, flex: 1 }}><div className="t ell">{t.title}</div><div className="s">{[t.due_date && `Due ${fmtDate(t.due_date)}`, t.client_action && "Client To Do"].filter(Boolean).join(" · ") || t.status}</div></div>
+          <span className={`pill ${TST[t.status]}`}>{t.status}</span></div>))}</div> : <p className="note">No open tasks.</p> },
+    { id: "findings", title: "Top Findings", w: 12, color: "var(--sl-lime)", action: plus(() => add("findings", "Add Finding", { status: "Identified", priority: "Medium" }), "Add Finding"),
+      body: live.length ? <div className="list">{[...live].sort((a, b) => Number(b.annual_impact ?? 0) - Number(a.annual_impact ?? 0)).slice(0, 4).map((f) => (
+        <button key={f.id} className="li" onClick={() => add("findings", "Edit Finding", f as unknown as Record<string, unknown>)}><div className="grow"><div className="t ell">{f.title}</div><div className="s ell">{f.category} · {f.status}</div></div><b className="mono" style={{ color: "var(--sl-lime)" }}>{money(f.annual_impact)}/Yr</b></button>))}</div> : <p className="note">No findings yet.</p> },
+    { id: "summary", title: "Latest Meeting Summary", w: 24, color: "var(--sl-blue-soft)",
+      body: lastSummary ? <div><div className="note" style={{ marginBottom: 6 }}>{lastSummary.title} · {fmtDate(lastSummary.scheduled_at)}</div><p style={{ margin: 0, whiteSpace: "pre-wrap", lineHeight: 1.55 }}>{lastSummary.summary}</p></div> : <p className="note">No meeting summaries yet. Upload transcripts under Meetings & Transcripts.</p> },
+  ];
+
+  return (
+    <>
+      <PageHeader crumb={<div className="crumb"><Link href="/engagements">{term("engagement").plural}</Link><span>/</span><Link href={`/companies/${c.id}?tab=engagements`} className="ell">{c.name}</Link></div>} />
+      <div className="chead">
+        <div className="info">
+          <h1>{e.name}</h1>
+          <div className="line2">
+            <Link href={`/companies/${c.id}`} style={{ color: "var(--sl-yellow-ink)", fontWeight: 600, textDecoration: "none" }}>{c.name}</Link>
+            {type && <span className="pill" style={{ color: type.color ?? undefined, background: `color-mix(in srgb, ${type.color ?? "var(--sl-blue)"} 15%, transparent)` }}>{type.name}</span>}
+            <span className={`pill ${STATUS_PILL_E[e.status]}`}>{e.status}</span>
+            {e.is_example && <span className="pill p-mute">Example Data</span>}
+          </div>
+        </div>
+        <div className="acts">
+          {tab === "overview" && !editing && <span className="tilebtn"><button className="btn" onClick={() => setEditing(true)}><Icon name="edit" />Rearrange Tiles</button></span>}
+          <button className="btn" onClick={() => setEdit(true)}><Icon name="edit" />Edit</button>
+          <Link className="btn primary shimmer" href={`/documents?new=invoice&company=${c.id}&engagement=${e.id}`}><Icon name="plus" />New Document</Link>
+        </div>
+      </div>
+      <div className="stages" role="list" aria-label="Engagement Stage">
+        {STAGES.map((s, i) => (
+          <button key={s} type="button" role="listitem" className={`stg ${i < stageIdx ? "done" : i === stageIdx ? "cur" : ""}`} onClick={() => s !== e.stage && setStage(s)} title={`Move to ${s}`} aria-current={i === stageIdx ? "step" : undefined}>
+            <span className="n">{String(i + 1).padStart(2, "0")}</span><b>{s}</b><span className="bar" />
+          </button>
+        ))}
+      </div>
+      <div className="kpis">
+        <KpiTile title="Fee" value={feeText(e)} back="How Selah is paid for this engagement." />
+        <KpiTile title="Savings Identified" value={money(identified)} color="var(--sl-lime)" back="Yearly $ impact of all findings that aren't declined." />
+        <KpiTile title="Savings Implemented" value={money(implemented)} color="var(--sl-blue-soft)" back="Yearly $ impact of findings the client has put in place." />
+        <KpiTile title="Tasks Done" value={`${done}/${tasks.length}`} back="Completed tasks out of all tasks on this engagement." />
+      </div>
+      <div className="tabs" role="tablist">
+        {TABS.map(([k, l, n]) => <Link key={k} href={`/engagements/${e.id}?tab=${k}`} scroll={false} role="tab" aria-selected={tab === k} className={`tab ${tab === k ? "on" : ""}`}>{l}{n !== undefined && <span className="cnt">{n}</span>}</Link>)}
+      </div>
+
+      {tab === "overview" && <Tiles pageKey="engagement-overview" tiles={tiles} editing={editing} setEditing={setEditing} />}
+
+      {tab === "discovery" && <DiscoveryForm engagementId={e.id} companyId={c.id} questions={p.questions} answers={p.answers} files={files} userName={p.userName} typeName={type?.name ?? "Engagement"} />}
+
+      {tab === "meetings" && <MeetingsPanel meetings={meetings} files={files} engagementId={e.id} companyId={c.id} pickLists={p.pickLists} userName={p.userName} />}
+
+      {tab === "findings" && <>
+        <div className="toolbar" style={{ alignItems: "center" }}>
+          <p className="note grow" style={{ margin: 0 }}>Everything you find, with its yearly $ impact. Findings marked &quot;Show In Client Portal&quot; will appear for the client later.</p>
+          <button className="btn primary shimmer" onClick={() => add("findings", "Add Finding", { status: "Identified", priority: "Medium" })}><Icon name="plus" />Add Finding</button>
+        </div>
+        <DataTable tableKey="findings" rows={findings} onRowClick={(f) => add("findings", "Edit Finding", f as unknown as Record<string, unknown>)} empty="No findings yet." columns={[
+          { key: "title", label: "Finding", width: 3, render: (f) => <b className="ell">{f.title}</b>, text: (f) => f.title },
+          { key: "category", label: "Category", width: 1.6, text: (f) => f.category ?? "" },
+          { key: "priority", label: "Priority", width: 1, sortValue: (f) => ["High", "Medium", "Low"].indexOf(f.priority), render: (f) => <span className={`pill ${PRI[f.priority]}`}>{f.priority}</span> },
+          { key: "effort", label: "Effort", width: 1.3, text: (f) => f.effort ?? "" },
+          { key: "status", label: "Status", width: 1.3, render: (f) => <span className={`pill ${FST[f.status]}`}>{f.status}</span> },
+          { key: "annual_impact", label: "Annual Impact", width: 1.3, numeric: true, text: (f) => money(f.annual_impact), sortValue: (f) => Number(f.annual_impact ?? 0) },
+          { key: "one_time_cost", label: "One-Time Cost", width: 1.2, numeric: true, text: (f) => money(f.one_time_cost), sortValue: (f) => Number(f.one_time_cost ?? 0) },
+        ]} />
+      </>}
+
+      {tab === "tasks" && <>
+        <div className="toolbar" style={{ alignItems: "center" }}><span className="grow note">{done} of {tasks.length} done</span><button className="btn primary shimmer" onClick={() => add("engagement_tasks", "Add Task", { status: "To Do" })}><Icon name="plus" />Add Task</button></div>
+        <DataTable tableKey="tasks" rows={tasks} onRowClick={(t) => add("engagement_tasks", "Edit Task", t as unknown as Record<string, unknown>)} empty="No tasks yet." columns={[
+          { key: "done", label: "Done", width: 0.7, sortValue: (t) => (t.status === "Done" ? 1 : 0), text: (t) => (t.status === "Done" ? "Yes" : "No"),
+            render: (t) => <input type="checkbox" checked={t.status === "Done"} onClick={(ev) => ev.stopPropagation()} onChange={() => toggleTask(t)} aria-label={`Mark ${t.title} ${t.status === "Done" ? "not done" : "done"}`} style={{ width: 18, height: 18, accentColor: "var(--sl-yellow)" }} /> },
+          { key: "title", label: "Task", width: 3.2, render: (t) => <span className="ell" style={{ fontWeight: 600, textDecoration: t.status === "Done" ? "line-through" : undefined, opacity: t.status === "Done" ? 0.6 : 1 }}>{t.title}</span>, text: (t) => t.title },
+          { key: "status", label: "Status", width: 1.5, render: (t) => <span className={`pill ${TST[t.status]}`}>{t.status}</span> },
+          { key: "due_date", label: "Due", width: 1.3, text: (t) => fmtDate(t.due_date), sortValue: (t) => t.due_date ?? "9", render: (t) => <span className="mono" style={{ color: t.status !== "Done" && t.due_date && t.due_date < now.slice(0, 10) ? "var(--sl-red)" : undefined }}>{fmtDate(t.due_date)}</span> },
+          { key: "assigned_to", label: "Assigned To", width: 1.3, text: (t) => t.assigned_to ?? "" },
+          { key: "client_action", label: "Client To Do", width: 1.2, text: (t) => (t.client_action ? "Yes" : ""), render: (t) => t.client_action ? <span className="pill p-att">Client</span> : <span className="note">—</span> },
+        ]} />
+      </>}
+
+      {tab === "documents" && (
+        <section className="card"><div className="soon-panel">
+          <div className="eyebrow">Document Studio</div><h3>Invoices, Proposals, Contracts & Change Orders</h3>
+          <p className="note" style={{ maxWidth: 560 }}>Documents for this engagement will be listed here with billing totals.</p>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
+            {[["proposal", "New Proposal"], ["contract", "New Contract"], ["invoice", "New Invoice"], ["change_order", "New Change Order"]].map(([t, l]) => <Link key={t} className="btn" href={`/documents?new=${t}&company=${c.id}&engagement=${e.id}`}><Icon name="plus" />{l}</Link>)}
+          </div>
+        </div></section>
+      )}
+
+      {tab === "files" && <>
+        <div className="toolbar" style={{ alignItems: "center" }}>
+          <p className="note grow" style={{ margin: 0 }}>Every file attached to this engagement, including meeting recordings, transcripts and discovery uploads. Click to preview.</p>
+          <input ref={fileInput} type="file" multiple hidden onChange={(ev) => { uploadGeneral(ev.target.files); ev.target.value = ""; }} />
+          <button className="btn primary shimmer" onClick={() => fileInput.current?.click()} disabled={!!busy}><Icon name="upload" />{busy || "Upload Files"}</button>
+        </div>
+        <AttachmentList files={files} empty="No files yet." />
+      </>}
+
+      {form && <RecordForm table={form.table} title={form.title} fields={FORMS[form.table]} initial={form.initial} ctx={{ pickLists: p.pickLists }}
+        fixed={{ engagement_id: e.id }} deletable={!!form.initial?.id} onClose={() => setForm(null)} />}
+      {edit && <EngagementForm engagement={e} types={p.types} companies={p.companies} contacts={p.contacts} pickLists={p.pickLists} onClose={() => setEdit(false)} />}
+    </>
+  );
+}

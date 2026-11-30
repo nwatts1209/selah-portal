@@ -1,0 +1,58 @@
+"use client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Drawer } from "@/components/ui/Drawer";
+import { FilePreview, fileKind } from "@/components/ui/FilePreview";
+import { Icon } from "@/components/ui/Icon";
+import { useToast } from "@/components/ui/Toast";
+import { saveRecord, deleteRecord } from "@/lib/actions";
+import type { FileRow } from "@/lib/types";
+import { fmtDate } from "@/lib/types";
+
+export const FILE_ROLES = ["Recording", "Raw Transcript", "Cleaned Transcript", "Summary", "Deliverable", "Supporting Document", "Other"];
+const roleIcon = (f: FileRow) => fileKind(f) === "audio" ? "mic" : fileKind(f) === "video" ? "video" : fileKind(f) === "image" ? "image" : "doc";
+const roleCls = (r?: string | null) => r === "Recording" ? "rec" : r === "Cleaned Transcript" || r === "Summary" ? "sum" : "";
+
+/** Clickable file chips; clicking opens an in-app preview with role/tag editing. */
+export function AttachmentList({ files, empty = "No files yet." }: { files: FileRow[]; empty?: string }) {
+  const [open, setOpen] = useState<FileRow | null>(null);
+  if (!files.length) return <p className="note" style={{ margin: 0 }}>{empty}</p>;
+  return (
+    <>
+      <div className="mtg-files">
+        {files.map((f) => (
+          <button key={f.id} type="button" className="mfile" onClick={() => setOpen(f)} title={`Preview ${f.name}`}>
+            <span className={`fi ${roleCls(f.file_role)}`}><Icon name={roleIcon(f)} /></span>
+            <span style={{ minWidth: 0, flex: 1 }}><span className="ell" style={{ display: "block", fontWeight: 600 }}>{f.name}</span><span className="note ell" style={{ display: "block" }}>{f.file_role ?? "File"} · {fmtDate(f.created_at)}</span></span>
+            <Icon name="eye" />
+          </button>
+        ))}
+      </div>
+      {open && <AttachmentDrawer file={open} onClose={() => setOpen(null)} />}
+    </>
+  );
+}
+
+function AttachmentDrawer({ file, onClose }: { file: FileRow; onClose: () => void }) {
+  const [role, setRole] = useState(file.file_role ?? "");
+  const [tags, setTags] = useState(file.tags.join(", "));
+  const [confirm, setConfirm] = useState(false);
+  const router = useRouter(); const toast = useToast();
+  async function save() {
+    const r = await saveRecord("files", file.id, { file_role: role || null, tags: tags.split(",").map((s) => s.trim()).filter(Boolean) });
+    if (!r.ok) return toast(r.error, true);
+    toast("Saved"); router.refresh(); onClose();
+  }
+  async function del() { const r = await deleteRecord("files", file.id); if (!r.ok) return toast(r.error, true); toast("Deleted"); router.refresh(); onClose(); }
+  return (
+    <Drawer title={file.name} onClose={onClose} footer={<>
+      {confirm ? <button className="btn danger" onClick={del}>Yes, Delete It</button> : <button className="btn ghost danger" style={{ marginRight: "auto" }} onClick={() => setConfirm(true)}>Delete</button>}
+      <button className="btn" onClick={onClose}>Close</button><button className="btn primary" onClick={save}>Save Changes</button></>}>
+      <FilePreview file={file} />
+      <div className="form-grid">
+        <div className="field-row"><label className="fl" htmlFor="ar">File Type</label><select id="ar" className="sel" value={role} onChange={(e) => setRole(e.target.value)}><option value="">— Choose —</option>{FILE_ROLES.map((r) => <option key={r}>{r}</option>)}</select></div>
+        <div className="field-row"><label className="fl" htmlFor="at">Tags</label><input id="at" className="inp" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="Comma separated" /></div>
+      </div>
+    </Drawer>
+  );
+}

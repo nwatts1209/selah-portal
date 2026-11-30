@@ -19,13 +19,14 @@ import { FORMS, STATUS_PILL } from "@/lib/forms";
 import { term } from "@/lib/terms";
 import { saveRecord } from "@/lib/actions";
 import { supabaseBrowser } from "@/lib/supabase/client";
-import type { Company, Contact, Domain, FileRow, Folder, Location, Note, PickLists, Role, Service, CompanyLite } from "@/lib/types";
+import type { Engagement, EngagementType, Company, Contact, Domain, FileRow, Folder, Location, Note, PickLists, Role, Service, CompanyLite } from "@/lib/types";
 import { fullName, initials, money, fmtDate } from "@/lib/types";
 
 type Props = {
   company: Company; logoUrl?: string; tab: string; contacts: Contact[]; allContacts: Contact[]; roles: Role[];
   pickLists: PickLists; companies: CompanyLite[]; folders: Folder[]; files: FileRow[]; userName: string;
   locations: Location[]; domains: Domain[]; services: Service[]; notes: Note[];
+  engagements: Engagement[]; engTypes: EngagementType[];
 };
 type FormState = { table: string; title: string; initial?: Record<string, unknown> & { id?: string } } | null;
 
@@ -50,7 +51,7 @@ export function CompanyView(p: Props) {
   const TABS: [string, string, number | "soon" | undefined][] = [
     ["overview", "Overview", undefined], ["contacts", term("contact").plural, contacts.length], ["org", "Org Chart", undefined],
     ["locations", `${term("location").plural} & ${term("domain").plural}`, locations.length + domains.length],
-    ["services", term("service").plural, services.length], ["engagements", term("engagement").plural, "soon"],
+    ["services", term("service").plural, services.length], ["engagements", term("engagement").plural, p.engagements.length],
     ["billing", `${term("invoice").plural} & ${term("expense").plural}`, "soon"], ["research", term("note").plural, notes.length], ["files", term("file").plural, companyFiles.length],
   ];
   const tab = TABS.some((t) => t[0] === p.tab) ? p.tab : "overview";
@@ -69,11 +70,11 @@ export function CompanyView(p: Props) {
   const editCompany = () => add("companies", "Edit Company", c as unknown as Record<string, unknown>);
 
   const tiles = [
-    { id: "profile", title: "Company Profile", w: 24,
+    { id: "profile", title: "Company Profile", meta: `Intake ${pct}%`, w: 24,
       action: profileCust ? undefined : <span style={{ display: "inline-flex", gap: 6 }}>
         <button className="btn sm" onClick={() => setProfileCust(true)} title="Choose and arrange what this card shows"><Icon name="sliders" />Customize</button>
         <button className="kebab" onClick={editCompany} title="Edit Company" aria-label="Edit Company"><Icon name="edit" /></button></span>,
-      body: <ProfileCard company={c} logoUrl={p.logoUrl} locations={locations} intake={pct} customizing={profileCust} setCustomizing={setProfileCust} onEdit={editCompany} /> },
+      body: <ProfileCard company={c} locations={locations} customizing={profileCust} setCustomizing={setProfileCust} onEdit={editCompany} /> },
     { id: "keyc", title: "Key Contacts", w: 8, color: "var(--sl-blue-soft)", action: <button className="kebab" onClick={() => setContactOpen("new")} title="Add Contact" aria-label="Add Contact"><Icon name="plus" /></button>,
       body: <div className="list">
         {contacts.filter((x) => x.role_ids.some((r) => roleById[r]?.is_key)).map((x) => (
@@ -197,13 +198,27 @@ export function CompanyView(p: Props) {
         </div>
       </>}
 
-      {(tab === "engagements" || tab === "billing") && (
+      {tab === "engagements" && <>
+        <div className="toolbar" style={{ alignItems: "center" }}>
+          <p className="note grow" style={{ margin: 0 }}>Every service this company has bought or is considering.</p>
+          <Link className="btn primary shimmer" href={`/engagements?new=1&company=${c.id}`}><Icon name="plus" />New {term("engagement").singular}</Link>
+        </div>
+        <DataTable tableKey="company-engagements" rows={p.engagements} onRowClick={(x) => router.push(`/engagements/${x.id}`)} empty="No engagements yet." columns={[
+          { key: "name", label: "Engagement", width: 3, render: (x) => <b className="ell">{x.name}</b>, text: (x) => x.name },
+          { key: "type", label: "Type", width: 1.6, text: (x) => p.engTypes.find((t) => t.id === x.engagement_type_id)?.short_name ?? "" },
+          { key: "stage", label: "Stage", width: 1.4, render: (x) => <span className={`pill ${x.stage === "Closed" ? "p-done" : "p-att"}`}>{x.stage}</span> },
+          { key: "status", label: "Status", width: 1.1, render: (x) => <span className={`pill ${x.status === "Active" ? "p-info" : x.status === "Complete" ? "p-done" : "p-mute"}`}>{x.status}</span> },
+          { key: "start_date", label: "Start", width: 1.3, text: (x) => fmtDate(x.start_date), sortValue: (x) => x.start_date ?? "", render: (x) => <span className="mono">{fmtDate(x.start_date)}</span> },
+          { key: "target_end_date", label: "Target End", width: 1.3, text: (x) => fmtDate(x.target_end_date), sortValue: (x) => x.target_end_date ?? "", render: (x) => <span className="mono">{fmtDate(x.target_end_date)}</span> },
+        ]} />
+      </>}
+
+      {tab === "billing" && (
         <section className="card"><div className="soon-panel">
-          <div className="eyebrow">Coming Soon</div>
-          <h3>{tab === "engagements" ? term("engagement").plural : `${term("invoice").plural} & ${term("expense").plural}`}</h3>
-          <p className="note" style={{ maxWidth: 560 }}>{tab === "engagements"
-            ? "Every project with this company will show here, from Lead through Discovery, Audit and Recommendations to Closed, with tasks, findings and documents."
-            : "The invoices Selah sends this company for the services they choose, payments received, and any expenses you incur while working with them."}</p>
+          <div className="eyebrow">Document Studio</div>
+          <h3>{term("invoice").plural} &amp; {term("expense").plural}</h3>
+          <p className="note" style={{ maxWidth: 560 }}>Billing totals and every document for this company will show here.</p>
+          <Link className="btn" href={`/documents?new=invoice&company=${c.id}`}><Icon name="plus" />New Invoice</Link>
         </div></section>
       )}
 

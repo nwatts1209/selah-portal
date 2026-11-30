@@ -1,0 +1,146 @@
+"use client";
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { KpiTile } from "@/components/ui/KpiTile";
+import { Pipeline } from "@/components/ui/Pipeline";
+import { Tiles } from "@/components/ui/Tiles";
+import { Icon } from "@/components/ui/Icon";
+import { useToast } from "@/components/ui/Toast";
+import { saveRecord } from "@/lib/actions";
+import { expectedValue } from "../engagements/EngagementsView";
+import { intakePct } from "../companies/CompaniesView";
+import type { Company, Contact, Engagement, EngagementType, Meeting, Task } from "@/lib/types";
+import { STAGES, fmtDate, fmtTime, fullName, money } from "@/lib/types";
+
+type Doc = { doc_type: string; status: string; total: number | null; balance_due: number | null; amount_paid: number | null; issue_date: string | null; due_date: string | null; company_id: string | null };
+type Hit = { href: string; label: string; sub: string; icon: string };
+
+export function HomeView({ userName, engagements, types, companies, contacts, docs, tasks, meetings, findings }: {
+  userName: string; engagements: Engagement[]; types: EngagementType[]; companies: Company[]; contacts: Contact[]; docs: Doc[];
+  tasks: Task[]; meetings: Meeting[]; findings: { engagement_id: string; annual_impact: number | null; status: string }[];
+}) {
+  const [q, setQ] = useState(""); const [hi, setHi] = useState(0);
+  const [editing, setEditing] = useState(false);
+  const [doneIds, setDoneIds] = useState<string[]>([]);
+  const router = useRouter(); const toast = useToast();
+  const coById = Object.fromEntries(companies.map((c) => [c.id, c]));
+  const engById = Object.fromEntries(engagements.map((e) => [e.id, e]));
+  const today = new Date().toISOString().slice(0, 10);
+  const hour = new Date().getHours();
+  const first = userName.split(/[\s@]/)[0];
+  const greet = `${hour < 12 ? "Good Morning" : hour < 17 ? "Good Afternoon" : "Good Evening"}${first ? `, ${first.charAt(0).toUpperCase()}${first.slice(1)}` : ""}`;
+
+  // Command bar search
+  const hits = useMemo<Hit[]>(() => {
+    const s = q.trim().toLowerCase(); if (s.length < 2) return [];
+    const out: Hit[] = [];
+    companies.filter((c) => [c.name, c.dba, c.website, ...c.aliases].join(" ").toLowerCase().includes(s)).slice(0, 5).forEach((c) => out.push({ href: `/companies/${c.id}`, label: c.name, sub: `Company · ${c.status}`, icon: "building" }));
+    contacts.filter((c) => [fullName(c), c.email, c.job_title].join(" ").toLowerCase().includes(s)).slice(0, 5).forEach((c) => out.push({ href: `/contacts/${c.id}`, label: fullName(c), sub: `Contact · ${[c.job_title, coById[c.company_id ?? ""]?.name].filter(Boolean).join(" · ")}`, icon: "users" }));
+    engagements.filter((e) => e.name.toLowerCase().includes(s)).slice(0, 5).forEach((e) => out.push({ href: `/engagements/${e.id}`, label: e.name, sub: `Engagement · ${e.stage}`, icon: "list" }));
+    return out;
+  }, [q, companies, contacts, engagements, coById]);
+
+  // KPIs
+  const active = engagements.filter((e) => e.status === "Active");
+  const pipelineValue = active.filter((e) => ["Lead", "Proposal"].includes(e.stage)).reduce((a, e) => a + expectedValue(e), 0);
+  const month = today.slice(0, 7);
+  const invoices = docs.filter((d) => d.doc_type === "invoice" && d.status !== "Void" && d.status !== "Draft");
+  const invoicedMonth = invoices.filter((d) => (d.issue_date ?? "").startsWith(month)).reduce((a, d) => a + Number(d.total ?? 0), 0);
+  const overdue = invoices.filter((d) => Number(d.balance_due ?? 0) > 0 && d.due_date && d.due_date < today);
+  const overdueAmt = overdue.reduce((a, d) => a + Number(d.balance_due ?? 0), 0);
+  const counts = Object.fromEntries(STAGES.map((s) => [s, active.filter((e) => e.stage === s).length]));
+  const values = Object.fromEntries(STAGES.map((s) => [s, active.filter((e) => e.stage === s).reduce((a, e) => a + expectedValue(e), 0)]));
+
+  // Schedule
+  const todays = meetings.filter((m) => m.scheduled_at && new Date(m.scheduled_at).toDateString() === new Date().toDateString());
+  const upcoming = meetings.filter((m) => !todays.includes(m)).slice(0, 4);
+
+  // Needs You
+  const myTasks = tasks.filter((t) => !t.client_action && !doneIds.includes(t.id));
+  const waiting = tasks.filter((t) => t.client_action && t.status === "Waiting On Client");
+  const intakeGaps = companies.filter((c) => c.status === "Client" && intakePct(c) < 100);
+  const noContact = active.filter((e) => !e.primary_contact_id);
+  async function complete(t: Task) {
+    setDoneIds((d) => [...d, t.id]);
+    const r = await saveRecord("engagement_tasks", t.id, { status: "Done" });
+    if (!r.ok) { setDoneIds((d) => d.filter((x) => x !== t.id)); return toast(r.error, true); }
+    toast("Task Done"); router.refresh();
+  }
+  const meetingRow = (m: Meeting) => {
+    const e = m.engagement_id ? engById[m.engagement_id] : null; const d = new Date(m.scheduled_at!);
+    return (
+      <Link key={m.id} href={e ? `/engagements/${e.id}?tab=meetings` : "#"} className="li" style={{ textDecoration: "none" }}>
+        <div className="when" style={{ width: 52, minWidth: 52, height: 52 }}><span>{d.toLocaleDateString("en-US", { month: "short" })}</span><b style={{ fontSize: 18 }}>{d.getDate()}</b></div>
+        <div className="grow"><div className="t ell">{m.title}</div><div className="s ell">{fmtTime(m.scheduled_at)}{m.duration_minutes ? ` · ${m.duration_minutes} Min` : ""} · {coById[m.company_id ?? ""]?.name ?? ""}</div></div>
+        {m.meeting_type && <span className="tag">{m.meeting_type}</span>}
+      </Link>
+    );
+  };
+
+  const tiles = [
+    { id: "schedule", title: "Today's Schedule", meta: new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }), w: 12, color: "var(--sl-blue-soft)",
+      body: <div className="list">
+        {todays.length ? todays.map(meetingRow) : <p className="note" style={{ margin: 0 }}>Nothing on the calendar today.</p>}
+        {upcoming.length > 0 && <><div className="fl" style={{ marginTop: 6 }}>Coming Up</div>{upcoming.map(meetingRow)}</>}
+      </div> },
+    { id: "needs", title: "Needs You", meta: `${myTasks.length + intakeGaps.length + noContact.length + overdue.length} Items`, w: 12,
+      body: <div>
+        {overdue.map((d, i) => <div key={`o${i}`} className="need"><Icon name="money" /><div style={{ minWidth: 0 }}><div className="t" style={{ color: "var(--sl-red)" }}>Overdue Invoice · {money(d.balance_due)}</div><div className="s">{coById[d.company_id ?? ""]?.name} · Due {fmtDate(d.due_date)}</div></div></div>)}
+        {myTasks.slice(0, 8).map((t) => (
+          <div key={t.id} className="need"><input type="checkbox" onChange={() => complete(t)} aria-label={`Mark ${t.title} done`} />
+            <Link href={`/engagements/${t.engagement_id}?tab=tasks`} style={{ minWidth: 0, flex: 1 }}><div className="t ell">{t.title}</div>
+              <div className="s ell" style={{ color: t.due_date && t.due_date < today ? "var(--sl-red)" : undefined }}>{t.due_date ? `${t.due_date < today ? "Overdue · " : ""}Due ${fmtDate(t.due_date)}` : "No due date"} · {engById[t.engagement_id]?.name ?? ""}</div></Link></div>
+        ))}
+        {intakeGaps.map((c) => <div key={c.id} className="need"><Icon name="building" /><Link href={`/companies/${c.id}`} style={{ minWidth: 0 }}><div className="t">Finish Intake For {c.name}</div><div className="s">{intakePct(c)}% of standard company info collected</div></Link></div>)}
+        {noContact.map((e) => <div key={e.id} className="need"><Icon name="users" /><Link href={`/engagements/${e.id}`} style={{ minWidth: 0 }}><div className="t">Pick A Primary Contact</div><div className="s ell">{e.name}</div></Link></div>)}
+        {!myTasks.length && !intakeGaps.length && !noContact.length && !overdue.length && <p className="note" style={{ margin: 0 }}>You&apos;re all caught up.</p>}
+      </div> },
+    { id: "waiting", title: "Waiting On Clients", w: 12, color: "var(--sl-yellow)",
+      body: waiting.length ? <div>{waiting.map((t) => <div key={t.id} className="need"><Icon name="clock" /><Link href={`/engagements/${t.engagement_id}?tab=tasks`} style={{ minWidth: 0 }}><div className="t ell">{t.title}</div><div className="s ell">{coById[engById[t.engagement_id]?.company_id ?? ""]?.name}{t.due_date ? ` · Asked for ${fmtDate(t.due_date)}` : ""}</div></Link></div>)}</div> : <p className="note">Nothing waiting on clients.</p> },
+    { id: "savings", title: "Savings Found For Clients", w: 12, color: "var(--sl-lime)",
+      body: (() => {
+        const rows = active.map((e) => ({ e, v: findings.filter((f) => f.engagement_id === e.id && f.status !== "Declined").reduce((a, f) => a + Number(f.annual_impact ?? 0), 0) })).filter((r) => r.v > 0).sort((a, b) => b.v - a.v).slice(0, 5);
+        const max = Math.max(1, ...rows.map((r) => r.v));
+        return rows.length ? <div className="list">{rows.map(({ e, v }) => (
+          <Link key={e.id} href={`/engagements/${e.id}?tab=findings`} style={{ textDecoration: "none", color: "inherit", display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 6 }}>
+            <span className="ell" style={{ fontWeight: 600 }}>{coById[e.company_id]?.name}</span><b className="mono" style={{ color: "var(--sl-lime)" }}>{money(v)}/Yr</b>
+            <span className="progress" style={{ gridColumn: "1/-1", "--c": "var(--sl-lime)" } as React.CSSProperties}><i style={{ width: `${(v / max) * 100}%` }} /></span>
+          </Link>))}</div> : <p className="note">No findings with $ impact yet.</p>;
+      })() },
+  ];
+
+  return (
+    <>
+      <PageHeader eyebrow="Home" title={greet} sub="Here's where everything stands today." />
+      <div className="cmd">
+        <label htmlFor="cmdq"><h2>What Do You Need?</h2></label>
+        <input id="cmdq" className="inp" value={q} onChange={(e) => { setQ(e.target.value); setHi(0); }} placeholder="Search companies, contacts and engagements…" autoComplete="off"
+          onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setHi((h) => Math.min(h + 1, hits.length - 1)); } if (e.key === "ArrowUp") { e.preventDefault(); setHi((h) => Math.max(h - 1, 0)); } if (e.key === "Enter" && hits[hi]) router.push(hits[hi].href); if (e.key === "Escape") setQ(""); }} />
+        {hits.length > 0 && <div className="cmd-res" role="listbox">{hits.map((h, i) => <Link key={h.href} href={h.href} className={i === hi ? "hi" : ""} role="option" aria-selected={i === hi}><Icon name={h.icon} /><span style={{ minWidth: 0 }}><span className="ell" style={{ display: "block", fontWeight: 600 }}>{h.label}</span><span className="note ell" style={{ display: "block" }}>{h.sub}</span></span></Link>)}</div>}
+        {q.trim().length >= 2 && !hits.length && <div className="cmd-res"><p className="note" style={{ padding: 8, margin: 0 }}>No matches for &quot;{q}&quot;.</p></div>}
+        <div className="chips">
+          <Link className="chipbtn" href="/companies?new=1"><Icon name="building" />New Company</Link>
+          <Link className="chipbtn" href="/engagements?new=1"><Icon name="list" />New Engagement</Link>
+          <Link className="chipbtn" href="/documents?new=proposal"><Icon name="doc" />New Proposal</Link>
+          <Link className="chipbtn" href="/documents?new=invoice"><Icon name="money" />New Invoice</Link>
+          <Link className="chipbtn" href="/contacts?new=1"><Icon name="users" />Add Contact</Link>
+          <Link className="chipbtn" href="/files"><Icon name="upload" />Upload Files</Link>
+        </div>
+      </div>
+      <section className="card" style={{ marginBottom: "var(--sl-gap)" }}>
+        <div className="c-h"><span className="dot" /><h3>Where Every Engagement Stands</h3><span className="meta">{active.length} Active</span></div>
+        <Pipeline stages={STAGES} counts={counts} values={values} onPick={(s) => router.push(s ? `/engagements?stage=${encodeURIComponent(s)}` : "/engagements")} title="Where Every Engagement Stands" />
+      </section>
+      <div className="kpis">
+        <KpiTile title="Active Engagements" value={active.length} back={`Across ${new Set(active.map((e) => e.company_id)).size} companies and ${types.filter((t) => active.some((e) => e.engagement_type_id === t.id)).length} service types.`} />
+        <KpiTile title="Pipeline Value" value={money(pipelineValue)} color="var(--sl-blue-soft)" back="Expected fees from active Leads and Proposals." />
+        <KpiTile title="Invoiced This Month" value={money(invoicedMonth)} color="var(--sl-lime)" back="Invoices issued this month (not drafts or voided)." />
+        <KpiTile title="Overdue" value={money(overdueAmt)} color={overdueAmt ? "var(--sl-red)" : "var(--sl-yellow)"} back={`${overdue.length} invoice${overdue.length === 1 ? "" : "s"} past due with a balance.`} />
+      </div>
+      <div className="toolbar" style={{ justifyContent: "flex-end", marginBottom: 10 }}>{!editing && <span className="tilebtn"><button className="btn sm" onClick={() => setEditing(true)}><Icon name="edit" />Rearrange Tiles</button></span>}</div>
+      <Tiles pageKey="home" tiles={tiles} editing={editing} setEditing={setEditing} />
+    </>
+  );
+}
