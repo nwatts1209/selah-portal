@@ -5,7 +5,8 @@ import { signedFileUrl } from "@/lib/actions";
 import { sanitizeHtml } from "@/lib/sanitize";
 import { term } from "@/lib/terms";
 
-export type PreviewFile = { name: string; mime_type: string | null; storage_path: string | null };
+/** src: a direct URL (e.g. an Outlook attachment) used instead of a stored file. */
+export type PreviewFile = { name: string; mime_type: string | null; storage_path: string | null; src?: string };
 
 export function fileKind(f: PreviewFile): "image" | "pdf" | "audio" | "video" | "text" | "docx" | "other" {
   const m = f.mime_type ?? ""; const ext = (f.name.split(".").pop() || "").toLowerCase();
@@ -32,11 +33,11 @@ export function FilePreview({ file, autoLoad = true }: { file: PreviewFile; auto
   const kind = fileKind(file);
 
   useEffect(() => {
-    if (!go || !file.storage_path) return;
+    if (!go || (!file.storage_path && !file.src)) return;
     let cancel = false;
     (async () => {
       try {
-        const u = await signedFileUrl(file.storage_path!);
+        const u = file.src ?? await signedFileUrl(file.storage_path!);
         if (!u) throw new Error(`Couldn't open this ${term("file").inSentence}.`);
         if (cancel) return; setUrl(u);
         if (kind === "text") { const t = await (await fetch(u)).text(); if (!cancel) setText(t); }
@@ -49,9 +50,9 @@ export function FilePreview({ file, autoLoad = true }: { file: PreviewFile; auto
       } catch (e) { if (!cancel) setErr(e instanceof Error ? e.message : `Couldn't open this ${term("file").inSentence}.`); }
     })();
     return () => { cancel = true; };
-  }, [go, file.storage_path, kind]);
+  }, [go, file.storage_path, file.src, kind]);
 
-  if (!file.storage_path) return <p className="note">This is an example record with no {term("file").inSentence} attached.</p>;
+  if (!file.storage_path && !file.src) return <p className="note">This is an example record with no {term("file").inSentence} attached.</p>;
   if (!go) return <button className="btn" onClick={() => setGo(true)}><Icon name="eye" />Show Preview</button>;
   if (err) return <p className="err">{err}</p>;
   if (!url) return <p className="note">Loading preview…</p>;

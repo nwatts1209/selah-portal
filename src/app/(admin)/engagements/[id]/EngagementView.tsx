@@ -14,6 +14,7 @@ import { EngagementForm } from "@/components/crm/EngagementForm";
 import { DiscoveryForm } from "@/components/crm/DiscoveryForm";
 import { MeetingsPanel } from "@/components/crm/MeetingsPanel";
 import { AttachmentList } from "@/components/crm/AttachmentList";
+import { EngagementComms, type LoggedComm } from "@/components/crm/EngagementComms";
 import { feeText, STATUS_PILL_E } from "../EngagementsView";
 import { FORMS } from "@/lib/forms";
 import { term } from "@/lib/terms";
@@ -26,7 +27,7 @@ type Props = {
   engagement: Engagement; company: Company; types: EngagementType[]; companies: CompanyLite[]; contacts: Contact[]; pickLists: PickLists;
   questions: Question[]; answers: { question_id: string; value: unknown; updated_at: string }[];
   findings: Finding[]; tasks: Task[]; meetings: Meeting[]; files: FileRow[]; tab: string; userName: string; docsRollup?: React.ReactNode;
-  stageHistory: { stage: string; entered_at: string }[];
+  stageHistory: { stage: string; entered_at: string }[]; comms: LoggedComm[];
 };
 const PRI: Record<string, string> = { High: "p-bad", Medium: "p-att", Low: "p-info" };
 const FST: Record<string, string> = { Identified: "p-info", Recommended: "p-att", Approved: "p-att", Implemented: "p-done", Declined: "p-mute" };
@@ -77,7 +78,7 @@ export function EngagementView(p: Props) {
   const finishCls = e.stage === "Closed" ? "ok" : overdue ? "bad" : "";
 
   const TABS: [string, string, number | undefined][] = [
-    ["overview", "Overview", undefined], ["discovery", "Discovery", p.questions.length ? answered : undefined], ["meetings", `${mt.plural} & Transcripts`, meetings.length],
+    ["overview", "Overview", undefined], ["discovery", "Discovery", p.questions.length ? answered : undefined], ["meetings", `${mt.plural} & Transcripts`, meetings.length], ["communications", term("communication").plural, p.comms.length],
     ["findings", fnd.plural, findings.length], ["tasks", tk.plural, tasks.length], ["documents", term("document").plural, undefined], ["files", fl.plural, files.length],
   ];
   const tab = TABS.some((t) => t[0] === p.tab) ? p.tab : "overview";
@@ -178,6 +179,8 @@ export function EngagementView(p: Props) {
       {tab === "discovery" && <DiscoveryForm engagementId={e.id} companyId={c.id} questions={p.questions} answers={p.answers} files={files} userName={p.userName} typeName={type?.name ?? eng.singular} />}
 
       {tab === "meetings" && <MeetingsPanel meetings={meetings} files={files} engagementId={e.id} companyId={c.id} pickLists={p.pickLists} userName={p.userName} />}
+
+      {tab === "communications" && <EngagementComms rows={p.comms} engagementId={e.id} />}
 
       {tab === "findings" && <>
         <div className="toolbar" style={{ alignItems: "center" }}>

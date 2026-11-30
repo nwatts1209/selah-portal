@@ -14,6 +14,7 @@ import { ContactsTable } from "@/components/crm/ContactsTable";
 import { OrgChart } from "@/components/crm/OrgChart";
 import { ProfileCard } from "@/components/crm/ProfileCard";
 import { FileBrowser } from "@/components/crm/FileBrowser";
+import { CommunicationsPanel } from "@/components/crm/CommunicationsPanel";
 import { intakePct } from "../CompaniesView";
 import { FORMS, STATUS_PILL } from "@/lib/forms";
 import { term } from "@/lib/terms";
@@ -53,8 +54,10 @@ export function CompanyView(p: Props) {
     ["locations", `${loc.plural} & ${dom.plural}`, locations.length + domains.length],
     ["services", svc.plural, services.length], ["engagements", eng.plural, p.engagements.length],
     ["billing", `${term("document").plural} & Billing`, undefined], ["research", note.plural, notes.length], ["files", term("file").plural, companyFiles.length],
+    ["communications", `Recent ${term("communication").plural}`, undefined],
   ];
   const tab = TABS.some((t) => t[0] === p.tab) ? p.tab : "overview";
+  const commEmails = Array.from(new Set([...contacts].sort((a, b) => Number(a.status === "Former") - Number(b.status === "Former")).map((x) => x.email?.trim().toLowerCase()).filter(Boolean) as string[]));
 
   async function uploadLogo(file: File | undefined) {
     if (!file) return;
@@ -224,6 +227,11 @@ export function CompanyView(p: Props) {
           { key: "source", label: "Source", width: 1.8, text: (n) => n.source ?? "" },
           { key: "noted_on", label: "Date", width: 1.3, text: (n) => fmtDate(n.noted_on), sortValue: (n) => n.noted_on ?? "", render: (n) => <span className="mono">{fmtDate(n.noted_on)}</span> },
         ]} />
+      </>}
+
+      {tab === "communications" && <>
+        {commEmails.length > 12 && <p className="note">Showing emails with the first 12 {ct.inSentencePlural} that have an email address.</p>}
+        <CommunicationsPanel emails={commEmails.slice(0, 12)} companyId={c.id} engagements={p.engagements} folders={p.folders.filter((f) => f.company_id === c.id)} who={`anyone at this ${co.inSentence}`} />
       </>}
 
       {tab === "files" && <FileBrowser folders={p.folders} files={p.files} pickLists={p.pickLists} companies={p.companies} companyId={c.id} userName={p.userName} />}

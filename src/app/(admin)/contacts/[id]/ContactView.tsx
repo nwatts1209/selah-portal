@@ -7,19 +7,23 @@ import { Tiles } from "@/components/ui/Tiles";
 import { Icon } from "@/components/ui/Icon";
 import { ContactForm, RoleChip } from "@/components/crm/ContactForm";
 import { CompanyLogo } from "@/components/crm/CompanyLogo";
+import { CommunicationsPanel, type CommsEngagement } from "@/components/crm/CommunicationsPanel";
 import { STATUS_PILL } from "@/lib/forms";
 import { term, pluralOf } from "@/lib/terms";
-import type { Company, CompanyLite, Contact, PickLists, Role } from "@/lib/types";
+import type { Company, CompanyLite, Contact, Folder, PickLists, Role } from "@/lib/types";
 import { fullName, initials, fmtDate } from "@/lib/types";
 
-export function ContactView({ contact: c, allContacts, roles, pickLists, companies, company, logoUrl }: {
+export function ContactView({ contact: c, allContacts, roles, pickLists, companies, company, logoUrl, tab: tabParam = "overview", engagements = [], folders = [] }: {
   contact: Contact; allContacts: Contact[]; roles: Role[]; pickLists: PickLists; companies: CompanyLite[]; company: Company | null; logoUrl?: string;
+  tab?: string; engagements?: CommsEngagement[]; folders?: Folder[];
 }) {
   const [editing, setEditing] = useState(false);
   const [edit, setEdit] = useState(false);
   const [newFor, setNewFor] = useState<Partial<Contact> | null>(null);
   const router = useRouter();
   const ct = term("contact"), co = term("company"), roleWord = term("role").short;
+  const TABS: [string, string][] = [["overview", "Overview"], ["communications", `Recent ${term("communication").plural}`]];
+  const tab = TABS.some((t) => t[0] === tabParam) ? tabParam : "overview";
   const byId = Object.fromEntries(allContacts.map((x) => [x.id, x]));
   const myRoles = c.role_ids.map((r) => roles.find((x) => x.id === r)).filter(Boolean).sort((a, b) => a!.sort_order - b!.sort_order) as Role[];
   const boss = c.reports_to_id ? byId[c.reports_to_id] : undefined;
@@ -92,11 +96,15 @@ export function ContactView({ contact: c, allContacts, roles, pickLists, compani
           {myRoles.length > 0 && <div className="chips" style={{ marginTop: 8 }}>{myRoles.map((r) => <RoleChip key={r.id} role={r} />)}</div>}
         </div>
         <div className="acts">
-          {!editing && <span className="tilebtn"><button className="btn" onClick={() => setEditing(true)}><Icon name="edit" />Rearrange Tiles</button></span>}
+          {tab === "overview" && !editing && <span className="tilebtn"><button className="btn" onClick={() => setEditing(true)}><Icon name="edit" />Rearrange Tiles</button></span>}
           <button className="btn primary shimmer" onClick={() => setEdit(true)}><Icon name="edit" />Edit {ct.singular}</button>
         </div>
       </div>
-      <Tiles pageKey="contact-detail" tiles={tiles} editing={editing} setEditing={setEditing} />
+      <div className="tabs" role="tablist">
+        {TABS.map(([k, l]) => <Link key={k} href={`/contacts/${c.id}?tab=${k}`} scroll={false} role="tab" aria-selected={tab === k} className={`tab ${tab === k ? "on" : ""}`}>{l}</Link>)}
+      </div>
+      {tab === "overview" && <Tiles pageKey="contact-detail" tiles={tiles} editing={editing} setEditing={setEditing} />}
+      {tab === "communications" && <CommunicationsPanel emails={c.email ? [c.email] : []} companyId={c.company_id} contactId={c.id} engagements={engagements} folders={folders} who="this person" />}
       {newFor && <ContactForm contact={null} defaults={newFor} roles={roles} ctx={{ pickLists, companies, contacts: allContacts }} allContacts={allContacts} onClose={() => setNewFor(null)} />}
       {edit && <ContactForm contact={c} roles={roles} ctx={{ pickLists, companies, contacts: allContacts }} allContacts={allContacts} hideOpenLink
         onClose={() => setEdit(false)} onOpen={(id) => router.push(`/contacts/${id}`)} />}
