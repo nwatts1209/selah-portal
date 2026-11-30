@@ -5,29 +5,32 @@ import { useToast } from "@/components/ui/Toast";
 import { useLayoutStore } from "@/lib/useLayout";
 import type { Company, Location } from "@/lib/types";
 import { fmtDate } from "@/lib/types";
+import { term, DEFAULT_TERMS } from "@/lib/terms";
 
 type Group = { id: string; title: string; fields: string[] };
 type Saved = { hidden: string[]; groups: Group[] };
 
-const DEFAULT_GROUPS: Group[] = [
-  { id: "company", title: "Company", fields: ["legal", "dba", "industry", "employees", "revenue", "founded", "locations", "aliases"] },
+/** Built at render time so the first section is named with the current Company term. */
+const defaultGroups = (): Group[] => [
+  { id: "company", title: term("company").singular, fields: ["legal", "dba", "industry", "employees", "revenue", "founded", "locations", "aliases"] },
   { id: "legal", title: "Legal & Tax", fields: ["entity", "ein", "fye", "own", "naics"] },
   { id: "contact", title: "Contact & Web", fields: ["phone", "site", "addr", "linkedin", "facebook", "instagram"] },
   { id: "rel", title: "Relationship", fields: ["status", "source", "since"] },
 ];
-const DEFAULT: Saved = { hidden: [], groups: DEFAULT_GROUPS };
+/** A saved layout still holding the original default title follows the current term. */
+const termTitle = (g: Group): Group => (g.id === "company" && g.title === DEFAULT_TERMS.company.singular ? { ...g, title: term("company").singular } : g);
 const clone = <T,>(o: T): T => JSON.parse(JSON.stringify(o));
 
 /** Keep saved layouts working when fields are added later. */
 function merge(groups: Group[]): Group[] {
   const out = clone(groups);
   const known = new Set(out.flatMap((g) => g.fields));
-  DEFAULT_GROUPS.forEach((dg) => {
+  defaultGroups().forEach((dg) => {
     let g = out.find((x) => x.id === dg.id);
     if (!g) { g = { ...dg, fields: [] }; out.push(g); }
     dg.fields.forEach((k) => { if (!known.has(k)) g!.fields.push(k); });
   });
-  return out;
+  return out.map(termTitle);
 }
 
 /**
@@ -37,7 +40,7 @@ function merge(groups: Group[]): Group[] {
 export function ProfileCard({ company: c, locations, customizing, setCustomizing, onEdit }: {
   company: Company; locations: Location[]; customizing: boolean; setCustomizing: (v: boolean) => void; onEdit: () => void;
 }) {
-  const [saved, save] = useLayoutStore<Saved>("card:company-profile-v3", DEFAULT);
+  const [saved, save] = useLayoutStore<Saved>("card:company-profile-v3", { hidden: [], groups: defaultGroups() });
   const [draft, setDraft] = useState<Saved | null>(null);
   const [tab, setTab] = useState("all");
   const [dragging, setDragging] = useState<string | null>(null);
@@ -46,7 +49,7 @@ export function ProfileCard({ company: c, locations, customizing, setCustomizing
   const toast = useToast();
   if (customizing && !draft) setDraft(clone(saved));
   const cur = draft ?? saved;
-  const groups = merge(cur.groups ?? DEFAULT_GROUPS);
+  const groups = merge(cur.groups ?? defaultGroups());
   const hidden = new Set(cur.hidden ?? []);
 
   const prim = locations.find((l) => l.is_primary) ?? locations[0];
@@ -58,7 +61,7 @@ export function ProfileCard({ company: c, locations, customizing, setCustomizing
     employees: { label: "Employees", value: c.employee_count?.toString() ?? "", icon: "users" },
     revenue: { label: "Annual Revenue", value: c.revenue_range ?? "", icon: "money" },
     founded: { label: "Founded", value: c.year_founded?.toString() ?? "", icon: "calendar" },
-    locations: { label: "Locations", value: locations.length ? String(locations.length) : "", icon: "pin" },
+    locations: { label: term("location").plural, value: locations.length ? String(locations.length) : "", icon: "pin" },
     aliases: { label: "Other Names", value: c.aliases.join(", "), icon: "list" },
     entity: { label: "Entity Type", value: c.entity_type ?? "", icon: "scale" },
     ein: { label: "EIN", value: c.ein ?? "", icon: "idcard", copy: true },
@@ -67,7 +70,7 @@ export function ProfileCard({ company: c, locations, customizing, setCustomizing
     naics: { label: "NAICS Code", value: c.naics_code ?? "", icon: "hash", copy: true },
     phone: { label: "Main Phone", value: c.main_phone ?? "", icon: "phone", copy: true },
     site: { label: "Website", value: c.website ?? "", icon: "globe", copy: true, href: c.website ? `https://${c.website}` : undefined },
-    addr: { label: "Primary Location", value: addr, icon: "pin", copy: true },
+    addr: { label: `Primary ${term("location").singular}`, value: addr, icon: "pin", copy: true },
     linkedin: { label: "LinkedIn", value: c.linkedin_url ?? "", icon: "linkedin", copy: true, href: c.linkedin_url ?? undefined },
     facebook: { label: "Facebook", value: c.facebook_url ?? "", icon: "facebook", copy: true, href: c.facebook_url ?? undefined },
     instagram: { label: "Instagram", value: c.instagram_url ?? "", icon: "instagram", copy: true, href: c.instagram_url ?? undefined },
@@ -77,7 +80,7 @@ export function ProfileCard({ company: c, locations, customizing, setCustomizing
   };
   const has = (k: string) => !!F[k]?.value;
   const visible = (k: string) => customizing || (!hidden.has(k) && has(k));
-  const set = (fn: (s: Saved) => void) => setDraft((d) => { const n = clone(d ?? saved); n.groups = merge(n.groups ?? DEFAULT_GROUPS); fn(n); return n; });
+  const set = (fn: (s: Saved) => void) => setDraft((d) => { const n = clone(d ?? saved); n.groups = merge(n.groups ?? defaultGroups()); fn(n); return n; });
   const toggle = (k: string) => set((s) => { s.hidden = s.hidden.includes(k) ? s.hidden.filter((x) => x !== k) : [...s.hidden, k]; });
   const aboutHas = !!c.description || c.tags.length > 0;
 
@@ -170,9 +173,9 @@ export function ProfileCard({ company: c, locations, customizing, setCustomizing
     <div className={`pf ${customizing ? "pc-cust" : ""}`}>
       {customizing && (
         <div className="pc-bar pf-bar">
-          <div className="grow"><b>Customizing Company Profile.</b> Rename a section by typing in its name. Drag ⋮⋮ (or use the arrows) to reorder sections. Drag a chip&apos;s ⋮⋮ to move it, and click its eye to show or hide it.</div>
+          <div className="grow"><b>Customizing {term("company").singular} Profile.</b> Rename a section by typing in its name. Drag ⋮⋮ (or use the arrows) to reorder sections. Drag a chip&apos;s ⋮⋮ to move it, and click its eye to show or hide it.</div>
           <button className="btn sm" onClick={() => set((s) => { s.hidden = []; })}>Show All</button>
-          <button className="btn sm" onClick={() => setDraft(clone(DEFAULT))}>Reset</button>
+          <button className="btn sm" onClick={() => setDraft({ hidden: [], groups: defaultGroups() })}>Reset</button>
           <button className="btn sm" onClick={() => { setDraft(null); setCustomizing(false); }}>Cancel</button>
           <button className="btn sm primary" onClick={() => { save({ hidden: cur.hidden ?? [], groups }); setDraft(null); setCustomizing(false); toast("Profile Saved"); }}>Done</button>
         </div>

@@ -13,6 +13,7 @@ import { FilePreview } from "@/components/ui/FilePreview";
 import { FORMS, VISIBILITY } from "@/lib/forms";
 import type { FileRow, Folder, PickLists, CompanyLite } from "@/lib/types";
 import { fmtDate } from "@/lib/types";
+import { term } from "@/lib/terms";
 
 const EXT_COLOR: Record<string, string> = { PDF: "var(--sl-red)", PNG: "var(--sl-blue)", JPG: "var(--sl-blue)", JPEG: "var(--sl-blue)", XLSX: "var(--sl-lime)", CSV: "var(--sl-lime)", DOCX: "var(--sl-blue-soft)" };
 const ext = (n: string) => (n.split(".").pop() || "").toUpperCase().slice(0, 4);
@@ -42,6 +43,7 @@ export function FileBrowser({ folders, files, pickLists, companies, companyId, u
   const input = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const toast = useToast();
+  const fl = term("file"), fo = term("folder");
 
   const current = folders.find((f) => f.id === folder);
   const inFolder = (f: FileRow) => folder === "all" || (f.folder_id != null && descendants(folder).includes(f.folder_id));
@@ -63,7 +65,7 @@ export function FileBrowser({ folders, files, pickLists, companies, companyId, u
       const r = await saveRecord("files", null, { name: file.name, folder_id: target, company_id: coId, storage_path: path, mime_type: file.type, size_bytes: file.size, tags: defaults.default_tags, visibility: defaults.default_visibility, uploaded_by_name: userName });
       if (!r.ok) toast(r.error, true);
     }
-    setBusy(""); toast(list.length === 1 ? "File Uploaded" : `${list.length} Files Uploaded`); router.refresh();
+    setBusy(""); toast(list.length === 1 ? `${fl.singular} Uploaded` : `${list.length} ${fl.plural} Uploaded`); router.refresh();
   }
 
   function startDrag(e: React.PointerEvent<HTMLDivElement>) {
@@ -89,28 +91,28 @@ export function FileBrowser({ folders, files, pickLists, companies, companyId, u
 
   return (
     <div>
-      <div className="ptabs tabs"><button className={`tab ${pane === 0 ? "on" : ""}`} onClick={() => setPane(0)}>Folders</button><button className={`tab ${pane === 1 ? "on" : ""}`} onClick={() => setPane(1)}>Files</button></div>
+      <div className="ptabs tabs"><button className={`tab ${pane === 0 ? "on" : ""}`} onClick={() => setPane(0)}>{fo.plural}</button><button className={`tab ${pane === 1 ? "on" : ""}`} onClick={() => setPane(1)}>{fl.plural}</button></div>
       <div className="split" ref={splitRef} style={{ "--left": `${live ?? split}px` } as React.CSSProperties}>
         <div className={`pane ${pane === 0 ? "show" : ""}`}>
           <section className="card" style={{ height: "100%" }}>
-            <div className="c-h"><span className="dot" /><h3>Folders</h3><button className="btn sm" onClick={() => setFolderForm({})}><Icon name="plus" />New Folder</button></div>
+            <div className="c-h"><span className="dot" /><h3>{fo.plural}</h3><button className="btn sm" onClick={() => setFolderForm({})}><Icon name="plus" />New {fo.singular}</button></div>
             <div className="ftree">
-              {!companyId && <button className={`fnode ${folder === "all" ? "on" : ""}`} onClick={() => { setFolder("all"); setPane(1); }}><Icon name="folder" /><span className="ell">All Files</span><span className="cnt">{scopeFiles.length}</span></button>}
+              {!companyId && <button className={`fnode ${folder === "all" ? "on" : ""}`} onClick={() => { setFolder("all"); setPane(1); }}><Icon name="folder" /><span className="ell">All {fl.plural}</span><span className="cnt">{scopeFiles.length}</span></button>}
               {rootIds.map((id) => tree(id, companyId ? 0 : 0))}
             </div>
             {allTags.length > 0 && <div style={{ marginTop: 16 }}><div className="fl">Filter By Tag</div><div className="chips">{allTags.map((t) => <button key={t} className={`tag ${tag === t ? "on" : ""}`} onClick={() => setTag(tag === t ? null : t)}>{t}</button>)}</div></div>}
-            <p className="note" style={{ marginTop: 14 }}>Double-click a folder to rename it, change its default tags, or delete it.</p>
+            <p className="note" style={{ marginTop: 14 }}>Double-click a {fo.inSentence} to rename it, change its default tags, or delete it.</p>
           </section>
         </div>
         <div className="dragbar" onPointerDown={startDrag} title="Drag To Resize" role="separator" aria-orientation="vertical" />
         <div className={`pane ${pane === 1 ? "show" : ""}`}
           onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); upload(e.dataTransfer.files); }}>
           <section className="card" style={{ height: "100%", "--c": "var(--sl-blue-soft)" } as React.CSSProperties}>
-            <div className="c-h"><span className="dot" /><h3>{(current?.name ?? "All Files") + (tag ? ` · Tag: ${tag}` : "")}</h3>
+            <div className="c-h"><span className="dot" /><h3>{(current?.name ?? `All ${fl.plural}`) + (tag ? ` · Tag: ${tag}` : "")}</h3>
               <input ref={input} type="file" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
-              <button className="btn sm primary shimmer" onClick={() => input.current?.click()} disabled={!!busy}><Icon name="upload" />{busy ? "Uploading…" : "Upload Files"}</button>
+              <button className="btn sm primary shimmer" onClick={() => input.current?.click()} disabled={!!busy}><Icon name="upload" />{busy ? "Uploading…" : `Upload ${fl.plural}`}</button>
             </div>
-            <DataTable tableKey="files" rows={shown} onRowClick={setOpen} empty="No files here yet. Drop files on this panel or use Upload Files."
+            <DataTable tableKey="files" rows={shown} onRowClick={setOpen} empty={`No ${fl.inSentencePlural} here yet. Drop ${fl.inSentencePlural} on this panel or use Upload ${fl.plural}.`}
               columns={[
                 { key: "name", label: "Name", width: 3, text: (f) => f.name, render: (f) => <div className="cellrow"><span className="ficon" style={{ background: EXT_COLOR[ext(f.name)] }}>{ext(f.name)}</span><span className="ell" style={{ fontWeight: 600 }}>{f.name}</span></div> },
                 { key: "tags", label: "Tags", width: 2.2, text: (f) => f.tags.join(", "), render: (f) => <div className="chips">{f.tags.map((t) => <span key={t} className="tag">{t}</span>)}</div> },
@@ -119,14 +121,14 @@ export function FileBrowser({ folders, files, pickLists, companies, companyId, u
                 { key: "created_at", label: "Added", width: 1.6, text: (f) => fmtDate(f.created_at), sortValue: (f) => f.created_at, render: (f) => <span className="mono">{fmtDate(f.created_at)}</span> },
                 { key: "size_bytes", label: "Size", width: 0.9, numeric: true, text: (f) => size(f.size_bytes), sortValue: (f) => f.size_bytes ?? 0 },
               ]} />
-            <div className={`dropzone ${over ? "over" : ""}`} style={{ marginTop: 12 }}>{busy || "Drop files anywhere on this panel to upload them into this folder."}</div>
+            <div className={`dropzone ${over ? "over" : ""}`} style={{ marginTop: 12 }}>{busy || `Drop ${fl.inSentencePlural} anywhere on this panel to upload them into this ${fo.inSentence}.`}</div>
             <p className="note" style={{ margin: "10px 0 0" }}><b>Internal</b> never shows in the Client Portal. <b>Locked Until Paid</b> unlocks when the invoice is paid.</p>
           </section>
         </div>
       </div>
 
       {folderForm && (
-        <RecordForm table="folders" title={folderForm.edit ? `Folder: ${folderForm.edit.name}` : "New Folder"} fields={FORMS.folders}
+        <RecordForm table="folders" title={folderForm.edit ? `${fo.singular}: ${folderForm.edit.name}` : `New ${fo.singular}`} fields={FORMS.folders}
           initial={folderForm.edit as unknown as Record<string, unknown> & { id: string }}
           fixed={folderForm.edit ? undefined : { parent_id: folder === "all" ? null : folder, company_id: folder === "all" ? (companyId ?? null) : null }}
           ctx={{ pickLists, companies }} deletable onClose={() => setFolderForm(null)} />
@@ -157,7 +159,7 @@ function FileDrawer({ file, folders, onClose }: { file: FileRow; folders: Folder
       <div className="form-grid">
         <div className="field-row full"><label className="fl" htmlFor="ft">Tags</label><input id="ft" className="inp" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="Comma separated" /></div>
         <div className="field-row"><label className="fl" htmlFor="fv">Visibility</label><select id="fv" className="sel" value={vis} onChange={(e) => setVis(e.target.value)}>{VISIBILITY.map((v) => <option key={v}>{v}</option>)}</select></div>
-        <div className="field-row"><label className="fl" htmlFor="ff">Folder</label><select id="ff" className="sel" value={fid} onChange={(e) => setFid(e.target.value)}><option value="">— No Folder —</option>{folders.map((f) => <option key={f.id} value={f.id}>{path(f)}</option>)}</select></div>
+        <div className="field-row"><label className="fl" htmlFor="ff">{term("folder").singular}</label><select id="ff" className="sel" value={fid} onChange={(e) => setFid(e.target.value)}><option value="">— No {term("folder").singular} —</option>{folders.map((f) => <option key={f.id} value={f.id}>{path(f)}</option>)}</select></div>
       </div>
       <div className="fields"><div className="field"><div className="k">Added By</div><div className="v">{file.uploaded_by_name ?? "—"}</div></div><div className="field"><div className="k">Added</div><div className="v">{fmtDate(file.created_at)}</div></div><div className="field"><div className="k">Size</div><div className="v">{size(file.size_bytes)}</div></div></div>
     </Drawer>
