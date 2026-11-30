@@ -1,0 +1,345 @@
+<title>Selah Services Portfolio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: portal shell (navy sidebar) + three clickable views: Portfolio list, Service detail (tiles), How It Connects. Selah tokens. */
+:root{
+  --bg:#F4F4F4;--panel:#FFFFFF;--panel2:#F7F6F2;--line:rgba(17,26,46,.12);--line2:rgba(17,26,46,.24);
+  --text:#1F2433;--muted:#50555F;--faint:#696E78;--gold:#C5A059;--gold-ink:#8C6A2C;--on-gold:#111A2E;
+  --ok:#2F7D52;--info:#2F5FB0;--bad:#B4443A;--amber:#A3600F;--navy:#111A2E;
+  --side:#111A2E;--side-text:#F1EEE6;--side-muted:#A9B1C1;--side-line:rgba(160,178,214,.14);--rail-a:#ECEAE4;--rail-b:#E3E0D8;
+  --shadow:0 8px 24px rgba(17,26,46,.08);
+  --serif:'Cinzel','Trajan Pro',Georgia,serif;--sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'JetBrains Mono',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1222;--panel:#111A2E;--panel2:#19243C;--line:rgba(160,178,214,.16);--line2:rgba(160,178,214,.30);--text:#F1EEE6;--muted:#B4BAC6;--faint:#98A1B3;--gold-ink:#E3C88E;--ok:#6CC191;--info:#8FB3EA;--bad:#E37064;--amber:#E09A50;--side:#0A1120;--rail-a:#19243C;--rail-b:#111A2E;--shadow:0 10px 30px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1222;--panel:#111A2E;--panel2:#19243C;--line:rgba(160,178,214,.16);--line2:rgba(160,178,214,.30);--text:#F1EEE6;--muted:#B4BAC6;--faint:#98A1B3;--gold-ink:#E3C88E;--ok:#6CC191;--info:#8FB3EA;--bad:#E37064;--amber:#E09A50;--side:#0A1120;--rail-a:#19243C;--rail-b:#111A2E;--shadow:0 10px 30px rgba(0,0,0,.35);color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);color:var(--side-text);padding:18px 12px;display:flex;flex-direction:column;gap:3px;border-right:1px solid var(--side-line)}
+.brand{display:flex;align-items:center;gap:10px;margin:0 6px 18px;font-family:var(--serif);font-weight:600;font-size:15px;letter-spacing:.04em}
+.brand small{display:block;font-family:var(--mono);font-size:10px;color:var(--side-muted);letter-spacing:.1em}
+.lion{width:30px;height:31px;border:1px solid var(--gold);border-radius:8px;display:grid;place-items:center;color:var(--gold);font-family:var(--serif);font-weight:700}
+.navlab{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--side-muted);padding:12px 10px 4px;text-transform:uppercase}
+.nav{padding:9px 10px;border-radius:10px;color:var(--side-muted);font-weight:500;display:flex;justify-content:space-between;align-items:center}
+.nav.on{background:rgba(197,160,89,.18);color:#E3C88E;box-shadow:inset 3px 0 0 var(--gold);font-weight:600}
+.nav .new{font-family:var(--mono);font-size:9.5px;color:var(--on-gold);background:var(--gold);padding:1px 6px;border-radius:99px}
+main{padding-block:22px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));min-width:0;display:flex;flex-direction:column;gap:16px}
+@media (min-width:900px){main{padding-left:28px;padding-right:28px}}
+.mock-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:8px;background:var(--panel);border:1px dashed var(--line2);border-radius:12px;align-items:center}
+.mock-tabs span{font-family:var(--mono);font-size:11px;color:var(--faint);margin-right:6px}
+.mt{border:1px solid var(--line);background:var(--panel2);padding:6px 12px;border-radius:99px;font-weight:600;font-size:13px}
+.mt.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.crumb{color:var(--faint);font-size:13px}.crumb a{color:inherit;text-decoration:none;cursor:pointer}.crumb a:hover{color:var(--text)}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-ink)}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(24px,3vw,30px);margin:2px 0 0;letter-spacing:.03em;line-height:1.15;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;max-width:70ch}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);font-weight:600;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn.p{background:var(--gold);border-color:var(--gold);color:var(--on-gold);box-shadow:0 0 14px rgba(197,160,89,.28)}
+.btn.sm{min-height:32px;padding:0 10px;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
+.kpi{perspective:900px;height:96px;background:none;border:0;padding:0;text-align:left}
+.kpi .in{position:relative;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.kpi.flip .in{transform:rotateY(180deg)}
+.kpi .f,.kpi .bk{position:absolute;inset:0;backface-visibility:hidden;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
+.kpi .bk{transform:rotateY(180deg);color:var(--muted);font-size:13px}
+.kpi .f span{font-size:12.5px;font-weight:600;color:var(--muted)}
+.kpi .f b{display:block;font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:4px;color:var(--c,var(--gold-ink))}
+@media (prefers-reduced-motion:reduce){.kpi .in{transition:none}}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--panel);padding:6px 12px;border-radius:99px;font-weight:600;font-size:13px;color:var(--muted)}
+.chip.on{color:var(--text);border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:7px 12px;font-weight:600;font-size:13px;color:var(--muted)}
+.seg button.on{background:var(--gold);color:var(--on-gold)}
+.search{flex:1 1 240px;min-width:0;max-width:360px}
+.search input{width:100%;min-height:38px;border:1px solid var(--line2);border-radius:10px;background:var(--panel2);padding:0 12px;color:var(--text)}
+.grp{display:flex;flex-direction:column;gap:10px}
+.grp h2{font-family:var(--serif);font-size:17px;font-weight:600;letter-spacing:.04em;margin:6px 0 0;display:flex;align-items:center;gap:8px}
+.grp h2 i{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.grp h2 small{font-family:var(--sans);font-size:12px;color:var(--faint);font-weight:500;letter-spacing:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;text-align:left;box-shadow:var(--shadow);transition:border-color .15s,transform .15s;min-width:0}
+.card:hover{border-color:var(--gold);transform:translateY(-1px)}
+.card .t{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.card h3{margin:0;font-size:16px;font-weight:700;line-height:1.25}
+.card .code{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.card p{margin:0;color:var(--muted);font-size:13.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.facts div{min-width:0}
+.facts span{display:block;font-size:11px;color:var(--faint);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.facts b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.p-gold{color:var(--gold-ink);background:color-mix(in srgb,var(--gold) 16%,transparent)}
+.p-info{color:var(--info);background:color-mix(in srgb,var(--info) 14%,transparent)}
+.p-ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.p-mute{color:var(--muted);background:color-mix(in srgb,var(--muted) 14%,transparent)}
+.p-amber{color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,transparent)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+/* table */
+.tbl{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.tr{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1.2fr) minmax(0,1.1fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,.8fr);gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);align-items:center}
+.tr:last-child{border-bottom:0}
+.tr.h{background:linear-gradient(180deg,var(--rail-a),var(--rail-b));font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--gold) 55%,transparent)}
+.tr.h div{position:relative}.tr.h div::after{content:"";position:absolute;right:-6px;top:-4px;bottom:-4px;width:2px;background:var(--line2);border-radius:2px}
+.tr.h div:last-child::after{display:none}
+.tr:not(.h){cursor:pointer}.tr:not(.h):hover{background:var(--panel2)}
+.tr div{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr .n b{display:block;overflow:hidden;text-overflow:ellipsis}.tr .n small{color:var(--faint);font-family:var(--mono);font-size:11px}
+@media (max-width:620px){.tr.h{display:none}.tr{grid-template-columns:1fr 1fr}.tr .n{grid-column:1/-1}.tr div[data-l]::before{content:attr(data-l);display:block;font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;font-weight:600}}
+/* detail tiles */
+.tiles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);min-width:0;display:flex;flex-direction:column}
+.th{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.th h3{margin:0;font-family:var(--serif);font-size:15px;font-weight:600;letter-spacing:.04em;flex:1;min-width:0}
+.th i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--gold));box-shadow:0 0 8px var(--c,var(--gold))}
+.th .meta{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.tb{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.w12{grid-column:span 12}.w8{grid-column:span 8}.w7{grid-column:span 7}.w6{grid-column:span 6}.w5{grid-column:span 5}.w4{grid-column:span 4}
+@media (max-width:1100px){.w8,.w7,.w6,.w5,.w4{grid-column:span 12}}
+.lead{font-size:15px;color:var(--text);margin:0}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px}
+.kv div{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
+.kv span{display:block;font-size:11px;color:var(--faint);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.kv b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+ul.check{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+ul.check li{display:flex;gap:9px;align-items:flex-start}
+ul.check li::before{content:"";flex:none;width:16px;height:16px;margin-top:2px;border-radius:5px;background:color-mix(in srgb,var(--c,var(--ok)) 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c,var(--ok)) 60%,transparent)}
+.phases{display:flex;flex-direction:column;gap:10px}
+.ph{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px}
+.ph .num{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--gold);display:grid;place-items:center;font-weight:700;color:var(--gold-ink);font-size:12.5px}
+.ph h4{margin:3px 0 2px;font-size:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ph h4 span{font-family:var(--mono);font-size:11.5px;color:var(--faint);font-weight:500}
+.ph ul{margin:0;padding-left:18px;color:var(--muted)}
+.gantt{display:flex;flex-direction:column;gap:6px}
+.gr{display:grid;grid-template-columns:minmax(90px,140px) minmax(0,1fr);gap:10px;align-items:center;font-size:12.5px}
+.gr .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.gr .track{position:relative;height:16px;background:var(--panel2);border-radius:6px;border:1px solid var(--line)}
+.gr .seg2{position:absolute;top:2px;bottom:2px;border-radius:4px;background:linear-gradient(90deg,var(--gold),color-mix(in srgb,var(--gold) 70%,#E3C88E))}
+.gr .seg2.rng{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--gold) 45%,transparent) 0 4px,transparent 4px 8px)}
+.wk{display:grid;grid-template-columns:minmax(90px,140px) minmax(0,1fr);gap:10px;font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+.wk div:last-child{display:flex;justify-content:space-between}
+.price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.price b{font-size:30px;font-weight:700;color:var(--gold-ink);font-variant-numeric:tabular-nums}
+.price span{color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin:0}
+.used{display:flex;flex-direction:column}
+.used a{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--text);cursor:pointer;min-width:0}
+.used a:last-child{border-bottom:0}
+.used a span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vis{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px dashed var(--line2);border-radius:12px;font-size:13px;color:var(--muted)}
+.toggle{width:38px;height:22px;border-radius:99px;background:var(--gold);position:relative;flex:none;box-shadow:0 0 10px rgba(197,160,89,.35)}
+.toggle::after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+/* connect view */
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:14px}
+.step{font-family:var(--mono);font-size:11px;color:var(--gold-ink);letter-spacing:.08em;text-transform:uppercase}
+.picker{border:1px solid var(--gold);border-radius:12px;overflow:hidden;box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 18%,transparent)}
+.picker .q{padding:9px 12px;border-bottom:1px solid var(--line);color:var(--faint);font-size:13px;background:var(--panel2)}
+.opt{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:13px;min-width:0}
+.opt:last-child{border-bottom:0}
+.opt.hl{background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.opt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.opt small{color:var(--faint)}
+.opt>span:last-child{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.fill{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:8px}
+.fill div{border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--panel2);min-width:0}
+.fill span{display:block;font-size:10.5px;color:var(--faint);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.fill b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fill .new{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.paper{background:#fff;color:#2C2C2C;border-radius:10px;padding:18px 20px;border:1px solid #E4E2DC;font-size:12.5px}
+.paper h5{font-family:var(--serif);color:#111A2E;font-size:14px;margin:0 0 6px;letter-spacing:.03em}
+.paper ol{margin:0;padding-left:18px}.paper p{margin:6px 0 0;color:#62666F}
+.paper .tl{display:flex;justify-content:space-between;border-top:1px solid #E4E2DC;margin-top:8px;padding-top:6px;font-weight:600}
+.legend{font-size:12px;color:var(--faint);display:flex;gap:6px;align-items:center}.legend i{width:12px;height:12px;border-radius:3px;border:1px solid var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+@media (max-width:860px){.app{grid-template-columns:1fr}.side{display:none}}
+</style>
+
+<div class="app">
+  <aside class="side" aria-label="Main Menu">
+    <div class="brand"><span class="lion">S</span><div>Selah Portal<small>ADMIN</small></div></div>
+    <div class="nav">Home</div>
+    <div class="navlab">CRM</div>
+    <div class="nav">Companies</div><div class="nav">Contacts</div><div class="nav">Files</div>
+    <div class="navlab">Work</div>
+    <div class="nav">Engagements</div>
+    <div class="nav on">Services <span class="new">NEW</span></div>
+    <div class="nav">Document Studio</div>
+  </aside>
+  <main>
+    <div class="mock-tabs" role="tablist" aria-label="Mockup Views"><span>MOCKUP VIEWS</span>
+      <button class="mt" data-v="list">1 · Services Portfolio</button>
+      <button class="mt" data-v="detail">2 · Service Details</button>
+      <button class="mt" data-v="connect">3 · How It Connects</button>
+    </div>
+    <section id="view"></section>
+  </main>
+</div>
+
+<script>
+const S=[
+ {id:'oea',code:'EA-100',name:'Operational Efficiency Audit',type:'Efficiency Audit',kind:'Core Service',status:'Active',client:true,
+  summary:'A 4–6 week, on-site look at how your business actually runs, with a prioritized plan to save time and money.',
+  forWho:'Owner-led businesses with 10–150 employees that feel busy but not efficient: field service, trades, multi-location offices.',
+  outcomes:['Clear picture of where time and money leak','Prioritized, costed recommendations','Quick wins you can act on in 30 days'],
+  model:'Fixed Fee',price:'$3,500 – $7,500',priceNote:'Set by company size and number of locations. 50% due at kickoff, 50% at findings presentation.',from:3500,
+  dur:'4–6 Weeks',durMin:4,durMax:6,
+  phases:[{n:'Kickoff & Intake',w:[0,1],items:['Kickoff call with owner and key staff','Intake questionnaire and document request','Confirm goals and success measures']},
+          {n:'On-Site Observation',w:[1,3],items:['1–2 site visit days','Shadow dispatch, office and field teams','Interviews with 4–8 staff']},
+          {n:'Analysis',w:[2,5],items:['Map current workflows','Benchmark against similar businesses','Estimate savings for each finding']},
+          {n:'Findings & Plan',w:[4,6],items:['Written report with prioritized recommendations','60-minute findings presentation','30/60/90-day action plan']}],
+  deliverables:['Findings report (PDF)','Prioritized recommendations with savings estimates','30/60/90-day action plan','Findings presentation (60 min)'],
+  excluded:['Implementing the recommendations (see Implementation Support)','Software licenses or purchases','Travel beyond 50 miles (billed as Travel & Mileage)'],
+  clientDo:['Name a point person','Share requested documents within 5 business days','Make staff available for interviews'],
+  addons:['Site Visit Day','Travel & Mileage'],used:[['Ridgeline HVAC · Efficiency Audit','Audit'],['Proposal P-1007 · Ridgeline HVAC','Sent'],['Northgate Logistics · Efficiency Audit','Lead']],uses:3},
+ {id:'bva',code:'BR-100',name:'Bill & Vendor Cost Audit',type:'Bill Review',kind:'Core Service',status:'Active',client:true,
+  summary:'We review every recurring bill and vendor contract and negotiate lower rates. You only pay from verified savings.',
+  forWho:'Businesses spending $5k+/month across telecom, merchant processing, software, waste, utilities and insurance.',
+  outcomes:['Lower recurring costs','Cleaned-up contracts and auto-renewals','No savings, no fee'],
+  model:'Contingency',price:'30% of Year-1 Savings',priceNote:'Billed monthly as savings are verified on your bills. Nothing owed if we find no savings.',from:null,
+  dur:'6–10 Weeks',durMin:6,durMax:10,
+  phases:[{n:'Collect Bills',w:[0,2],items:['3 months of bills per vendor','Contracts and renewal dates','Letter of authorization']},
+          {n:'Analyze & Benchmark',w:[2,5],items:['Line-by-line bill review','Compare to market rates','Flag errors and unused services']},
+          {n:'Negotiate',w:[4,8],items:['Vendor negotiations','Cancel unused services','Recover billing errors']},
+          {n:'Verify Savings',w:[7,10],items:['Confirm new rates on next bills','Savings summary report']}],
+  deliverables:['Vendor and contract inventory','Savings summary report','Renewal calendar'],
+  excluded:['Switching vendors without your approval','Legal review of contracts'],
+  clientDo:['Sign letter of authorization','Forward bills for 3 months'],
+  addons:['Savings Contingency Fee'],used:[['Ridgeline HVAC · Vendor & Telecom Cost Review','Discovery']],uses:1},
+ {id:'pmp',code:'PC-100',name:'Process Mapping & SOPs',type:'Process Consulting',kind:'Core Service',status:'Active',client:true,
+  summary:'We map how work really gets done, fix the bottlenecks, and write the standard operating procedures your team follows.',
+  forWho:'Teams with inconsistent results, tribal knowledge, or a growth push coming.',
+  outcomes:['Documented, repeatable processes','Faster onboarding of new hires','Fewer handoff mistakes'],
+  model:'Fixed Fee',price:'$2,500',priceNote:'Includes up to 3 processes and 5 SOPs. Extra SOPs $450 each.',from:2500,
+  dur:'3–5 Weeks',durMin:3,durMax:5,
+  phases:[{n:'Pick Processes',w:[0,1],items:['Choose up to 3 processes','Gather existing docs']},
+          {n:'Mapping Workshops',w:[1,3],items:['Facilitated sessions (2 hrs each)','Current and future-state maps']},
+          {n:'Write SOPs',w:[2,5],items:['Up to 5 written SOPs','One revision round']}],
+  deliverables:['Process maps (current + future)','Up to 5 SOPs','Rollout checklist'],
+  excluded:['Training sessions (available hourly)','Software configuration'],clientDo:['Process owners attend workshops','Review SOP drafts within 1 week'],
+  addons:['SOP Writing'],used:[],uses:0},
+ {id:'tsr',code:'TR-100',name:'Technology & Software Review',type:'Tech Review',kind:'Core Service',status:'Active',client:true,
+  summary:'A vendor-neutral review of the software you pay for, what is overlapping, and what is missing.',
+  forWho:'Businesses with 5+ software subscriptions or a system that no longer fits.',
+  outcomes:['Fewer, better-fit tools','Lower software spend','A clear roadmap'],
+  model:'Fixed Fee',price:'$2,500',priceNote:'50% at kickoff, 50% on delivery.',from:2500,dur:'2–4 Weeks',durMin:2,durMax:4,
+  phases:[{n:'Inventory',w:[0,1],items:['List every tool, seat and cost']},{n:'Review',w:[1,3],items:['User interviews','Overlap and gap analysis']},{n:'Roadmap',w:[2,4],items:['Recommendations and roadmap']}],
+  deliverables:['Software inventory','Recommendations','12-month roadmap'],excluded:['Data migration','Vendor contracts on your behalf'],clientDo:['Admin access or exports for key tools'],
+  addons:[],used:[],uses:0},
+ {id:'imp',code:'IM-200',name:'Implementation Support',type:'Implementation',kind:'Core Service',status:'Active',client:true,
+  summary:'Hands-on help putting recommendations into place, as a monthly retainer or by the hour.',
+  forWho:'Clients who finished an audit and want help making changes stick.',
+  outcomes:['Recommendations actually implemented','Accountability and check-ins'],
+  model:'Retainer',price:'$1,500 / Month',priceNote:'Or $150/hour for one-off help. 3-month minimum on retainer.',from:1500,dur:'1–3 Months',durMin:4,durMax:12,
+  phases:[{n:'Plan',w:[0,1],items:['Confirm priorities']},{n:'Implement',w:[1,10],items:['Weekly check-ins','Vendor and staff coordination']},{n:'Review',w:[10,12],items:['Results review']}],
+  deliverables:['Monthly progress report'],excluded:['Hardware or software purchases'],clientDo:['Weekly 30-min check-in'],
+  addons:['Implementation Support (Hourly)'],used:[],uses:0},
+ {id:'svd',code:'EA-110',name:'Site Visit Day',type:'Efficiency Audit',kind:'Add-On',status:'Active',client:true,summary:'An extra full day on site.',model:'Per Day',price:'$1,200 / Day',from:1200,dur:'1 Day',durMin:0,durMax:0,uses:2},
+ {id:'sop',code:'PC-110',name:'Additional SOP',type:'Process Consulting',kind:'Add-On',status:'Active',client:true,summary:'One more written standard operating procedure.',model:'Per Item',price:'$450 Each',from:450,dur:'3–5 Days',durMin:0,durMax:1,uses:0},
+ {id:'hr',code:'IM-100',name:'Consulting Hour',type:'Implementation',kind:'Add-On',status:'Active',client:true,summary:'One-off advisory or hands-on time.',model:'Hourly',price:'$150 / Hour',from:150,dur:'As Needed',durMin:0,durMax:0,uses:4},
+ {id:'trv',code:'EXP-100',name:'Travel & Mileage',type:'Expenses',kind:'Expense',status:'Active',client:false,summary:'Reimbursable travel beyond 50 miles.',model:'Per Mile',price:'$0.70 / Mile',from:.7,dur:'—',durMin:0,durMax:0,uses:2},
+];
+const types=['All','Efficiency Audit','Bill Review','Process Consulting','Tech Review','Implementation'];
+let state={v:'list',mode:'cards',type:'All',q:'',sel:'oea'};
+const $=s=>document.querySelector(s);
+const kindPill=k=>k==='Core Service'?'p-gold':k==='Add-On'?'p-info':'p-mute';
+function list(){
+  const items=S.filter(s=>(state.type==='All'||s.type===state.type)&&(s.name+s.summary+s.code).toLowerCase().includes(state.q.toLowerCase()));
+  const core=S.filter(s=>s.kind==='Core Service');
+  const groups=[['Core Services',items.filter(s=>s.kind==='Core Service')],['Add-Ons & Expenses',items.filter(s=>s.kind!=='Core Service')]];
+  const card=s=>`<button class="card" data-open="${s.id}"><div class="t"><div><h3>${s.name}</h3><span class="code">${s.code} · ${s.type}</span></div><span class="pill ${kindPill(s.kind)}">${s.kind}</span></div><p>${s.summary}</p>
+    <div class="facts"><div><span>Price</span><b title="${s.price}">${s.price}</b></div><div><span>Timeline</span><b>${s.dur}</b></div><div><span>Pricing</span><b>${s.model}</b></div></div></button>`;
+  const row=s=>`<div class="tr" data-open="${s.id}" role="button" tabindex="0"><div class="n"><b>${s.name}</b><small>${s.code}</small></div><div data-l="Type">${s.type}</div><div data-l="Price" title="${s.price}">${s.price}</div><div data-l="Timeline">${s.dur}</div><div data-l="Pricing">${s.model}</div><div data-l="Kind"><span class="pill ${kindPill(s.kind)}">${s.kind}</span></div></div>`;
+  return `<div class="head"><div><div class="eyebrow">Work</div><h1>Services</h1><p class="sub">Everything Selah offers: what it is, what's included, how long it takes and what it costs. Pick these when you build proposals, invoices and engagements.</p></div>
+    <div class="btns"><button class="btn">Rearrange Tiles</button><button class="btn p">+ New Service</button></div></div>
+  <div class="kpis">${[['Core Services',core.length,'Your main offers clients can buy.'],['Add-Ons',S.filter(s=>s.kind==='Add-On').length,'Extras you can add to any proposal or invoice.'],['Typical Timeline','2–10 Wks','Shortest to longest core service, from kickoff to final delivery.'],['Used This Year',S.reduce((a,s)=>a+(s.uses||0),0),'Times a service was added to a proposal, invoice or engagement this year.']].map(([t,v,b],i)=>`<button class="kpi" aria-label="${t}: ${v}. Click to flip."><div class="in"><div class="f"><span>${t}</span><b ${i==3?'style="--c:var(--info)"':''}>${v}</b></div><div class="bk">${b}</div></div></button>`).join('')}</div>
+  <div class="bar"><div class="chips">${types.map(t=>`<button class="chip ${t===state.type?'on':''}" data-type="${t}">${t}</button>`).join('')}</div>
+    <div class="btns" style="flex:1 1 300px;justify-content:flex-end"><label class="search"><span class="sr" hidden>Search Services</span><input id="q" placeholder="Search services…" value="${state.q}"></label>
+    <div class="seg" role="group" aria-label="View"><button data-mode="cards" class="${state.mode==='cards'?'on':''}">Cards</button><button data-mode="table" class="${state.mode==='table'?'on':''}">Table</button></div></div></div>
+  ${state.mode==='cards'?groups.filter(g=>g[1].length).map(([t,a])=>`<div class="grp"><h2><i></i>${t} <small>${a.length}</small></h2><div class="cards">${a.map(card).join('')}</div></div>`).join(''):
+   `<div class="tbl"><div class="tr h"><div>Service</div><div>Type</div><div>Price</div><div>Timeline</div><div>Pricing</div><div>Kind</div></div>${items.map(row).join('')}</div>`}`;
+}
+function detail(){
+  const s=S.find(x=>x.id===state.sel)||S[0]; const max=Math.max(s.durMax||1,1);
+  const ph=(s.phases||[]);
+  return `<div class="crumb"><a data-v="list">Services</a> / ${s.name}</div>
+  <div class="head"><div><div class="eyebrow">${s.code} · ${s.type}</div><h1>${s.name}</h1><div class="tags" style="margin-top:8px"><span class="pill ${kindPill(s.kind)}">${s.kind}</span><span class="pill p-ok">${s.status}</span>${s.client?'<span class="pill p-info">Shown To Clients</span>':'<span class="pill p-mute">Internal Only</span>'}</div></div>
+    <div class="btns"><button class="btn">Rearrange Tiles</button><button class="btn">Duplicate</button><button class="btn">Edit Service</button><button class="btn p" data-v="connect">+ Use In Proposal</button></div></div>
+  <div class="kpis">${[['Price',s.price,s.priceNote||'Standard price.'],['Timeline',s.dur,'Kickoff to final delivery. Sets the target end date on new engagements.'],['Pricing Model',s.model,'How this service is billed.'],['Used This Year',s.uses||0,'Proposals, invoices and engagements that include this service.']].map(([t,v,b],i)=>`<button class="kpi"><div class="in"><div class="f"><span>${t}</span><b style="font-size:${String(v).length>14?'19px':'26px'}${i==3?';--c:var(--info)':''}">${v}</b></div><div class="bk">${b}</div></div></button>`).join('')}</div>
+  <div class="tiles">
+    <div class="tile w7"><div class="th"><i></i><h3>Overview</h3><span class="meta">Client-Facing</span></div><div class="tb">
+      <p class="lead">${s.summary}</p>
+      ${s.forWho?`<div><div class="eyebrow" style="margin-bottom:4px">Who It's For</div><p class="note" style="font-size:14px">${s.forWho}</p></div>`:''}
+      ${s.outcomes?`<div><div class="eyebrow" style="margin-bottom:6px">Outcomes</div><ul class="check" style="--c:var(--gold)">${s.outcomes.map(o=>`<li>${o}</li>`).join('')}</ul></div>`:''}
+    </div></div>
+    <div class="tile w5"><div class="th"><i></i><h3>Pricing</h3><span class="meta">${s.model}</span></div><div class="tb">
+      <div class="price"><b>${s.price}</b></div>${s.priceNote?`<p class="note">${s.priceNote}</p>`:''}
+      <div class="kv"><div><span>Billing</span><b>${s.model==='Contingency'?'Monthly As Verified':s.model==='Retainer'?'Monthly':'50% / 50%'}</b></div><div><span>Default Line Unit</span><b>${s.model==='Retainer'?'Month':s.model==='Contingency'?'% Of Savings':'Each'}</b></div><div><span>Taxable</span><b>No</b></div></div>
+      ${s.addons&&s.addons.length?`<div><div class="eyebrow" style="margin-bottom:6px">Suggested Add-Ons</div><div class="tags">${s.addons.map(a=>`<span class="pill p-info">${a}</span>`).join('')}</div></div>`:''}
+    </div></div>
+    ${ph.length?`<div class="tile w12" style="--c:var(--info)"><div class="th"><i></i><h3>Standard Scope Of Work & Timeline</h3><span class="meta">${s.dur} · ${ph.length} Phases</span></div><div class="tb">
+      <div class="gantt"><div class="wk"><div></div><div>${Array.from({length:max+1},(_,i)=>`<span>${s.durMax>8&&i%2?'':'Wk '+i}</span>`).join('')}</div></div>
+      ${ph.map(p=>`<div class="gr"><div class="lab" title="${p.n}">${p.n}</div><div class="track"><div class="seg2" style="left:${p.w[0]/max*100}%;width:${(p.w[1]-p.w[0])/max*100}%"></div></div></div>`).join('')}</div>
+      <div class="phases" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px">${ph.map((p,i)=>`<div class="ph"><div class="num">${i+1}</div><div><h4>${p.n}<span>${p.w[1]-p.w[0]>1?`Wk ${p.w[0]+1}–${p.w[1]}`:`Wk ${p.w[1]}`}</span></h4><ul>${p.items.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`).join('')}</div>
+    </div></div>`:''}
+    ${s.deliverables?`<div class="tile w4" style="--c:var(--ok)"><div class="th"><i></i><h3>Deliverables</h3><span class="meta">${s.deliverables.length}</span></div><div class="tb"><ul class="check">${s.deliverables.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`:''}
+    ${s.excluded?`<div class="tile w4" style="--c:var(--bad)"><div class="th"><i></i><h3>Not Included</h3><span class="meta">${s.excluded.length}</span></div><div class="tb"><ul class="check" style="--c:var(--bad)">${s.excluded.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`:''}
+    ${s.clientDo?`<div class="tile w4" style="--c:var(--amber)"><div class="th"><i></i><h3>Client Responsibilities</h3><span class="meta">${s.clientDo.length}</span></div><div class="tb"><ul class="check" style="--c:var(--amber)">${s.clientDo.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`:''}
+    <div class="tile w6"><div class="th"><i></i><h3>Used In</h3><span class="meta">${(s.used||[]).length}</span></div><div class="tb"><div class="used">${(s.used||[]).length?(s.used.map(([a,b])=>`<a><span>${a}</span><span class="pill p-gold">${b}</span></a>`).join('')):'<p class="note">Not used yet.</p>'}</div></div></div>
+    <div class="tile w6"><div class="th"><i></i><h3>Settings</h3></div><div class="tb">
+      <div class="vis"><span class="toggle" aria-hidden="true"></span><span><b style="color:var(--text)">Shown To Clients</b><br>Clients see the name, overview, deliverables and timeline. Never your notes or costs.</span></div>
+      <div class="kv"><div><span>Engagement Type</span><b>${s.type}</b></div><div><span>Discovery Questions</span><b>${s.type==='Efficiency Audit'?'14 Questions':'8 Questions'}</b></div><div><span>Proposal Clauses</span><b>Scope, Payment Terms</b></div></div>
+    </div></div>
+  </div>`;
+}
+function connect(){
+  const s=S[0];
+  return `<div class="head"><div><div class="eyebrow">How It Connects</div><h1>One Service, Used Everywhere</h1><p class="sub">Set a service up once. Anywhere you pick a service, its price, scope and timeline fill in for you, and you can still change them for that one client.</p></div></div>
+  <div class="legend"><i></i> Filled in from the service</div>
+  <div class="flow">
+    <div class="tile"><div class="th"><i></i><h3>Document Studio: Add A Line</h3><span class="meta">Proposal · Invoice · Contract</span></div><div class="tb">
+      <div class="step">1 · Pick a service</div>
+      <div class="picker"><div class="q">Search services… <b style="color:var(--text)">audit</b></div>
+        <div class="opt hl"><span><b>Operational Efficiency Audit</b><small>EA-100 · Fixed Fee · 4–6 Weeks</small></span><span>$3,500+</span></div>
+        <div class="opt"><span><b>Bill & Vendor Cost Audit</b><small>BR-100 · Contingency · 6–10 Weeks</small></span><span>30%</span></div>
+        <div class="opt"><span><b>+ Add New Service</b><small>Saves it to your portfolio</small></span><span></span></div></div>
+      <div class="step">2 · The line fills in</div>
+      <div class="fill"><div class="new"><span>Description</span><b>Operational Efficiency Audit</b></div><div class="new"><span>Qty / Unit</span><b>1 Each</b></div><div class="new"><span>Rate</span><b>$3,500.00</b></div><div class="new"><span>Timeline</span><b>4–6 Weeks</b></div></div>
+    </div></div>
+    <div class="tile"><div class="th"><i></i><h3>Proposals: Scope Writes Itself</h3><span class="meta">Optional</span></div><div class="tb">
+      <div class="step">3 · Scope, deliverables and timeline drop into the proposal</div>
+      <div class="paper"><h5>Scope Of Work: Operational Efficiency Audit</h5><ol>${s.phases.map(p=>`<li><b>${p.n}</b> (${p.w[1]-p.w[0]>1?`Weeks ${p.w[0]+1}–${p.w[1]}`:`Week ${p.w[1]}`}): ${p.items.join('; ')}.</li>`).join('')}</ol>
+        <p><b style="color:#2C2C2C">Deliverables:</b> ${s.deliverables.join(', ')}.</p><p><b style="color:#2C2C2C">Not included:</b> ${s.excluded[0]}.</p>
+        <div class="tl"><span>Estimated Timeline</span><span>4–6 Weeks</span></div></div>
+    </div></div>
+    <div class="tile"><div class="th"><i></i><h3>New Engagement</h3><span class="meta">From An Accepted Proposal Too</span></div><div class="tb">
+      <div class="step">Pick the service, the engagement sets itself up</div>
+      <div class="fill"><div class="new"><span>Type</span><b>Efficiency Audit</b></div><div class="new"><span>Fee Type</span><b>Fixed Fee</b></div><div class="new"><span>Fee</span><b>$3,500</b></div><div><span>Start</span><b>Dec 07, 2026</b></div><div class="new"><span>Target End</span><b>Jan 18, 2027</b></div><div class="new"><span>Tasks</span><b>4 Phase Tasks</b></div><div class="new"><span>Discovery</span><b>14 Questions</b></div></div>
+      <p class="note">Target end date = start date + the service's longest timeline. Each scope phase becomes a task with a due date.</p>
+    </div></div>
+    <div class="tile"><div class="th"><i></i><h3>Client Portal (Later)</h3><span class="meta">Client-Safe Only</span></div><div class="tb">
+      <p class="note" style="font-size:14px">Clients see a simple "What We're Doing" card: the service name, overview, deliverables and a progress bar through the phases. Prices on accepted proposals only. Never internal notes.</p>
+      <div class="gantt">${s.phases.map((p,i)=>`<div class="gr"><div class="lab">${p.n}</div><div class="track"><div class="seg2 ${i>1?'rng':''}" style="left:0;width:${i<1?100:i<2?60:i<3?0:0}%"></div></div></div>`).join('')}</div>
+    </div></div>
+  </div>`;
+}
+function render(){
+  document.querySelectorAll('.mt').forEach(b=>b.classList.toggle('on',b.dataset.v===state.v));
+  $('#view').innerHTML='<div style="display:flex;flex-direction:column;gap:16px">'+(state.v==='list'?list():state.v==='detail'?detail():connect())+'</div>';
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-v],[data-open],[data-type],[data-mode],.kpi'); if(!t) return;
+  if(t.classList.contains('kpi')){t.classList.toggle('flip');return}
+  if(t.dataset.open){state.sel=t.dataset.open;state.v='detail'}
+  else if(t.dataset.v){state.v=t.dataset.v}
+  else if(t.dataset.type){state.type=t.dataset.type}
+  else if(t.dataset.mode){state.mode=t.dataset.mode}
+  render(); scrollTo({top:0});
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.tr[data-open]')){state.sel=e.target.dataset.open;state.v='detail';render()}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){state.q=e.target.value;const pos=e.target.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(pos,pos)}});
+render();
+</script>
