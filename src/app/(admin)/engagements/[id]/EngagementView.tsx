@@ -40,6 +40,7 @@ export function EngagementView(p: Props) {
   const [busy, setBusy] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
   const router = useRouter(); const toast = useToast();
+  const eng = term("engagement"), fnd = term("finding"), tk = term("task"), mt = term("meeting"), fl = term("file"), ct = term("contact");
   const type = p.types.find((t) => t.id === e.engagement_type_id);
   const poc = p.contacts.find((x) => x.id === e.primary_contact_id);
   const live = findings.filter((f) => f.status !== "Declined");
@@ -76,8 +77,8 @@ export function EngagementView(p: Props) {
   const finishCls = e.stage === "Closed" ? "ok" : overdue ? "bad" : "";
 
   const TABS: [string, string, number | undefined][] = [
-    ["overview", "Overview", undefined], ["discovery", "Discovery", p.questions.length ? answered : undefined], ["meetings", "Meetings & Transcripts", meetings.length],
-    ["findings", "Findings", findings.length], ["tasks", "Tasks", tasks.length], ["documents", "Documents", undefined], ["files", term("file").plural, files.length],
+    ["overview", "Overview", undefined], ["discovery", "Discovery", p.questions.length ? answered : undefined], ["meetings", `${mt.plural} & Transcripts`, meetings.length],
+    ["findings", fnd.plural, findings.length], ["tasks", tk.plural, tasks.length], ["documents", term("document").plural, undefined], ["files", fl.plural, files.length],
   ];
   const tab = TABS.some((t) => t[0] === p.tab) ? p.tab : "overview";
   const add = (table: string, title: string, initial?: Record<string, unknown>) => setForm({ table, title, initial });
@@ -109,32 +110,32 @@ export function EngagementView(p: Props) {
           ["Est. Hours", e.estimated_hours?.toString()], ["Start", e.start_date ? fmtDate(e.start_date) : null], ["Target End", e.target_end_date ? fmtDate(e.target_end_date) : null]] as [string, string | null | undefined][])
           .filter(([, v]) => v).map(([k, v]) => <div key={k} className="field"><div className="k">{k}</div><div className="v">{v}</div></div>)}
       </div> },
-    { id: "next", title: "Next Meeting", w: 8, color: "var(--sl-lime)", action: plus(() => router.push(`?tab=meetings`), "Add Meeting"),
+    { id: "next", title: `Next ${mt.singular}`, w: 8, color: "var(--sl-lime)", action: plus(() => router.push(`?tab=meetings`), `Add ${mt.singular}`),
       body: next ? <div className="list"><Link href="?tab=meetings" className="li" style={{ textDecoration: "none" }}><div className="when" style={{ width: 48, minWidth: 48, height: 48 }}><span>{new Date(next.scheduled_at!).toLocaleDateString("en-US", { month: "short" })}</span><b style={{ fontSize: 17 }}>{new Date(next.scheduled_at!).getDate()}</b></div>
         <div className="grow"><div className="t ell">{next.title}</div><div className="s ell">{fmtDateTime(next.scheduled_at)} · {next.location ?? "No location"}</div></div></Link></div> : <p className="note">Nothing scheduled.</p> },
-    { id: "contact", title: "Primary Contact", w: 8, color: "var(--sl-blue-soft)",
+    { id: "contact", title: `Primary ${ct.singular}`, w: 8, color: "var(--sl-blue-soft)",
       body: poc ? <Link href={`/contacts/${poc.id}`} className="li" style={{ textDecoration: "none" }}><span className="avatar">{initials(poc)}</span><div className="grow"><div className="t ell">{fullName(poc)}</div><div className="s ell">{[poc.job_title, poc.email].filter(Boolean).join(" · ")}</div></div></Link>
-        : <p className="note">No primary contact. <button className="linkbtn" onClick={() => setEdit(true)}>Choose One</button></p> },
+        : <p className="note">No primary {ct.inSentence}. <button className="linkbtn" onClick={() => setEdit(true)}>Choose One</button></p> },
     { id: "progress", title: "Progress", w: 8,
       body: <div className="list" style={{ gap: 12 }}>
         <div><div className="krow"><span>Discovery Answered</span><b className="mono">{answered}/{p.questions.length}</b></div><div className="progress" style={{ marginTop: 6 }}><i style={{ width: `${p.questions.length ? (answered / p.questions.length) * 100 : 0}%` }} /></div></div>
-        <div><div className="krow"><span>Tasks Done</span><b className="mono">{done}/{tasks.length}</b></div><div className="progress" style={{ marginTop: 6, "--c": "var(--sl-lime)" } as React.CSSProperties}><i style={{ width: `${tasks.length ? (done / tasks.length) * 100 : 0}%` }} /></div></div>
+        <div><div className="krow"><span>{tk.plural} Done</span><b className="mono">{done}/{tasks.length}</b></div><div className="progress" style={{ marginTop: 6, "--c": "var(--sl-lime)" } as React.CSSProperties}><i style={{ width: `${tasks.length ? (done / tasks.length) * 100 : 0}%` }} /></div></div>
       </div> },
-    { id: "tasks", title: "Open Tasks", w: 12, action: plus(() => add("engagement_tasks", "Add Task", { status: "To Do" }), "Add Task"),
+    { id: "tasks", title: `Open ${tk.plural}`, w: 12, action: plus(() => add("engagement_tasks", `Add ${tk.singular}`, { status: "To Do" }), `Add ${tk.singular}`),
       body: tasks.filter((t) => t.status !== "Done").length ? <div>{tasks.filter((t) => t.status !== "Done").slice(0, 6).map((t) => (
         <div key={t.id} className="need"><input type="checkbox" checked={false} onChange={() => toggleTask(t)} aria-label={`Mark ${t.title} done`} />
           <div style={{ minWidth: 0, flex: 1 }}><div className="t ell">{t.title}</div><div className="s">{[t.due_date && `Due ${fmtDate(t.due_date)}`, t.client_action && "Client To Do"].filter(Boolean).join(" · ") || t.status}</div></div>
-          <span className={`pill ${TST[t.status]}`}>{t.status}</span></div>))}</div> : <p className="note">No open tasks.</p> },
-    { id: "findings", title: "Top Findings", w: 12, color: "var(--sl-lime)", action: plus(() => add("findings", "Add Finding", { status: "Identified", priority: "Medium" }), "Add Finding"),
+          <span className={`pill ${TST[t.status]}`}>{t.status}</span></div>))}</div> : <p className="note">No open {tk.inSentencePlural}.</p> },
+    { id: "findings", title: `Top ${fnd.plural}`, w: 12, color: "var(--sl-lime)", action: plus(() => add("findings", `Add ${fnd.singular}`, { status: "Identified", priority: "Medium" }), `Add ${fnd.singular}`),
       body: live.length ? <div className="list">{[...live].sort((a, b) => Number(b.annual_impact ?? 0) - Number(a.annual_impact ?? 0)).slice(0, 4).map((f) => (
-        <button key={f.id} className="li" onClick={() => add("findings", "Edit Finding", f as unknown as Record<string, unknown>)}><div className="grow"><div className="t ell">{f.title}</div><div className="s ell">{f.category} · {f.status}</div></div><b className="mono" style={{ color: "var(--sl-lime)" }}>{money(f.annual_impact)}/Yr</b></button>))}</div> : <p className="note">No findings yet.</p> },
-    { id: "summary", title: "Latest Meeting Summary", w: 24, color: "var(--sl-blue-soft)",
-      body: lastSummary ? <div><div className="note" style={{ marginBottom: 6 }}>{lastSummary.title} · {fmtDate(lastSummary.scheduled_at)}</div><p style={{ margin: 0, whiteSpace: "pre-wrap", lineHeight: 1.55 }}>{lastSummary.summary}</p></div> : <p className="note">No meeting summaries yet. Upload transcripts under Meetings & Transcripts.</p> },
+        <button key={f.id} className="li" onClick={() => add("findings", `Edit ${fnd.singular}`, f as unknown as Record<string, unknown>)}><div className="grow"><div className="t ell">{f.title}</div><div className="s ell">{f.category} · {f.status}</div></div><b className="mono" style={{ color: "var(--sl-lime)" }}>{money(f.annual_impact)}/Yr</b></button>))}</div> : <p className="note">No {fnd.inSentencePlural} yet.</p> },
+    { id: "summary", title: `Latest ${mt.singular} Summary`, w: 24, color: "var(--sl-blue-soft)",
+      body: lastSummary ? <div><div className="note" style={{ marginBottom: 6 }}>{lastSummary.title} · {fmtDate(lastSummary.scheduled_at)}</div><p style={{ margin: 0, whiteSpace: "pre-wrap", lineHeight: 1.55 }}>{lastSummary.summary}</p></div> : <p className="note">No {mt.inSentence} summaries yet. Upload transcripts under {mt.plural} &amp; Transcripts.</p> },
   ];
 
   return (
     <>
-      <PageHeader crumb={<div className="crumb"><Link href="/engagements">{term("engagement").plural}</Link><span>/</span><Link href={`/companies/${c.id}?tab=engagements`} className="ell">{c.name}</Link></div>} />
+      <PageHeader crumb={<div className="crumb"><Link href="/engagements">{eng.plural}</Link><span>/</span><Link href={`/companies/${c.id}?tab=engagements`} className="ell">{c.name}</Link></div>} />
       <div className="chead">
         <div className="info">
           <h1>{e.name}</h1>
@@ -148,25 +149,25 @@ export function EngagementView(p: Props) {
         <div className="acts">
           {tab === "overview" && !editing && <span className="tilebtn"><button className="btn" onClick={() => setEditing(true)}><Icon name="edit" />Rearrange Tiles</button></span>}
           <button className="btn" onClick={() => setEdit(true)}><Icon name="edit" />Edit</button>
-          <Link className="btn primary shimmer" href={`/documents?new=invoice&company=${c.id}&engagement=${e.id}`}><Icon name="plus" />New Document</Link>
+          <Link className="btn primary shimmer" href={`/documents?new=invoice&company=${c.id}&engagement=${e.id}`}><Icon name="plus" />New {term("document").singular}</Link>
         </div>
       </div>
-      <section className="trk" aria-label="Engagement Stage">
-        <StageFlow mode="track" stages={STAGES} current={stageIdx} label="Engagement Stage" sub={stageSub}
+      <section className="trk" aria-label={`${eng.singular} Stage`}>
+        <StageFlow mode="track" stages={STAGES} current={stageIdx} label={`${eng.singular} Stage`} sub={stageSub}
           onPick={(s) => { if (s !== e.stage) setStage(s); }} />
         <div className="trk-cards">
           <div className="trk-card"><span>Current Stage</span><b>{e.stage}{enteredCur ? ` · Day ${dayInStage}` : ""}</b>
             <div className="trk-prog" title={`${progress}% Of The Way Through`}><i style={{ width: `${progress}%` }} /></div></div>
           <div className="trk-card"><span>Next Up</span><b title={nextUp}>{nextUp}</b></div>
           <div className="trk-card"><span>Target Finish</span><b className={finishCls}>{finishText}</b></div>
-          <div className="trk-card"><span>Open Tasks</span><b className={waiting ? "warn" : ""}>{openTasks} Open{waiting ? ` · ${waiting} Waiting On Client` : ""}</b></div>
+          <div className="trk-card"><span>Open {tk.plural}</span><b className={waiting ? "warn" : ""}>{openTasks} Open{waiting ? ` · ${waiting} Waiting On Client` : ""}</b></div>
         </div>
       </section>
       <div className="kpis">
-        <KpiTile title="Fee" value={feeText(e)} back="How Selah is paid for this engagement." />
-        <KpiTile title="Savings Identified" value={money(identified)} color="var(--sl-lime)" back="Yearly $ impact of all findings that aren't declined." />
-        <KpiTile title="Savings Implemented" value={money(implemented)} color="var(--sl-blue-soft)" back="Yearly $ impact of findings the client has put in place." />
-        <KpiTile title="Tasks Done" value={`${done}/${tasks.length}`} back="Completed tasks out of all tasks on this engagement." />
+        <KpiTile title="Fee" value={feeText(e)} back={`How Selah is paid for this ${eng.inSentence}.`} />
+        <KpiTile title="Savings Identified" value={money(identified)} color="var(--sl-lime)" back={`Yearly $ impact of all ${fnd.inSentencePlural} that aren't declined.`} />
+        <KpiTile title="Savings Implemented" value={money(implemented)} color="var(--sl-blue-soft)" back={`Yearly $ impact of ${fnd.inSentencePlural} the client has put in place.`} />
+        <KpiTile title={`${tk.plural} Done`} value={`${done}/${tasks.length}`} back={`Completed ${tk.inSentencePlural} out of all ${tk.inSentencePlural} on this ${eng.inSentence}.`} />
       </div>
       <div className="tabs" role="tablist">
         {TABS.map(([k, l, n]) => <Link key={k} href={`/engagements/${e.id}?tab=${k}`} scroll={false} role="tab" aria-selected={tab === k} className={`tab ${tab === k ? "on" : ""}`}>{l}{n !== undefined && <span className="cnt">{n}</span>}</Link>)}
@@ -174,17 +175,17 @@ export function EngagementView(p: Props) {
 
       {tab === "overview" && <Tiles pageKey="engagement-overview" tiles={tiles} editing={editing} setEditing={setEditing} />}
 
-      {tab === "discovery" && <DiscoveryForm engagementId={e.id} companyId={c.id} questions={p.questions} answers={p.answers} files={files} userName={p.userName} typeName={type?.name ?? "Engagement"} />}
+      {tab === "discovery" && <DiscoveryForm engagementId={e.id} companyId={c.id} questions={p.questions} answers={p.answers} files={files} userName={p.userName} typeName={type?.name ?? eng.singular} />}
 
       {tab === "meetings" && <MeetingsPanel meetings={meetings} files={files} engagementId={e.id} companyId={c.id} pickLists={p.pickLists} userName={p.userName} />}
 
       {tab === "findings" && <>
         <div className="toolbar" style={{ alignItems: "center" }}>
-          <p className="note grow" style={{ margin: 0 }}>Everything you find, with its yearly $ impact. Findings marked &quot;Show In Client Portal&quot; will appear for the client later.</p>
-          <button className="btn primary shimmer" onClick={() => add("findings", "Add Finding", { status: "Identified", priority: "Medium" })}><Icon name="plus" />Add Finding</button>
+          <p className="note grow" style={{ margin: 0 }}>Everything you find, with its yearly $ impact. {fnd.plural} marked &quot;Show In Client Portal&quot; will appear for the client later.</p>
+          <button className="btn primary shimmer" onClick={() => add("findings", `Add ${fnd.singular}`, { status: "Identified", priority: "Medium" })}><Icon name="plus" />Add {fnd.singular}</button>
         </div>
-        <DataTable tableKey="findings" rows={findings} onRowClick={(f) => add("findings", "Edit Finding", f as unknown as Record<string, unknown>)} empty="No findings yet." columns={[
-          { key: "title", label: "Finding", width: 3, render: (f) => <b className="ell">{f.title}</b>, text: (f) => f.title },
+        <DataTable tableKey="findings" rows={findings} onRowClick={(f) => add("findings", `Edit ${fnd.singular}`, f as unknown as Record<string, unknown>)} empty={`No ${fnd.inSentencePlural} yet.`} columns={[
+          { key: "title", label: fnd.singular, width: 3, render: (f) => <b className="ell">{f.title}</b>, text: (f) => f.title },
           { key: "category", label: "Category", width: 1.6, text: (f) => f.category ?? "" },
           { key: "priority", label: "Priority", width: 1, sortValue: (f) => ["High", "Medium", "Low"].indexOf(f.priority), render: (f) => <span className={`pill ${PRI[f.priority]}`}>{f.priority}</span> },
           { key: "effort", label: "Effort", width: 1.3, text: (f) => f.effort ?? "" },
@@ -195,11 +196,11 @@ export function EngagementView(p: Props) {
       </>}
 
       {tab === "tasks" && <>
-        <div className="toolbar" style={{ alignItems: "center" }}><span className="grow note">{done} of {tasks.length} done</span><button className="btn primary shimmer" onClick={() => add("engagement_tasks", "Add Task", { status: "To Do" })}><Icon name="plus" />Add Task</button></div>
-        <DataTable tableKey="tasks" rows={tasks} onRowClick={(t) => add("engagement_tasks", "Edit Task", t as unknown as Record<string, unknown>)} empty="No tasks yet." columns={[
+        <div className="toolbar" style={{ alignItems: "center" }}><span className="grow note">{done} of {tasks.length} done</span><button className="btn primary shimmer" onClick={() => add("engagement_tasks", `Add ${tk.singular}`, { status: "To Do" })}><Icon name="plus" />Add {tk.singular}</button></div>
+        <DataTable tableKey="tasks" rows={tasks} onRowClick={(t) => add("engagement_tasks", `Edit ${tk.singular}`, t as unknown as Record<string, unknown>)} empty={`No ${tk.inSentencePlural} yet.`} columns={[
           { key: "done", label: "Done", width: 0.7, sortValue: (t) => (t.status === "Done" ? 1 : 0), text: (t) => (t.status === "Done" ? "Yes" : "No"),
             render: (t) => <input type="checkbox" checked={t.status === "Done"} onClick={(ev) => ev.stopPropagation()} onChange={() => toggleTask(t)} aria-label={`Mark ${t.title} ${t.status === "Done" ? "not done" : "done"}`} style={{ width: 18, height: 18, accentColor: "var(--sl-yellow)" }} /> },
-          { key: "title", label: "Task", width: 3.2, render: (t) => <span className="ell" style={{ fontWeight: 600, textDecoration: t.status === "Done" ? "line-through" : undefined, opacity: t.status === "Done" ? 0.6 : 1 }}>{t.title}</span>, text: (t) => t.title },
+          { key: "title", label: tk.singular, width: 3.2, render: (t) => <span className="ell" style={{ fontWeight: 600, textDecoration: t.status === "Done" ? "line-through" : undefined, opacity: t.status === "Done" ? 0.6 : 1 }}>{t.title}</span>, text: (t) => t.title },
           { key: "status", label: "Status", width: 1.5, render: (t) => <span className={`pill ${TST[t.status]}`}>{t.status}</span> },
           { key: "due_date", label: "Due", width: 1.3, text: (t) => fmtDate(t.due_date), sortValue: (t) => t.due_date ?? "9", render: (t) => <span className="mono" style={{ color: t.status !== "Done" && t.due_date && t.due_date < now.slice(0, 10) ? "var(--sl-red)" : undefined }}>{fmtDate(t.due_date)}</span> },
           { key: "assigned_to", label: "Assigned To", width: 1.3, text: (t) => t.assigned_to ?? "" },
@@ -211,11 +212,11 @@ export function EngagementView(p: Props) {
 
       {tab === "files" && <>
         <div className="toolbar" style={{ alignItems: "center" }}>
-          <p className="note grow" style={{ margin: 0 }}>Every file attached to this engagement, including meeting recordings, transcripts and discovery uploads. Click to preview.</p>
+          <p className="note grow" style={{ margin: 0 }}>Every {fl.inSentence} attached to this {eng.inSentence}, including {mt.inSentence} recordings, transcripts and discovery uploads. Click to preview.</p>
           <input ref={fileInput} type="file" multiple hidden onChange={(ev) => { uploadGeneral(ev.target.files); ev.target.value = ""; }} />
-          <button className="btn primary shimmer" onClick={() => fileInput.current?.click()} disabled={!!busy}><Icon name="upload" />{busy || "Upload Files"}</button>
+          <button className="btn primary shimmer" onClick={() => fileInput.current?.click()} disabled={!!busy}><Icon name="upload" />{busy || `Upload ${fl.plural}`}</button>
         </div>
-        <AttachmentList files={files} empty="No files yet." />
+        <AttachmentList files={files} empty={`No ${fl.inSentencePlural} yet.`} />
       </>}
 
       {form && <RecordForm table={form.table} title={form.title} fields={FORMS[form.table]} initial={form.initial} ctx={{ pickLists: p.pickLists }}
