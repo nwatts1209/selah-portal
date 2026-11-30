@@ -163,7 +163,7 @@ async function syncOnce(sb: SupabaseClient, integId: string): Promise<SyncResult
   const log: { direction: string; action: string; contact_id?: string | null; detail?: string }[] = [];
 
   const loadContacts = async () => ((await sb.from("contacts").select("id, company_id, first_name, last_name, job_title, department, email, phone_mobile, phone_office, status, is_example, updated_at, outlook_id, outlook_change_key, outlook_synced_at")).data ?? []) as Contact[];
-  let contacts = await loadContacts();
+  const contacts = await loadContacts();
   const companies = ((await sb.from("companies").select("id, name, dba, aliases, is_example")).data ?? []) as Company[];
 
   let folderId: string = integ.folder_id;
