@@ -122,7 +122,7 @@ export function FileBrowser({ folders, files, pickLists, companies, companyId, u
                 { key: "size_bytes", label: "Size", width: 0.9, numeric: true, text: (f) => size(f.size_bytes), sortValue: (f) => f.size_bytes ?? 0 },
               ]} />
             <div className={`dropzone ${over ? "over" : ""}`} style={{ marginTop: 12 }}>{busy || `Drop ${fl.inSentencePlural} anywhere on this panel to upload them into this ${fo.inSentence}.`}</div>
-            <p className="note" style={{ margin: "10px 0 0" }}><b>Internal</b> never shows in the Client Portal. <b>Locked Until Paid</b> unlocks when the invoice is paid.</p>
+            <p className="note" style={{ margin: "10px 0 0" }}><b>Internal</b> never shows in the Client Portal. <b>Locked Until Paid</b> unlocks when the {term("invoice").inSentence} is paid.</p>
           </section>
         </div>
       </div>
