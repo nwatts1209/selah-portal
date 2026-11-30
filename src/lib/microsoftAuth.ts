@@ -5,7 +5,7 @@ import { getSessionProfile } from "@/lib/supabase/server";
 export async function requireAdmin() {
   const { sb, user, profile } = await getSessionProfile();
   if (!user || profile?.role !== "admin") return null;
-  return { sb, user };
+  return { sb, user, profile };
 }
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";

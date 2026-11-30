@@ -31,3 +31,4 @@ Later migrations:
 | (applied) | contacts_full_name | Contacts get an automatic Full Name (first + last); lists sort by first name |
 | (applied) | outlook_sync_automation | Sync lock, Outlook change subscription, 10-minute timer (pg_cron), instant sync when a contact is saved (pg_net) |
 | (applied) | app_terms | Renames of the app's words, edited in Settings → App Terms |
+| (applied) | logged_communications | Outlook emails and calendar meetings logged to an engagement (kept copy, link to the Meeting it created); admin-only (SQL saved in this folder) |

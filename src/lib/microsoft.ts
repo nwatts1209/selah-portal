@@ -2,6 +2,7 @@ import "server-only";
 import crypto from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { formatPhone } from "@/lib/format";
+import { SCOPES, refreshScopes, mailAndCalendarGranted } from "@/lib/comms";
 
 /* ------------------------------------------------------------------ *
  * Microsoft 365 (Outlook) two-way contact sync.
@@ -14,7 +15,7 @@ import { formatPhone } from "@/lib/format";
 export const FOLDER_NAME = "Selah CRM"; // old sub-folder; contacts are moved out of it once, then it's removed
 export const CATEGORY = "Selah CRM";
 const GRAPH = "https://graph.microsoft.com/v1.0";
-const SCOPES = "offline_access User.Read Contacts.ReadWrite";
+// SCOPES (what Connect/Reconnect asks for) and the refresh rules live in lib/comms.ts.
 
 export function msConfig() {
   const clientId = process.env.MICROSOFT_CLIENT_ID, tenant = process.env.MICROSOFT_TENANT_ID, secret = process.env.MICROSOFT_CLIENT_SECRET;
@@ -29,7 +30,8 @@ export function authorizeUrl(origin: string, state: string) {
 }
 
 /* ---------- token storage (AES-256-GCM, key derived from the client secret) ---------- */
-type Tokens = { access_token: string; refresh_token: string; expires_at: number };
+/** scope = what Microsoft actually granted (missing on connections made before email/calendar were added). */
+type Tokens = { access_token: string; refresh_token: string; expires_at: number; scope?: string };
 const key = () => crypto.createHash("sha256").update(`selah-ms-tokens:${process.env.MICROSOFT_CLIENT_SECRET ?? ""}`).digest();
 export function seal(t: Tokens): string {
   const iv = crypto.randomBytes(12), c = crypto.createCipheriv("aes-256-gcm", key(), iv);
@@ -45,32 +47,50 @@ export function unseal(s: string | null): Tokens | null {
   } catch { return null; }
 }
 
-async function tokenRequest(body: Record<string, string>): Promise<Tokens> {
+async function tokenRequest(body: Record<string, string>, scope: string, prev?: Tokens): Promise<Tokens> {
   const { clientId, tenant, secret } = msConfig();
   const r = await fetch(`https://login.microsoftonline.com/${tenant}/oauth2/v2.0/token`, {
     method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ client_id: clientId!, client_secret: secret!, scope: SCOPES, ...body }),
+    body: new URLSearchParams({ client_id: clientId!, client_secret: secret!, scope, ...body }),
   });
   const j = await r.json();
   if (!r.ok) throw new Error(j.error_description?.split("\r\n")[0] || j.error || `Microsoft sign-in failed (${r.status})`);
-  return { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (Number(j.expires_in) - 120) * 1000 };
+  return {
+    access_token: j.access_token, refresh_token: j.refresh_token || prev?.refresh_token || "",
+    expires_at: Date.now() + (Number(j.expires_in) - 120) * 1000, scope: j.scope || prev?.scope,
+  };
 }
-export const exchangeCode = (code: string, origin: string) => tokenRequest({ grant_type: "authorization_code", code, redirect_uri: redirectUri(origin) });
+export const exchangeCode = (code: string, origin: string) => tokenRequest({ grant_type: "authorization_code", code, redirect_uri: redirectUri(origin) }, SCOPES);
+/** Refresh asks for exactly the scopes that were granted, so older connections (contacts only) keep working. */
+const refreshTokens = (t: Tokens) => tokenRequest({ grant_type: "refresh_token", refresh_token: t.refresh_token }, refreshScopes(t.scope), t);
+/** Can this connection read email and calendar? (False for connections made before those were added; Reconnect fixes it.) */
+export const tokensAllowMail = (t: Tokens | null) => !!t && mailAndCalendarGranted(t.scope);
 
 /* ---------- Graph helper ---------- */
 export class Graph {
   constructor(private token: string) {}
-  async req<T = Record<string, unknown>>(method: string, path: string, body?: unknown): Promise<T> {
+  private async send(method: string, path: string, body?: unknown, headers?: Record<string, string>): Promise<Response> {
     const url = path.startsWith("http") ? path : `${GRAPH}${path}`;
+    const prefer = ['IdType="ImmutableId", odata.maxpagesize=200', headers?.Prefer].filter(Boolean).join(", ");
     for (let attempt = 0; attempt < 3; attempt++) {
-      const r = await fetch(url, { method, headers: { Authorization: `Bearer ${this.token}`, "Content-Type": "application/json", Prefer: 'IdType="ImmutableId", odata.maxpagesize=200' }, body: body ? JSON.stringify(body) : undefined });
+      const r = await fetch(url, { method, headers: { Authorization: `Bearer ${this.token}`, "Content-Type": "application/json", ...headers, Prefer: prefer }, body: body ? JSON.stringify(body) : undefined });
       if (r.status === 429 || r.status === 503) { await new Promise((ok) => setTimeout(ok, 1000 * Number(r.headers.get("Retry-After") ?? 1))); continue; }
-      if (r.status === 204) return {} as T;
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) { const e = new Error(j?.error?.message || `Outlook request failed (${r.status})`) as Error & { status?: number }; e.status = r.status; throw e; }
-      return j as T;
+      return r;
     }
     throw new Error("Outlook is busy right now. Try again in a minute.");
+  }
+  async req<T = Record<string, unknown>>(method: string, path: string, body?: unknown, headers?: Record<string, string>): Promise<T> {
+    const r = await this.send(method, path, body, headers);
+    if (r.status === 204) return {} as T;
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j?.error?.message || `Outlook request failed (${r.status})`) as Error & { status?: number }; e.status = r.status; throw e; }
+    return j as T;
+  }
+  /** Raw bytes (attachments). */
+  async bytes(path: string): Promise<ArrayBuffer> {
+    const r = await this.send("GET", path);
+    if (!r.ok) { const e = new Error(`Outlook request failed (${r.status})`) as Error & { status?: number }; e.status = r.status; throw e; }
+    return r.arrayBuffer();
   }
 }
 
@@ -123,14 +143,25 @@ export function matchCompany(name: string | null | undefined, companies: Company
 export type SyncResult = { pulledNew: number; pulledUpdated: number; markedFormer: number; pushedNew: number; pushedUpdated: number; removed: number; review: number; errors: number; message: string; skipped?: boolean };
 const SELECT = "givenName,surname,jobTitle,department,companyName,emailAddresses,businessPhones,mobilePhone,lastModifiedDateTime,changeKey,categories";
 
-async function freshTokens(sb: SupabaseClient, integ: { id: string; token_enc: string | null }): Promise<Tokens> {
+export async function freshTokens(sb: SupabaseClient, integ: { id: string; token_enc: string | null }): Promise<Tokens> {
   let tokens = unseal(integ.token_enc);
   if (!tokens) throw new Error("Outlook connection expired. Click Reconnect.");
   if (Date.now() > tokens.expires_at) {
-    tokens = await tokenRequest({ grant_type: "refresh_token", refresh_token: tokens.refresh_token });
+    tokens = await refreshTokens(tokens);
     await sb.from("integrations").update({ token_enc: seal(tokens), updated_at: new Date().toISOString() }).eq("id", integ.id);
   }
   return tokens;
+}
+
+/** The signed-in admin's Outlook connection for Recent Communications. Never exposes tokens to the browser. */
+export type Mailbox = { state: "not-connected" } | { state: "no-permission"; mailbox: string | null } | { state: "ok"; g: Graph; mailbox: string | null };
+export async function openMailbox(sb: SupabaseClient, userId: string): Promise<Mailbox> {
+  const { data: integ } = await sb.from("integrations").select("id, token_enc, account_email").eq("provider", "microsoft").eq("user_id", userId).maybeSingle();
+  if (!integ) return { state: "not-connected" };
+  const mailbox = (integ.account_email as string | null) ?? null;
+  if (!tokensAllowMail(unseal(integ.token_enc))) return { state: "no-permission", mailbox };
+  const tokens = await freshTokens(sb, integ);
+  return { state: "ok", g: new Graph(tokens.access_token), mailbox };
 }
 
 /** One sync at a time per mailbox. If a sync is already running, ask it to run once more when it finishes. */

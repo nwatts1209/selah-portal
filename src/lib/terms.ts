@@ -51,6 +51,7 @@ export const DEFAULT_TERMS = {
   finding: t("Finding", "Findings", "findings", "A savings or improvement discovered during an engagement."),
   task: t("Task", "Tasks", "engagement_tasks", "A to-do on an engagement."),
   meeting: t("Meeting", "Meetings", "engagement_meetings", "A call or visit, with notes and transcript."),
+  communication: t("Communication", "Communications", "logged_communications", "An Outlook email or calendar meeting with a contact. Logging one to an engagement keeps a copy there."),
   invoice: t("Invoice", "Invoices", "documents.invoice", "A bill Selah sends a client."),
   document: t("Document", "Documents", "documents", "An invoice, proposal, contract or change order made in Document Studio."),
   proposal: t("Proposal", "Proposals", "documents.proposal", "A quote for scope and price that a client accepts or declines."),
