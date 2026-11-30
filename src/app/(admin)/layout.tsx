@@ -1,6 +1,9 @@
 import { redirect } from "next/navigation";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { Shell } from "@/components/ui/Shell";
+import { TermsProvider } from "@/components/ui/TermsProvider";
+import { getTermOverrides } from "@/lib/data";
+import { setTermOverrides } from "@/lib/terms";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const { user, profile } = await getSessionProfile();
@@ -16,5 +19,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </main>
     );
   }
-  return <Shell userName={profile.full_name || profile.email}>{children}</Shell>;
+  const overrides = await getTermOverrides();
+  setTermOverrides(overrides); // server-rendered words
+  return <TermsProvider overrides={overrides}><Shell userName={profile.full_name || profile.email}>{children}</Shell></TermsProvider>;
 }

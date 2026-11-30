@@ -30,3 +30,4 @@ Later migrations:
 | (applied) | outlook_contacts_sync | Microsoft 365 connection (encrypted tokens), contact ↔ Outlook links, pending deletes, sync log |
 | (applied) | contacts_full_name | Contacts get an automatic Full Name (first + last); lists sort by first name |
 | (applied) | outlook_sync_automation | Sync lock, Outlook change subscription, 10-minute timer (pg_cron), instant sync when a contact is saved (pg_net) |
+| (applied) | app_terms | Renames of the app's words, edited in Settings → App Terms |

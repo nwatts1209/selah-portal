@@ -119,3 +119,12 @@ export async function getServiceUses(serviceId?: string): Promise<ServiceUse[]> 
 export function usesFor(s: Pick<CatalogService, "id" | "kind" | "engagement_type_id">, uses: ServiceUse[]) {
   return uses.filter((u) => u.service_id === s.id || (u.kind === "engagement" && !u.service_id && s.kind === "Core Service" && !!s.engagement_type_id && u.engagement_type_id === s.engagement_type_id));
 }
+
+/** Renamed app words from Settings → App Terms, keyed by term key. */
+export async function getTermOverrides(): Promise<Record<string, import("@/lib/terms").TermOverride>> {
+  const sb = await supabaseServer();
+  const { data } = await sb.from("app_terms").select("key, standard, plural, possessive, plural_possessive, in_sentence, short");
+  const out: Record<string, import("@/lib/terms").TermOverride> = {};
+  for (const r of data ?? []) out[r.key] = { standard: r.standard ?? undefined, plural: r.plural ?? undefined, possessive: r.possessive ?? undefined, pluralPossessive: r.plural_possessive ?? undefined, inSentence: r.in_sentence ?? undefined, short: r.short ?? undefined };
+  return out;
+}
