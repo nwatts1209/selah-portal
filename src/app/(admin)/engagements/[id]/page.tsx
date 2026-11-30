@@ -3,6 +3,7 @@ import { getSessionProfile } from "@/lib/supabase/server";
 import { getCompanyLites, getContacts, getEngagementTypes, getPickLists } from "@/lib/data";
 import type { Company, Engagement, FileRow, Finding, Meeting, Question, Task } from "@/lib/types";
 import { EngagementView } from "./EngagementView";
+import { DocumentsRollup } from "@/components/docs/DocumentsRollup";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +27,7 @@ export default async function EngagementPage({ params, searchParams }: { params:
     <EngagementView engagement={eng} company={company as Company} types={types} companies={companies} contacts={contacts} pickLists={pickLists}
       questions={(qs.data ?? []) as Question[]} answers={(ans.data ?? []) as { question_id: string; value: unknown; updated_at: string }[]}
       findings={(fnd.data ?? []) as Finding[]} tasks={(tsk.data ?? []) as Task[]} meetings={(mtg.data ?? []) as Meeting[]} files={(fls.data ?? []) as FileRow[]}
-      tab={tab ?? "overview"} userName={profile?.full_name || profile?.email || ""} />
+      tab={tab ?? "overview"} userName={profile?.full_name || profile?.email || ""}
+      docsRollup={tab === "documents" ? <DocumentsRollup engagementId={id} /> : null} />
   );
 }

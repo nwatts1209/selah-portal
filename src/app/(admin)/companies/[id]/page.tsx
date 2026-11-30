@@ -3,6 +3,7 @@ import { getSessionProfile } from "@/lib/supabase/server";
 import { getCompanyLites, getContacts, getEngagements, getEngagementTypes, getFiles, getPickLists, getRoles, logoUrls } from "@/lib/data";
 import type { Company, Domain, Location, Note, Service } from "@/lib/types";
 import { CompanyView } from "./CompanyView";
+import { DocumentsRollup } from "@/components/docs/DocumentsRollup";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,7 @@ export default async function CompanyPage({ params, searchParams }: { params: Pr
     <CompanyView company={company as Company} logoUrl={logos[id]} tab={tab ?? "overview"}
       contacts={contacts} allContacts={allContacts} roles={roles} pickLists={pickLists} companies={companies}
       folders={files.folders} files={files.files} userName={profile?.full_name || profile?.email || ""}
-      locations={(loc.data ?? []) as Location[]} domains={(dom.data ?? []) as Domain[]} services={(svc.data ?? []) as Service[]} notes={(notes.data ?? []) as Note[]} engagements={engagements} engTypes={engTypes} />
+      locations={(loc.data ?? []) as Location[]} domains={(dom.data ?? []) as Domain[]} services={(svc.data ?? []) as Service[]} notes={(notes.data ?? []) as Note[]} engagements={engagements} engTypes={engTypes}
+      docsRollup={tab === "billing" ? <DocumentsRollup companyId={id} /> : null} />
   );
 }

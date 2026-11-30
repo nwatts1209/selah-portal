@@ -7,6 +7,7 @@ export type Company = {
   lead_source: string | null; customer_since: string | null; tags: string[];
   linkedin_url: string | null; facebook_url: string | null; instagram_url: string | null;
   notes: string | null; is_example: boolean; created_at: string; updated_at: string;
+  payment_terms?: string | null; billing_email?: string | null;
 };
 export type Role = { id: string; name: string; description: string | null; is_key: boolean; is_internal: boolean; sort_order: number };
 export type Contact = {

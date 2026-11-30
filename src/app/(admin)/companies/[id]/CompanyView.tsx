@@ -26,7 +26,7 @@ type Props = {
   company: Company; logoUrl?: string; tab: string; contacts: Contact[]; allContacts: Contact[]; roles: Role[];
   pickLists: PickLists; companies: CompanyLite[]; folders: Folder[]; files: FileRow[]; userName: string;
   locations: Location[]; domains: Domain[]; services: Service[]; notes: Note[];
-  engagements: Engagement[]; engTypes: EngagementType[];
+  engagements: Engagement[]; engTypes: EngagementType[]; docsRollup?: React.ReactNode;
 };
 type FormState = { table: string; title: string; initial?: Record<string, unknown> & { id?: string } } | null;
 
@@ -51,7 +51,7 @@ export function CompanyView(p: Props) {
     ["overview", "Overview", undefined], ["contacts", term("contact").plural, contacts.length], ["org", "Org Chart", undefined],
     ["locations", `${term("location").plural} & ${term("domain").plural}`, locations.length + domains.length],
     ["services", term("service").plural, services.length], ["engagements", term("engagement").plural, p.engagements.length],
-    ["billing", `${term("invoice").plural} & ${term("expense").plural}`, "soon"], ["research", term("note").plural, notes.length], ["files", term("file").plural, companyFiles.length],
+    ["billing", "Documents & Billing", undefined], ["research", term("note").plural, notes.length], ["files", term("file").plural, companyFiles.length],
   ];
   const tab = TABS.some((t) => t[0] === p.tab) ? p.tab : "overview";
 
@@ -208,14 +208,7 @@ export function CompanyView(p: Props) {
         ]} />
       </>}
 
-      {tab === "billing" && (
-        <section className="card"><div className="soon-panel">
-          <div className="eyebrow">Document Studio</div>
-          <h3>{term("invoice").plural} &amp; {term("expense").plural}</h3>
-          <p className="note" style={{ maxWidth: 560 }}>Billing totals and every document for this company will show here.</p>
-          <Link className="btn" href={`/documents?new=invoice&company=${c.id}`}><Icon name="plus" />New Invoice</Link>
-        </div></section>
-      )}
+      {tab === "billing" && p.docsRollup}
 
       {tab === "research" && <>
         <p className="note" style={{ margin: "0 0 12px" }}>A flexible place for anything you learn: numbers, pain points, opportunities. Each note keeps where it came from and when.</p>

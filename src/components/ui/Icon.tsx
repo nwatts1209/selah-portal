@@ -48,7 +48,6 @@ const P: Record<string, React.ReactNode> = {
   money: <path d="M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6" />,
   bolt: <path d="M13 3L4 14h7l-1 7 9-11h-7z" />,
   fit: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
-  search: <><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></>,
 };
 
 export function Icon({ name, size = 18 }: { name: keyof typeof P | string; size?: number }) {

@@ -33,6 +33,8 @@ export const FORMS: Record<string, FieldDef[]> = {
     { name: "main_phone", label: "Main Phone", type: "phone", phase: "Intake" },
     { name: "website", label: "Website", type: "domain", placeholder: "example.com", phase: "Intake" },
     { name: "customer_since", label: "Client Since", type: "date" },
+    { name: "payment_terms", label: "Payment Terms", type: "select", pickList: "doc_terms", help: "Used as the default terms and due date on invoices." },
+    { name: "billing_email", label: "Billing Email", type: "email", help: "Shown in the Bill To block on invoices." },
     { name: "brand_color", label: "Brand Color", type: "text", placeholder: "#C2410C", help: "Used for the logo tile until a logo is uploaded." },
     { name: "linkedin_url", label: "LinkedIn", type: "url" },
     { name: "facebook_url", label: "Facebook", type: "url" },

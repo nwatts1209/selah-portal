@@ -24,7 +24,7 @@ import { STAGES, fmtDate, fmtDateTime, fullName, initials, money } from "@/lib/t
 type Props = {
   engagement: Engagement; company: Company; types: EngagementType[]; companies: CompanyLite[]; contacts: Contact[]; pickLists: PickLists;
   questions: Question[]; answers: { question_id: string; value: unknown; updated_at: string }[];
-  findings: Finding[]; tasks: Task[]; meetings: Meeting[]; files: FileRow[]; tab: string; userName: string;
+  findings: Finding[]; tasks: Task[]; meetings: Meeting[]; files: FileRow[]; tab: string; userName: string; docsRollup?: React.ReactNode;
 };
 const PRI: Record<string, string> = { High: "p-bad", Medium: "p-att", Low: "p-info" };
 const FST: Record<string, string> = { Identified: "p-info", Recommended: "p-att", Approved: "p-att", Implemented: "p-done", Declined: "p-mute" };
@@ -178,15 +178,7 @@ export function EngagementView(p: Props) {
         ]} />
       </>}
 
-      {tab === "documents" && (
-        <section className="card"><div className="soon-panel">
-          <div className="eyebrow">Document Studio</div><h3>Invoices, Proposals, Contracts & Change Orders</h3>
-          <p className="note" style={{ maxWidth: 560 }}>Documents for this engagement will be listed here with billing totals.</p>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
-            {[["proposal", "New Proposal"], ["contract", "New Contract"], ["invoice", "New Invoice"], ["change_order", "New Change Order"]].map(([t, l]) => <Link key={t} className="btn" href={`/documents?new=${t}&company=${c.id}&engagement=${e.id}`}><Icon name="plus" />{l}</Link>)}
-          </div>
-        </div></section>
-      )}
+      {tab === "documents" && p.docsRollup}
 
       {tab === "files" && <>
         <div className="toolbar" style={{ alignItems: "center" }}>
