@@ -1,0 +1,253 @@
+<title>Stage Flow Options</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: three Home pipeline options + one single-engagement tracker, each a live tile. Flow lines are SVG paths measured from the DOM, so they re-route on any width. */
+:root{
+  --bg:#F4F4F4;--panel:#FFFFFF;--panel2:#F7F6F2;--line:rgba(17,26,46,.12);--line2:rgba(17,26,46,.24);
+  --text:#1F2433;--muted:#50555F;--faint:#696E78;--gold:#C5A059;--gold-ink:#8C6A2C;--champ:#E3C88E;--on-gold:#111A2E;
+  --ok:#2F7D52;--info:#2F5FB0;--bad:#B4443A;--amber:#A3600F;--shadow:0 8px 24px rgba(17,26,46,.08);
+  --serif:'Cinzel','Trajan Pro',Georgia,serif;--sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'JetBrains Mono',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1222;--panel:#111A2E;--panel2:#19243C;--line:rgba(160,178,214,.16);--line2:rgba(160,178,214,.30);--text:#F1EEE6;--muted:#B4BAC6;--faint:#98A1B3;--gold-ink:#E3C88E;--ok:#6CC191;--info:#8FB3EA;--bad:#E37064;--amber:#E09A50;--shadow:0 10px 30px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1222;--panel:#111A2E;--panel2:#19243C;--line:rgba(160,178,214,.16);--line2:rgba(160,178,214,.30);--text:#F1EEE6;--muted:#B4BAC6;--faint:#98A1B3;--gold-ink:#E3C88E;--ok:#6CC191;--info:#8FB3EA;--bad:#E37064;--amber:#E09A50;--shadow:0 10px 30px rgba(0,0,0,.35);color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5}
+button{font:inherit;color:inherit}
+.wrap{max-width:1320px;margin:0 auto;padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-ink)}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(24px,3vw,32px);margin:2px 0 4px;letter-spacing:.03em}
+.lede{color:var(--muted);margin:0;max-width:72ch}
+.opt-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 -8px}
+.opt-h b{font-family:var(--serif);font-size:20px;font-weight:600;letter-spacing:.03em}
+.opt-h span{color:var(--muted)}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);min-width:0}
+.th{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.th h3{margin:0;font-family:var(--serif);font-size:15px;font-weight:600;letter-spacing:.04em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th i.d{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.th .meta{font-family:var(--mono);font-size:11px;color:var(--faint);white-space:nowrap}
+.tb{padding:18px 16px;position:relative}
+.sample{font-family:var(--mono);font-size:10px;color:var(--faint);border:1px dashed var(--line2);border-radius:99px;padding:1px 8px}
+svg.flow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.flow path.base{fill:none;stroke:var(--line2);stroke-linecap:round}
+.flow path.run{fill:none;stroke:var(--gold);stroke-linecap:round;stroke-dasharray:6 10;animation:dash 1s linear infinite;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--gold) 70%,transparent))}
+.flow path.run.quiet{stroke:var(--line2);filter:none;animation:none;stroke-dasharray:3 7}
+.flow circle.spark{fill:var(--champ);filter:drop-shadow(0 0 5px var(--gold))}
+@keyframes dash{to{stroke-dashoffset:-32}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 55%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+
+/* ---------- A: Flow Nodes ---------- */
+.a-row{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:46px;row-gap:34px;z-index:1}
+.a-node{position:relative;z-index:1;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:6px;min-width:0;cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s;text-align:left}
+.a-node:hover,.a-node.on{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 0 0 1px var(--gold),0 0 22px color-mix(in srgb,var(--gold) 25%,transparent)}
+.a-node.zero{opacity:.55}
+.a-node .nm{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a-node .ct{display:flex;align-items:baseline;gap:6px}
+.a-node .ct b{font-size:28px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.a-node .ct span{font-size:12px;color:var(--faint)}
+.a-node .val{font-family:var(--mono);font-size:12px;color:var(--gold-ink);white-space:nowrap}
+.a-av{display:flex;flex-wrap:wrap;gap:4px;min-height:24px}
+.av{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:10px;font-weight:700;color:#fff;flex:none;position:relative}
+.av[data-s="1"]::after{content:"";position:absolute;right:-3px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--amber);border:2px solid var(--panel2)}
+.a-node .bar{height:4px;border-radius:99px;background:var(--line);overflow:hidden}
+.a-node .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--champ))}
+.a-detail{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:8px}
+.eng{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px;min-width:0;animation:fadeup .3s both}
+.eng .t{min-width:0;flex:1}.eng b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
+.eng small{color:var(--faint);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eng .m{font-family:var(--mono);font-size:12px;color:var(--gold-ink);white-space:nowrap}
+.stale{color:var(--amber)!important}
+@keyframes fadeup{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (max-width:1100px){.a-row{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:34px}}
+@media (max-width:620px){.a-row{grid-template-columns:1fr;row-gap:30px}}
+
+/* ---------- B: Journey Road ---------- */
+.b-stage{position:relative;height:280px;overflow:hidden}
+.b-svg path.road{fill:none;stroke:var(--panel2);stroke-width:30;stroke-linecap:round}
+.b-svg path.edge{fill:none;stroke:var(--line2);stroke-width:32;stroke-linecap:round;opacity:.55}
+.b-svg path.lane{fill:none;stroke:var(--gold);stroke-width:2;stroke-dasharray:2 12;stroke-linecap:round;animation:dash 1.4s linear infinite;opacity:.8}
+.b-ms{position:absolute;transform:translate(-50%,-17px);display:flex;flex-direction:column;align-items:center;gap:3px;z-index:2;pointer-events:none}
+.b-ms .flag{width:34px;height:34px;border-radius:50%;background:var(--panel);border:2px solid var(--gold);display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--gold-ink);box-shadow:0 0 0 4px var(--panel)}
+.b-ms.zero .flag{border-color:var(--line2);color:var(--faint)}
+.b-ms .lb{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;background:var(--panel);padding:0 6px;border-radius:6px;white-space:nowrap}
+.b-ms .lb small{display:block;text-align:center;font-family:var(--mono);font-size:10.5px;color:var(--gold-ink);text-transform:none;letter-spacing:0;font-weight:500}
+.b-pin{position:absolute;translate:-50% -100%;z-index:3;background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;cursor:pointer;animation:bob 2.6s ease-in-out infinite}
+.b-pin .av{box-shadow:0 0 0 2px var(--panel),0 0 14px color-mix(in srgb,var(--gold) 50%,transparent)}
+.b-pin::after{content:"";width:2px;height:10px;background:var(--gold);margin-top:-1px}
+.b-pin .tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--on-gold);color:#F1EEE6;font-size:12px;padding:5px 9px;border-radius:8px;white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none}
+.b-pin:hover .tip,.b-pin:focus .tip{opacity:1}
+@media (max-width:620px){.b-stage{height:620px}}
+
+/* ---------- C: Stage Lanes ---------- */
+.c-row{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:26px;row-gap:22px}
+.c-col{position:relative;z-index:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.c-hd{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 20%,var(--panel2)),var(--panel2));border:1px solid var(--line)}
+.c-hd b{font-size:12px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-hd span{font-family:var(--mono);font-size:12px;color:var(--gold-ink)}
+.c-col.zero .c-hd{background:var(--panel2);opacity:.6}
+.c-card{display:flex;gap:8px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);min-width:0;transition:transform .15s,border-color .15s;cursor:pointer}
+.c-card:hover{transform:translateY(-2px);border-color:var(--gold)}
+.c-card .t{min-width:0;flex:1}.c-card b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-card small{display:block;font-size:11px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ring{--p:50;width:22px;height:22px;border-radius:50%;flex:none;background:conic-gradient(var(--gold) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring::after{content:"";width:14px;height:14px;border-radius:50%;background:var(--panel)}
+.c-empty{border:1px dashed var(--line2);border-radius:10px;padding:10px;text-align:center;color:var(--faint);font-size:12px}
+.c-sum{font-family:var(--mono);font-size:11px;color:var(--faint);text-align:center}
+@media (max-width:1100px){.c-row{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:620px){.c-row{grid-template-columns:1fr 1fr}}
+
+/* ---------- D: Engagement tracker ---------- */
+.d-wrap{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding-top:6px}
+.d-st{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0}
+.d-dot{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;border:2px solid var(--line2);background:var(--panel);color:var(--faint);transition:transform .2s}
+.d-st.done .d-dot{background:linear-gradient(135deg,var(--gold),var(--champ));border-color:var(--gold);color:var(--on-gold)}
+.d-st.now .d-dot{border-color:var(--gold);color:var(--gold-ink);animation:pulse 1.8s ease-out infinite;transform:scale(1.12);background:var(--panel)}
+.d-st b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.d-st small{font-family:var(--mono);font-size:10.5px;color:var(--faint);white-space:nowrap}
+.d-st.now b{color:var(--gold-ink)}
+.d-now{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px}
+.d-card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2);min-width:0}
+.d-card span{display:block;font-size:11px;color:var(--faint);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.d-card b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d-prog{height:6px;border-radius:99px;background:var(--line);margin-top:6px;overflow:hidden}
+.d-prog i{display:block;height:100%;width:57%;background:linear-gradient(90deg,var(--gold),var(--champ));position:relative;overflow:hidden}
+.d-prog i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);animation:sweep 2.2s linear infinite}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media (max-width:620px){.d-wrap{grid-template-columns:1fr;gap:14px}.d-st{flex-direction:row;text-align:left;gap:10px}.d-st small{margin-left:auto}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.flow circle.spark{display:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Mockup · Stage Bar Options</div>
+    <h1>Livelier Stage Flow</h1>
+    <p class="lede">Three new ideas for "Where Every Engagement Stands" on Home, plus a new tracker for the top of each engagement. They use the same moving gold flow lines and glow as the org chart. Hover and click around. Sample data.</p>
+  </header>
+
+  <div class="opt-h"><b>Option A · Flow Nodes</b><span>Stage cards linked by flowing lines. Thicker line = more money moving to the next stage. Click a stage to see its engagements.</span></div>
+  <section class="tile"><div class="th"><i class="d"></i><h3>Where Every Engagement Stands</h3><span class="sample">Sample</span><span class="meta">9 Active · $33,900</span></div>
+    <div class="tb"><div class="a-row" id="aRow"></div><svg class="flow" id="aSvg" aria-hidden="true"></svg><div class="a-detail" id="aDetail"></div></div></section>
+
+  <div class="opt-h"><b>Option B · Journey Road</b><span>A winding road from Lead to Closed. Each client is a glowing pin standing at its stage. Hover a pin for details.</span></div>
+  <section class="tile"><div class="th"><i class="d"></i><h3>Where Every Engagement Stands</h3><span class="sample">Sample</span><span class="meta">9 Active</span></div>
+    <div class="tb"><div class="b-stage" id="bStage"><svg class="flow b-svg" id="bSvg" aria-hidden="true"></svg></div></div></section>
+
+  <div class="opt-h"><b>Option C · Stage Lanes</b><span>A mini board: every engagement is a card in its stage lane, with a ring showing progress. An amber dot means it's been sitting too long.</span></div>
+  <section class="tile"><div class="th"><i class="d"></i><h3>Where Every Engagement Stands</h3><span class="sample">Sample</span><span class="meta">9 Active</span></div>
+    <div class="tb"><div class="c-row" id="cRow"></div><svg class="flow" id="cSvg" aria-hidden="true"></svg></div></section>
+
+  <div class="opt-h"><b>Engagement Tracker</b><span>Top of a single engagement page. Done stages fill with gold, the flow runs into the current stage, which pulses.</span></div>
+  <section class="tile"><div class="th"><i class="d"></i><h3>Ridgeline HVAC · Operational Efficiency Audit</h3><span class="sample">Sample</span><span class="meta">Day 12 Of Audit</span></div>
+    <div class="tb"><div class="d-wrap" id="dWrap"></div><svg class="flow" id="dSvg" aria-hidden="true"></svg>
+      <div class="d-now">
+        <div class="d-card"><span>Current Stage</span><b>Audit · Started Nov 18</b><div class="d-prog"><i></i></div></div>
+        <div class="d-card"><span>Next Up</span><b>Findings Presentation · Dec 14</b></div>
+        <div class="d-card"><span>Target Finish</span><b>Jan 08, 2027 · On Track</b></div>
+        <div class="d-card"><span>Open Tasks</span><b>3 This Stage · 1 Waiting On Client</b></div>
+      </div></div></section>
+</div>
+
+<script>
+const STAGES=['Lead','Proposal','Discovery','Audit','Recommendations','Implementation','Closed'];
+const C=['#2F5FB0','#8C6A2C','#2F7D52','#B4443A','#6B4FA0','#1F7A8C','#A3600F','#3B4A6B','#7A5C2E'];
+const E=[
+ {n:'Northgate Logistics',t:'Efficiency Audit',s:0,v:5000,d:4},
+ {n:'Summit Dental Group',t:'Bill Review',s:0,v:3000,d:19,stale:1},
+ {n:'Harbor Point Marina',t:'Efficiency Audit',s:1,v:3500,d:6},
+ {n:'Ridgeline HVAC',t:'Process & SOPs',s:1,v:2500,d:2},
+ {n:'Ridgeline HVAC',t:'Vendor & Telecom',s:2,v:4500,d:9},
+ {n:'Ridgeline HVAC',t:'Efficiency Audit',s:3,v:8400,d:12},
+ {n:'Cobalt Plumbing',t:'Efficiency Audit',s:4,v:3500,d:5},
+ {n:'Lakeside Veterinary',t:'Implementation',s:5,v:4500,d:24,stale:1},
+ {n:'Mesa Roofing',t:'Bill Review',s:6,v:6200,d:0},
+ {n:'Pinecrest Dental',t:'Tech Review',s:6,v:2500,d:0},
+];
+const ini=n=>n.split(' ').map(w=>w[0]).slice(0,2).join('');
+const col=n=>C[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%C.length];
+const by=STAGES.map((_,i)=>E.filter(e=>e.s===i));
+const money=v=>'$'+v.toLocaleString('en-US');
+const NS='http://www.w3.org/2000/svg';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function link(svg,host,a,b,w,quiet,sparks){
+  const H=host.getBoundingClientRect(),A=a.getBoundingClientRect(),B=b.getBoundingClientRect();
+  let d;
+  if(Math.abs(A.top-B.top)<A.height/2){ // same row
+    const x1=A.right-H.left,y1=A.top+A.height/2-H.top,x2=B.left-H.left,y2=B.top+B.height/2-H.top,m=(x2-x1)/2;
+    d=`M${x1},${y1} C${x1+m},${y1} ${x2-m},${y2} ${x2},${y2}`;
+  } else if(B.top>A.top && Math.abs(A.left-B.left)<A.width/2){ // stacked
+    const x1=A.left+A.width/2-H.left,y1=A.bottom-H.top,x2=B.left+B.width/2-H.left,y2=B.top-H.top,m=(y2-y1)/2;
+    d=`M${x1},${y1} C${x1},${y1+m} ${x2},${y2-m} ${x2},${y2}`;
+  } else { // wrap to next row
+    const x1=A.left+A.width/2-H.left,y1=A.bottom-H.top,x2=B.left+B.width/2-H.left,y2=B.top-H.top,my=(y1+y2)/2;
+    d=`M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`;
+  }
+  const base=document.createElementNS(NS,'path');base.setAttribute('d',d);base.setAttribute('class','base');base.setAttribute('stroke-width',w+4);svg.appendChild(base);
+  const run=document.createElementNS(NS,'path');run.setAttribute('d',d);run.setAttribute('class','run'+(quiet?' quiet':''));run.setAttribute('stroke-width',Math.max(1.6,w));svg.appendChild(run);
+  if(!quiet&&!reduce) for(let i=0;i<sparks;i++){const c=document.createElementNS(NS,'circle');c.setAttribute('r',Math.min(4.5,2+w/4));c.setAttribute('class','spark');
+    const am=document.createElementNS(NS,'animateMotion');am.setAttribute('dur',(2.4+i*.3)+'s');am.setAttribute('repeatCount','indefinite');am.setAttribute('begin',(i*0.8)+'s');am.setAttribute('path',d);c.appendChild(am);svg.appendChild(c);}
+}
+
+/* A */
+let aSel=3;
+function buildA(){
+  const row=document.getElementById('aRow'); const total=E.filter(e=>e.s<6).reduce((a,e)=>a+e.v,0);
+  row.innerHTML=STAGES.map((s,i)=>{const L=by[i],v=L.reduce((a,e)=>a+e.v,0);return `<button class="a-node ${L.length?'':'zero'} ${i===aSel?'on':''}" data-i="${i}" aria-label="${s}: ${L.length} engagements">
+    <span class="nm" title="${s}">${s}</span><span class="ct"><b>${L.length}</b><span>${i===6?'This Qtr':'Active'}</span></span><span class="val">${v?money(v):'—'}</span>
+    <span class="a-av">${L.map(e=>`<span class="av" data-s="${e.stale||0}" style="background:${col(e.n)}" title="${e.n} · ${e.t}">${ini(e.n)}</span>`).join('')}</span>
+    <span class="bar"><i style="width:${i===6?100:Math.min(100,v/total*100*2.2)}%"></i></span></button>`}).join('');
+  row.querySelectorAll('.a-node').forEach(n=>n.onclick=()=>{aSel=+n.dataset.i;buildA()});
+  const L=by[aSel]; document.getElementById('aDetail').innerHTML=L.length?L.map(e=>`<div class="eng"><span class="av" style="background:${col(e.n)}">${ini(e.n)}</span><div class="t"><b>${e.n}</b><small class="${e.stale?'stale':''}">${e.t} · ${e.stale?e.d+' days in stage, needs a nudge':e.d+' days in stage'}</small></div><span class="m">${money(e.v)}</span></div>`).join(''):`<div class="eng"><div class="t"><b>No engagements in ${STAGES[aSel]}</b><small>Nothing waiting here right now.</small></div></div>`;
+  drawA();
+}
+function drawA(){
+  const svg=document.getElementById('aSvg'),host=svg.parentElement; svg.innerHTML='';
+  const nodes=[...document.querySelectorAll('#aRow .a-node')];
+  for(let i=0;i<nodes.length-1;i++){const v=by[i+1].reduce((a,e)=>a+e.v,0);const w=v?2+v/1400:1.5;link(svg,host,nodes[i],nodes[i+1],w,!by[i].length&&!by[i+1].length,by[i+1].length?Math.min(3,by[i+1].length+1):0);}
+}
+
+/* B */
+function buildB(){
+  const stage=document.getElementById('bStage'),svg=document.getElementById('bSvg');
+  stage.querySelectorAll('.b-ms,.b-pin').forEach(n=>n.remove()); svg.innerHTML='';
+  const W=stage.clientWidth,Hh=stage.clientHeight,vertical=W<620;
+  const pts=STAGES.map((_,i)=>{const t=i/(STAGES.length-1);
+    if(vertical){return [W*0.3+Math.sin(t*Math.PI*3)*(W*0.12), 50+t*(Hh-100)]}
+    const pad=Math.min(90,W*0.07); return [pad+t*(W-2*pad), Hh/2+Math.sin(t*Math.PI*2.2)*(Hh*0.2)+18]});
+  let d=`M${pts[0][0]},${pts[0][1]}`; for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i];d+=vertical?` C${x0},${(y0+y1)/2} ${x1},${(y0+y1)/2} ${x1},${y1}`:` C${(x0+x1)/2},${y0} ${(x0+x1)/2},${y1} ${x1},${y1}`}
+  [['edge'],['road'],['lane']].forEach(([c])=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('class',c);svg.appendChild(p)});
+  STAGES.forEach((s,i)=>{const L=by[i],[x,y]=pts[i];const m=document.createElement('div');m.className='b-ms'+(L.length?'':' zero');m.style.left=x+'px';m.style.top=y+'px';
+    const below=vertical?false:(i%2===0);
+    m.innerHTML=below?`<span class="flag">${L.length}</span><span class="lb">${s}<small>${L.length?money(L.reduce((a,e)=>a+e.v,0)):'—'}</small></span>`:`<span class="flag">${L.length}</span><span class="lb">${s}<small>${L.length?money(L.reduce((a,e)=>a+e.v,0)):'—'}</small></span>`;
+    if(vertical){m.style.flexDirection='row';m.style.transform='translate(-17px,-50%)'}
+    stage.appendChild(m);
+    L.forEach((e,k)=>{const p=document.createElement('button');p.className='b-pin';p.style.animationDelay=(k*.4+i*.2)+'s';
+      const off=(k-(L.length-1)/2)*30; p.style.left=(vertical?x+W*0.28+k*30:x+off)+'px'; p.style.top=(vertical?y+12:y-20)+'px';
+      p.innerHTML=`<span class="av" style="background:${col(e.n)}">${ini(e.n)}</span><span class="tip">${e.n} · ${e.t} · ${money(e.v)}</span>`;stage.appendChild(p)});
+  });
+}
+
+/* C */
+function buildC(){
+  const row=document.getElementById('cRow');
+  row.innerHTML=STAGES.map((s,i)=>{const L=by[i];return `<div class="c-col ${L.length?'':'zero'}"><div class="c-hd"><b title="${s}">${s}</b><span>${L.length}</span></div>
+   ${L.length?L.map(e=>`<div class="c-card" title="${e.n} · ${e.t}"><span class="ring" style="--p:${Math.min(95,20+e.d*3)}"></span><div class="t"><b>${e.n}</b><small class="${e.stale?'stale':''}">${e.stale?'● ':''}${e.t}</small></div></div>`).join(''):'<div class="c-empty">Nothing here</div>'}
+   <div class="c-sum">${L.length?money(L.reduce((a,e)=>a+e.v,0)):''}</div></div>`}).join('');
+  const svg=document.getElementById('cSvg'),host=svg.parentElement; svg.innerHTML='';
+  const hd=[...row.querySelectorAll('.c-hd')]; for(let i=0;i<hd.length-1;i++) link(svg,host,hd[i],hd[i+1],2,!by[i].length&&!by[i+1].length,by[i+1].length?1:0);
+}
+
+/* D */
+function buildD(){
+  const now=3,dates=['Oct 02','Oct 09','Oct 23','Nov 18','Dec 14','Jan 08','—'];
+  const w=document.getElementById('dWrap');
+  w.innerHTML=STAGES.map((s,i)=>`<div class="d-st ${i<now?'done':i===now?'now':''}"><span class="d-dot">${i<now?'✓':i+1}</span><b title="${s}">${s}</b><small>${i<now?'Done '+dates[i]:i===now?'Since '+dates[i]:'Est. '+dates[i]}</small></div>`).join('');
+  const svg=document.getElementById('dSvg'),host=svg.parentElement; svg.innerHTML='';
+  const dots=[...w.querySelectorAll('.d-dot')]; for(let i=0;i<dots.length-1;i++) link(svg,host,dots[i],dots[i+1],i<now?3:1.5,i>=now,i===now-1?2:0);
+}
+
+function all(){buildA();buildB();buildC();buildD()}
+document.fonts.ready.then(all); let rt; addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(all,120)});
+</script>

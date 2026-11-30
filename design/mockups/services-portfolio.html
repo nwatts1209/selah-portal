@@ -135,6 +135,34 @@ ul.check li::before{content:"";flex:none;width:16px;height:16px;margin-top:2px;b
 .vis{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px dashed var(--line2);border-radius:12px;font-size:13px;color:var(--muted)}
 .toggle{width:38px;height:22px;border-radius:99px;background:var(--gold);position:relative;flex:none;box-shadow:0 0 10px rgba(197,160,89,.35)}
 .toggle::after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+
+.lbl{display:block;font-size:11px;color:var(--faint);font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px}
+.ov2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px;border-top:1px solid var(--line);padding-top:12px}
+.ov2 p{margin:0;color:var(--muted);font-size:13.5px}
+.acc-scale{display:grid;grid-template-columns:28px minmax(110px,220px) minmax(0,1fr) 20px;gap:12px;font-family:var(--mono);font-size:10.5px;color:var(--faint);padding:0 10px}
+.acc-scale span{grid-column:1/3}.acc-scale div{display:flex;justify-content:space-between}.acc-scale i{font-style:normal}
+.acc{border:1px solid var(--line);border-radius:12px;background:var(--panel2);overflow:hidden;transition:border-color .2s}
+.acc.open{border-color:color-mix(in srgb,var(--gold) 55%,var(--line))}
+.acc-h{width:100%;display:grid;grid-template-columns:28px minmax(110px,220px) minmax(0,1fr) 20px;gap:12px;align-items:center;padding:9px 10px;background:none;border:0;text-align:left}
+.acc-h .num{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--gold);display:grid;place-items:center;font-weight:700;color:var(--gold-ink);font-size:12.5px}
+.acc.open .acc-h .num{background:var(--gold);color:var(--on-gold)}
+.acc-n{font-weight:700;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acc-n small{display:block;font-weight:500;font-size:11.5px;color:var(--faint);font-family:var(--mono)}
+.acc-h .track{position:relative;height:14px;border-radius:6px;background:var(--panel);border:1px solid var(--line)}
+.acc-h .seg2{position:absolute;top:2px;bottom:2px;border-radius:4px;background:linear-gradient(90deg,var(--gold),#E3C88E)}
+.chev{font-size:20px;color:var(--faint);transition:transform .2s;justify-self:center;line-height:1}
+.acc.open .chev{transform:rotate(90deg);color:var(--gold-ink)}
+.acc-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s}
+.acc.open .acc-b{grid-template-rows:1fr}
+.acc-b>ul{overflow:hidden;padding:0 12px 0 50px}
+.acc.open .acc-b>ul{padding-bottom:12px}
+@media (max-width:620px){.acc-scale{display:none}.acc-h{grid-template-columns:28px minmax(0,1fr) 20px}.acc-h .track{grid-column:2/3;grid-row:2}.acc-b>ul{padding-left:14px}}
+.itabs{display:flex;gap:4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.itabs button{border:0;background:none;padding:8px 10px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;gap:6px;align-items:center}
+.itabs button span{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.itabs button.on{color:var(--text);border-bottom-color:var(--gold)}
+.mini{display:flex;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--faint);border-top:1px solid var(--line);padding-top:10px}
+.mini b{color:var(--text)}
 /* connect view */
 .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:14px}
 .step{font-family:var(--mono);font-size:11px;color:var(--gold-ink);letter-spacing:.08em;text-transform:uppercase}
@@ -243,7 +271,7 @@ const S=[
  {id:'trv',code:'EXP-100',name:'Travel & Mileage',type:'Expenses',kind:'Expense',status:'Active',client:false,summary:'Reimbursable travel beyond 50 miles.',model:'Per Mile',price:'$0.70 / Mile',from:.7,dur:'—',durMin:0,durMax:0,uses:2},
 ];
 const types=['All','Efficiency Audit','Bill Review','Process Consulting','Tech Review','Implementation'];
-let state={v:'list',mode:'cards',type:'All',q:'',sel:'oea'};
+let state={v:'list',mode:'cards',type:'All',q:'',sel:'oea',open:new Set([0]),inc:'deliverables'};
 const $=s=>document.querySelector(s);
 const kindPill=k=>k==='Core Service'?'p-gold':k==='Add-On'?'p-info':'p-mute';
 function list(){
@@ -263,36 +291,35 @@ function list(){
    `<div class="tbl"><div class="tr h"><div>Service</div><div>Type</div><div>Price</div><div>Timeline</div><div>Pricing</div><div>Kind</div></div>${items.map(row).join('')}</div>`}`;
 }
 function detail(){
-  const s=S.find(x=>x.id===state.sel)||S[0]; const max=Math.max(s.durMax||1,1);
-  const ph=(s.phases||[]);
+  const s=S.find(x=>x.id===state.sel)||S[0]; const max=Math.max(s.durMax||1,1); const ph=(s.phases||[]);
+  const wk=p=>p.w[1]-p.w[0]>1?`Wk ${p.w[0]+1}–${p.w[1]}`:`Wk ${p.w[1]}`;
+  const inc=[['deliverables','Deliverables',s.deliverables,'var(--ok)'],['excluded','Not Included',s.excluded,'var(--bad)'],['clientDo','Client Does',s.clientDo,'var(--amber)']].filter(x=>x[2]&&x[2].length);
+  const tab=inc.find(x=>x[0]===state.inc)||inc[0];
   return `<div class="crumb"><a data-v="list">Services</a> / ${s.name}</div>
   <div class="head"><div><div class="eyebrow">${s.code} · ${s.type}</div><h1>${s.name}</h1><div class="tags" style="margin-top:8px"><span class="pill ${kindPill(s.kind)}">${s.kind}</span><span class="pill p-ok">${s.status}</span>${s.client?'<span class="pill p-info">Shown To Clients</span>':'<span class="pill p-mute">Internal Only</span>'}</div></div>
-    <div class="btns"><button class="btn">Rearrange Tiles</button><button class="btn">Duplicate</button><button class="btn">Edit Service</button><button class="btn p" data-v="connect">+ Use In Proposal</button></div></div>
+    <div class="btns"><button class="btn">Rearrange Tiles</button><button class="btn">Edit Service</button><button class="btn p" data-v="connect">+ Use In Proposal</button></div></div>
   <div class="kpis">${[['Price',s.price,s.priceNote||'Standard price.'],['Timeline',s.dur,'Kickoff to final delivery. Sets the target end date on new engagements.'],['Pricing Model',s.model,'How this service is billed.'],['Used This Year',s.uses||0,'Proposals, invoices and engagements that include this service.']].map(([t,v,b],i)=>`<button class="kpi"><div class="in"><div class="f"><span>${t}</span><b style="font-size:${String(v).length>14?'19px':'26px'}${i==3?';--c:var(--info)':''}">${v}</b></div><div class="bk">${b}</div></div></button>`).join('')}</div>
   <div class="tiles">
-    <div class="tile w7"><div class="th"><i></i><h3>Overview</h3><span class="meta">Client-Facing</span></div><div class="tb">
+    <div class="tile w8"><div class="th"><i></i><h3>Overview</h3></div><div class="tb">
       <p class="lead">${s.summary}</p>
-      ${s.forWho?`<div><div class="eyebrow" style="margin-bottom:4px">Who It's For</div><p class="note" style="font-size:14px">${s.forWho}</p></div>`:''}
-      ${s.outcomes?`<div><div class="eyebrow" style="margin-bottom:6px">Outcomes</div><ul class="check" style="--c:var(--gold)">${s.outcomes.map(o=>`<li>${o}</li>`).join('')}</ul></div>`:''}
+      ${s.forWho||s.outcomes?`<div class="ov2">${s.forWho?`<div><span class="lbl">Best For</span><p>${s.forWho}</p></div>`:''}${s.outcomes?`<div><span class="lbl">Client Gets</span><div class="tags">${s.outcomes.map(o=>`<span class="pill p-gold">${o}</span>`).join('')}</div></div>`:''}</div>`:''}
     </div></div>
-    <div class="tile w5"><div class="th"><i></i><h3>Pricing</h3><span class="meta">${s.model}</span></div><div class="tb">
+    <div class="tile w4"><div class="th"><i></i><h3>Pricing</h3></div><div class="tb">
       <div class="price"><b>${s.price}</b></div>${s.priceNote?`<p class="note">${s.priceNote}</p>`:''}
-      <div class="kv"><div><span>Billing</span><b>${s.model==='Contingency'?'Monthly As Verified':s.model==='Retainer'?'Monthly':'50% / 50%'}</b></div><div><span>Default Line Unit</span><b>${s.model==='Retainer'?'Month':s.model==='Contingency'?'% Of Savings':'Each'}</b></div><div><span>Taxable</span><b>No</b></div></div>
-      ${s.addons&&s.addons.length?`<div><div class="eyebrow" style="margin-bottom:6px">Suggested Add-Ons</div><div class="tags">${s.addons.map(a=>`<span class="pill p-info">${a}</span>`).join('')}</div></div>`:''}
+      ${s.addons&&s.addons.length?`<div class="tags"><span class="lbl" style="margin-right:4px">Add-Ons</span>${s.addons.map(a=>`<span class="pill p-info">${a}</span>`).join('')}</div>`:''}
     </div></div>
-    ${ph.length?`<div class="tile w12" style="--c:var(--info)"><div class="th"><i></i><h3>Standard Scope Of Work & Timeline</h3><span class="meta">${s.dur} · ${ph.length} Phases</span></div><div class="tb">
-      <div class="gantt"><div class="wk"><div></div><div>${Array.from({length:max+1},(_,i)=>`<span>${s.durMax>8&&i%2?'':'Wk '+i}</span>`).join('')}</div></div>
-      ${ph.map(p=>`<div class="gr"><div class="lab" title="${p.n}">${p.n}</div><div class="track"><div class="seg2" style="left:${p.w[0]/max*100}%;width:${(p.w[1]-p.w[0])/max*100}%"></div></div></div>`).join('')}</div>
-      <div class="phases" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px">${ph.map((p,i)=>`<div class="ph"><div class="num">${i+1}</div><div><h4>${p.n}<span>${p.w[1]-p.w[0]>1?`Wk ${p.w[0]+1}–${p.w[1]}`:`Wk ${p.w[1]}`}</span></h4><ul>${p.items.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`).join('')}</div>
+    ${ph.length?`<div class="tile w12" style="--c:var(--info)"><div class="th"><i></i><h3>Scope & Timeline</h3><span class="meta">${s.dur} · ${ph.length} Phases</span><button class="btn sm" data-accall="${state.open.size===ph.length?0:1}">${state.open.size===ph.length?'Collapse All':'Expand All'}</button></div><div class="tb" style="gap:6px">
+      <div class="acc-scale"><span></span><div>${Array.from({length:max+1},(_,i)=>`<i>${max>8&&i%2?'':'Wk '+i}</i>`).join('')}</div></div>
+      ${ph.map((p,i)=>{const o=state.open.has(i);return `<div class="acc ${o?'open':''}"><button class="acc-h" data-acc="${i}" aria-expanded="${o}">
+        <span class="num">${i+1}</span><span class="acc-n">${p.n}<small>${wk(p)} · ${p.items.length} Steps</small></span>
+        <span class="track"><span class="seg2" style="left:${p.w[0]/max*100}%;width:${(p.w[1]-p.w[0])/max*100}%"></span></span><span class="chev" aria-hidden="true">›</span></button>
+        <div class="acc-b"><ul class="check" style="--c:var(--gold)">${p.items.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`}).join('')}
     </div></div>`:''}
-    ${s.deliverables?`<div class="tile w4" style="--c:var(--ok)"><div class="th"><i></i><h3>Deliverables</h3><span class="meta">${s.deliverables.length}</span></div><div class="tb"><ul class="check">${s.deliverables.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`:''}
-    ${s.excluded?`<div class="tile w4" style="--c:var(--bad)"><div class="th"><i></i><h3>Not Included</h3><span class="meta">${s.excluded.length}</span></div><div class="tb"><ul class="check" style="--c:var(--bad)">${s.excluded.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`:''}
-    ${s.clientDo?`<div class="tile w4" style="--c:var(--amber)"><div class="th"><i></i><h3>Client Responsibilities</h3><span class="meta">${s.clientDo.length}</span></div><div class="tb"><ul class="check" style="--c:var(--amber)">${s.clientDo.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`:''}
-    <div class="tile w6"><div class="th"><i></i><h3>Used In</h3><span class="meta">${(s.used||[]).length}</span></div><div class="tb"><div class="used">${(s.used||[]).length?(s.used.map(([a,b])=>`<a><span>${a}</span><span class="pill p-gold">${b}</span></a>`).join('')):'<p class="note">Not used yet.</p>'}</div></div></div>
-    <div class="tile w6"><div class="th"><i></i><h3>Settings</h3></div><div class="tb">
-      <div class="vis"><span class="toggle" aria-hidden="true"></span><span><b style="color:var(--text)">Shown To Clients</b><br>Clients see the name, overview, deliverables and timeline. Never your notes or costs.</span></div>
-      <div class="kv"><div><span>Engagement Type</span><b>${s.type}</b></div><div><span>Discovery Questions</span><b>${s.type==='Efficiency Audit'?'14 Questions':'8 Questions'}</b></div><div><span>Proposal Clauses</span><b>Scope, Payment Terms</b></div></div>
-    </div></div>
+    ${inc.length?`<div class="tile w7"><div class="th"><i style="--c:${tab[3]}"></i><h3>What's Included</h3></div><div class="tb">
+      <div class="itabs" role="tablist">${inc.map(([k,l,a])=>`<button role="tab" data-inc="${k}" class="${k===tab[0]?'on':''}" aria-selected="${k===tab[0]}">${l}<span>${a.length}</span></button>`).join('')}</div>
+      <ul class="check" style="--c:${tab[3]}">${tab[2].map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`:''}
+    <div class="tile w5"><div class="th"><i></i><h3>Used In</h3><span class="meta">${(s.used||[]).length}</span></div><div class="tb"><div class="used">${(s.used||[]).length?(s.used.map(([a,b])=>`<a><span>${a}</span><span class="pill p-gold">${b}</span></a>`).join('')):'<p class="note">Not used yet.</p>'}</div>
+      <div class="mini"><span><b>${s.type}</b> engagement type</span><span>·</span><span>${s.client?'Shown to clients':'Internal only'}</span></div></div></div>
   </div>`;
 }
 function connect(){
@@ -331,9 +358,12 @@ function render(){
   $('#view').innerHTML='<div style="display:flex;flex-direction:column;gap:16px">'+(state.v==='list'?list():state.v==='detail'?detail():connect())+'</div>';
 }
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-v],[data-open],[data-type],[data-mode],.kpi'); if(!t) return;
+  const t=e.target.closest('[data-v],[data-open],[data-type],[data-mode],[data-acc],[data-accall],[data-inc],.kpi'); if(!t) return;
+  if(t.dataset.acc!==undefined){const i=+t.dataset.acc;state.open.has(i)?state.open.delete(i):state.open.add(i);render();return}
+  if(t.dataset.accall!==undefined){const s2=S.find(x=>x.id===state.sel);state.open=t.dataset.accall==='1'?new Set((s2.phases||[]).map((_,i)=>i)):new Set();render();return}
+  if(t.dataset.inc){state.inc=t.dataset.inc;render();return}
   if(t.classList.contains('kpi')){t.classList.toggle('flip');return}
-  if(t.dataset.open){state.sel=t.dataset.open;state.v='detail'}
+  if(t.dataset.open){state.sel=t.dataset.open;state.v='detail';state.open=new Set([0]);state.inc='deliverables'}
   else if(t.dataset.v){state.v=t.dataset.v}
   else if(t.dataset.type){state.type=t.dataset.type}
   else if(t.dataset.mode){state.mode=t.dataset.mode}
