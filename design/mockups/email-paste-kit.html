@@ -1,0 +1,353 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Email Paste Kit</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Oswald:wght@500;600&display=swap" rel=stylesheet>
+<style>:root{--bg:#EEF1F6;--panel:#fff;--text:#0B1220;--muted:#5B6476;--line:#D9DFE8;--y:#FFC400;--yi:#060A13}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#060A13;--panel:#0E1524;--text:#E8ECF3;--muted:#8B95A7;--line:#1E2738}}
+:root[data-theme=dark]{--bg:#060A13;--panel:#0E1524;--text:#E8ECF3;--muted:#8B95A7;--line:#1E2738}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+.w{max-width:860px;margin:0 auto;padding:28px 16px 60px}h1{font-family:Oswald,sans-serif;font-weight:600;font-size:30px;margin:0 0 8px}
+ol.steps{color:var(--muted);line-height:1.7;margin:0 0 24px;padding-left:20px}ol.steps b{color:var(--text)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:0 0 16px}
+.hd{display:flex;gap:12px;align-items:center;margin-bottom:14px}.num{width:34px;height:34px;flex:none;border-radius:10px;background:var(--y);color:var(--yi);font-weight:700;display:grid;place-items:center}
+h2{font-family:Oswald,sans-serif;font-weight:500;font-size:20px;margin:0}.hd p{margin:2px 0 0;color:var(--muted);font-size:14px}
+label{display:block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:12px 0 6px}
+.row{display:flex;gap:8px;align-items:stretch}input,textarea{flex:1;min-width:0;font:13px/1.4 ui-monospace,Menlo,monospace;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea{height:64px;resize:none}button{flex:none;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:600 14px Inter,sans-serif;cursor:pointer}
+button.pri{background:var(--y);color:var(--yi);border-color:var(--y)}button.ok{background:#3FA34D;color:#fff;border-color:#3FA34D}
+@media (max-width:560px){.row{flex-direction:column}}</style></head><body><div class=w>
+<h1>Email Paste Kit</h1>
+<ol class=steps><li>In Supabase, go to <b>Authentication → Emails</b> and click a template name (start with <b>Magic Link</b>).</li>
+<li>Click <b>Copy Subject</b> below and paste it into the <b>Subject</b> box.</li>
+<li>In the message box, select everything and delete it. Then click <b>Copy Body</b> and paste. If there's a <b>Source</b> / <b>&lt;&gt;</b> tab, paste in that view.</li>
+<li>Click <b>Save</b>. Repeat for each template.</li></ol>
+<section class=card><div class=hd><span class=num>1</span><div><h2>Magic Link</h2><p>In Supabase, open the <b>Magic Link</b> template.</p></div></div>
+<label>Subject</label><div class=row><input readonly value="Your Selah Portal sign-in link" id=s0><button onclick="cp('s0',this)">Copy Subject</button></div>
+<label>Message Body</label><div class=row><textarea readonly id=b0>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot; xmlns=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;meta name=&quot;x-apple-disable-message-reformatting&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;light only&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;light only&quot;&gt;
+&lt;title&gt;Your Selah Portal sign-in link&lt;/title&gt;
+&lt;link href=&quot;https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Oswald:wght@500;600&amp;family=JetBrains+Mono:wght@600&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
+&lt;style&gt;
+  body{margin:0;padding:0;background:#EEF1F6}
+  a{color:#1D4ED8}
+  @media (max-width:600px){ .wrap{width:100%!important} .pad{padding-left:24px!important;padding-right:24px!important} .h1{font-size:28px!important} .tag{display:none!important} }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#EEF1F6;&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;&quot;&gt;Sign in securely — no password needed.&amp;#8202;&amp;zwnj;&amp;nbsp;&amp;#8202;&amp;zwnj;&amp;nbsp;&amp;#8202;&amp;zwnj;&amp;nbsp;&amp;#8202;&amp;zwnj;&amp;nbsp;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;background:#EEF1F6;&quot;&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:40px 12px;&quot;&gt;
+  &lt;table role=&quot;presentation&quot; class=&quot;wrap&quot; width=&quot;560&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;width:560px;max-width:560px;&quot;&gt;
+    &lt;!-- Header --&gt;
+    &lt;tr&gt;&lt;td style=&quot;background:#060A13;border-radius:16px 16px 0 0;padding:28px 40px;&quot; class=&quot;pad&quot;&gt;
+      &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tr&gt;
+        &lt;td valign=&quot;middle&quot; width=&quot;44&quot;&gt;&lt;div style=&quot;width:40px;height:40px;line-height:40px;border-radius:10px;background:#FFC400;color:#060A13;font-family:'Oswald','Arial Narrow',Impact,Arial,sans-serif;font-size:22px;font-weight:600;text-align:center;&quot;&gt;S&lt;/div&gt;&lt;/td&gt;
+        &lt;td valign=&quot;middle&quot; style=&quot;padding-left:12px;font-family:'Oswald','Arial Narrow',Impact,Arial,sans-serif;font-size:20px;font-weight:600;letter-spacing:.5px;color:#FFFFFF;&quot;&gt;Selah Consulting&lt;/td&gt;
+        &lt;td class=&quot;tag&quot; valign=&quot;middle&quot; align=&quot;right&quot; style=&quot;font-family:'JetBrains Mono',Menlo,Consolas,monospace;font-size:11px;letter-spacing:1.5px;color:#8B95A7;text-transform:uppercase;&quot;&gt;Client Portal&lt;/td&gt;
+      &lt;/tr&gt;&lt;/table&gt;
+    &lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td style=&quot;height:4px;line-height:4px;font-size:0;background:#FFC400;&quot;&gt;&amp;nbsp;&lt;/td&gt;&lt;/tr&gt;
+    &lt;!-- Body --&gt;
+    &lt;tr&gt;&lt;td style=&quot;background:#FFFFFF;padding:44px 40px 12px;&quot; class=&quot;pad&quot;&gt;
+      &lt;div style=&quot;font-family:'JetBrains Mono',Menlo,Consolas,monospace;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#B38900;margin:0 0 12px;&quot;&gt;Sign In&lt;/div&gt;
+      &lt;h1 class=&quot;h1&quot; style=&quot;margin:0 0 16px;font-family:'Oswald','Arial Narrow',Impact,Arial,sans-serif;font-size:32px;line-height:1.15;font-weight:600;color:#0B1220;&quot;&gt;Your Sign-In Link&lt;/h1&gt;
+      &lt;p style=&quot;margin:0 0 28px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.65;color:#3B4556;&quot;&gt;Click the button below to sign in to the Selah Portal. This link works once and expires shortly.&lt;/p&gt;
+      &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;margin:0 0 28px;&quot;&gt;&lt;tr&gt;
+        &lt;td align=&quot;center&quot; bgcolor=&quot;#FFC400&quot; style=&quot;border-radius:10px;background:#FFC400;&quot;&gt;
+          &lt;a href=&quot;{{ .ConfirmationURL }}&quot; target=&quot;_blank&quot; style=&quot;display:inline-block;padding:15px 32px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;color:#060A13;text-decoration:none;border-radius:10px;&quot;&gt;Sign In to Selah&amp;nbsp;&amp;rarr;&lt;/a&gt;
+        &lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+      &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;margin:0 0 28px;&quot;&gt;&lt;tr&gt;
+        &lt;td style=&quot;background:#F5F7FB;border:1px solid #E2E7F0;border-radius:12px;padding:20px 24px;&quot;&gt;
+          &lt;div style=&quot;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;color:#6B7486;margin:0 0 6px;&quot;&gt;Or enter this one-time code:&lt;/div&gt;
+          &lt;div style=&quot;font-family:'JetBrains Mono',Menlo,Consolas,monospace;font-size:30px;font-weight:600;letter-spacing:8px;color:#0B1220;&quot;&gt;{{ .Token }}&lt;/div&gt;
+        &lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+      &lt;p style=&quot;margin:0 0 28px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;Button not working? Copy and paste this link into your browser:&lt;br&gt;&lt;a href=&quot;{{ .ConfirmationURL }}&quot; style=&quot;color:#1D4ED8;word-break:break-all;&quot;&gt;{{ .ConfirmationURL }}&lt;/a&gt;&lt;/p&gt;
+      &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tr&gt;&lt;td style=&quot;border-top:1px solid #E8ECF2;padding:20px 0 28px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;
+        &lt;span style=&quot;color:#3B4556;&quot;&gt;&amp;#128274;&lt;/span&gt;&amp;nbsp; If you didn’t request this, you can ignore this email. Your account is safe.
+      &lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+    &lt;/td&gt;&lt;/tr&gt;
+    &lt;!-- Footer --&gt;
+    &lt;tr&gt;&lt;td style=&quot;background:#0B1220;border-radius:0 0 16px 16px;padding:24px 40px;&quot; class=&quot;pad&quot;&gt;
+      &lt;div style=&quot;font-family:'Oswald','Arial Narrow',Impact,Arial,sans-serif;font-size:15px;letter-spacing:.5px;color:#FFC400;margin:0 0 6px;&quot;&gt;Turn insight into impact.&lt;/div&gt;
+      &lt;div style=&quot;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#8B95A7;&quot;&gt;Selah Consulting &amp;middot; Operational audits, process consulting &amp;amp; vendor cost audits&lt;br&gt;Vendor-neutral. No referral fees. &amp;middot; &lt;a href=&quot;https://selahimpact.com&quot; style=&quot;color:#C9D1DE;text-decoration:underline;&quot;&gt;selahimpact.com&lt;/a&gt;&lt;/div&gt;
+    &lt;/td&gt;&lt;/tr&gt;
+  &lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</textarea><button class=pri onclick="cp('b0',this)">Copy Body</button></div></section><section class=card><div class=hd><span class=num>2</span><div><h2>Confirm sign up</h2><p>In Supabase, open the <b>Confirm sign up</b> template.</p></div></div>
+<label>Subject</label><div class=row><input readonly value="Confirm your Selah Portal account" id=s1><button onclick="cp('s1',this)">Copy Subject</button></div>
+<label>Message Body</label><div class=row><textarea readonly id=b1>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot; xmlns=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;meta name=&quot;x-apple-disable-message-reformatting&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;light only&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;light only&quot;&gt;
+&lt;title&gt;Confirm your Selah Portal account&lt;/title&gt;
+&lt;link href=&quot;https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Oswald:wght@500;600&amp;family=JetBrains+Mono:wght@600&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
+&lt;style&gt;
+  body{margin:0;padding:0;background:#EEF1F6}
+  a{color:#1D4ED8}
+  @media (max-width:600px){ .wrap{width:100%!important} .pad{padding-left:24px!important;padding-right:24px!important} .h1{font-size:28px!important} .tag{display:none!important} }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#EEF1F6;&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;&quot;&gt;One click to confirm your email and finish setting up.&amp;#8202;&amp;zwnj;&amp;nbsp;&amp;#8202;&amp;zwnj;&amp;nbsp;&amp;#8202;&amp;zwnj;&amp;nbsp;&amp;#8202;&amp;zwnj;&amp;nbsp;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;background:#EEF1F6;&quot;&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:40px 12px;&quot;&gt;
+  &lt;table role=&quot;presentation&quot; class=&quot;wrap&quot; width=&quot;560&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;width:560px;max-width:560px;&quot;&gt;
+    &lt;!-- Header --&gt;
+    &lt;tr&gt;&lt;td style=&quot;background:#060A13;border-radius:16px 16px 0 0;padding:28px 40px;&quot; class=&quot;pad&quot;&gt;
+      &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tr&gt;
+        &lt;td valign=&quot;middle&quot; width=&quot;44&quot;&gt;&lt;div style=&quot;width:40px;height:40px;line-height:40px;border-radius:10px;background:#FFC400;color:#060A13;font-family:'Oswald','Arial Narrow',Impact,Arial,sans-serif;font-size:22px;font-weight:600;text-align:center;&quot;&gt;S&lt;/div&gt;&lt;/td&gt;
+        &lt;td valign=&quot;middle&quot; style=&quot;padding-left:12px;font-family:'Oswald','Arial Narrow',Impact,Arial,sans-serif;font-size:20px;font-weight:600;letter-spacing:.5px;color:#FFFFFF;&quot;&gt;Selah Consulting&lt;/td&gt;
+        &lt;td class=&quot;tag&quot; valign=&quot;middle&quot; align=&quot;right&quot; style=&quot;font-family:'JetBrains Mono',Menlo,Consolas,monospace;font-size:11px;letter-spacing:1.5px;color:#8B95A7;text-transform:uppercase;&quot;&gt;Client Portal&lt;/td&gt;
+      &lt;/tr&gt;&lt;/table&gt;
+    &lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td style=&quot;height:4px;line-height:4px;font-size:0;background:#FFC400;&quot;&gt;&amp;nbsp;&lt;/td&gt;&lt;/tr&gt;
+    &lt;!-- Body --&gt;
+    &lt;tr&gt;&lt;td style=&quot;background:#FFFFFF;padding:44px 40px 12px;&quot; class=&quot;pad&quot;&gt;
+      &lt;div style=&quot;font-family:'JetBrains Mono',Menlo,Consolas,monospace;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#B38900;margin:0 0 12px;&quot;&gt;Welcome&lt;/div&gt;
+      &lt;h1 class=&quot;h1&quot; style=&quot;margin:0 0 16px;font-family:'Oswald','Arial Narrow',Impact,Arial,sans-serif;font-size:32px;line-height:1.15;font-weight:600;color:#0B1220;&quot;&gt;Confirm Your Email&lt;/h1&gt;
+      &lt;p style=&quot;margin:0 0 28px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.65;color:#3B4556;&quot;&gt;Thanks for joining the Selah Portal. Confirm this is your email address and we’ll finish setting up your account.&lt;/p&gt;
+      &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;margin:0 0 28px;&quot;&gt;&lt;tr&gt;
+        &lt;td align=&quot;center&quot; bgcolor=&quot;#FFC400&quot; style=&quot;border-radius:10px;background:#FFC400;&quot;&gt;
+          &lt;a href=&quot;{{ .ConfirmationURL }}&quot; target=&quot;_blank&quot; style=&quot;display:inline-block;padding:15px 32px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;color:#060A13;text-decoration:none;border-radius:10px;&quot;&gt;Confirm My Email&amp;nbsp;&amp;rarr;&lt;/a&gt;
+        &lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+      
+      &lt;p style=&quot;margin:0 0 28px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;Button not working? Copy and paste this link into your browser:&lt;br&gt;&lt;a href=&quot;{{ .ConfirmationURL }}&quot; style=&quot;color:#1D4ED8;word-break:break-all;&quot;&gt;{{ .ConfirmationURL }}&lt;/a&gt;&lt;/p&gt;
+      &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tr&gt;&lt;td style=&quot;border-top:1px solid #E8ECF2;padding:20px 0 28px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;
+        &lt;span style=&quot;color:#3B4556;&quot;&gt;&amp;#128274;&lt;/span&gt;&amp;nbsp; If you didn’t create an account, you can ignore this email.
+      &lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+    &lt;/td&gt;&lt;/tr&gt;
+    &lt;!-- Footer --&gt;
+    &lt;tr&gt;&lt;td style=&quot;background:#0B1220;border-radius:0 0 16px 16px;padding:24px 40px;&quot; class=&quot;pad&quot;&gt;
+      &lt;div style=&quot;font-family:'Oswald','Arial Narrow',Impact,Arial,sans-serif;font-size:15px;letter-spacing:.5px;color:#FFC400;margin:0 0 6px;&quot;&gt;Turn insight into impact.&lt;/div&gt;
+      &lt;div style=&quot;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#8B95A7;&quot;&gt;Selah Consulting &amp;middot; Operational audits, process consulting &amp;amp; vendor cost audits&lt;br&gt;Vendor-neutral. No referral fees. &amp;middot; &lt;a href=&quot;https://selahimpact.com&quot; style=&quot;color:#C9D1DE;text-decoration:underline;&quot;&gt;selahimpact.com&lt;/a&gt;&lt;/div&gt;
+    &lt;/td&gt;&lt;/tr&gt;
+  &lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</textarea><button class=pri onclick="cp('b1',this)">Copy Body</button></div></section><section class=card><div class=hd><span class=num>3</span><div><h2>Invite user</h2><p>In Supabase, open the <b>Invite user</b> template.</p></div></div>
+<label>Subject</label><div class=row><input readonly value="You’re invited to the Selah Portal" id=s2><button onclick="cp('s2',this)">Copy Subject</button></div>
+<label>Message Body</label><div class=row><textarea readonly id=b2>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot; xmlns=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;meta name=&quot;x-apple-disable-message-reformatting&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;light only&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;light only&quot;&gt;
+&lt;title&gt;You’re invited to the Selah Portal&lt;/title&gt;
+&lt;link href=&quot;https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Oswald:wght@500;600&amp;family=JetBrains+Mono:wght@600&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
+&lt;style&gt;
+  body{margin:0;padding:0;background:#EEF1F6}
+  a{color:#1D4ED8}
+  @media (max-width:600px){ .wrap{width:100%!important} .pad{padding-left:24px!important;padding-right:24px!important} .h1{font-size:28px!important} .tag{display:none!important} }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#EEF1F6;&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;&quot;&gt;Your secure client portal is ready.&amp;#8202;&amp;zwnj;&amp;nbsp;&amp;#8202;&amp;zwnj;&amp;nbsp;&amp;#8202;&amp;zwnj;&amp;nbsp;&amp;#8202;&amp;zwnj;&amp;nbsp;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;background:#EEF1F6;&quot;&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:40px 12px;&quot;&gt;
+  &lt;table role=&quot;presentation&quot; class=&quot;wrap&quot; width=&quot;560&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;width:560px;max-width:560px;&quot;&gt;
+    &lt;!-- Header --&gt;
+    &lt;tr&gt;&lt;td style=&quot;background:#060A13;border-radius:16px 16px 0 0;padding:28px 40px;&quot; class=&quot;pad&quot;&gt;
+      &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tr&gt;
+        &lt;td valign=&quot;middle&quot; width=&quot;44&quot;&gt;&lt;div style=&quot;width:40px;height:40px;line-height:40px;border-radius:10px;background:#FFC400;color:#060A13;font-family:'Oswald','Arial Narrow',Impact,Arial,sans-serif;font-size:22px;font-weight:600;text-align:center;&quot;&gt;S&lt;/div&gt;&lt;/td&gt;
+        &lt;td valign=&quot;middle&quot; style=&quot;padding-left:12px;font-family:'Oswald','Arial Narrow',Impact,Arial,sans-serif;font-size:20px;font-weight:600;letter-spacing:.5px;color:#FFFFFF;&quot;&gt;Selah Consulting&lt;/td&gt;
+        &lt;td class=&quot;tag&quot; valign=&quot;middle&quot; align=&quot;right&quot; style=&quot;font-family:'JetBrains Mono',Menlo,Consolas,monospace;font-size:11px;letter-spacing:1.5px;color:#8B95A7;text-transform:uppercase;&quot;&gt;Client Portal&lt;/td&gt;
+      &lt;/tr&gt;&lt;/table&gt;
+    &lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td style=&quot;height:4px;line-height:4px;font-size:0;background:#FFC400;&quot;&gt;&amp;nbsp;&lt;/td&gt;&lt;/tr&gt;
+    &lt;!-- Body --&gt;
+    &lt;tr&gt;&lt;td style=&quot;background:#FFFFFF;padding:44px 40px 12px;&quot; class=&quot;pad&quot;&gt;
+      &lt;div style=&quot;font-family:'JetBrains Mono',Menlo,Consolas,monospace;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#B38900;margin:0 0 12px;&quot;&gt;You’re Invited&lt;/div&gt;
+      &lt;h1 class=&quot;h1&quot; style=&quot;margin:0 0 16px;font-family:'Oswald','Arial Narrow',Impact,Arial,sans-serif;font-size:32px;line-height:1.15;font-weight:600;color:#0B1220;&quot;&gt;Your Portal Is Ready&lt;/h1&gt;
+      &lt;p style=&quot;margin:0 0 28px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.65;color:#3B4556;&quot;&gt;Selah Consulting has set up a secure portal for you. It’s where you’ll find your engagement status, documents, findings and invoices — all in one place.&lt;/p&gt;
+      &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;margin:0 0 28px;&quot;&gt;&lt;tr&gt;
+        &lt;td align=&quot;center&quot; bgcolor=&quot;#FFC400&quot; style=&quot;border-radius:10px;background:#FFC400;&quot;&gt;
+          &lt;a href=&quot;{{ .ConfirmationURL }}&quot; target=&quot;_blank&quot; style=&quot;display:inline-block;padding:15px 32px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;color:#060A13;text-decoration:none;border-radius:10px;&quot;&gt;Accept Invitation&amp;nbsp;&amp;rarr;&lt;/a&gt;
+        &lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+      
+      &lt;p style=&quot;margin:0 0 28px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;Button not working? Copy and paste this link into your browser:&lt;br&gt;&lt;a href=&quot;{{ .ConfirmationURL }}&quot; style=&quot;color:#1D4ED8;word-break:break-all;&quot;&gt;{{ .ConfirmationURL }}&lt;/a&gt;&lt;/p&gt;
+      &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tr&gt;&lt;td style=&quot;border-top:1px solid #E8ECF2;padding:20px 0 28px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;
+        &lt;span style=&quot;color:#3B4556;&quot;&gt;&amp;#128274;&lt;/span&gt;&amp;nbsp; This invitation was sent by Selah Consulting. If you weren’t expecting it, you can ignore this email.
+      &lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+    &lt;/td&gt;&lt;/tr&gt;
+    &lt;!-- Footer --&gt;
+    &lt;tr&gt;&lt;td style=&quot;background:#0B1220;border-radius:0 0 16px 16px;padding:24px 40px;&quot; class=&quot;pad&quot;&gt;
+      &lt;div style=&quot;font-family:'Oswald','Arial Narrow',Impact,Arial,sans-serif;font-size:15px;letter-spacing:.5px;color:#FFC400;margin:0 0 6px;&quot;&gt;Turn insight into impact.&lt;/div&gt;
+      &lt;div style=&quot;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#8B95A7;&quot;&gt;Selah Consulting &amp;middot; Operational audits, process consulting &amp;amp; vendor cost audits&lt;br&gt;Vendor-neutral. No referral fees. &amp;middot; &lt;a href=&quot;https://selahimpact.com&quot; style=&quot;color:#C9D1DE;text-decoration:underline;&quot;&gt;selahimpact.com&lt;/a&gt;&lt;/div&gt;
+    &lt;/td&gt;&lt;/tr&gt;
+  &lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</textarea><button class=pri onclick="cp('b2',this)">Copy Body</button></div></section><section class=card><div class=hd><span class=num>4</span><div><h2>Reset Password</h2><p>In Supabase, open the <b>Reset Password</b> template.</p></div></div>
+<label>Subject</label><div class=row><input readonly value="Reset your Selah Portal password" id=s3><button onclick="cp('s3',this)">Copy Subject</button></div>
+<label>Message Body</label><div class=row><textarea readonly id=b3>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot; xmlns=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;meta name=&quot;x-apple-disable-message-reformatting&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;light only&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;light only&quot;&gt;
+&lt;title&gt;Reset your Selah Portal password&lt;/title&gt;
+&lt;link href=&quot;https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Oswald:wght@500;600&amp;family=JetBrains+Mono:wght@600&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
+&lt;style&gt;
+  body{margin:0;padding:0;background:#EEF1F6}
+  a{color:#1D4ED8}
+  @media (max-width:600px){ .wrap{width:100%!important} .pad{padding-left:24px!important;padding-right:24px!important} .h1{font-size:28px!important} .tag{display:none!important} }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#EEF1F6;&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;&quot;&gt;Choose a new password for your account.&amp;#8202;&amp;zwnj;&amp;nbsp;&amp;#8202;&amp;zwnj;&amp;nbsp;&amp;#8202;&amp;zwnj;&amp;nbsp;&amp;#8202;&amp;zwnj;&amp;nbsp;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;background:#EEF1F6;&quot;&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:40px 12px;&quot;&gt;
+  &lt;table role=&quot;presentation&quot; class=&quot;wrap&quot; width=&quot;560&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;width:560px;max-width:560px;&quot;&gt;
+    &lt;!-- Header --&gt;
+    &lt;tr&gt;&lt;td style=&quot;background:#060A13;border-radius:16px 16px 0 0;padding:28px 40px;&quot; class=&quot;pad&quot;&gt;
+      &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tr&gt;
+        &lt;td valign=&quot;middle&quot; width=&quot;44&quot;&gt;&lt;div style=&quot;width:40px;height:40px;line-height:40px;border-radius:10px;background:#FFC400;color:#060A13;font-family:'Oswald','Arial Narrow',Impact,Arial,sans-serif;font-size:22px;font-weight:600;text-align:center;&quot;&gt;S&lt;/div&gt;&lt;/td&gt;
+        &lt;td valign=&quot;middle&quot; style=&quot;padding-left:12px;font-family:'Oswald','Arial Narrow',Impact,Arial,sans-serif;font-size:20px;font-weight:600;letter-spacing:.5px;color:#FFFFFF;&quot;&gt;Selah Consulting&lt;/td&gt;
+        &lt;td class=&quot;tag&quot; valign=&quot;middle&quot; align=&quot;right&quot; style=&quot;font-family:'JetBrains Mono',Menlo,Consolas,monospace;font-size:11px;letter-spacing:1.5px;color:#8B95A7;text-transform:uppercase;&quot;&gt;Client Portal&lt;/td&gt;
+      &lt;/tr&gt;&lt;/table&gt;
+    &lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td style=&quot;height:4px;line-height:4px;font-size:0;background:#FFC400;&quot;&gt;&amp;nbsp;&lt;/td&gt;&lt;/tr&gt;
+    &lt;!-- Body --&gt;
+    &lt;tr&gt;&lt;td style=&quot;background:#FFFFFF;padding:44px 40px 12px;&quot; class=&quot;pad&quot;&gt;
+      &lt;div style=&quot;font-family:'JetBrains Mono',Menlo,Consolas,monospace;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#B38900;margin:0 0 12px;&quot;&gt;Password Reset&lt;/div&gt;
+      &lt;h1 class=&quot;h1&quot; style=&quot;margin:0 0 16px;font-family:'Oswald','Arial Narrow',Impact,Arial,sans-serif;font-size:32px;line-height:1.15;font-weight:600;color:#0B1220;&quot;&gt;Reset Your Password&lt;/h1&gt;
+      &lt;p style=&quot;margin:0 0 28px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.65;color:#3B4556;&quot;&gt;We received a request to reset the password for your Selah Portal account. Click below to choose a new one.&lt;/p&gt;
+      &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;margin:0 0 28px;&quot;&gt;&lt;tr&gt;
+        &lt;td align=&quot;center&quot; bgcolor=&quot;#FFC400&quot; style=&quot;border-radius:10px;background:#FFC400;&quot;&gt;
+          &lt;a href=&quot;{{ .ConfirmationURL }}&quot; target=&quot;_blank&quot; style=&quot;display:inline-block;padding:15px 32px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;color:#060A13;text-decoration:none;border-radius:10px;&quot;&gt;Choose New Password&amp;nbsp;&amp;rarr;&lt;/a&gt;
+        &lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+      
+      &lt;p style=&quot;margin:0 0 28px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;Button not working? Copy and paste this link into your browser:&lt;br&gt;&lt;a href=&quot;{{ .ConfirmationURL }}&quot; style=&quot;color:#1D4ED8;word-break:break-all;&quot;&gt;{{ .ConfirmationURL }}&lt;/a&gt;&lt;/p&gt;
+      &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tr&gt;&lt;td style=&quot;border-top:1px solid #E8ECF2;padding:20px 0 28px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;
+        &lt;span style=&quot;color:#3B4556;&quot;&gt;&amp;#128274;&lt;/span&gt;&amp;nbsp; If you didn’t ask to reset your password, you can ignore this email — your password won’t change.
+      &lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+    &lt;/td&gt;&lt;/tr&gt;
+    &lt;!-- Footer --&gt;
+    &lt;tr&gt;&lt;td style=&quot;background:#0B1220;border-radius:0 0 16px 16px;padding:24px 40px;&quot; class=&quot;pad&quot;&gt;
+      &lt;div style=&quot;font-family:'Oswald','Arial Narrow',Impact,Arial,sans-serif;font-size:15px;letter-spacing:.5px;color:#FFC400;margin:0 0 6px;&quot;&gt;Turn insight into impact.&lt;/div&gt;
+      &lt;div style=&quot;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#8B95A7;&quot;&gt;Selah Consulting &amp;middot; Operational audits, process consulting &amp;amp; vendor cost audits&lt;br&gt;Vendor-neutral. No referral fees. &amp;middot; &lt;a href=&quot;https://selahimpact.com&quot; style=&quot;color:#C9D1DE;text-decoration:underline;&quot;&gt;selahimpact.com&lt;/a&gt;&lt;/div&gt;
+    &lt;/td&gt;&lt;/tr&gt;
+  &lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</textarea><button class=pri onclick="cp('b3',this)">Copy Body</button></div></section><section class=card><div class=hd><span class=num>5</span><div><h2>Change Email Address</h2><p>In Supabase, open the <b>Change Email Address</b> template.</p></div></div>
+<label>Subject</label><div class=row><input readonly value="Confirm your new email address" id=s4><button onclick="cp('s4',this)">Copy Subject</button></div>
+<label>Message Body</label><div class=row><textarea readonly id=b4>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot; xmlns=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;meta name=&quot;x-apple-disable-message-reformatting&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;light only&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;light only&quot;&gt;
+&lt;title&gt;Confirm your new email address&lt;/title&gt;
+&lt;link href=&quot;https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Oswald:wght@500;600&amp;family=JetBrains+Mono:wght@600&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
+&lt;style&gt;
+  body{margin:0;padding:0;background:#EEF1F6}
+  a{color:#1D4ED8}
+  @media (max-width:600px){ .wrap{width:100%!important} .pad{padding-left:24px!important;padding-right:24px!important} .h1{font-size:28px!important} .tag{display:none!important} }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#EEF1F6;&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;&quot;&gt;Confirm the change to your Selah Portal email.&amp;#8202;&amp;zwnj;&amp;nbsp;&amp;#8202;&amp;zwnj;&amp;nbsp;&amp;#8202;&amp;zwnj;&amp;nbsp;&amp;#8202;&amp;zwnj;&amp;nbsp;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;background:#EEF1F6;&quot;&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:40px 12px;&quot;&gt;
+  &lt;table role=&quot;presentation&quot; class=&quot;wrap&quot; width=&quot;560&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;width:560px;max-width:560px;&quot;&gt;
+    &lt;!-- Header --&gt;
+    &lt;tr&gt;&lt;td style=&quot;background:#060A13;border-radius:16px 16px 0 0;padding:28px 40px;&quot; class=&quot;pad&quot;&gt;
+      &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tr&gt;
+        &lt;td valign=&quot;middle&quot; width=&quot;44&quot;&gt;&lt;div style=&quot;width:40px;height:40px;line-height:40px;border-radius:10px;background:#FFC400;color:#060A13;font-family:'Oswald','Arial Narrow',Impact,Arial,sans-serif;font-size:22px;font-weight:600;text-align:center;&quot;&gt;S&lt;/div&gt;&lt;/td&gt;
+        &lt;td valign=&quot;middle&quot; style=&quot;padding-left:12px;font-family:'Oswald','Arial Narrow',Impact,Arial,sans-serif;font-size:20px;font-weight:600;letter-spacing:.5px;color:#FFFFFF;&quot;&gt;Selah Consulting&lt;/td&gt;
+        &lt;td class=&quot;tag&quot; valign=&quot;middle&quot; align=&quot;right&quot; style=&quot;font-family:'JetBrains Mono',Menlo,Consolas,monospace;font-size:11px;letter-spacing:1.5px;color:#8B95A7;text-transform:uppercase;&quot;&gt;Client Portal&lt;/td&gt;
+      &lt;/tr&gt;&lt;/table&gt;
+    &lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td style=&quot;height:4px;line-height:4px;font-size:0;background:#FFC400;&quot;&gt;&amp;nbsp;&lt;/td&gt;&lt;/tr&gt;
+    &lt;!-- Body --&gt;
+    &lt;tr&gt;&lt;td style=&quot;background:#FFFFFF;padding:44px 40px 12px;&quot; class=&quot;pad&quot;&gt;
+      &lt;div style=&quot;font-family:'JetBrains Mono',Menlo,Consolas,monospace;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#B38900;margin:0 0 12px;&quot;&gt;Email Change&lt;/div&gt;
+      &lt;h1 class=&quot;h1&quot; style=&quot;margin:0 0 16px;font-family:'Oswald','Arial Narrow',Impact,Arial,sans-serif;font-size:32px;line-height:1.15;font-weight:600;color:#0B1220;&quot;&gt;Confirm Your New Email&lt;/h1&gt;
+      &lt;p style=&quot;margin:0 0 28px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.65;color:#3B4556;&quot;&gt;You asked to change your Selah Portal email from &lt;b style=&quot;color:#0B1220&quot;&gt;{{ .Email }}&lt;/b&gt; to &lt;b style=&quot;color:#0B1220&quot;&gt;{{ .NewEmail }}&lt;/b&gt;. Confirm below to finish the change.&lt;/p&gt;
+      &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;margin:0 0 28px;&quot;&gt;&lt;tr&gt;
+        &lt;td align=&quot;center&quot; bgcolor=&quot;#FFC400&quot; style=&quot;border-radius:10px;background:#FFC400;&quot;&gt;
+          &lt;a href=&quot;{{ .ConfirmationURL }}&quot; target=&quot;_blank&quot; style=&quot;display:inline-block;padding:15px 32px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;color:#060A13;text-decoration:none;border-radius:10px;&quot;&gt;Confirm Email Change&amp;nbsp;&amp;rarr;&lt;/a&gt;
+        &lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+      
+      &lt;p style=&quot;margin:0 0 28px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;Button not working? Copy and paste this link into your browser:&lt;br&gt;&lt;a href=&quot;{{ .ConfirmationURL }}&quot; style=&quot;color:#1D4ED8;word-break:break-all;&quot;&gt;{{ .ConfirmationURL }}&lt;/a&gt;&lt;/p&gt;
+      &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tr&gt;&lt;td style=&quot;border-top:1px solid #E8ECF2;padding:20px 0 28px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;
+        &lt;span style=&quot;color:#3B4556;&quot;&gt;&amp;#128274;&lt;/span&gt;&amp;nbsp; If you didn’t request this change, please reply to this email right away.
+      &lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+    &lt;/td&gt;&lt;/tr&gt;
+    &lt;!-- Footer --&gt;
+    &lt;tr&gt;&lt;td style=&quot;background:#0B1220;border-radius:0 0 16px 16px;padding:24px 40px;&quot; class=&quot;pad&quot;&gt;
+      &lt;div style=&quot;font-family:'Oswald','Arial Narrow',Impact,Arial,sans-serif;font-size:15px;letter-spacing:.5px;color:#FFC400;margin:0 0 6px;&quot;&gt;Turn insight into impact.&lt;/div&gt;
+      &lt;div style=&quot;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#8B95A7;&quot;&gt;Selah Consulting &amp;middot; Operational audits, process consulting &amp;amp; vendor cost audits&lt;br&gt;Vendor-neutral. No referral fees. &amp;middot; &lt;a href=&quot;https://selahimpact.com&quot; style=&quot;color:#C9D1DE;text-decoration:underline;&quot;&gt;selahimpact.com&lt;/a&gt;&lt;/div&gt;
+    &lt;/td&gt;&lt;/tr&gt;
+  &lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</textarea><button class=pri onclick="cp('b4',this)">Copy Body</button></div></section><section class=card><div class=hd><span class=num>6</span><div><h2>Reauthentication</h2><p>In Supabase, open the <b>Reauthentication</b> template.</p></div></div>
+<label>Subject</label><div class=row><input readonly value="Your Selah Portal verification code" id=s5><button onclick="cp('s5',this)">Copy Subject</button></div>
+<label>Message Body</label><div class=row><textarea readonly id=b5>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot; xmlns=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;meta name=&quot;x-apple-disable-message-reformatting&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;light only&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;light only&quot;&gt;
+&lt;title&gt;Your Selah Portal verification code&lt;/title&gt;
+&lt;link href=&quot;https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Oswald:wght@500;600&amp;family=JetBrains+Mono:wght@600&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
+&lt;style&gt;
+  body{margin:0;padding:0;background:#EEF1F6}
+  a{color:#1D4ED8}
+  @media (max-width:600px){ .wrap{width:100%!important} .pad{padding-left:24px!important;padding-right:24px!important} .h1{font-size:28px!important} .tag{display:none!important} }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#EEF1F6;&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;&quot;&gt;Use this code to confirm it’s you.&amp;#8202;&amp;zwnj;&amp;nbsp;&amp;#8202;&amp;zwnj;&amp;nbsp;&amp;#8202;&amp;zwnj;&amp;nbsp;&amp;#8202;&amp;zwnj;&amp;nbsp;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;background:#EEF1F6;&quot;&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:40px 12px;&quot;&gt;
+  &lt;table role=&quot;presentation&quot; class=&quot;wrap&quot; width=&quot;560&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;width:560px;max-width:560px;&quot;&gt;
+    &lt;!-- Header --&gt;
+    &lt;tr&gt;&lt;td style=&quot;background:#060A13;border-radius:16px 16px 0 0;padding:28px 40px;&quot; class=&quot;pad&quot;&gt;
+      &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tr&gt;
+        &lt;td valign=&quot;middle&quot; width=&quot;44&quot;&gt;&lt;div style=&quot;width:40px;height:40px;line-height:40px;border-radius:10px;background:#FFC400;color:#060A13;font-family:'Oswald','Arial Narrow',Impact,Arial,sans-serif;font-size:22px;font-weight:600;text-align:center;&quot;&gt;S&lt;/div&gt;&lt;/td&gt;
+        &lt;td valign=&quot;middle&quot; style=&quot;padding-left:12px;font-family:'Oswald','Arial Narrow',Impact,Arial,sans-serif;font-size:20px;font-weight:600;letter-spacing:.5px;color:#FFFFFF;&quot;&gt;Selah Consulting&lt;/td&gt;
+        &lt;td class=&quot;tag&quot; valign=&quot;middle&quot; align=&quot;right&quot; style=&quot;font-family:'JetBrains Mono',Menlo,Consolas,monospace;font-size:11px;letter-spacing:1.5px;color:#8B95A7;text-transform:uppercase;&quot;&gt;Client Portal&lt;/td&gt;
+      &lt;/tr&gt;&lt;/table&gt;
+    &lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td style=&quot;height:4px;line-height:4px;font-size:0;background:#FFC400;&quot;&gt;&amp;nbsp;&lt;/td&gt;&lt;/tr&gt;
+    &lt;!-- Body --&gt;
+    &lt;tr&gt;&lt;td style=&quot;background:#FFFFFF;padding:44px 40px 12px;&quot; class=&quot;pad&quot;&gt;
+      &lt;div style=&quot;font-family:'JetBrains Mono',Menlo,Consolas,monospace;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#B38900;margin:0 0 12px;&quot;&gt;Verify It’s You&lt;/div&gt;
+      &lt;h1 class=&quot;h1&quot; style=&quot;margin:0 0 16px;font-family:'Oswald','Arial Narrow',Impact,Arial,sans-serif;font-size:32px;line-height:1.15;font-weight:600;color:#0B1220;&quot;&gt;Your Verification Code&lt;/h1&gt;
+      &lt;p style=&quot;margin:0 0 28px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.65;color:#3B4556;&quot;&gt;Enter this code in the Selah Portal to confirm it’s you. It expires shortly.&lt;/p&gt;
+      
+      &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;margin:0 0 28px;&quot;&gt;&lt;tr&gt;
+        &lt;td style=&quot;background:#F5F7FB;border:1px solid #E2E7F0;border-radius:12px;padding:20px 24px;&quot;&gt;
+          &lt;div style=&quot;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;color:#6B7486;margin:0 0 6px;&quot;&gt;Your one-time code:&lt;/div&gt;
+          &lt;div style=&quot;font-family:'JetBrains Mono',Menlo,Consolas,monospace;font-size:30px;font-weight:600;letter-spacing:8px;color:#0B1220;&quot;&gt;{{ .Token }}&lt;/div&gt;
+        &lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+      
+      &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tr&gt;&lt;td style=&quot;border-top:1px solid #E8ECF2;padding:20px 0 28px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;
+        &lt;span style=&quot;color:#3B4556;&quot;&gt;&amp;#128274;&lt;/span&gt;&amp;nbsp; If you didn’t request this code, you can ignore this email.
+      &lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+    &lt;/td&gt;&lt;/tr&gt;
+    &lt;!-- Footer --&gt;
+    &lt;tr&gt;&lt;td style=&quot;background:#0B1220;border-radius:0 0 16px 16px;padding:24px 40px;&quot; class=&quot;pad&quot;&gt;
+      &lt;div style=&quot;font-family:'Oswald','Arial Narrow',Impact,Arial,sans-serif;font-size:15px;letter-spacing:.5px;color:#FFC400;margin:0 0 6px;&quot;&gt;Turn insight into impact.&lt;/div&gt;
+      &lt;div style=&quot;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#8B95A7;&quot;&gt;Selah Consulting &amp;middot; Operational audits, process consulting &amp;amp; vendor cost audits&lt;br&gt;Vendor-neutral. No referral fees. &amp;middot; &lt;a href=&quot;https://selahimpact.com&quot; style=&quot;color:#C9D1DE;text-decoration:underline;&quot;&gt;selahimpact.com&lt;/a&gt;&lt;/div&gt;
+    &lt;/td&gt;&lt;/tr&gt;
+  &lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</textarea><button class=pri onclick="cp('b5',this)">Copy Body</button></div></section></div>
+<script>function cp(id,b){const el=document.getElementById(id);const t=el.value;const done=()=>{const o=b.textContent;b.textContent='Copied ✓';b.classList.add('ok');setTimeout(()=>{b.textContent=o;b.classList.remove('ok')},1600)};
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,()=>{el.select();try{document.execCommand('copy')}catch(e){}done()})}else{el.select();try{document.execCommand('copy')}catch(e){}done()}}</script></body></html>
