@@ -93,17 +93,24 @@ h1{margin:4px 0 0;font-family:var(--sl-font-display);font-size:28px;font-weight:
 .about p{margin:0;color:var(--sl-muted);line-height:1.55;max-width:90ch}
 .about .right{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 
-.eye{display:none;align-items:center;gap:6px;border:1px solid var(--sl-yellow);background:var(--sl-panel);color:var(--sl-text);border-radius:999px;padding:3px 9px 3px 6px;font-size:11.5px;font-weight:700;white-space:nowrap}
-.eye .ic{width:14px;height:14px;color:var(--sl-yellow-ink)}
-.cust .eye{display:inline-flex}
+.eye{display:none;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--sl-yellow);background:var(--sl-panel);color:var(--sl-yellow-ink);padding:0;flex:none}
+.eye .ic{width:15px;height:15px}
+.cust .eye{display:inline-grid}
 .eye.off{color:var(--sl-muted);border:1px dashed var(--sl-line-strong)}
-.eye.off .ic{color:var(--sl-muted)}
-.cust .row{padding-left:6px;padding-right:6px;background:color-mix(in srgb,var(--sl-yellow) 4%,transparent);margin:3px 0;border:1px dashed transparent}
+.grip{display:none;place-items:center;width:22px;height:30px;border:0;background:none;color:var(--sl-muted);cursor:grab;padding:0;flex:none;border-radius:6px}
+.grip:hover{color:var(--sl-yellow-ink);background:color-mix(in srgb,var(--sl-yellow) 10%,transparent)}
+.cust .grip{display:inline-grid}
+.cust .row{grid-template-columns:22px 30px minmax(0,1fr) auto;padding-left:4px;padding-right:6px;background:color-mix(in srgb,var(--sl-yellow) 4%,transparent);margin:3px 0;border:1px dashed transparent}
 .cust .row .acts{display:none}
-.is-off>*:not(.eye):not(.gh){opacity:.38}
+.is-off>*:not(.eye):not(.gh):not(.grip){opacity:.38}
 .is-off .v,.is-off b,.is-off p{text-decoration:line-through}
 .cust .row.is-off{border-color:var(--sl-line-strong);background:transparent}
-.num .eye{position:absolute;top:8px;right:8px}
+.dragging{outline:2px dashed var(--sl-yellow);outline-offset:-2px;opacity:.5}
+.grp.drop-end{box-shadow:inset 0 -3px 0 var(--sl-yellow)}
+.cust .grp{min-height:120px}
+.cust .num{display:flex;gap:8px;align-items:center}
+.cust .num .nv{flex:1;min-width:0}
+.num .eye{margin-left:auto}
 .hidden-note{font-size:12.5px;color:var(--sl-muted);padding:0 18px 14px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--sl-muted)}
 </style>
@@ -112,7 +119,7 @@ h1{margin:4px 0 0;font-family:var(--sl-font-display);font-size:28px;font-weight:
   <div>
     <div class="eyebrow">Mockup · Company Page · Overview</div>
     <h1>Company Profile — A + C Mix</h1>
-    <p class="lede">The banner and icons from C, with A's grouped sections, so fields are tidy rows instead of one card each. Click <b>Customize</b> on the card: every field gets an eye toggle right where it sits, and hidden fields stay visible but faded until you click Done.</p>
+    <p class="lede">The banner and icons from C, with A's grouped sections, so fields are tidy rows instead of one card each. Click <b>Customize</b> on the card: every field gets an eye toggle right where it sits, and hidden fields stay visible but faded until you click Done. Drag the <b>⋮⋮</b> handles to move fields, sections and numbers.</p>
   </div>
   <div class="bar">
     <button class="tab on" data-w="full">Full Width</button>
@@ -134,65 +141,111 @@ const I={edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',copy:'<rect x="9" y="9" widt
  eyeoff:'<path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3 4M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.3-1"/>',
  sliders:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
  li:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/>',fb:'<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/>',ig:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/>',
- alias:'<path d="M4 7h16M4 12h10M4 17h7"/>'};
+ alias:'<path d="M4 7h16M4 12h10M4 17h7"/>',grip:'<circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/>'};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 
 const C={name:'Ridgeline HVAC Services',status:'Client',dba:'Ridgeline Comfort',site:'ridgelinehvac.com',desc:'Residential and light-commercial HVAC installs and service across the Chattanooga metro. Two service yards and a 9-truck fleet.',tags:['Field Service','Multi-Location']};
-const NUMS=[['employees','Employees','48'],['revenue','Annual Revenue','$5M–$10M'],['founded','Founded','2009'],['locations','Locations','2']];
-const GROUPS=[
- {id:'identity',title:'Identity',rows:[['legal','Legal Name','Ridgeline HVAC Services, Inc.','bldg',1],['industry','Industry','HVAC & Mechanical','tag'],['naics','NAICS Code','238220','hash',1],['aliases','Other Names','','alias']]},
- {id:'legal',title:'Legal & Tax',rows:[['entity','Entity Type','S-Corp','scale'],['ein','EIN','••-•••4417','id',1],['fye','Fiscal Year End','December 31','cal'],['own','Ownership','Family-Owned','user']]},
- {id:'contact',title:'Contact & Web',rows:[['phone','Main Phone','(423) 555-0142','phone',1],['site','Website','ridgelinehvac.com','globe',1],['addr','Primary Location','4120 Brainerd Rd, Chattanooga, TN 37411','pin',1]]},
- {id:'rel',title:'Relationship',rows:[['source','Lead Source','Referral','hand'],['since','Client Since','Mar 04, 2026','cal'],['owner','Account Owner','Nathan W.','user']]},
-];
+
+const F={employees:['Employees','48'],revenue:['Annual Revenue','$5M–$10M'],founded:['Founded','2009'],locations:['Locations','2'],
+ legal:['Legal Name','Ridgeline HVAC Services, Inc.','bldg',1],industry:['Industry','HVAC & Mechanical','tag'],naics:['NAICS Code','238220','hash',1],aliases:['Other Names','','alias'],
+ entity:['Entity Type','S-Corp','scale'],ein:['EIN','••-•••4417','id',1],fye:['Fiscal Year End','December 31','cal'],own:['Ownership','Family-Owned','user'],
+ phone:['Main Phone','(423) 555-0142','phone',1],site:['Website','ridgelinehvac.com','globe',1],addr:['Primary Location','4120 Brainerd Rd, Chattanooga, TN 37411','pin',1],
+ source:['Lead Source','Referral','hand'],since:['Client Since','Mar 04, 2026','cal'],owner:['Account Owner','Nathan W.','user']};
+const DEFAULT_LAYOUT={nums:['employees','revenue','founded','locations'],groups:[
+ {id:'identity',title:'Identity',fields:['legal','industry','naics','aliases']},
+ {id:'legal',title:'Legal & Tax',fields:['entity','ein','fye','own']},
+ {id:'contact',title:'Contact & Web',fields:['phone','site','addr']},
+ {id:'rel',title:'Relationship',fields:['source','since','owner']}]};
 const DEFAULT_HIDDEN=['naics','owner'];
-let hidden=new Set(DEFAULT_HIDDEN), before=null, cust=false, w='full';
-try{const h=localStorage.getItem('cp2-hidden');if(h)hidden=new Set(JSON.parse(h))}catch(e){}
+const clone=o=>JSON.parse(JSON.stringify(o));
+let hidden=new Set(DEFAULT_HIDDEN), layout=clone(DEFAULT_LAYOUT), snap=null, cust=false, w='full';
+try{const h=localStorage.getItem('cp3-hidden');if(h)hidden=new Set(JSON.parse(h));const l=localStorage.getItem('cp3-layout');if(l)layout=JSON.parse(l)}catch(e){}
 const off=k=>hidden.has(k);
-const eye=(k,label)=>`<button class="eye ${off(k)?'off':''}" data-t="${k}" aria-pressed="${!off(k)}" title="${off(k)?'Show':'Hide'} ${label}">${ic(off(k)?'eyeoff':'eye')}${off(k)?'Hidden':'Shown'}</button>`;
+const eye=(k,label)=>`<button class="eye ${off(k)?'off':''}" data-t="${k}" aria-pressed="${!off(k)}" title="${off(k)?'Show':'Hide'} ${label}" aria-label="${off(k)?'Show':'Hide'} ${label}">${ic(off(k)?'eyeoff':'eye')}</button>`;
+const grip=(kind,id,label)=>`<button class="grip" draggable="true" data-drag="${kind}" data-id="${id}" title="Drag To Move ${label}" aria-label="Drag To Move ${label}">${ic('grip')}</button>`;
 const offCls=k=>off(k)?'is-off':'';
 
 function card(){
-  const nHidden=hidden.size;
-  const nums=NUMS.filter(n=>cust||!off(n[0]));
-  const groups=GROUPS.map(g=>{
-    const rows=g.rows.filter(r=>cust||!off(r[0]));
-    const gOff=g.rows.every(r=>off(r[0]));
+  const nums=layout.nums.filter(k=>cust||!off(k));
+  const groups=layout.groups.map(g=>{
+    const rows=g.fields.filter(k=>cust||!off(k));
+    const gOff=g.fields.length&&g.fields.every(off);
     if(!cust&&!rows.length) return '';
-    return `<div class="grp ${cust&&gOff?'is-off':''}"><div class="gh"><h4>${g.title}</h4>${cust?`<button class="eye ${gOff?'off':''}" data-g="${g.id}" title="${gOff?'Show':'Hide'} the whole section">${ic(gOff?'eyeoff':'eye')}${gOff?'Section Hidden':'Whole Section'}</button>`:''}</div>
-      ${rows.map(([k,l,v,i,copy])=>`<div class="row ${offCls(k)}"><span class="ri">${ic(i)}</span><div style="min-width:0"><div class="k">${l}</div>${v?`<div class="v" title="${v}">${v}</div>`:`<div><button class="add">${ic('plus')}Add ${l}</button></div>`}</div>
-        <span class="acts">${v&&copy?`<button class="mini" title="Copy ${l}" aria-label="Copy ${l}">${ic('copy')}</button>`:''}<button class="mini" title="Edit ${l}" aria-label="Edit ${l}">${ic('edit')}</button></span>${eye(k,l)}</div>`).join('')}</div>`;
+    return `<div class="grp ${cust&&gOff?'is-off':''}" data-group="${g.id}"><div class="gh">${grip('group',g.id,g.title+' Section')}<h4>${g.title}</h4>${cust?`<button class="eye ${gOff?'off':''}" data-g="${g.id}" title="${gOff?'Show':'Hide'} the whole ${g.title} section" aria-label="${gOff?'Show':'Hide'} the whole section">${ic(gOff?'eyeoff':'eye')}</button>`:''}</div>
+      ${rows.map(k=>{const [l,v,i,copy]=F[k];return `<div class="row ${offCls(k)}" data-field="${k}">${grip('field',k,l)}<span class="ri">${ic(i)}</span><div style="min-width:0"><div class="k">${l}</div>${v?`<div class="v" title="${v}">${v}</div>`:`<div><button class="add">${ic('plus')}Add ${l}</button></div>`}</div>
+        <span class="acts">${v&&copy?`<button class="mini" title="Copy ${l}" aria-label="Copy ${l}">${ic('copy')}</button>`:''}<button class="mini" title="Edit ${l}" aria-label="Edit ${l}">${ic('edit')}</button></span>${eye(k,l)}</div>`}).join('')}
+      ${cust&&!rows.length?'<div style="color:var(--sl-muted);font-size:12.5px;padding:8px 0">Drag a field here.</div>':''}</div>`;
   }).join('');
   const showDesc=cust||!off('desc'), showSocial=cust||!off('social'), showTags=cust||!off('tags');
   return `<section class="card ${cust?'cust':''}">
-  ${cust?`<div class="custbar"><div class="grow"><b>Customizing Company Profile.</b> Click an eye to show or hide that field, right where it appears. Faded fields are hidden.</div><button class="btn" data-all>Show All</button><button class="btn" data-reset>Reset</button><button class="btn" data-cancel>Cancel</button><button class="btn primary" data-done>Done</button></div>`:''}
+  ${cust?`<div class="custbar"><div class="grow"><b>Customizing Company Profile.</b> Click an eye to show or hide. Drag the ⋮⋮ handles to move fields, sections and numbers.</div><button class="btn" data-all>Show All</button><button class="btn" data-reset>Reset</button><button class="btn" data-cancel>Cancel</button><button class="btn primary" data-done>Done</button></div>`:''}
   <div class="band"><div class="logo">R</div><div class="who"><div class="nm">${C.name}</div><div class="sub"><span class="pill p-done">● ${C.status}</span><span>DBA ${C.dba}</span><span>·</span><span class="mono">${C.site}</span><span>·</span><span class="mono">Intake 94%</span></div></div>
-    ${cust?'':`<div class="tools"><button class="btn" data-cust title="Choose which fields this card shows">${ic('sliders')}Customize</button><button class="kebab" title="Edit Company" aria-label="Edit Company">${ic('edit')}</button></div>`}</div>
-  ${nums.length?`<div class="nums">${nums.map(([k,l,v])=>`<div class="num ${offCls(k)}"><b>${v}</b><span class="l">${l}</span>${eye(k,l)}</div>`).join('')}</div>`:''}
+    ${cust?'':`<div class="tools"><button class="btn" data-cust title="Choose and arrange what this card shows">${ic('sliders')}Customize</button><button class="kebab" title="Edit Company" aria-label="Edit Company">${ic('edit')}</button></div>`}</div>
+  ${nums.length?`<div class="nums">${nums.map(k=>{const [l,v]=F[k];return `<div class="num ${offCls(k)}" data-num="${k}">${grip('num',k,l)}<div class="nv"><b>${v}</b><span class="l">${l}</span></div>${eye(k,l)}</div>`}).join('')}</div>`:''}
   <div class="groups">${groups}</div>
   ${showDesc||showSocial||showTags?`<div class="about">
-    ${showDesc?`<div style="flex:1 1 340px;min-width:0" class="${offCls('desc')}">${cust?`<div style="margin-bottom:6px">${eye('desc','Description')}</div>`:''}<p>${C.desc}</p></div>`:''}
+    ${showDesc?`<div style="flex:1 1 340px;min-width:0;display:flex;gap:8px;align-items:flex-start" class="${offCls('desc')}">${eye('desc','Description')}<p>${C.desc}</p></div>`:''}
     <div class="right">
-      ${showSocial?`<div class="${offCls('social')}" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><a class="social" title="LinkedIn">${ic('li')}</a><a class="social missing" title="Add Facebook">${ic('fb')}</a><a class="social missing" title="Add Instagram">${ic('ig')}</a>${eye('social','Social Links')}</div>`:''}
-      ${showTags?`<div class="${offCls('tags')}" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${C.tags.map(t=>`<span class="tag">${t}</span>`).join('')}<button class="add">${ic('plus')}Tag</button>${eye('tags','Tags')}</div>`:''}
+      ${showSocial?`<div class="${offCls('social')}" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${eye('social','Social Links')}<a class="social" title="LinkedIn">${ic('li')}</a><a class="social missing" title="Add Facebook">${ic('fb')}</a><a class="social missing" title="Add Instagram">${ic('ig')}</a></div>`:''}
+      ${showTags?`<div class="${offCls('tags')}" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${eye('tags','Tags')}${C.tags.map(t=>`<span class="tag">${t}</span>`).join('')}<button class="add">${ic('plus')}Tag</button></div>`:''}
     </div></div>`:''}
-  ${!cust&&nHidden?`<div class="hidden-note">${nHidden} field${nHidden>1?'s':''} hidden. <button class="add" data-cust>${ic('sliders')}Customize</button></div>`:''}
+  ${!cust&&hidden.size?`<div class="hidden-note">${hidden.size} field${hidden.size>1?'s':''} hidden. <button class="add" data-cust>${ic('sliders')}Customize</button></div>`:''}
   </section>`;
 }
-function render(){
+
+// ----- drag to rearrange (live: things slide out of the way while you drag) -----
+let drag=null, lastKey='';
+function moveField(k,toGroup,beforeKey){
+  layout.groups.forEach(g=>g.fields=g.fields.filter(x=>x!==k));
+  const g=layout.groups.find(x=>x.id===toGroup); const i=beforeKey?g.fields.indexOf(beforeKey):-1;
+  i<0?g.fields.push(k):g.fields.splice(i,0,k);
+}
+function moveIn(arr,item,before){const a=arr.filter(x=>x!==item);const i=before?a.indexOf(before):-1;i<0?a.push(item):a.splice(i,0,item);return a}
+function wireDrag(f){
+  f.querySelectorAll('[data-drag]').forEach(h=>{
+    h.ondragstart=e=>{drag={kind:h.dataset.drag,id:h.dataset.id};lastKey='';const el=h.closest('[data-field],[data-group],[data-num]');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',drag.id);
+      if(el){const r=el.getBoundingClientRect();e.dataTransfer.setDragImage(el,e.clientX-r.left,e.clientY-r.top);requestAnimationFrame(()=>el.classList.add('dragging'))}};
+    h.ondragend=()=>{drag=null;render()};
+  });
+  const over=(e,fn)=>{if(!drag)return;e.preventDefault();e.dataTransfer.dropEffect='move';fn()};
+  f.querySelectorAll('[data-field]').forEach(row=>row.ondragover=e=>over(e,()=>{
+    if(drag.kind!=='field'||row.dataset.field===drag.id)return;
+    const r=row.getBoundingClientRect(); const after=e.clientY>r.top+r.height/2;
+    const g=row.closest('[data-group]').dataset.group; const gf=layout.groups.find(x=>x.id===g).fields;
+    const before=after?gf[gf.indexOf(row.dataset.field)+1]:row.dataset.field;
+    const key=g+'|'+before; if(key===lastKey)return; lastKey=key;
+    moveField(drag.id,g,before); render(true);
+  }));
+  f.querySelectorAll('[data-group]').forEach(gr=>gr.ondragover=e=>over(e,()=>{
+    if(drag.kind==='field'){ if(e.target.closest('[data-field]'))return; const key=gr.dataset.group+'|end'; if(key===lastKey)return; lastKey=key; moveField(drag.id,gr.dataset.group,null); render(true); }
+    if(drag.kind==='group'&&gr.dataset.group!==drag.id){ const r=gr.getBoundingClientRect(); const after=e.clientX>r.left+r.width/2; const ids=layout.groups.map(x=>x.id);
+      const before=after?ids[ids.indexOf(gr.dataset.group)+1]:gr.dataset.group; const key='g|'+before; if(key===lastKey)return; lastKey=key;
+      const ord=moveIn(ids,drag.id,before); layout.groups=ord.map(id=>layout.groups.find(x=>x.id===id)); render(true); }
+  }));
+  f.querySelectorAll('[data-num]').forEach(n=>n.ondragover=e=>over(e,()=>{
+    if(drag.kind!=='num'||n.dataset.num===drag.id)return; const r=n.getBoundingClientRect(); const after=e.clientX>r.left+r.width/2;
+    const before=after?layout.nums[layout.nums.indexOf(n.dataset.num)+1]:n.dataset.num; const key='n|'+before; if(key===lastKey)return; lastKey=key;
+    layout.nums=moveIn(layout.nums,drag.id,before); render(true);
+  }));
+  f.querySelectorAll('[data-field],[data-group],[data-num]').forEach(el=>el.ondrop=e=>{e.preventDefault()});
+}
+
+function render(keepDrag){
   const f=document.getElementById('frame');
   f.className='frame '+(w==='phone'?'phone':w==='half'?'half':'');
   f.innerHTML=card();
+  if(keepDrag&&drag){const el=f.querySelector(`[data-${drag.kind==='field'?'field':drag.kind==='group'?'group':'num'}="${drag.id}"]`);el&&el.classList.add('dragging')}
   document.querySelectorAll('[data-w]').forEach(b=>b.classList.toggle('on',b.dataset.w===w));
-  const save=()=>{try{localStorage.setItem('cp2-hidden',JSON.stringify([...hidden]))}catch(e){}};
-  f.querySelectorAll('[data-cust]').forEach(b=>b.onclick=()=>{before=new Set(hidden);cust=true;render()});
+  const save=()=>{try{localStorage.setItem('cp3-hidden',JSON.stringify([...hidden]));localStorage.setItem('cp3-layout',JSON.stringify(layout))}catch(e){}};
+  f.querySelectorAll('[data-cust]').forEach(b=>b.onclick=()=>{snap={hidden:new Set(hidden),layout:clone(layout)};cust=true;render()});
   f.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const k=b.dataset.t;off(k)?hidden.delete(k):hidden.add(k);render()});
-  f.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=GROUPS.find(x=>x.id===b.dataset.g);const allOff=g.rows.every(r=>off(r[0]));g.rows.forEach(r=>allOff?hidden.delete(r[0]):hidden.add(r[0]));render()});
+  f.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=layout.groups.find(x=>x.id===b.dataset.g);const allOff=g.fields.every(off);g.fields.forEach(k=>allOff?hidden.delete(k):hidden.add(k));render()});
   f.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{hidden.clear();render()});
-  f.querySelectorAll('[data-reset]').forEach(b=>b.onclick=()=>{hidden=new Set(DEFAULT_HIDDEN);render()});
-  f.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>{hidden=before||hidden;cust=false;render()});
+  f.querySelectorAll('[data-reset]').forEach(b=>b.onclick=()=>{hidden=new Set(DEFAULT_HIDDEN);layout=clone(DEFAULT_LAYOUT);render()});
+  f.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>{if(snap){hidden=snap.hidden;layout=snap.layout}cust=false;render()});
   f.querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>{cust=false;save();render()});
   f.querySelectorAll('.mini[title^="Copy"]').forEach(b=>b.onclick=async()=>{const v=b.closest('.row').querySelector('.v')?.textContent||'';try{await navigator.clipboard.writeText(v);b.style.color='var(--sl-lime)';setTimeout(()=>b.style.color='',900)}catch(e){}});
+  if(cust) wireDrag(f);
 }
 document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{w=b.dataset.w;render()});
 render();
