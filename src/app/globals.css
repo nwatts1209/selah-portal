@@ -645,3 +645,19 @@ a.pf-v:hover{color:var(--sl-yellow-ink)}
 @keyframes trksweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){.trk-prog i::after{animation:none}}
 .trk{background:var(--sl-surface);border:1px solid var(--sl-line);border-radius:var(--sl-radius);padding:14px 16px;margin-bottom:14px;box-shadow:var(--sl-shadow)}
+
+/* ---------- Outlook Contacts (Settings) ---------- */
+.ol-body{display:flex;flex-direction:column;gap:12px}
+.ol-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:8px}
+.ol-facts div{border:1px solid var(--sl-line);border-radius:var(--sl-radius-sm);padding:8px 10px;background:var(--sl-surface-2);min-width:0}
+.ol-facts .wide{grid-column:1/-1}
+.ol-facts span{display:block;font-size:11px;color:var(--sl-faint);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.ol-facts b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ol-facts b.bad{color:var(--sl-red)}
+.ol-log{border-top:1px solid var(--sl-line);padding-top:8px}
+.ol-log-h{font-size:12px;font-weight:700;color:var(--sl-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.ol-row{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--sl-line);font-size:13px;min-width:0}
+.ol-row:last-child{border-bottom:0}
+.ol-row .grow{flex:1;min-width:0}
+.ol-row .dim{color:var(--sl-faint);font-size:11.5px;white-space:nowrap}
+@media (max-width:620px){.ol-row{flex-wrap:wrap}.ol-row .grow{flex-basis:100%;order:3}}

@@ -8,10 +8,10 @@ export const maxDuration = 60;
 export async function POST(req: NextRequest) {
   const admin = await requireAdmin();
   if (!admin) return NextResponse.json({ ok: false, error: "Not signed in." }, { status: 401 });
-  const auto = req.nextUrl.searchParams.get("auto") === "1";
+  const auto = req.nextUrl.searchParams.get("auto") === "1", force = req.nextUrl.searchParams.get("force") === "1";
   const { data: integ } = await admin.sb.from("integrations").select("last_sync_at").eq("provider", "microsoft").eq("user_id", admin.user.id).maybeSingle();
   if (!integ) return NextResponse.json({ ok: false, skipped: auto, error: "Outlook isn't connected." }, { status: auto ? 200 : 400 });
-  if (auto && integ.last_sync_at && Date.now() - new Date(integ.last_sync_at).getTime() < 10 * 60 * 1000) return NextResponse.json({ ok: true, skipped: true });
+  if (auto && !force && integ.last_sync_at && Date.now() - new Date(integ.last_sync_at).getTime() < 10 * 60 * 1000) return NextResponse.json({ ok: true, skipped: true });
   try {
     const r = await runSync(admin.sb, admin.user.id);
     return NextResponse.json({ ok: true, result: r });

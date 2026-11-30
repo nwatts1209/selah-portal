@@ -47,6 +47,7 @@ const P: Record<string, React.ReactNode> = {
   target: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.5" /></>,
   money: <path d="M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6" />,
   bolt: <path d="M13 3L4 14h7l-1 7 9-11h-7z" />,
+  refresh: <><path d="M20 11a8 8 0 0 0-14.9-3.6L3 10" /><path d="M3 4v6h6" /><path d="M4 13a8 8 0 0 0 14.9 3.6L21 14" /><path d="M21 20v-6h-6" /></>,
   chevUp: <path d="M6 15l6-6 6 6" />,
   chevDown: <path d="M6 9l6 6 6-6" />,
   layers: <path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5" />,

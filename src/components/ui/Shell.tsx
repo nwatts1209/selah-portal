@@ -27,6 +27,10 @@ export function Shell({ children, userName }: { children: React.ReactNode; userN
   const [open, setOpen] = useState(false);
   const toast = useToast();
   useEffect(() => setOpen(false), [path]);
+  useEffect(() => { // background Outlook sync, at most once per browser session (the server also limits it to every 10 minutes)
+    try { if (sessionStorage.getItem("ms-auto-sync")) return; sessionStorage.setItem("ms-auto-sync", "1"); } catch { /* storage blocked */ }
+    fetch("/api/microsoft/sync?auto=1", { method: "POST" }).catch(() => {});
+  }, []);
   return (
     <div className="app">
       <aside className={`side ${open ? "open" : ""}`} aria-label="Main Menu">

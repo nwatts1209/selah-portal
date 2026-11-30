@@ -31,7 +31,7 @@ export function ContactForm({ contact, defaults, roles, ctx, allContacts, onClos
       deletable
       onClose={onClose}
       headerExtra={contact && !hideOpenLink ? <Link className="btn sm primary" href={`/contacts/${contact.id}`}><Icon name="doc" />Open Contact</Link> : undefined}
-      afterSave={async (id) => { await setContactRoles(id, picked); }}
+      afterSave={async (id) => { await setContactRoles(id, picked); fetch("/api/microsoft/sync?auto=1&force=1", { method: "POST" }).catch(() => {}); }}
       extra={
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div className="sect">

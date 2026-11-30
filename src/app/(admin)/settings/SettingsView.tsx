@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { OutlookCard, type OutlookStatus, type SyncLogRow } from "@/components/settings/OutlookCard";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { DataTable } from "@/components/ui/DataTable";
 import { RecordForm } from "@/components/ui/RecordForm";
@@ -19,7 +20,7 @@ const LISTS: [string, string][] = [
   ["revenue_range", "Revenue Ranges"], ["ownership_type", "Ownership Types"], ["entity_type", "Entity Types"], ["location_type", "Location Types"],
 ];
 
-export function SettingsView({ roles, pickLists, types, questions }: { roles: Role[]; pickLists: PickLists; types: EngagementType[]; questions: Question[] }) {
+export function SettingsView({ roles, pickLists, types, questions, outlook, outlookConfigured, syncLog }: { roles: Role[]; pickLists: PickLists; types: EngagementType[]; questions: Question[]; outlook: OutlookStatus; outlookConfigured: boolean; syncLog: SyncLogRow[] }) {
   const [rec, setRec] = useState<{ table: string; title: string; initial?: Record<string, unknown> & { id?: string }; fixed?: Record<string, unknown> } | null>(null);
   const [qType, setQType] = useState(types[0]?.id ?? "");
   const typeOpts = types.map((t) => ({ value: t.id, label: t.name }));
@@ -37,6 +38,7 @@ export function SettingsView({ roles, pickLists, types, questions }: { roles: Ro
       <PageHeader eyebrow="Settings" title="Settings" sub="Pick lists, engagement types, discovery questions and document letterhead."
         actions={<Link className="btn" href="/settings/documents"><Icon name="doc" />Document Studio Settings</Link>} />
       <div className="grid" style={{ marginBottom: "var(--sl-gap)" }}>
+        <OutlookCard status={outlook} configured={outlookConfigured} log={syncLog} />
         <section className="card size-xl">
           <div className="c-h"><span className="dot" /><h3>Engagement Types</h3><span className="meta">{types.length} Types</span><button className="btn sm" onClick={() => setRec({ table: "engagement_types", title: "Add Engagement Type", initial: { active: true, sort_order: 100 } })}><Icon name="plus" />Add Type</button></div>
           <DataTable tableKey="eng-types" rows={types} onRowClick={(t) => setRec({ table: "engagement_types", title: `Type: ${t.name}`, initial: t as unknown as Record<string, unknown> & { id: string } })} columns={[
