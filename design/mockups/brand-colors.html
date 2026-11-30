@@ -1,0 +1,188 @@
+<title>Selah Brand Colors</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Oswald:wght@500;600&display=swap">
+<style>
+/* Layout: page explains the change; three live mini-portal screens compare Current vs Recommended (dark + light). */
+:root{
+  --bg:#F4F4F4; --panel:#FFFFFF; --line:#E3E1DB; --text:#2C2C2C; --head:#111A2E; --muted:#6B6F78;
+  --gold:#C5A059; --gold-ink:#8C6A2C; --navy:#111A2E;
+  --serif:'Cinzel','Trajan Pro',Georgia,serif; --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; --mono:'JetBrains Mono',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1222;--panel:#111A2E;--line:#24304A;--text:#E4E1D8;--head:#F1EEE6;--muted:#9AA3B5;--gold-ink:#E3C88E;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1222;--panel:#111A2E;--line:#24304A;--text:#E4E1D8;--head:#F1EEE6;--muted:#9AA3B5;--gold-ink:#E3C88E;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.55}
+.wrap{max-width:1240px;margin:0 auto;padding-block:36px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:40px}
+h1{font-family:var(--serif);font-weight:600;color:var(--head);font-size:clamp(26px,4vw,38px);line-height:1.15;margin:0 0 10px;letter-spacing:.02em;text-wrap:balance}
+h2{font-family:var(--serif);font-weight:600;color:var(--head);font-size:20px;margin:0 0 14px;letter-spacing:.03em}
+.lede{max-width:68ch;color:var(--muted);margin:0}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-ink);margin:0 0 10px}
+
+/* Recommendation list */
+.recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:12px}
+.rec{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0}
+.rec b{display:block;color:var(--head);margin-bottom:4px}
+.rec p{margin:0;color:var(--muted);font-size:14px}
+.swap{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.dot{width:18px;height:18px;border-radius:5px;border:1px solid rgba(127,127,127,.35);flex:none}
+
+/* Comparison */
+.compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:20px}
+.col{min-width:0}
+.col h3{font-family:var(--sans);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 8px;display:flex;gap:8px;align-items:center}
+.tag{font-size:10px;padding:2px 8px;border-radius:99px;background:var(--gold);color:var(--navy);letter-spacing:.06em}
+
+/* Mini portal screen (fixed palettes per sample) */
+.scr{border-radius:16px;overflow:hidden;border:1px solid var(--s-line);background:var(--s-bg);color:var(--s-text);display:grid;grid-template-columns:132px 1fr;min-height:470px;font-size:12px}
+.scr.cur{--s-bg:#060A13;--s-side:#060A13;--s-side-text:#8B95A7;--s-panel:#0E1524;--s-line:#1E2738;--s-text:#E8ECF3;--s-head:#FFFFFF;--s-muted:#8B95A7;--s-acc:#FFC400;--s-acc-ink:#060A13;--s-acc-text:#FFC400;--s-ok:#A3E635;--s-info:#3B82F6;--s-bad:#EF4444;--s-warn:#FFC400;--s-hfont:'Oswald',sans-serif;--s-htrack:.01em;--s-logo-bg:#FFC400;--s-logo-ink:#060A13}
+.scr.nd{--s-bg:#0B1222;--s-side:#080E1B;--s-side-text:#9AA3B5;--s-panel:#111A2E;--s-line:#24304A;--s-text:#E4E1D8;--s-head:#F1EEE6;--s-muted:#9AA3B5;--s-acc:#C5A059;--s-acc-ink:#111A2E;--s-acc-text:#E3C88E;--s-ok:#5FB383;--s-info:#6E9BE0;--s-bad:#E06A5F;--s-warn:#D9944A;--s-hfont:'Cinzel',Georgia,serif;--s-htrack:.04em;--s-logo-bg:#111A2E;--s-logo-ink:#C5A059}
+.scr.nl{--s-bg:#F4F4F4;--s-side:#111A2E;--s-side-text:#B9C0CE;--s-panel:#FFFFFF;--s-line:#E3E1DB;--s-text:#2C2C2C;--s-head:#111A2E;--s-muted:#6B6F78;--s-acc:#C5A059;--s-acc-ink:#111A2E;--s-acc-text:#8C6A2C;--s-ok:#2F7D52;--s-info:#2F5FB0;--s-bad:#B4443A;--s-warn:#A86416;--s-hfont:'Cinzel',Georgia,serif;--s-htrack:.04em;--s-logo-bg:#111A2E;--s-logo-ink:#C5A059}
+.side{background:var(--s-side);border-right:1px solid var(--s-line);padding:14px 10px;display:flex;flex-direction:column;gap:4px}
+.scr.nl .side{border-right:0}
+.brand{display:flex;align-items:center;gap:8px;margin:0 4px 14px;color:#fff;font-family:var(--s-hfont);font-weight:600;font-size:13px;letter-spacing:var(--s-htrack)}
+.logo{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:var(--s-logo-bg);color:var(--s-logo-ink);font-family:var(--s-hfont);font-weight:700;font-size:14px;flex:none}
+.scr.nd .logo,.scr.nl .logo{border:1px solid #C5A059}
+.nav{padding:7px 9px;border-radius:8px;color:var(--s-side-text);font-weight:500}
+.nav.on{background:var(--s-acc);color:var(--s-acc-ink);font-weight:700}
+.scr.nd .nav.on,.scr.nl .nav.on{background:rgba(197,160,89,.16);color:#E3C88E;box-shadow:inset 2px 0 0 #C5A059}
+.main{padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ttl{font-family:var(--s-hfont);font-weight:600;color:var(--s-head);font-size:19px;letter-spacing:var(--s-htrack);margin:0}
+.btns{display:flex;gap:6px}
+.b{padding:6px 10px;border-radius:8px;font-weight:600;border:1px solid var(--s-line);background:var(--s-panel);color:var(--s-text);white-space:nowrap}
+.b.p{background:var(--s-acc);border-color:var(--s-acc);color:var(--s-acc-ink)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:var(--s-panel);border:1px solid var(--s-line);border-radius:10px;padding:9px 10px;min-width:0}
+.kpi span{display:block;color:var(--s-muted);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.kpi b{display:block;font-family:var(--mono);font-size:14px;overflow-wrap:anywhere;color:var(--s-head);font-variant-numeric:tabular-nums}
+.kpi b.g{color:var(--s-acc-text)}
+.tile{background:var(--s-panel);border:1px solid var(--s-line);border-radius:10px;overflow:hidden}
+.th{display:flex;align-items:center;gap:7px;padding:9px 11px;border-bottom:1px solid var(--s-line);font-family:var(--s-hfont);font-weight:600;color:var(--s-head);letter-spacing:var(--s-htrack);font-size:13px}
+.glow{width:7px;height:7px;border-radius:50%;background:var(--s-acc);box-shadow:0 0 8px var(--s-acc)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 11px;border-bottom:1px solid var(--s-line)}
+.row:last-child{border-bottom:0}
+.row .n{font-weight:600;color:var(--s-text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .m{font-family:var(--mono);color:var(--s-muted);font-variant-numeric:tabular-nums}
+.pill{font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.ok{color:var(--s-ok);background:color-mix(in srgb,var(--s-ok) 15%,transparent)}
+.info{color:var(--s-info);background:color-mix(in srgb,var(--s-info) 15%,transparent)}
+.bad{color:var(--s-bad);background:color-mix(in srgb,var(--s-bad) 15%,transparent)}
+.warn{color:var(--s-warn);background:color-mix(in srgb,var(--s-warn) 15%,transparent)}
+.link{color:var(--s-acc-text);font-weight:600}
+@media (max-width:480px){.scr{grid-template-columns:1fr}.side{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--s-line)}.brand{width:100%;margin-bottom:6px}.kpis{grid-template-columns:1fr 1fr}}
+
+/* Palette table */
+.pal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px}
+.sw{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+.sw i{display:block;height:54px}
+.sw div{padding:10px 12px}
+.sw b{display:block;color:var(--head);font-size:14px}
+.sw code{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.sw p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:12px;padding:14px 18px;max-width:80ch}
+.note p{margin:0 0 6px}.note p:last-child{margin:0}
+.type{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
+.type .rec .s1{font-family:var(--serif);font-size:26px;color:var(--head);letter-spacing:.03em}
+.type .rec .s2{font-family:var(--sans);font-size:20px;font-weight:600;color:var(--head)}
+.type .rec .s3{font-family:var(--mono);font-size:22px;color:var(--head)}
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Proposal · Portal Colors</p>
+    <h1>Matching The Portal To Your Brand</h1>
+    <p class="lede">Your brand sheet is navy and gold with a classic serif. The portal today is near-black with bright yellow and a condensed sans. Below are the changes I recommend, then the same screen shown three ways so you can compare.</p>
+  </header>
+
+  <section>
+    <h2>What I&rsquo;d Change</h2>
+    <div class="recs">
+      <div class="rec"><div class="swap"><span class="dot" style="background:#FFC400"></span>→<span class="dot" style="background:#C5A059"></span>Metallic Gold</div><b>Yellow becomes Metallic Gold</b><p>Buttons, the active menu item and highlights use your gold. Champagne Gold is the softer hover and dark-mode text color.</p></div>
+      <div class="rec"><div class="swap"><span class="dot" style="background:#060A13"></span>→<span class="dot" style="background:#111A2E"></span>Primary Navy</div><b>Near-black becomes your Navy</b><p>Dark mode is built on Primary Navy, so it feels like your logo background instead of plain black.</p></div>
+      <div class="rec"><div class="swap"><span class="dot" style="background:#fff"></span>→<span class="dot" style="background:#F4F4F4"></span>Fade / BG</div><b>Light mode uses your soft gray</b><p>Fade BG for the page, white cards, Charcoal for text and a navy sidebar so the brand still shows in light mode.</p></div>
+      <div class="rec"><div class="swap"><span style="font-family:'Oswald';font-size:14px;color:var(--head)">Aa</span>→<span style="font-family:'Cinzel';font-size:14px;color:var(--head)">Aa</span>Cinzel</div><b>Headings in a classic serif</b><p>Page and tile titles switch to Cinzel, the free font closest to your logo lettering. Everything else stays in Inter for easy reading.</p></div>
+      <div class="rec"><div class="swap"><span class="dot" style="background:#A3E635"></span><span class="dot" style="background:#EF4444"></span>→<span class="dot" style="background:#5FB383"></span><span class="dot" style="background:#E06A5F"></span></div><b>Status colors softened</b><p>Green, blue and red stay so meaning is clear, but toned down to sit with navy and gold. &ldquo;Warning&rdquo; becomes amber so it never gets confused with a gold button.</p></div>
+      <div class="rec"><div class="swap"><span class="logo" style="width:18px;height:18px;font-size:10px;background:#111A2E;color:#C5A059;border:1px solid #C5A059;font-family:'Cinzel'">S</span>→ Lion Symbol</div><b>Your lion logo in the corner</b><p>The yellow &ldquo;S&rdquo; square gets replaced by your lion symbol, and the favicon by your 32&times;32 icon. I need the logo files for this.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Side By Side</h2>
+    <div class="compare">
+      <div class="col"><h3>Current</h3>
+        <div class="scr cur">
+          <div class="side"><div class="brand"><span class="logo">S</span>Selah Portal</div><div class="nav">Home</div><div class="nav on">Companies</div><div class="nav">Contacts</div><div class="nav">Engagements</div><div class="nav">Documents</div></div>
+          <div class="main">
+            <div class="top"><p class="ttl">Ridgeline HVAC</p><div class="btns"><span class="b">Edit</span><span class="b p">+ Add Contact</span></div></div>
+            <div class="kpis"><div class="kpi"><span>Savings Found</span><b class="g">$48,200</b></div><div class="kpi"><span>Open Tasks</span><b>7</b></div><div class="kpi"><span>Intake</span><b>94%</b></div></div>
+            <div class="tile"><div class="th"><span class="glow"></span>Engagements</div>
+              <div class="row"><span class="n">Vendor Cost Audit</span><span class="pill ok">Active</span></div>
+              <div class="row"><span class="n">Process Review</span><span class="pill info">Proposal</span></div>
+              <div class="row"><span class="n">Invoice #1042</span><span class="pill bad">Overdue</span></div>
+              <div class="row"><span class="n">Renewal: Verizon</span><span class="pill warn">30 Days</span></div>
+              <div class="row"><span class="m">Updated Nov 28</span><span class="link">View All →</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col"><h3>Recommended · Dark <span class="tag">New</span></h3>
+        <div class="scr nd">
+          <div class="side"><div class="brand"><span class="logo">S</span>Selah</div><div class="nav">Home</div><div class="nav on">Companies</div><div class="nav">Contacts</div><div class="nav">Engagements</div><div class="nav">Documents</div></div>
+          <div class="main">
+            <div class="top"><p class="ttl">Ridgeline HVAC</p><div class="btns"><span class="b">Edit</span><span class="b p">+ Add Contact</span></div></div>
+            <div class="kpis"><div class="kpi"><span>Savings Found</span><b class="g">$48,200</b></div><div class="kpi"><span>Open Tasks</span><b>7</b></div><div class="kpi"><span>Intake</span><b>94%</b></div></div>
+            <div class="tile"><div class="th"><span class="glow"></span>Engagements</div>
+              <div class="row"><span class="n">Vendor Cost Audit</span><span class="pill ok">Active</span></div>
+              <div class="row"><span class="n">Process Review</span><span class="pill info">Proposal</span></div>
+              <div class="row"><span class="n">Invoice #1042</span><span class="pill bad">Overdue</span></div>
+              <div class="row"><span class="n">Renewal: Verizon</span><span class="pill warn">30 Days</span></div>
+              <div class="row"><span class="m">Updated Nov 28</span><span class="link">View All →</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col"><h3>Recommended · Light <span class="tag">New</span></h3>
+        <div class="scr nl">
+          <div class="side"><div class="brand"><span class="logo">S</span>Selah</div><div class="nav">Home</div><div class="nav on">Companies</div><div class="nav">Contacts</div><div class="nav">Engagements</div><div class="nav">Documents</div></div>
+          <div class="main">
+            <div class="top"><p class="ttl">Ridgeline HVAC</p><div class="btns"><span class="b">Edit</span><span class="b p">+ Add Contact</span></div></div>
+            <div class="kpis"><div class="kpi"><span>Savings Found</span><b class="g">$48,200</b></div><div class="kpi"><span>Open Tasks</span><b>7</b></div><div class="kpi"><span>Intake</span><b>94%</b></div></div>
+            <div class="tile"><div class="th"><span class="glow"></span>Engagements</div>
+              <div class="row"><span class="n">Vendor Cost Audit</span><span class="pill ok">Active</span></div>
+              <div class="row"><span class="n">Process Review</span><span class="pill info">Proposal</span></div>
+              <div class="row"><span class="n">Invoice #1042</span><span class="pill bad">Overdue</span></div>
+              <div class="row"><span class="n">Renewal: Verizon</span><span class="pill warn">30 Days</span></div>
+              <div class="row"><span class="m">Updated Nov 28</span><span class="link">View All →</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Where Each Brand Color Goes</h2>
+    <div class="pal">
+      <div class="sw"><i style="background:#111A2E"></i><div><b>Primary Navy</b><code>#111A2E</code><p>Dark-mode cards, light-mode sidebar, button text on gold.</p></div></div>
+      <div class="sw"><i style="background:#C5A059"></i><div><b>Metallic Gold</b><code>#C5A059</code><p>Main buttons, active menu, glow dots, focus rings.</p></div></div>
+      <div class="sw"><i style="background:#E3C88E"></i><div><b>Champagne Gold</b><code>#E3C88E</code><p>Hover states and gold text in dark mode.</p></div></div>
+      <div class="sw"><i style="background:#2C2C2C"></i><div><b>Charcoal Accent</b><code>#2C2C2C</code><p>Body text in light mode.</p></div></div>
+      <div class="sw"><i style="background:#F4F4F4"></i><div><b>Fade / BG</b><code>#F4F4F4</code><p>Light-mode page background.</p></div></div>
+      <div class="sw"><i style="background:#8C6A2C"></i><div><b>Deep Gold (added)</b><code>#8C6A2C</code><p>Gold text on white. Metallic Gold is too light to read as text on white, so links use this darker shade.</p></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Fonts</h2>
+    <div class="type">
+      <div class="rec"><div class="s1">Ridgeline HVAC</div><p>Cinzel · page and tile titles (your &ldquo;Serif Classic&rdquo;)</p></div>
+      <div class="rec"><div class="s2">Vendor Cost Audit</div><p>Inter Medium · everything else (your &ldquo;Sans-Serif Medium&rdquo;)</p></div>
+      <div class="rec"><div class="s3">$48,200</div><p>JetBrains Mono · numbers, so columns line up (kept)</p></div>
+    </div>
+  </section>
+
+  <div class="note">
+    <p><b>One thing to check:</b> the brand sheet tagline says <b>&ldquo;Turn Insight Into Action.&rdquo;</b> The portal, emails and your instructions file say <b>&ldquo;Turn insight into impact.&rdquo;</b> Which one is right? I&rsquo;ll use it everywhere.</p>
+    <p>The sign-in emails would get the same navy and gold update once you approve this.</p>
+  </div>
+</div>
