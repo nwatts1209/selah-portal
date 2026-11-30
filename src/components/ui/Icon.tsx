@@ -49,6 +49,7 @@ const P: Record<string, React.ReactNode> = {
   bolt: <path d="M13 3L4 14h7l-1 7 9-11h-7z" />,
   chevUp: <path d="M6 15l6-6 6 6" />,
   chevDown: <path d="M6 9l6 6 6-6" />,
+  layers: <path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5" />,
   fit: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
 };
 

@@ -10,7 +10,8 @@ import { ThemeToggle } from "@/components/ui/Shell";
 import { useLayoutStore } from "@/lib/useLayout";
 import { term } from "@/lib/terms";
 import { computeTotals, contractSummary, dueDateFromTerms, effectiveStatus, lineAmount, milestoneAmounts, round2 } from "@/lib/docs/pricing";
-import { applyCompany, applyEngagement, blankLine, fileName } from "@/lib/docs/convert";
+import { applyCompany, applyEngagement, blankLine, fileName, lineFromService, withServiceScope } from "@/lib/docs/convert";
+import { priceShort } from "@/lib/services";
 import { contractedValue } from "@/lib/docs/rollup";
 import { deleteDocument, saveDocument } from "@/lib/docs/actions";
 import { CO_REASONS, DOC_TYPES, STATUS_PILL, newId } from "@/lib/docs/types";
@@ -140,13 +141,23 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
   const ctOptions = lookups.contacts.filter((c) => c.company_id === doc.company_id)
     .map((c) => ({ value: c.id, label: [c.first_name, c.last_name].filter(Boolean).join(" "), sub: [c.job_title, c.email, c.is_billing ? "Billing Contact" : ""].filter(Boolean).join(" · ") }));
   const svcOptions = [{ value: "__blank__", label: "Blank Item", sub: "Type your own description and rate" },
-    ...lookups.services.map((s) => ({ value: s.id, label: s.name, sub: [s.code, s.default_rate != null ? `${m2(s.default_rate)} / ${s.unit ?? "Each"}` : null].filter(Boolean).join(" · "), search: s.description ?? "" }))];
+    ...lookups.services.map((s) => ({ value: s.id, label: s.name, sub: [s.code, s.pricing_model, s.duration_label, priceShort(s) || (s.default_rate != null ? `${m2(s.default_rate)} / ${s.unit ?? "Each"}` : null)].filter(Boolean).join(" · "), search: [s.description, s.summary, s.kind].filter(Boolean).join(" ") }))];
+  const scopeOptions = lookups.services.filter((s) => s.kind === "Core Service" && (s.phases.length || s.deliverables.length || s.summary))
+    .map((s) => ({ value: s.id, label: s.name, sub: [s.code, s.duration_label, `${s.phases.length} Phases`].filter(Boolean).join(" · ") }));
+  const insertScope = (svcId: string | null) => {
+    const s = lookups.services.find((x) => x.id === svcId); if (!s) return;
+    setDoc((d) => withServiceScope(d, s)); toast(`Scope Added From ${s.name}`);
+  };
   const statuses = [...new Set([...info.statuses, ...(info.statuses.includes(doc.status) ? [] : [doc.status])])];
 
   const addItem = (sectionId: string, svcId: string | null) => {
     const s = lookups.services.find((x) => x.id === svcId);
-    const l: DocLine = { ...blankLine(sectionId, doc.lines.length), ...(s ? { service_id: s.id, code: s.code, description: s.name, detail: s.description, unit: s.unit ?? "Each", rate: Number(s.default_rate ?? 0), is_reimbursable: (s.code ?? "").startsWith("EXP") } : {}) };
-    setDoc((d) => {
+    const l: DocLine = s ? lineFromService(sectionId, doc.lines.length, s) : blankLine(sectionId, doc.lines.length);
+    // Proposals: the first Core Service added writes the scope, timeline and deliverables (only if the Overview is still empty).
+    const autoScope = !!s && doc.doc_type === "proposal" && s.kind === "Core Service" && !doc.summary && (s.phases.length > 0 || s.deliverables.length > 0);
+    if (autoScope) toast(`Scope Added From ${s!.name}. Edit It Under Overview.`);
+    setDoc((prev) => {
+      const d = autoScope ? withServiceScope(prev, s!) : prev;
       const lines = [...d.lines]; let at = -1;
       lines.forEach((x, i) => { if (x.section_id === sectionId) at = i; });
       lines.splice(at < 0 ? lines.length : at + 1, 0, l);
@@ -219,6 +230,11 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
           <Card title={SUMMARY_LABEL[doc.doc_type]}>
             <div className="field-row"><label className="fl" id="d-summary-label" htmlFor="d-summary">{SUMMARY_LABEL[doc.doc_type]}</label>
               <RichText id="d-summary" value={doc.summary} onChange={(v) => set({ summary: v || null })} placeholder="Describe the work in plain language…" /></div>
+            {doc.doc_type === "proposal" && scopeOptions.length > 0 && (
+              <div className="field-row"><label className="fl" htmlFor="d-scope">Insert Scope From Service</label>
+                <Picker id="d-scope" value={null} options={scopeOptions} allowEmpty={false} placeholder="Pick a service to add its phases, deliverables and timeline…" onChange={insertScope} />
+                <span className="note" style={{ marginTop: 4 }}>Adds the phases and timeline to the Overview and fills Included / Not Included. Everything stays editable.</span></div>
+            )}
             {doc.doc_type === "invoice" && (
               // TODO(AI Polish): call polishSummary() (Claude) to tidy the Services Provided text. Not built yet.
               <div><button className="btn sm ghost" onClick={() => toast("AI Polish Is Coming In A Later Phase")}>✨ Polish With AI <span className="mono" style={{ fontSize: 11, color: "var(--sl-faint)" }}>Later</span></button></div>

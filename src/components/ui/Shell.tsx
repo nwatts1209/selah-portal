@@ -17,6 +17,7 @@ const SECTIONS: { label?: string; items: Item[] }[] = [
   ] },
   { label: "Work", items: [
     { href: "/engagements", label: term("engagement").plural, icon: "list" },
+    { href: "/services", label: term("catalogService").plural, icon: "layers" },
     { href: "/documents", label: "Document Studio", icon: "doc" },
   ] },
 ];

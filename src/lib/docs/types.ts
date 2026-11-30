@@ -1,5 +1,6 @@
 /** Document Studio data shapes and per-type settings. Shared by server and client code. */
 import { term } from "../terms";
+import type { CatalogService } from "../types";
 export type DocType = "invoice" | "proposal" | "contract" | "change_order";
 
 export type DocSection = { id: string; title: string; sort: number };
@@ -62,7 +63,7 @@ export type DocLookups = {
   engagements: { id: string; company_id: string; name: string; fee_type: string | null; fee_amount: number | null; scope_summary: string | null; type_name: string | null }[];
   contacts: { id: string; company_id: string | null; first_name: string; last_name: string | null; email: string | null; job_title: string | null; phone_office: string | null; is_billing: boolean; is_signer: boolean }[];
   locations: { company_id: string; address1: string | null; address2: string | null; city: string | null; state: string | null; postal_code: string | null; is_primary: boolean }[];
-  services: { id: string; name: string; description: string | null; code: string | null; unit: string | null; default_rate: number | null }[];
+  services: CatalogService[];
   terms: string[]; units: string[]; methods: string[];
 };
 

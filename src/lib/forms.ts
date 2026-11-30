@@ -1,5 +1,5 @@
 /** Form definitions for every editable record. One RecordForm renders all of them. */
-export type FieldType = "text" | "textarea" | "number" | "money" | "date" | "datetime" | "select" | "check" | "tags" | "company" | "contact" | "url" | "email" | "phone" | "ein" | "zip" | "state" | "domain" | "address";
+export type FieldType = "text" | "textarea" | "number" | "money" | "date" | "datetime" | "select" | "check" | "tags" | "company" | "contact" | "url" | "email" | "phone" | "ein" | "zip" | "state" | "domain" | "address" | "lines" | "phases" | "multi";
 export type FieldDef = {
   name: string; label: string; type: FieldType;
   options?: string[];      // fixed choices
@@ -118,6 +118,7 @@ export const FORMS: Record<string, FieldDef[]> = {
   engagements: [
     { name: "name", label: "Engagement Name", type: "text", required: true, placeholder: "e.g. Ridgeline — Vendor Cost Review", full: true },
     { name: "company_id", label: "Company", type: "company", required: true },
+    { name: "service_id", label: "Service", type: "select", help: "Fills in the type, fee and target end date from the service." },
     { name: "engagement_type_id", label: "Engagement Type", type: "select", required: true },
     { name: "stage", label: "Stage", type: "select", options: ["Lead", "Proposal", "Discovery", "Audit", "Recommendations", "Implementation", "Closed"], required: true },
     { name: "status", label: "Status", type: "select", options: ["Active", "On Hold", "Complete", "Lost"], required: true },
@@ -167,12 +168,30 @@ export const FORMS: Record<string, FieldDef[]> = {
   ],
   services: [
     { name: "name", label: "Service Name", type: "text", required: true, full: true },
-    { name: "code", label: "Code", type: "text" },
-    { name: "unit", label: "Unit", type: "select", options: ["Each", "Hour", "Day", "Month", "Mile", "Project"] },
-    { name: "default_rate", label: "Default Rate", type: "money" },
+    { name: "code", label: "Code", type: "text", placeholder: "e.g. EA-100" },
+    { name: "kind", label: "Kind", type: "select", options: ["Core Service", "Add-On", "Expense"], required: true },
     { name: "engagement_type_id", label: "Engagement Type", type: "select" },
+    { name: "pricing_model", label: "Pricing Model", type: "select", options: ["Fixed Fee", "Hourly", "Contingency", "Retainer", "Per Day", "Per Item", "Per Mile"] },
+    { name: "price_min", label: "Price (From)", type: "money", help: "Used as the line rate on documents." },
+    { name: "price_max", label: "Price (Up To)", type: "money", help: "Leave empty for one set price." },
+    { name: "contingency_pct", label: "Contingency % Of Savings", type: "number" },
+    { name: "unit", label: "Line Unit", type: "select", options: ["Each", "Hour", "Day", "Month", "Mile", "Project"] },
+    { name: "price_note", label: "Price Note", type: "text", full: true, placeholder: "e.g. 50% at kickoff, 50% at findings presentation" },
+    { name: "duration_min_weeks", label: "Shortest Timeline (Weeks)", type: "number" },
+    { name: "duration_max_weeks", label: "Longest Timeline (Weeks)", type: "number", help: "Sets the target end date on new engagements." },
+    { name: "duration_label", label: "Timeline Label", type: "text", placeholder: "e.g. 4–6 Weeks, 1 Day, As Needed" },
+    { name: "summary", label: "One-Line Summary (Client-Facing)", type: "textarea", full: true },
+    { name: "best_for", label: "Best For", type: "textarea", full: true },
+    { name: "outcomes", label: "Client Gets (One Per Line)", type: "lines", full: true },
+    { name: "phases", label: "Scope & Timeline Phases", type: "phases", full: true },
+    { name: "deliverables", label: "Deliverables (One Per Line)", type: "lines", full: true },
+    { name: "not_included", label: "Not Included (One Per Line)", type: "lines", full: true },
+    { name: "client_responsibilities", label: "Client Does (One Per Line)", type: "lines", full: true },
+    { name: "addon_ids", label: "Suggested Add-Ons", type: "multi", full: true },
+    { name: "description", label: "Line Item Detail", type: "textarea", full: true, help: "The gray line under the item on proposals and invoices." },
+    { name: "client_visible", label: "Shown To Clients", type: "check" },
     { name: "active", label: "Active", type: "check" },
-    { name: "description", label: "Description", type: "textarea", full: true },
+    { name: "internal_notes", label: "Internal Notes", type: "textarea", full: true, help: "Never shown to clients." },
   ],
   discovery_questions: [
     { name: "section", label: "Section", type: "text", required: true, placeholder: "e.g. Scope" },
@@ -209,6 +228,7 @@ WRITABLE.findings.push("engagement_id");
 WRITABLE.engagement_tasks.push("engagement_id");
 WRITABLE.engagement_meetings.push("engagement_id", "company_id");
 WRITABLE.discovery_questions.push("engagement_type_id");
+WRITABLE.services.push("sort_order");
 WRITABLE.pick_list_items = ["list_key", "value", "sort_order"];
 
 export const INTAKE_FIELDS = FORMS.companies.filter((f) => f.phase === "Intake").map((f) => f.name);

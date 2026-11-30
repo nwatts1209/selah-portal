@@ -24,3 +24,5 @@ Later migrations:
 | (applied) | engagements_seed | Discovery questions per type, services catalog, example engagements, findings, tasks, meetings |
 | (applied) | docs_schema / docs_seed_library / docs_touch_search_path | Document Studio tables, numbering, save_document(), clause library, pick lists (SQL saved in this folder) |
 | (applied) | tagline_action | Tagline changed to "Turn insight into action." |
+| 20261130052522 | services_portfolio | Services become a full portfolio: kind, summary, best for, outcomes, pricing model + range, timeline, phases, deliverables, not included, client responsibilities, add-ons, client visibility; engagements gain service_id; existing services filled with real content (SQL saved in this folder) |
+| (applied) | services_default_rate_sync | Trigger keeps services.default_rate equal to price_min (null for contingency) (SQL appended to services_portfolio.sql) |

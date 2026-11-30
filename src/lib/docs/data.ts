@@ -1,5 +1,6 @@
 import "server-only";
 import { supabaseServer } from "@/lib/supabase/server";
+import { SERVICE_COLUMNS, toService } from "@/lib/services";
 import type { DocFull, DocLookups, DocRow, LibraryClause, OrgSettings } from "./types";
 
 const n = (v: unknown) => Number(v ?? 0);
@@ -55,7 +56,7 @@ export async function getDocLookups(): Promise<DocLookups> {
     sb.from("engagements").select("id, company_id, name, fee_type, fee_amount, scope_summary, engagement_types(name)").order("name"),
     sb.from("contacts").select("id, company_id, first_name, last_name, email, job_title, phone_office, contact_role_assignments(contact_roles(name))").order("last_name"),
     sb.from("company_locations").select("company_id, address1, address2, city, state, postal_code, is_primary"),
-    sb.from("services").select("id, name, description, code, unit, default_rate, active, sort_order").eq("active", true).order("sort_order"),
+    sb.from("services").select(SERVICE_COLUMNS).eq("active", true).order("sort_order"),
     sb.from("pick_list_items").select("list_key, value, sort_order").in("list_key", ["doc_terms", "doc_unit", "payment_method"]).order("sort_order"),
   ]);
   const list = (k: string, fb: string[]) => { const v = (pl.data ?? []).filter((r) => r.list_key === k).map((r) => r.value); return v.length ? v : fb; };
@@ -70,7 +71,7 @@ export async function getDocLookups(): Promise<DocLookups> {
       return { ...c, is_billing: roles.includes("Billing Contact") || roles.includes("Accounts Payable"), is_signer: roles.includes("Authorized Signer") || roles.includes("Decision Maker") };
     }),
     locations: (lo.data ?? []) as DocLookups["locations"],
-    services: (sv.data ?? []).map((s) => ({ id: s.id, name: s.name, description: s.description, code: s.code, unit: s.unit, default_rate: s.default_rate == null ? null : n(s.default_rate) })),
+    services: (sv.data ?? []).map((s) => toService(s as Record<string, unknown>)),
     terms: list("doc_terms", ["Due On Receipt", "Net 15", "Net 30", "Net 45"]),
     units: list("doc_unit", ["Each", "Hour", "Day", "Month", "Mile", "Project"]),
     methods: list("payment_method", ["Check", "ACH", "Card", "Cash", "Other"]),

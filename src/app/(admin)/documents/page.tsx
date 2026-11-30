@@ -1,12 +1,12 @@
 import { getClauseLibrary, getDocFull, getDocLookups, getDocRows, getOrgSettings } from "@/lib/docs/data";
-import { applyCompany, applyEngagement, blankDoc, convertProposal, duplicateDoc } from "@/lib/docs/convert";
+import { applyCompany, applyEngagement, applyService, blankDoc, convertProposal, duplicateDoc } from "@/lib/docs/convert";
 import { isDocType, type DocFull } from "@/lib/docs/types";
 import { todayIso } from "@/components/docs/format";
 import { DocumentsView } from "./DocumentsView";
 
 export const dynamic = "force-dynamic";
 
-type SP = { doc?: string; new?: string; company?: string; engagement?: string; from?: string; dup?: string };
+type SP = { doc?: string; new?: string; company?: string; engagement?: string; from?: string; dup?: string; service?: string };
 
 export default async function DocumentsPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
@@ -30,6 +30,7 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
       initial = blankDoc(sp.new, org, library, today);
       if (sp.company) initial = applyCompany(initial, sp.company, lookups);
       if (sp.engagement) initial = applyEngagement(initial, sp.engagement, lookups);
+      if (sp.service) initial = applyService(initial, sp.service, lookups);
     }
   }
   const sourceId = initial?.source_doc_id;

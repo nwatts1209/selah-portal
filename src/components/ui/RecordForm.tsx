@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { Drawer } from "./Drawer";
 import { Picker } from "./Picker";
 import { AddressInput } from "./AddressInput";
+import { PhasesEditor } from "./PhasesEditor";
+import { cleanPhases } from "@/lib/services";
 import { formatPhone, formatEin, formatZip, formatState, formatDomain, formatUrl, formatEmail, tidyCase } from "@/lib/format";
 import { useToast } from "./Toast";
 import { saveRecord, deleteRecord } from "@/lib/actions";
@@ -15,16 +17,18 @@ export type FormCtx = { pickLists: PickLists; companies?: CompanyLite[]; contact
 const toLocal = (iso: unknown) => { if (!iso) return ""; const d = new Date(String(iso)); if (isNaN(+d)) return ""; const p = (n: number) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
 
 /** One drawer form for every record type. Fields come from lib/forms.ts. */
-export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose, afterSave, extra, deletable, excludeContactId, headerExtra }: {
+export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose, afterSave, extra, deletable, excludeContactId, headerExtra, onFieldChange }: {
   table: string; title: string; fields: FieldDef[]; initial?: Record<string, unknown> & { id?: string };
   fixed?: Record<string, unknown>; ctx: FormCtx; onClose: () => void;
   afterSave?: (id: string) => Promise<void> | void; extra?: React.ReactNode; deletable?: boolean; excludeContactId?: string; headerExtra?: React.ReactNode;
+  /** Called when a field changes; return other fields to fill in at the same time. */
+  onFieldChange?: (name: string, value: unknown, values: Record<string, unknown>) => Record<string, unknown> | void;
 }) {
   const [v, setV] = useState<Record<string, unknown>>(() => {
     const o: Record<string, unknown> = {};
     fields.forEach((f) => {
       const x = initial?.[f.name];
-      o[f.name] = f.type === "tags" ? ((x as string[] | undefined) ?? []).join(", ") : f.type === "check" ? Boolean(x) : f.type === "datetime" ? toLocal(x) : (x ?? "");
+      o[f.name] = f.type === "lines" ? ((x as string[] | undefined) ?? []).join("\n") : f.type === "phases" ? cleanPhases(x) : f.type === "multi" ? ((x as string[] | undefined) ?? []) : f.type === "tags" ? ((x as string[] | undefined) ?? []).join(", ") : f.type === "check" ? Boolean(x) : f.type === "datetime" ? toLocal(x) : (x ?? "");
     });
     return o;
   });
@@ -34,7 +38,10 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
   const [added, setAdded] = useState<Record<string, string[]>>({});
   const router = useRouter();
   const toast = useToast();
-  const set = (k: string, x: unknown) => setV((p) => ({ ...p, [k]: x }));
+  const set = (k: string, x: unknown) => {
+    const more = onFieldChange?.(k, x, { ...v, [k]: x });
+    setV((p) => ({ ...p, [k]: x, ...(more ?? {}) }));
+  };
 
   async function submit(e?: React.FormEvent) {
     e?.preventDefault();
@@ -43,7 +50,10 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
     const out: Record<string, unknown> = { ...fixed };
     fields.forEach((f) => {
       const x = v[f.name];
-      if (f.type === "tags") out[f.name] = String(x ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+      if (f.type === "lines") out[f.name] = String(x ?? "").split("\n").map((s) => s.trim()).filter(Boolean);
+      else if (f.type === "phases") out[f.name] = cleanPhases(x);
+      else if (f.type === "multi") out[f.name] = Array.isArray(x) ? x : [];
+      else if (f.type === "tags") out[f.name] = String(x ?? "").split(",").map((s) => s.trim()).filter(Boolean);
       else if (f.type === "number" || f.type === "money") out[f.name] = x === "" || x == null ? null : Number(x);
       else if (f.type === "datetime") out[f.name] = x ? new Date(String(x)).toISOString() : null;
       else if (typeof x === "string" && x.trim()) {
@@ -82,13 +92,21 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
         {fields.map((f) => {
           const id = `f-${table}-${f.name}`;
           return (
-            <div key={f.name} className={`field-row ${f.full || f.type === "textarea" ? "full" : ""}`}>
+            <div key={f.name} className={`field-row ${f.full || f.type === "textarea" || f.type === "lines" || f.type === "phases" ? "full" : ""}`}>
               {f.type === "check" ? (
                 <label className="check" htmlFor={id}><input id={id} type="checkbox" checked={Boolean(v[f.name])} onChange={(e) => set(f.name, e.target.checked)} />{f.label}</label>
               ) : (
                 <>
-                  <label className="fl" htmlFor={id}>{f.label}{f.required && " *"}{f.phase === "Discovery" && <span className="phase disc" style={{ marginLeft: 6 }}>Discovery</span>}</label>
-                  {f.type === "textarea" ? <textarea id={id} className="inp" value={String(v[f.name] ?? "")} onChange={(e) => set(f.name, e.target.value)} placeholder={f.placeholder} />
+                  <label className="fl" htmlFor={id} id={`${id}-l`}>{f.label}{f.required && " *"}{f.phase === "Discovery" && <span className="phase disc" style={{ marginLeft: 6 }}>Discovery</span>}</label>
+                  {f.type === "lines" ? <textarea id={id} className="inp" value={String(v[f.name] ?? "")} onChange={(e) => set(f.name, e.target.value)} placeholder={f.placeholder ?? "One item per line"} />
+                    : f.type === "phases" ? <PhasesEditor id={id} value={v[f.name] as ReturnType<typeof cleanPhases>} onChange={(x) => set(f.name, x)} />
+                    : f.type === "multi" ? (
+                      <div className="chips" role="group" aria-labelledby={`${id}-l`}>
+                        {(ctx.options?.[f.name] ?? []).length === 0 && <span className="note">Nothing to choose yet.</span>}
+                        {(ctx.options?.[f.name] ?? []).map((o) => { const cur = (v[f.name] as string[]) ?? []; const on = cur.includes(o.value);
+                          return <button type="button" key={o.value} className={`chip ${on ? "on" : ""}`} aria-pressed={on} onClick={() => set(f.name, on ? cur.filter((y) => y !== o.value) : [...cur, o.value])}>{o.label}</button>; })}
+                      </div>
+                    ) : f.type === "textarea" ? <textarea id={id} className="inp" value={String(v[f.name] ?? "")} onChange={(e) => set(f.name, e.target.value)} placeholder={f.placeholder} />
                     : f.type === "select" && ctx.options?.[f.name] ? (
                       <Picker id={id} value={(v[f.name] as string) || null} onChange={(x) => set(f.name, x ?? "")} emptyLabel="— Choose —" placeholder="Search or choose…" options={ctx.options[f.name]} />
                     ) : f.type === "select" ? (

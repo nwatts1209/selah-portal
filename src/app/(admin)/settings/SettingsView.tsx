@@ -9,8 +9,8 @@ import { useToast } from "@/components/ui/Toast";
 import { RoleChip } from "@/components/crm/ContactForm";
 import { FORMS, STATUSES, STATUS_PILL } from "@/lib/forms";
 import { saveRecord } from "@/lib/actions";
-import type { CatalogService, EngagementType, PickLists, Question, Role } from "@/lib/types";
-import { money } from "@/lib/types";
+import type { EngagementType, PickLists, Question, Role } from "@/lib/types";
+import { term } from "@/lib/terms";
 import Link from "next/link";
 
 const LISTS: [string, string][] = [
@@ -19,7 +19,7 @@ const LISTS: [string, string][] = [
   ["revenue_range", "Revenue Ranges"], ["ownership_type", "Ownership Types"], ["entity_type", "Entity Types"], ["location_type", "Location Types"],
 ];
 
-export function SettingsView({ roles, pickLists, types, questions, services }: { roles: Role[]; pickLists: PickLists; types: EngagementType[]; questions: Question[]; services: CatalogService[] }) {
+export function SettingsView({ roles, pickLists, types, questions }: { roles: Role[]; pickLists: PickLists; types: EngagementType[]; questions: Question[] }) {
   const [rec, setRec] = useState<{ table: string; title: string; initial?: Record<string, unknown> & { id?: string }; fixed?: Record<string, unknown> } | null>(null);
   const [qType, setQType] = useState(types[0]?.id ?? "");
   const typeOpts = types.map((t) => ({ value: t.id, label: t.name }));
@@ -34,7 +34,7 @@ export function SettingsView({ roles, pickLists, types, questions, services }: {
   }
   return (
     <>
-      <PageHeader eyebrow="Settings" title="Settings" sub="Pick lists, engagement types, discovery questions, services and document letterhead."
+      <PageHeader eyebrow="Settings" title="Settings" sub="Pick lists, engagement types, discovery questions and document letterhead."
         actions={<Link className="btn" href="/settings/documents"><Icon name="doc" />Document Studio Settings</Link>} />
       <div className="grid" style={{ marginBottom: "var(--sl-gap)" }}>
         <section className="card size-xl">
@@ -58,15 +58,9 @@ export function SettingsView({ roles, pickLists, types, questions, services }: {
           ]} />
         </section>
         <section className="card size-xl">
-          <div className="c-h"><span className="dot" /><h3>Services Catalog</h3><span className="meta">Used On Proposals &amp; Invoices</span><button className="btn sm" onClick={() => setRec({ table: "services", title: "Add Service", initial: { unit: "Each", active: true } })}><Icon name="plus" />Add Service</button></div>
-          <DataTable tableKey="services-cat" rows={services} onRowClick={(sv) => setRec({ table: "services", title: `Service: ${sv.name}`, initial: sv as unknown as Record<string, unknown> & { id: string } })} columns={[
-            { key: "name", label: "Service", width: 2.6, render: (sv) => <b className="ell">{sv.name}</b>, text: (sv) => sv.name },
-            { key: "code", label: "Code", width: 1, text: (sv) => sv.code ?? "", render: (sv) => <span className="mono">{sv.code}</span> },
-            { key: "type", label: "Engagement Type", width: 1.8, text: (sv) => types.find((t) => t.id === sv.engagement_type_id)?.short_name ?? "Any" },
-            { key: "unit", label: "Unit", width: 0.9, text: (sv) => sv.unit ?? "" },
-            { key: "default_rate", label: "Rate", width: 1, numeric: true, text: (sv) => sv.default_rate == null ? "—" : sv.default_rate < 10 ? `$${Number(sv.default_rate).toFixed(2)}` : money(sv.default_rate), sortValue: (sv) => Number(sv.default_rate ?? 0) },
-            { key: "active", label: "Active", width: 0.9, text: (sv) => (sv.active ? "Yes" : "No"), render: (sv) => sv.active ? <span className="pill p-done">Yes</span> : <span className="pill p-mute">No</span> },
-          ]} />
+          <div className="c-h"><span className="dot" /><h3>{term("catalogService").plural}</h3><span className="meta">Used On Proposals, Invoices &amp; Engagements</span></div>
+          <p className="note" style={{ margin: "0 0 12px" }}>Your services (scope, pricing, timeline, deliverables and add-ons) now live on their own page.</p>
+          <div><Link className="btn" href="/services"><Icon name="layers" />Open {term("catalogService").plural}</Link></div>
         </section>
       </div>
       <div className="grid">

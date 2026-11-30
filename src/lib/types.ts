@@ -40,12 +40,21 @@ export type Engagement = {
   primary_contact_id: string | null; fee_type: string | null; fee_amount: number | null; hourly_rate: number | null;
   contingency_pct: number | null; estimated_hours: number | null; estimated_savings: number | null;
   start_date: string | null; target_end_date: string | null; closed_date: string | null;
-  scope_summary: string | null; goals: string | null; internal_notes: string | null; is_example: boolean; created_at: string; updated_at: string;
+  scope_summary: string | null; goals: string | null; internal_notes: string | null; is_example: boolean; service_id?: string | null; created_at: string; updated_at: string;
 };
 export type Question = { id: string; engagement_type_id: string; section: string; prompt: string; help: string | null; field_type: string; options: string[]; required: boolean; sort_order: number };
 export type Finding = { id: string; engagement_id: string; title: string; category: string | null; description: string | null; recommendation: string | null; annual_impact: number | null; one_time_cost: number | null; priority: string; effort: string | null; status: string; client_visible: boolean; sort_order: number };
 export type Task = { id: string; engagement_id: string; title: string; status: string; due_date: string | null; assigned_to: string | null; client_action: boolean; sort_order: number };
 export type Meeting = { id: string; engagement_id: string | null; company_id: string | null; title: string; meeting_type: string | null; scheduled_at: string | null; duration_minutes: number | null; location: string | null; attendees: string | null; summary: string | null; key_points: string | null; action_items: string | null; status: string };
-export type CatalogService = { id: string; name: string; description: string | null; code: string | null; unit: string | null; default_rate: number | null; engagement_type_id: string | null; active: boolean; sort_order: number };
+export type ServicePhase = { name: string; start_week: number; end_week: number; steps: string[] };
+export type CatalogService = {
+  id: string; name: string; description: string | null; code: string | null; unit: string | null; default_rate: number | null;
+  engagement_type_id: string | null; active: boolean; sort_order: number;
+  kind: string; summary: string | null; best_for: string | null; outcomes: string[];
+  pricing_model: string | null; price_min: number | null; price_max: number | null; contingency_pct: number | null; price_note: string | null;
+  duration_min_weeks: number | null; duration_max_weeks: number | null; duration_label: string | null;
+  phases: ServicePhase[]; deliverables: string[]; not_included: string[]; client_responsibilities: string[];
+  addon_ids: string[]; client_visible: boolean; internal_notes: string | null;
+};
 export const fmtDateTime = (d: string | null | undefined) => d ? new Date(d).toLocaleString("en-US", { month: "short", day: "2-digit", hour: "numeric", minute: "2-digit" }) : "—";
 export const fmtTime = (d: string | null | undefined) => d ? new Date(d).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "—";

@@ -2,6 +2,7 @@
 import { addDays, computeTotals, dueDateFromTerms } from "./pricing";
 import { DOC_TYPES, newId } from "./types";
 import type { DocFull, DocLookups, DocType, LibraryClause, OrgSettings } from "./types";
+import { scopeHtml } from "../services";
 
 const FIRST_SECTION: Record<DocType, string> = { invoice: "Services Provided", proposal: "Scope & Fees", contract: "Fee Schedule", change_order: "Changes" };
 
@@ -36,6 +37,36 @@ export function blankDoc(type: DocType, org: OrgSettings, library: LibraryClause
     sections: [{ id: sid, title: FIRST_SECTION[type], sort: 0 }], lines: [blankLine(sid)],
     discounts: [], options: [], payments: [], clauses: type === "contract" ? defaultClauses(library) : [],
   };
+}
+
+/** A line item filled from a service: name, detail, unit and rate (the service's starting price). */
+export function lineFromService(sectionId: string, sort: number, s: DocLookups["services"][number]) {
+  return { ...blankLine(sectionId, sort), service_id: s.id, code: s.code, description: s.name, detail: s.description ?? s.summary ?? null,
+    unit: s.unit ?? "Each", rate: Number(s.price_min ?? s.default_rate ?? 0), is_reimbursable: s.kind === "Expense" || (s.code ?? "").startsWith("EXP") };
+}
+
+/** Drop a service's scope into a proposal: phases + timeline go into the Overview, deliverables / not included into the lists. Stays editable. */
+export function withServiceScope(doc: DocFull, s: DocLookups["services"][number]): DocFull {
+  const html = scopeHtml(s);
+  const merge = (cur: string[] | undefined, add: string[]) => { const a = (cur ?? []).map((x) => x.trim()).filter(Boolean); return [...a, ...add.filter((x) => !a.includes(x))]; };
+  return {
+    ...doc,
+    title: doc.title ?? s.name,
+    summary: html ? (doc.summary ? `${doc.summary}${html}` : html) : doc.summary,
+    extras: { ...doc.extras, duration: s.duration_label ?? doc.extras.duration, inclusions: merge(doc.extras.inclusions, s.deliverables), exclusions: merge(doc.extras.exclusions, s.not_included) },
+  };
+}
+
+/** New document started from a service ("Use In Proposal"): the first empty line becomes the service, and proposals get its scope. */
+export function applyService(doc: DocFull, serviceId: string, lk: DocLookups): DocFull {
+  const s = lk.services.find((x) => x.id === serviceId);
+  if (!s) return doc;
+  const sid = doc.sections[0]?.id ?? null;
+  const blank = doc.lines.findIndex((l) => !l.description && !l.rate);
+  const line = lineFromService(sid ?? "", blank >= 0 ? blank : doc.lines.length, s);
+  const lines = blank >= 0 ? doc.lines.map((l, i) => (i === blank ? { ...line, id: l.id, section_id: l.section_id } : l)) : [...doc.lines, line];
+  const next = { ...doc, lines };
+  return doc.doc_type === "proposal" ? withServiceScope(next, s) : next;
 }
 
 const fmtAddress = (l?: DocLookups["locations"][number]) =>

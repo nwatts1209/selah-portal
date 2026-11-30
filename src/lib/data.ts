@@ -1,6 +1,7 @@
 import "server-only";
 import { supabaseServer } from "@/lib/supabase/server";
-import type { Company, Contact, Role, PickLists, Folder, FileRow, CompanyLite, Engagement, EngagementType } from "@/lib/types";
+import type { Company, Contact, Role, PickLists, Folder, FileRow, CompanyLite, Engagement, EngagementType, CatalogService } from "@/lib/types";
+import { SERVICE_COLUMNS, toService } from "@/lib/services";
 
 export async function getPickLists(): Promise<PickLists> {
   const sb = await supabaseServer();
@@ -74,4 +75,47 @@ export async function getDocumentTotals(): Promise<{ doc_type: string; status: s
   const sb = await supabaseServer();
   const { data, error } = await sb.from("documents").select("doc_type, status, total, balance_due, amount_paid, issue_date, due_date, company_id, engagement_id");
   return error ? [] : (data ?? []);
+}
+
+/** The services portfolio, in display order. */
+export async function getServices(): Promise<CatalogService[]> {
+  const sb = await supabaseServer();
+  const { data } = await sb.from("services").select(SERVICE_COLUMNS).order("sort_order").order("name");
+  return (data ?? []).map((r) => toService(r as Record<string, unknown>));
+}
+
+export type ServiceUse = {
+  kind: "document" | "engagement"; id: string; service_id: string | null; engagement_type_id?: string | null;
+  label: string; company: string | null; status: string; date: string | null; href: string;
+};
+type NameJoin = { name: string } | { name: string }[] | null;
+const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? v[0] ?? null : v ?? null);
+
+/** Documents (by line item) and engagements (by service) that use services. */
+export async function getServiceUses(serviceId?: string): Promise<ServiceUse[]> {
+  const sb = await supabaseServer();
+  let lq = sb.from("document_lines").select("service_id, documents(id, number, doc_type, status, title, issue_date, companies(name))").not("service_id", "is", null);
+  if (serviceId) lq = lq.eq("service_id", serviceId);
+  const [{ data: lines }, { data: engs }] = await Promise.all([
+    lq,
+    sb.from("engagements").select("id, name, stage, service_id, engagement_type_id, created_at, start_date, companies(name)"),
+  ]);
+  const seen = new Set<string>();
+  const out: ServiceUse[] = [];
+  for (const l of lines ?? []) {
+    const d = one(l.documents as unknown as { id: string; number: string; status: string; title: string | null; issue_date: string; companies: NameJoin });
+    if (!d || seen.has(`${l.service_id}:${d.id}`)) continue;
+    seen.add(`${l.service_id}:${d.id}`);
+    out.push({ kind: "document", id: d.id, service_id: l.service_id, label: [d.number, d.title].filter(Boolean).join(" · "), company: one(d.companies)?.name ?? null, status: d.status, date: d.issue_date, href: `/documents?doc=${d.id}` });
+  }
+  for (const e of engs ?? []) {
+    out.push({ kind: "engagement", id: e.id, service_id: e.service_id, engagement_type_id: e.engagement_type_id, label: e.name, company: one(e.companies as unknown as NameJoin)?.name ?? null,
+      status: e.stage, date: e.start_date ?? (e.created_at ? String(e.created_at).slice(0, 10) : null), href: `/engagements/${e.id}` });
+  }
+  return out;
+}
+
+/** Uses that belong to one service: documents with its line items, engagements linked to it, and (core services) unlinked engagements of its type. */
+export function usesFor(s: Pick<CatalogService, "id" | "kind" | "engagement_type_id">, uses: ServiceUse[]) {
+  return uses.filter((u) => u.service_id === s.id || (u.kind === "engagement" && !u.service_id && s.kind === "Core Service" && !!s.engagement_type_id && u.engagement_type_id === s.engagement_type_id));
 }

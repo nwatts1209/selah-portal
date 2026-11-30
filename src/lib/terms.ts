@@ -20,6 +20,7 @@ export const TERMS = {
   note: t("Research Note", "Research Notes", "research_notes", "Anything learned about a company, with its source and date.", "Note"),
   file: t("File", "Files", "files", "A document stored in Selah's file system."),
   folder: t("Folder", "Folders", "folders", "A container for files and other folders."),
+  catalogService: t("Service", "Services", "services", "Something Selah sells: its scope, price and timeline. Used on proposals, invoices and engagements."),
   engagement: t("Engagement", "Engagements", "engagements", "One client project, from Lead to Closed."),
   invoice: t("Invoice", "Invoices", "invoices", "A bill Selah sends a client."),
   document: t("Document", "Documents", "documents", "An invoice, proposal, contract or change order made in Document Studio."),
