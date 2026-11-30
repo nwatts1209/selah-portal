@@ -120,7 +120,7 @@ button.tag.on{border-color:var(--sl-yellow)}
 .tboard{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));grid-auto-rows:4px;column-gap:16px;row-gap:16px;grid-auto-flow:row}
 .tile{position:relative;min-width:0;min-height:0}
 .tile>.card{height:100%;overflow:hidden}
-.tile.fixed>.card .c-b{overflow:auto}
+.tile.fixed>.card .c-b{overflow-y:auto;overflow-x:hidden}
 .tile .thandle{display:none;position:absolute;z-index:5;touch-action:none}
 .tedit .tile.active .thandle{display:block}
 .thandle.e{top:14px;bottom:14px;right:-6px;width:12px;cursor:ew-resize}
@@ -463,16 +463,20 @@ button.li:hover{border-color:var(--sl-yellow)}
 
 
 /* Company Profile v3: tabs + chip tiles grid */
-.pf-bar{margin:0 -16px 12px;border-top:0}
+.pf-bar{margin:0 0 12px;border:1px solid color-mix(in srgb,var(--sl-yellow) 45%,transparent);border-radius:12px}
 .pf-tabs{display:flex;gap:4px;border-bottom:1px solid var(--sl-line);margin-bottom:12px;flex-wrap:wrap}
 .pf-tabs button{border:0;background:none;padding:8px 10px;color:var(--sl-muted);font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;gap:6px;align-items:center}
 .pf-tabs button:hover{color:var(--sl-text)}
 .pf-tabs button.on{color:var(--sl-text);border-bottom-color:var(--sl-yellow)}
 .pf-tabs .n{font-family:var(--sl-font-mono);font-size:11px;color:var(--sl-faint)}
 .pf-sec+.pf-sec{margin-top:14px}
+.pf-sh{display:flex;align-items:center;gap:6px;margin-bottom:8px;min-width:0}
+.pf-title{min-height:34px;max-width:320px;flex:1 1 160px;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.kebab:disabled{opacity:.35;cursor:not-allowed}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .pf-sec h4{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--sl-muted)}
-.pf{container-type:inline-size}
-.pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));grid-auto-flow:row dense;gap:8px}
+.pf{container-type:inline-size;min-width:0;max-width:100%;overflow-x:clip}
+.pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));grid-auto-flow:row dense;gap:8px}
 .pf-chip.wide{grid-column:span 2}
 @container (max-width:470px){.pf-chip.wide{grid-column:auto}}
 .pc-cust .pf-grid{min-height:56px;padding:6px;border:1px dashed var(--sl-line-strong);border-radius:12px}

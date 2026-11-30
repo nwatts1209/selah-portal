@@ -98,6 +98,32 @@ export function ProfileCard({ company: c, locations, customizing, setCustomizing
     const done = () => { drag.current = null; setDragging(null); window.removeEventListener("dragend", done, true); window.removeEventListener("drop", done, true); };
     window.addEventListener("dragend", done, true); window.addEventListener("drop", done, true);
   }
+  // Section (group) reordering, renaming, adding and removing — Customize only.
+  const gdrag = useRef<string | null>(null);
+  const [gDragging, setGDragging] = useState<string | null>(null);
+  const moveGroup = (id: string, toIndex: number) => set((s) => {
+    const i = s.groups.findIndex((g) => g.id === id); if (i < 0) return;
+    const [g] = s.groups.splice(i, 1); s.groups.splice(Math.max(0, Math.min(toIndex, s.groups.length)), 0, g);
+  });
+  const renameGroup = (id: string, title: string) => set((s) => { const g = s.groups.find((x) => x.id === id); if (g) g.title = title; });
+  const addGroup = () => set((s) => { s.groups.push({ id: `custom-${Date.now()}`, title: "New Section", fields: [] }); });
+  const removeGroup = (id: string) => set((s) => { s.groups = s.groups.filter((g) => g.id !== id || g.fields.length > 0); });
+  function startGroupDrag(id: string, e: React.DragEvent<HTMLButtonElement>) {
+    gdrag.current = id; last.current = "";
+    const el = e.currentTarget.closest(".pf-sec") as HTMLElement | null;
+    e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", id);
+    if (el) { const r = el.getBoundingClientRect(); e.dataTransfer.setDragImage(el, e.clientX - r.left, e.clientY - r.top); }
+    requestAnimationFrame(() => setGDragging(id));
+    const done = () => { gdrag.current = null; setGDragging(null); window.removeEventListener("dragend", done, true); window.removeEventListener("drop", done, true); };
+    window.addEventListener("dragend", done, true); window.addEventListener("drop", done, true);
+  }
+  function overGroup(e: React.DragEvent, targetId: string) {
+    const id = gdrag.current; if (!id || id === targetId) return; e.preventDefault();
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); const after = e.clientY > r.top + r.height / 2;
+    const ids = groups.map((g) => g.id).filter((x) => x !== id); const idx = ids.indexOf(targetId) + (after ? 1 : 0);
+    const sig = `g|${idx}`; if (sig === last.current) return; last.current = sig; moveGroup(id, idx);
+  }
+
   async function copy(v: string) { try { await navigator.clipboard.writeText(v); toast("Copied"); } catch { toast("Couldn't copy. Select the text instead.", true); } }
 
   const chip = (k: string, groupId: string) => {
@@ -144,7 +170,7 @@ export function ProfileCard({ company: c, locations, customizing, setCustomizing
     <div className={`pf ${customizing ? "pc-cust" : ""}`}>
       {customizing && (
         <div className="pc-bar pf-bar">
-          <div className="grow"><b>Customizing Company Profile.</b> Click an eye to show or hide a chip. Drag the ⋮⋮ handle to move a chip within a section or into another one. Empty fields only appear here.</div>
+          <div className="grow"><b>Customizing Company Profile.</b> Rename a section by typing in its name. Drag ⋮⋮ (or use the arrows) to reorder sections. Drag a chip&apos;s ⋮⋮ to move it, and click its eye to show or hide it.</div>
           <button className="btn sm" onClick={() => set((s) => { s.hidden = []; })}>Show All</button>
           <button className="btn sm" onClick={() => setDraft(clone(DEFAULT))}>Reset</button>
           <button className="btn sm" onClick={() => { setDraft(null); setCustomizing(false); }}>Cancel</button>
@@ -162,12 +188,22 @@ export function ProfileCard({ company: c, locations, customizing, setCustomizing
       )}
       {showTab === "all" ? (
         <>
-          {(customizing ? groups : shownGroups).map((g) => (
-            <section key={g.id} className="pf-sec">
-              <h4>{g.title}</h4>
+          {(customizing ? groups : shownGroups).map((g, gi) => (
+            <section key={g.id} className={`pf-sec ${gDragging === g.id ? "pc-dragging" : ""}`} onDragOver={(e) => overGroup(e, g.id)}>
+              {customizing ? (
+                <div className="pf-sh">
+                  <button type="button" className="pc-grip" draggable onDragStart={(e) => startGroupDrag(g.id, e)} title={`Drag To Move The ${g.title} Section`} aria-label={`Drag To Move The ${g.title} Section`}><Icon name="grip" size={15} /></button>
+                  <label className="sr-only" htmlFor={`gt-${g.id}`}>Section Name</label>
+                  <input id={`gt-${g.id}`} className="inp pf-title" value={g.title} onChange={(e) => renameGroup(g.id, e.target.value)} onBlur={(e) => { if (!e.target.value.trim()) renameGroup(g.id, "Untitled Section"); }} />
+                  <button type="button" className="kebab" disabled={gi === 0} onClick={() => moveGroup(g.id, gi - 1)} title="Move Section Up" aria-label="Move Section Up"><Icon name="chevUp" /></button>
+                  <button type="button" className="kebab" disabled={gi === groups.length - 1} onClick={() => moveGroup(g.id, gi + 1)} title="Move Section Down" aria-label="Move Section Down"><Icon name="chevDown" /></button>
+                  {g.id.startsWith("custom-") && <button type="button" className="kebab" disabled={g.fields.length > 0} onClick={() => removeGroup(g.id)} title={g.fields.length ? "Move its chips out first to delete" : "Delete Section"} aria-label="Delete Section"><Icon name="trash" /></button>}
+                </div>
+              ) : <h4>{g.title}</h4>}
               {groupGrid(g)}
             </section>
           ))}
+          {customizing && <button type="button" className="btn sm" style={{ marginTop: 12 }} onClick={addGroup}><Icon name="plus" />Add Section</button>}
           {!customizing && aboutHas && <section className="pf-sec"><h4>About</h4>{about}</section>}
         </>
       ) : showTab === "about" ? about : groupGrid(groups.find((g) => g.id === showTab) ?? groups[0])}
