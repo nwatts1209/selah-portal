@@ -1,0 +1,124 @@
+<title>Connected Email Accounts</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: Settings → Integrations pane with a Connected Email Accounts card (one contact-sync account, many communication accounts) and how items look in Recent Communications. */
+:root{
+  --bg:#F4F4F4;--panel:#FFFFFF;--panel2:#F7F6F2;--line:rgba(17,26,46,.12);--line2:rgba(17,26,46,.24);
+  --text:#1F2433;--muted:#50555F;--faint:#696E78;--gold:#C5A059;--gold-ink:#8C6A2C;--on-gold:#111A2E;
+  --ok:#2F7D52;--info:#2F5FB0;--bad:#B4443A;--amber:#A3600F;--violet:#6B4FA0;--shadow:0 8px 24px rgba(17,26,46,.08);
+  --serif:'Cinzel','Trajan Pro',Georgia,serif;--sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'JetBrains Mono',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1222;--panel:#111A2E;--panel2:#19243C;--line:rgba(160,178,214,.16);--line2:rgba(160,178,214,.30);--text:#F1EEE6;--muted:#B4BAC6;--faint:#98A1B3;--gold-ink:#E3C88E;--ok:#6CC191;--info:#8FB3EA;--bad:#E37064;--amber:#E09A50;--violet:#B79CE6;--shadow:0 10px 30px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1222;--panel:#111A2E;--panel2:#19243C;--line:rgba(160,178,214,.16);--line2:rgba(160,178,214,.30);--text:#F1EEE6;--muted:#B4BAC6;--faint:#98A1B3;--gold-ink:#E3C88E;--ok:#6CC191;--info:#8FB3EA;--bad:#E37064;--amber:#E09A50;--violet:#B79CE6;--shadow:0 10px 30px rgba(0,0,0,.35);color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-ink)}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(22px,3vw,28px);margin:2px 0 0;letter-spacing:.03em}
+.sub{color:var(--muted);margin:2px 0 0;max-width:70ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);min-width:0}
+.ch{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ch h3{margin:0;font-family:var(--serif);font-size:15px;font-weight:600;letter-spacing:.04em;flex:1;min-width:160px}
+.ch i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--gold));box-shadow:0 0 8px var(--c,var(--gold))}
+.cb{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.btn{min-height:38px;padding:0 13px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);font-weight:600;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.btn.p{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+.btn.sm{min-height:32px;padding:0 10px;font-size:13px}
+.note{font-size:13px;color:var(--muted);margin:0}
+.acct{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+.acct.main{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.dot{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:700;color:#fff;font-size:15px}
+.an{min-width:0}.an b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.an small{display:block;color:var(--faint);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.pill{display:inline-flex;gap:5px;align-items:center;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.p-gold{color:var(--gold-ink);background:color-mix(in srgb,var(--gold) 16%,transparent)}
+.p-ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.p-info{color:var(--info);background:color-mix(in srgb,var(--info) 14%,transparent)}
+.p-mute{color:var(--muted);background:color-mix(in srgb,var(--muted) 14%,transparent)}
+.p-amber{color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,transparent)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.menu{position:relative}
+@media (max-width:640px){.acct{grid-template-columns:44px minmax(0,1fr)}.acts{grid-column:1/-1;justify-content:flex-start}}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px}
+.how div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2)}
+.how b{display:block;margin-bottom:2px}
+.item{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:700}
+.ico.in{background:color-mix(in srgb,var(--info) 15%,transparent);color:var(--info)}.ico.out{background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold-ink)}
+.it{min-width:0}.it b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it small{color:var(--faint);font-size:12px}
+.via{font-family:var(--mono);font-size:10.5px;padding:1px 7px;border-radius:99px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
+.ir{font-family:var(--mono);font-size:11.5px;color:var(--faint);white-space:nowrap;text-align:right;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.chipsf{display:flex;gap:6px;flex-wrap:wrap}
+.cf{border:1px solid var(--line);background:var(--panel);padding:5px 11px;border-radius:99px;font-weight:600;font-size:12.5px;color:var(--muted)}
+.cf.on{color:var(--text);border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translate(-50%,30px);opacity:0;background:var(--panel);border:1px solid var(--gold);border-radius:12px;padding:10px 16px;font-weight:600;transition:all .25s;box-shadow:var(--shadow)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+
+<div class="wrap">
+  <div><div class="eyebrow">Mockup · Settings → Integrations</div><h1>Connected Email Accounts</h1>
+    <p class="sub">Connect as many Microsoft 365 / Outlook accounts as you like. All of them feed Recent Communications. One of them (gold) also keeps your contacts in sync. Click the buttons; sample data.</p></div>
+
+  <section class="card">
+    <div class="ch"><i></i><h3>Email Accounts</h3><button class="btn sm p" id="add">+ Add Another Account</button></div>
+    <div class="cb" id="list"></div>
+  </section>
+
+  <section class="card" style="--c:var(--info)">
+    <div class="ch"><i></i><h3>How It Works</h3></div>
+    <div class="cb how">
+      <div><b>Recent Communications</b><span class="note">Searches every connected account. Each email shows which account it came through, and you can filter by account.</span></div>
+      <div><b>Contact Sync</b><span class="note">Only the gold account syncs contacts. Switch it any time with "Use For Contacts"; nothing is deleted when you switch.</span></div>
+      <div><b>Private Per Account</b><span class="note">Pause or disconnect any account on its own. The portal only reads email and calendar; it never sends or deletes.</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="--c:var(--gold)">
+    <div class="ch"><i></i><h3>On A Contact's Recent Communications</h3><span class="note" style="font-family:var(--mono);font-size:11px">Preview</span></div>
+    <div class="cb">
+      <div class="chipsf" id="af"></div>
+      <div id="items" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+let A=[
+ {id:1,email:'nathan@selahimpact.com',name:'Selah Consulting',col:'#111A2E',main:true,on:true,last:'2 min ago',mail:true,cal:true},
+ {id:2,email:'nathan@payneplumbingco.net',name:'Payne Plumbing',col:'#2F5FB0',main:false,on:true,last:'5 min ago',mail:true,cal:true},
+ {id:3,email:'nathan@watts-homes.com',name:'Watts Homes',col:'#2F7D52',main:false,on:false,last:'Paused',mail:true,cal:false},
+];
+const I=[
+ {k:'in',s:'Verizon bills, last 3 months',a:2,d:'Nov 27'},{k:'out',s:'Re: Verizon bills, last 3 months',a:1,d:'Nov 28'},
+ {k:'in',s:'Subcontractor intro: Marcus at Ridgeline',a:2,d:'Nov 19'},{k:'out',s:'Lot 14 walk-through notes',a:3,d:'Nov 10'},
+];
+let af='All';
+const short=e=>e.split('@')[1];
+function render(){
+  list.innerHTML=A.map(a=>`<div class="acct ${a.main?'main':''}"><span class="dot" style="background:${a.col}">${a.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</span>
+    <div class="an"><b>${a.email}</b><small>${a.name} · ${a.on?'Last checked '+a.last:'Paused'}</small>
+      <div class="chips">${a.main?'<span class="pill p-gold">★ Contact Sync</span>':''}<span class="pill ${a.on?'p-ok':'p-mute'}">${a.on?'Communications On':'Communications Paused'}</span>${a.cal?'<span class="pill p-info">Calendar</span>':'<span class="pill p-amber">Calendar Not Allowed</span>'}</div></div>
+    <div class="acts">${a.main?'':`<button class="btn sm" data-main="${a.id}">Use For Contacts</button>`}<button class="btn sm" data-tog="${a.id}">${a.on?'Pause':'Resume'}</button><button class="btn sm">Reconnect</button>${a.main?'':`<button class="btn sm" data-del="${a.id}">Disconnect</button>`}</div></div>`).join('')
+   +'<p class="note">Any Microsoft 365 work account or personal Outlook.com account. Google (Gmail) accounts would be a separate connection.</p>';
+  af_el();
+}
+function af_el(){
+  const accts=['All',...A.filter(a=>a.on).map(a=>short(a.email))];
+  af.innerHTML=accts.map(x=>`<button class="cf ${x===af?'on':''}" data-af="${x}">${x==='All'?'All Accounts':x}</button>`).join('');
+  items.innerHTML=I.filter(i=>{const a=A.find(x=>x.id===i.a);return a&&a.on&&(af==='All'||short(a.email)===af)}).map(i=>{const a=A.find(x=>x.id===i.a);return `<div class="item"><span class="ico ${i.k}">${i.k==='in'?'↙':'↗'}</span><span class="it"><b>${i.s}</b><small>${i.k==='in'?'Received':'Sent'}</small></span><span class="ir"><span>${i.d}</span><span class="via" title="${a.email}">via ${short(a.email)}</span></span></div>`}).join('')||'<p class="note">No emails for this account.</p>';
+}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
+document.addEventListener('click',e=>{
+  const m=e.target.closest('[data-main]'); if(m){A.forEach(a=>a.main=a.id===+m.dataset.main);toast('Contacts Now Sync With '+A.find(a=>a.main).email);render();return}
+  const t=e.target.closest('[data-tog]'); if(t){const a=A.find(x=>x.id===+t.dataset.tog);a.on=!a.on;a.last=a.on?'just now':'Paused';render();return}
+  const d=e.target.closest('[data-del]'); if(d){A=A.filter(a=>a.id!==+d.dataset.del);toast('Disconnected');render();return}
+  const f=e.target.closest('[data-af]'); if(f){af=f.dataset.af;af_el();return}
+  if(e.target.id==='add'){toast('Opens Microsoft sign-in for the new account')}
+});
+render();
+</script>
