@@ -58,3 +58,22 @@ export function tidyCase(raw: string): string {
   if (s !== s.toLowerCase() && s !== s.toUpperCase()) return s; // respect mixed case the user typed
   return s.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase());
 }
+
+export type FormatKind = "phone" | "ein" | "zip" | "state" | "domain" | "url" | "email" | "tidy";
+/** One place that applies the standard format for a field kind. Used by every form and by display code. */
+export function formatAs(kind: FormatKind | undefined, raw: string | null | undefined): string {
+  const x = String(raw ?? "");
+  if (!x.trim() || !kind) return x.trim();
+  switch (kind) {
+    case "phone": return formatPhone(x);
+    case "ein": return formatEin(x);
+    case "zip": return formatZip(x);
+    case "state": return formatState(x);
+    case "domain": return formatDomain(x);
+    case "url": return formatUrl(x);
+    case "email": return formatEmail(x);
+    case "tidy": return tidyCase(x);
+  }
+}
+/** Website shown on paper/screens without the https:// prefix. */
+export const displayUrl = (raw: string | null | undefined) => String(raw ?? "").trim().replace(/^https?:\/\//i, "").replace(/\/$/, "");

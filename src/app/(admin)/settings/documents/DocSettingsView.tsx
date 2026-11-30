@@ -1,4 +1,5 @@
 "use client";
+import { formatAs, formatPhone, displayUrl, type FormatKind } from "@/lib/format";
 import "@/components/docs/docs.css";
 import Link from "next/link";
 import { useState } from "react";
@@ -11,10 +12,10 @@ import { useToast } from "@/components/ui/Toast";
 import { deleteClause, saveClause, saveOrgSettings } from "@/lib/docs/actions";
 import type { LibraryClause, OrgSettings } from "@/lib/docs/types";
 
-const FIELDS: { k: keyof OrgSettings; label: string; type?: "number" | "area"; full?: boolean }[] = [
-  { k: "company_name", label: "Company Name" }, { k: "tagline", label: "Tagline" }, { k: "website", label: "Website" },
-  { k: "email", label: "Email" }, { k: "phone", label: "Phone" }, { k: "address1", label: "Street Address" },
-  { k: "city", label: "City" }, { k: "state", label: "State" }, { k: "postal_code", label: "ZIP" },
+const FIELDS: { k: keyof OrgSettings; label: string; type?: "number" | "area"; full?: boolean; fmt?: FormatKind }[] = [
+  { k: "company_name", label: "Company Name" }, { k: "tagline", label: "Tagline" }, { k: "website", label: "Website", fmt: "url" },
+  { k: "email", label: "Email", fmt: "email" }, { k: "phone", label: "Phone", fmt: "phone" }, { k: "address1", label: "Street Address" },
+  { k: "city", label: "City", fmt: "tidy" }, { k: "state", label: "State", fmt: "state" }, { k: "postal_code", label: "ZIP", fmt: "zip" },
   { k: "signer_name", label: "Signer Name" }, { k: "signer_title", label: "Signer Title" },
   { k: "default_tax_rate", label: "Default Tax Rate (%)", type: "number" }, { k: "default_valid_days", label: "Proposals Valid For (Days)", type: "number" },
   { k: "remit_to", label: "Remit-To Text", type: "area", full: true }, { k: "pay_online_text", label: "Pay Online Instructions", type: "area", full: true },
@@ -62,7 +63,8 @@ export function DocSettingsView({ org, library, terms }: { org: OrgSettings; lib
                 <label className="fl" htmlFor={`org-${f.k}`}>{f.label}</label>
                 {f.type === "area"
                   ? <textarea id={`org-${f.k}`} className="inp" value={String(v[f.k] ?? "")} onChange={(e) => setV({ ...v, [f.k]: e.target.value })} />
-                  : <input id={`org-${f.k}`} className="inp" type={f.type ?? "text"} step="any" value={String(v[f.k] ?? "")} onChange={(e) => setV({ ...v, [f.k]: f.type === "number" ? Number(e.target.value) : e.target.value })} />}
+                  : <input id={`org-${f.k}`} className="inp" type={f.type ?? "text"} step="any" value={String(v[f.k] ?? "")} onChange={(e) => setV({ ...v, [f.k]: f.type === "number" ? Number(e.target.value) : e.target.value })}
+                      onBlur={(e) => { if (f.fmt) { const nv = formatAs(f.fmt, e.target.value); if (nv !== e.target.value) setV({ ...v, [f.k]: nv }); } }} />}
               </div>
             ))}
             <div className="field-row">
@@ -78,7 +80,7 @@ export function DocSettingsView({ org, library, terms }: { org: OrgSettings; lib
               <div className="dp-mono" style={{ width: 40, height: 40, fontSize: 22 }}>S</div>
               <div style={{ minWidth: 0 }}><b style={{ fontFamily: "var(--sl-font-display)", fontSize: 18, color: "var(--sl-doc-navy)" }}>{v.company_name}</b>
                 <div style={{ color: "var(--sl-doc-yellow-ink)", fontWeight: 600, fontSize: 12 }}>{v.tagline}</div>
-                <div style={{ color: "var(--sl-doc-muted)", fontSize: 11 }}>{[v.website, v.email, v.phone].filter(Boolean).join(" · ")}</div></div>
+                <div style={{ color: "var(--sl-doc-muted)", fontSize: 11 }}>{[displayUrl(v.website), v.email, formatPhone(v.phone ?? "")].filter(Boolean).join(" · ")}</div></div>
             </div>
           </div>
           <p className="note" style={{ marginTop: 10 }}>Terms, units and payment methods are pick lists on the main Settings page (lists: Doc Terms, Doc Unit, Payment Method).</p>

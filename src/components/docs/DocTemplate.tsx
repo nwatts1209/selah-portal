@@ -1,4 +1,5 @@
 "use client";
+import { displayUrl, formatPhone } from "@/lib/format";
 import "./docs.css";
 import { RichHtml } from "@/components/ui/RichText";
 import { contractImpact, contractSummary, milestoneAmounts, NO_SECTION, lineAmount, type Totals } from "@/lib/docs/pricing";
@@ -55,7 +56,7 @@ export function DocTemplate({ doc, totals: t, org, lookups, status, sourceNumber
           <div className="dp-brand">
             <img className="dp-lion" src="/brand/lion-bronze.png" alt="Selah Consulting" />
             <div><b>{org.company_name}</b>{org.tagline && <i>{org.tagline}</i>}
-              <small>{[org.website, org.email, org.phone].filter(Boolean).join("  ·  ")}<br />{orgAddr}</small></div>
+              <small>{[displayUrl(org.website), org.email, org.phone ? formatPhone(org.phone) : null].filter(Boolean).join("  ·  ")}<br />{orgAddr}</small></div>
           </div>
           <div className="dp-type">
             <h1>{info.label}</h1>
@@ -167,7 +168,7 @@ export function DocTemplate({ doc, totals: t, org, lookups, status, sourceNumber
 
         {doc.doc_type === "invoice" && doc.notes && <section className="dp-sec"><h3>Notes</h3><RichHtml className="dp-rich" html={doc.notes} /></section>}
         <footer className="dp-foot">
-          <span>{doc.doc_type === "invoice" && org.invoice_footer ? org.invoice_footer : `${org.company_name} · ${org.website ?? ""}`}</span>
+          <span>{doc.doc_type === "invoice" && org.invoice_footer ? org.invoice_footer : `${org.company_name} · ${displayUrl(org.website) || ""}`}</span>
           <span className="pgno" style={{ whiteSpace: "nowrap" }}>{doc.number ?? "Draft"} · Page 1</span>
         </footer>
       </div>

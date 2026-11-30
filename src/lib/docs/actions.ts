@@ -1,4 +1,5 @@
 "use server";
+import { formatAs, type FormatKind } from "@/lib/format";
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
 import { computeTotals, paymentStatus } from "./pricing";
@@ -58,7 +59,8 @@ export async function deleteDocument(id: string): Promise<{ ok: boolean; error?:
 const ORG_FIELDS = ["company_name", "tagline", "website", "email", "phone", "address1", "city", "state", "postal_code", "default_terms", "default_tax_rate", "default_valid_days", "invoice_footer", "remit_to", "pay_online_text", "signer_name", "signer_title"];
 export async function saveOrgSettings(values: Record<string, unknown>): Promise<{ ok: boolean; error?: string }> {
   const out: Record<string, unknown> = { id: 1, updated_at: new Date().toISOString() };
-  for (const k of ORG_FIELDS) if (k in values) out[k] = nul(values[k]);
+  const FMT: Record<string, FormatKind> = { website: "url", email: "email", phone: "phone", city: "tidy", state: "state", postal_code: "zip" };
+  for (const k of ORG_FIELDS) if (k in values) out[k] = nul(FMT[k] && typeof values[k] === "string" ? formatAs(FMT[k], values[k] as string) : values[k]);
   out.default_tax_rate = Number(out.default_tax_rate) || 0;
   out.default_valid_days = Number(out.default_valid_days) || 30;
   if (!out.company_name) return { ok: false, error: "Company name is required." };
