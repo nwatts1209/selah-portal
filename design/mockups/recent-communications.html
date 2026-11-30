@@ -1,0 +1,201 @@
+<title>Recent Communications</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: contact page (header + KPIs) with a Recent Communications tile (emails + calendar meetings from Outlook) and a right-side preview drawer with Log To Engagement. */
+:root{
+  --bg:#F4F4F4;--panel:#FFFFFF;--panel2:#F7F6F2;--line:rgba(17,26,46,.12);--line2:rgba(17,26,46,.24);
+  --text:#1F2433;--muted:#50555F;--faint:#696E78;--gold:#C5A059;--gold-ink:#8C6A2C;--on-gold:#111A2E;--champ:#E3C88E;
+  --ok:#2F7D52;--info:#2F5FB0;--bad:#B4443A;--amber:#A3600F;--violet:#6B4FA0;--side:#111A2E;--side-muted:#A9B1C1;
+  --shadow:0 8px 24px rgba(17,26,46,.08);--scrim:rgba(17,26,46,.35);
+  --serif:'Cinzel','Trajan Pro',Georgia,serif;--sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'JetBrains Mono',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1222;--panel:#111A2E;--panel2:#19243C;--line:rgba(160,178,214,.16);--line2:rgba(160,178,214,.30);--text:#F1EEE6;--muted:#B4BAC6;--faint:#98A1B3;--gold-ink:#E3C88E;--ok:#6CC191;--info:#8FB3EA;--bad:#E37064;--amber:#E09A50;--violet:#B79CE6;--side:#0A1120;--shadow:0 10px 30px rgba(0,0,0,.35);--scrim:rgba(4,7,14,.55);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1222;--panel:#111A2E;--panel2:#19243C;--line:rgba(160,178,214,.16);--line2:rgba(160,178,214,.30);--text:#F1EEE6;--muted:#B4BAC6;--faint:#98A1B3;--gold-ink:#E3C88E;--ok:#6CC191;--info:#8FB3EA;--bad:#E37064;--amber:#E09A50;--violet:#B79CE6;--side:#0A1120;--shadow:0 10px 30px rgba(0,0,0,.35);--scrim:rgba(4,7,14,.55);color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);color:#F1EEE6;padding:18px 12px;display:flex;flex-direction:column;gap:3px}
+.brand{display:flex;align-items:center;gap:10px;margin:0 6px 18px;font-family:var(--serif);font-weight:600;font-size:15px;letter-spacing:.04em}
+.lion{width:30px;height:31px;border:1px solid var(--gold);border-radius:8px;display:grid;place-items:center;color:var(--gold);font-family:var(--serif);font-weight:700}
+.nav{padding:9px 10px;border-radius:10px;color:var(--side-muted);font-weight:500}
+.nav.on{background:rgba(197,160,89,.18);color:#E3C88E;box-shadow:inset 3px 0 0 var(--gold);font-weight:600}
+.navlab{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--side-muted);padding:12px 10px 4px;text-transform:uppercase}
+main{padding-block:22px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));min-width:0;display:flex;flex-direction:column;gap:16px}
+@media (min-width:900px){main{padding-left:28px;padding-right:28px}}
+@media (max-width:860px){.app{grid-template-columns:1fr}.side{display:none}}
+.crumb{color:var(--faint);font-size:13px}
+.ph{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.av{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:20px;background:color-mix(in srgb,var(--info) 18%,transparent);color:var(--info);flex:none}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(22px,3vw,28px);margin:0;letter-spacing:.03em}
+.ph small{display:block;color:var(--muted)}
+.btn{min-height:38px;padding:0 13px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);font-weight:600;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;cursor:pointer}
+.btn.p{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+.btn.sm{min-height:32px;padding:0 10px;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
+.kpi span{font-size:12.5px;font-weight:600;color:var(--muted)}
+.kpi b{display:block;font-size:24px;font-weight:600;color:var(--c,var(--gold-ink));font-variant-numeric:tabular-nums}
+.kpi small{color:var(--faint);font-size:12px}
+.tiles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);min-width:0;display:flex;flex-direction:column}
+.w8{grid-column:span 8}.w4{grid-column:span 4}
+@media (max-width:1100px){.w8,.w4{grid-column:span 12}}
+.th{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.th h3{margin:0;font-family:var(--serif);font-size:15px;font-weight:600;letter-spacing:.04em;flex:1;min-width:150px}
+.th i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--gold));box-shadow:0 0 8px var(--c,var(--gold))}
+.th .meta{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.tb{padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--panel);padding:5px 11px;border-radius:99px;font-weight:600;font-size:12.5px;color:var(--muted);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip span{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.chip.on{color:var(--text);border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.search{min-height:34px;border:1px solid var(--line2);border-radius:10px;background:var(--panel2);padding:0 10px;flex:1 1 180px;max-width:280px;min-width:0}
+.sync{font-size:12px;color:var(--faint);display:flex;gap:6px;align-items:center}
+.sync b{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block}
+.grp{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding:8px 2px 2px}
+.item{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);cursor:pointer;text-align:left;width:100%;transition:border-color .15s,transform .15s}
+.item:hover{border-color:var(--gold);transform:translateY(-1px)}
+.item.sel{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:15px;font-weight:700}
+.ico.in{background:color-mix(in srgb,var(--info) 15%,transparent);color:var(--info)}
+.ico.out{background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold-ink)}
+.ico.cal{background:color-mix(in srgb,var(--violet) 16%,transparent);color:var(--violet)}
+.it{min-width:0}
+.it b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.it .who{font-size:12px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it p{margin:3px 0 0;font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.ir{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-family:var(--mono);font-size:11.5px;color:var(--faint);white-space:nowrap}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap;font-family:var(--sans)}
+.p-gold{color:var(--gold-ink);background:color-mix(in srgb,var(--gold) 16%,transparent)}
+.p-vio{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.p-ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.p-info{color:var(--info);background:color-mix(in srgb,var(--info) 14%,transparent)}
+.clip{font-size:12px}
+.up{border:1px dashed color-mix(in srgb,var(--violet) 55%,var(--line));background:color-mix(in srgb,var(--violet) 6%,var(--panel))}
+.more{align-self:center}
+.side-list{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row span:first-child{color:var(--muted)}
+/* drawer */
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--panel);border-left:1px solid var(--line);z-index:21;transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column;box-shadow:var(--shadow);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.drawer.on{transform:none}
+.dh{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.dh h2{margin:0;font-size:18px;font-weight:700;line-height:1.3}
+.meta2{display:grid;grid-template-columns:52px minmax(0,1fr);gap:2px 10px;font-size:13px}
+.meta2 span{color:var(--faint)}.meta2 b{font-weight:500;overflow-wrap:anywhere}
+.db{flex:1;overflow-y:auto;padding:16px 18px;font-size:14px;line-height:1.65}
+.db p{margin:0 0 10px}
+.att{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.att span{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12.5px;background:var(--panel2)}
+.df{padding:12px 18px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.logbox{border:1px solid var(--gold);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:color-mix(in srgb,var(--gold) 6%,var(--panel))}
+.logbox label{font-size:12px;font-weight:700;color:var(--muted)}
+.logbox select{min-height:38px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);padding:0 10px}
+.logbox .opts{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+.x{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top,0px));border:0;background:none;font-size:22px;color:var(--faint);cursor:pointer;width:36px;height:36px;border-radius:8px}
+.x:hover{background:var(--panel2)}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translate(-50%,30px);opacity:0;background:var(--panel);border:1px solid var(--gold);border-radius:12px;padding:10px 16px;font-weight:600;z-index:30;transition:all .25s;box-shadow:var(--shadow)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.note{font-size:12.5px;color:var(--faint);margin:0}
+.callout{border:1px dashed var(--line2);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--muted);background:var(--panel)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="app">
+  <aside class="side" aria-label="Main Menu">
+    <div class="brand"><span class="lion">S</span>Selah Portal</div>
+    <div class="nav">Home</div><div class="navlab">CRM</div><div class="nav">Companies</div><div class="nav on">Contacts</div><div class="nav">Files</div>
+    <div class="navlab">Work</div><div class="nav">Engagements</div><div class="nav">Services</div><div class="nav">Document Studio</div>
+  </aside>
+  <main>
+    <div class="callout"><b>Mockup.</b> Emails and meetings come live from your Outlook (nothing is copied into the portal) unless you choose <b>Log To Engagement</b>. Sample data. Click any item.</div>
+    <div class="crumb">Contacts / Marcus Reyes</div>
+    <div class="ph"><span class="av">MR</span><div style="flex:1;min-width:200px"><h1>Marcus Reyes</h1><small>General Manager · Ridgeline HVAC Services · marcus@ridgelinehvac.com</small></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn">Edit</button><button class="btn p">✉ Email In Outlook</button></div></div>
+    <div class="kpis">
+      <div class="kpi"><span>Last Contact</span><b>2 Days Ago</b><small>You emailed · Nov 28</small></div>
+      <div class="kpi" style="--c:var(--info)"><span>Emails (90 Days)</span><b>14</b><small>8 received · 6 sent</small></div>
+      <div class="kpi" style="--c:var(--violet)"><span>Meetings (90 Days)</span><b>3</b><small>Next: Dec 03, 10:00 AM</small></div>
+      <div class="kpi" style="--c:var(--ok)"><span>Logged To Engagements</span><b>4</b><small>Kept on the engagement</small></div>
+    </div>
+    <div class="tiles">
+      <section class="tile w8"><div class="th"><i></i><h3>Recent Communications</h3><span class="sync"><b></b>Live From Outlook · Updated Just Now</span></div>
+        <div class="tb">
+          <div class="bar"><div class="chips" id="chips"></div><input class="search" id="q" placeholder="Search subject or text…" aria-label="Search communications"></div>
+          <div id="list" style="display:flex;flex-direction:column;gap:8px"></div>
+          <button class="btn sm more">Show Older</button>
+        </div>
+      </section>
+      <section class="tile w4" style="--c:var(--violet)"><div class="th"><i></i><h3>Upcoming</h3><span class="meta">Calendar</span></div>
+        <div class="tb side-list" id="upcoming"></div>
+      </section>
+      <section class="tile w4" style="--c:var(--ok)"><div class="th"><i></i><h3>Logged To Engagements</h3></div>
+        <div class="tb"><div class="row"><span>Vendor & Telecom Cost Review</span><b>3</b></div><div class="row"><span>Dispatch & Operations Audit</span><b>1</b></div><p class="note">Logged emails and meetings stay on the engagement even if they're deleted from Outlook later.</p></div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Preview"><button class="x" id="x" aria-label="Close">×</button><div id="dview" style="display:flex;flex-direction:column;height:100%"></div></aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const ENG=['Vendor & Telecom Cost Review','Dispatch & Operations Audit'];
+const D=[
+ {id:1,k:'out',g:'This Week',when:'Nov 28 · 4:12 PM',subj:'Re: Verizon bills, last 3 months',who:'You → Marcus Reyes · cc Dana Whitfield',prev:'Thanks Marcus, got them. I\'ll have the line-by-line review back to you by Wednesday.',att:0,logged:ENG[0]},
+ {id:2,k:'in',g:'This Week',when:'Nov 27 · 9:03 AM',subj:'Verizon bills, last 3 months',who:'Marcus Reyes → You',prev:'Here are the PDFs you asked for. Note the October one has the extra hotspot lines we talked about.',att:3,files:['Verizon_Sep.pdf','Verizon_Oct.pdf','Verizon_Nov.pdf'],logged:ENG[0]},
+ {id:3,k:'cal',g:'This Week',when:'Nov 26 · 2:00 PM · 60 min',subj:'Findings preview with Priya & Marcus',who:'Teams meeting · 4 attendees',prev:'Agenda: telecom findings, dispatch double-booking, next steps.',att:0,logged:ENG[1]},
+ {id:4,k:'in',g:'Earlier',when:'Nov 18 · 11:40 AM',subj:'Dispatch board screenshots',who:'Marcus Reyes → You',prev:'As promised, here is how we see the board each morning. The double-booking shows up around 7:30.',att:2,files:['Dispatch_Board_Mon.png','Dispatch_Board_Tue.png'],logged:null},
+ {id:5,k:'out',g:'Earlier',when:'Nov 14 · 3:25 PM',subj:'Proposal: Vendor & Telecom Cost Review',who:'You → Marcus Reyes, Dana Whitfield',prev:'Attached is the proposal we discussed. Contingency at 35% of verified first-year savings.',att:1,files:['Selah_Proposal_P-1007.pdf'],logged:ENG[0]},
+ {id:6,k:'cal',g:'Earlier',when:'Nov 12 · 10:00 AM · 45 min',subj:'Discovery call',who:'Phone · 2 attendees',prev:'Notes in the portal: dispatch process, software stack, vendor list.',att:0,logged:null},
+ {id:7,k:'in',g:'Earlier',when:'Nov 05 · 8:51 AM',subj:'Intro from Dana',who:'Dana Whitfield → You · cc Marcus Reyes',prev:'Nathan, meet Marcus, our GM. He knows where every dollar goes better than I do.',att:0,logged:null},
+];
+const UP=[{t:'Weekly check-in',w:'Wed, Dec 03 · 10:00 AM',m:'Teams · 30 min'},{t:'On-site: dispatch shadow day',w:'Tue, Dec 09 · 7:00 AM',m:'4120 Brainerd Rd · All day'}];
+let f='All',q='',sel=null;
+const icon={in:'↙',out:'↗',cal:'▦'}, kname={in:'Received',out:'Sent',cal:'Meeting'};
+function render(){
+  const n={All:D.length,Emails:D.filter(x=>x.k!=='cal').length,Meetings:D.filter(x=>x.k==='cal').length,'With Attachments':D.filter(x=>x.att).length,Logged:D.filter(x=>x.logged).length};
+  chips.innerHTML=Object.entries(n).map(([k,v])=>`<button class="chip ${k===f?'on':''}" data-f="${k}">${k}<span>${v}</span></button>`).join('');
+  const rows=D.filter(x=>(f==='All'||(f==='Emails'&&x.k!=='cal')||(f==='Meetings'&&x.k==='cal')||(f==='With Attachments'&&x.att)||(f==='Logged'&&x.logged))&&(x.subj+x.prev).toLowerCase().includes(q));
+  let g='',h='';
+  for(const x of rows){ if(x.g!==g){g=x.g;h+=`<div class="grp">${g}</div>`}
+    h+=`<button class="item ${sel===x.id?'sel':''}" data-id="${x.id}"><span class="ico ${x.k}" aria-label="${kname[x.k]}">${icon[x.k]}</span><span class="it"><b>${x.subj}</b><span class="who">${x.who}</span><p>${x.prev}</p></span>
+      <span class="ir"><span>${x.when.split(' · ')[0]}</span>${x.att?`<span class="clip">📎 ${x.att}</span>`:''}${x.logged?`<span class="pill p-ok" title="Logged to ${x.logged}">Logged</span>`:''}</span></button>`;}
+  list.innerHTML=h||'<p class="note">Nothing matches.</p>';
+  upcoming.innerHTML=UP.map(u=>`<button class="item up" style="grid-template-columns:34px minmax(0,1fr)"><span class="ico cal">▦</span><span class="it"><b>${u.t}</b><span class="who">${u.w}</span><p>${u.m}</p></span></button>`).join('')+'<p class="note">From your Outlook calendar, any event this person is invited to.</p>';
+}
+function open(id){
+  const x=D.find(d=>d.id===id); sel=id; render();
+  const isCal=x.k==='cal';
+  dview.innerHTML=`<div class="dh"><span class="pill ${isCal?'p-vio':x.k==='in'?'p-info':'p-gold'}" style="align-self:flex-start">${kname[x.k]}</span><h2>${x.subj}</h2>
+    <div class="meta2">${isCal?`<span>When</span><b>${x.when}</b><span>Where</span><b>${x.who.split(' · ')[0]}</b><span>Who</span><b>Nathan Watts, Marcus Reyes, Priya Shah, Dana Whitfield</b>`:
+      `<span>From</span><b>${x.k==='in'?'Marcus Reyes &lt;marcus@ridgelinehvac.com&gt;':'Nathan Watts &lt;nathan@selahimpact.com&gt;'}</b><span>To</span><b>${x.k==='in'?'Nathan Watts':'Marcus Reyes'}</b><span>Date</span><b>${x.when}</b>`}</div></div>
+    <div class="db"><p>${x.prev}</p><p>${isCal?'Meeting notes and the transcript can be added once it is logged. It becomes a Meeting on the engagement (Meetings & Transcripts tab).':'Full message text shows here, read straight from Outlook. Replies and forwards stay in Outlook.'}</p>
+      ${x.att?`<div class="att">${(x.files||[]).map(n=>`<span>📎 ${n}</span>`).join('')}</div><p class="note" style="margin-top:6px">Logging also copies attachments into the engagement's Files.</p>`:''}</div>
+    <div class="df">${x.logged?`<div class="logbox" style="border-color:var(--ok)"><b style="color:var(--ok)">✓ Logged to ${x.logged}</b><span class="note">A copy is kept on the engagement.</span><button class="btn sm" data-unlog="${x.id}" style="align-self:flex-start">Remove From Engagement</button></div>`:
+      `<div class="logbox"><label for="eng">Log To Engagement</label><select id="eng">${ENG.map(e=>`<option>${e}</option>`).join('')}</select>
+        <div class="opts"><label><input type="checkbox" checked> ${isCal?'Create a Meeting record':'Keep a copy of the text'}</label>${x.att?'<label><input type="checkbox" checked> Save attachments to Files</label>':''}</div>
+        <button class="btn p sm" data-log="${x.id}" style="align-self:flex-start">Log It</button></div>`}
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm">Open In Outlook ↗</button>${isCal?'':'<button class="btn sm">Reply In Outlook ↗</button>'}</div></div>`;
+  drawer.classList.add('on'); scrim.classList.add('on');
+}
+function close(){drawer.classList.remove('on');scrim.classList.remove('on');sel=null;render()}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-f]'); if(c){f=c.dataset.f;render();return}
+  const it=e.target.closest('.item[data-id]'); if(it){open(+it.dataset.id);return}
+  const lg=e.target.closest('[data-log]'); if(lg){const x=D.find(d=>d.id===+lg.dataset.log); x.logged=document.getElementById('eng').value; toast('Logged To '+x.logged); open(x.id); return}
+  const ul=e.target.closest('[data-unlog]'); if(ul){const x=D.find(d=>d.id===+ul.dataset.unlog); x.logged=null; toast('Removed From Engagement'); open(x.id); return}
+  if(e.target.id==='x'||e.target.id==='scrim') close();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+q_=document.getElementById('q'); q_.addEventListener('input',()=>{q=q_.value.toLowerCase();render()});
+render();
+</script>
