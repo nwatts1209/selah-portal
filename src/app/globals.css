@@ -510,7 +510,7 @@ a.pf-v:hover{color:var(--sl-yellow-ink)}
 @media (max-width:900px){
   .app{grid-template-columns:minmax(0,1fr)}
   .side{position:fixed;left:0;top:0;bottom:0;width:270px;transform:translateX(-105%);transition:transform .22s;background:var(--sl-side-bg);padding-top:calc(18px + env(safe-area-inset-top,0px));height:auto}
-  .side.open{transform:none}
+  .side.open{transform:none;z-index:90}
   .mtop{display:flex;align-items:center;gap:10px;position:sticky;top:env(safe-area-inset-top,0px);z-index:30;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:var(--sl-panel);border-bottom:1px solid var(--sl-line)}
   body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:31;background:var(--sl-panel)}
   .main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
