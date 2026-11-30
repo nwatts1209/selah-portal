@@ -24,3 +24,4 @@ Later migrations:
 | (applied) | engagements_seed | Discovery questions per type, services catalog, example engagements, findings, tasks, meetings |
 | (applied) | docs_schema / docs_seed_library / docs_touch_search_path | Document Studio tables, numbering, save_document(), clause library, pick lists (SQL saved in this folder) |
 | (applied) | tagline_action | Tagline changed to "Turn insight into action." |
+| (applied) | engagement_stage_history | When each engagement entered each stage (Engagement Tracker dates); trigger logs changes |

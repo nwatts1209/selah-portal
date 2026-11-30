@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { KpiTile } from "@/components/ui/KpiTile";
+import { StageFlow } from "@/components/ui/StageFlow";
 import { Tiles } from "@/components/ui/Tiles";
 import { DataTable } from "@/components/ui/DataTable";
 import { RecordForm } from "@/components/ui/RecordForm";
@@ -25,6 +26,7 @@ type Props = {
   engagement: Engagement; company: Company; types: EngagementType[]; companies: CompanyLite[]; contacts: Contact[]; pickLists: PickLists;
   questions: Question[]; answers: { question_id: string; value: unknown; updated_at: string }[];
   findings: Finding[]; tasks: Task[]; meetings: Meeting[]; files: FileRow[]; tab: string; userName: string; docsRollup?: React.ReactNode;
+  stageHistory: { stage: string; entered_at: string }[];
 };
 const PRI: Record<string, string> = { High: "p-bad", Medium: "p-att", Low: "p-info" };
 const FST: Record<string, string> = { Identified: "p-info", Recommended: "p-att", Approved: "p-att", Implemented: "p-done", Declined: "p-mute" };
@@ -49,6 +51,29 @@ export function EngagementView(p: Props) {
   const lastSummary = meetings.find((m) => m.summary);
   const answered = p.answers.filter((a) => a.value !== null && a.value !== "" && !(Array.isArray(a.value) && !a.value.length)).length;
   const stageIdx = STAGES.indexOf(e.stage as typeof STAGES[number]);
+  // Tracker: when each stage was entered (latest entry), estimates for future stages spread to the target end date.
+  const entered: Record<string, string> = {};
+  for (const h of p.stageHistory) entered[h.stage] = h.entered_at;
+  const enteredCur = entered[e.stage];
+  const dayInStage = enteredCur ? Math.max(1, Math.floor((Date.now() - new Date(enteredCur).getTime()) / 86400000) + 1) : 0;
+  const shortDate = (d: string) => new Date(d.length === 10 ? d + "T12:00:00" : d).toLocaleDateString("en-US", { month: "short", day: "2-digit" });
+  const targetMs = e.target_end_date ? new Date(e.target_end_date + "T12:00:00").getTime() : null;
+  const stageSub = (s: string, i: number): string | null => {
+    if (i < stageIdx) { const nextIn = entered[STAGES[i + 1]]; const d = nextIn ?? entered[s]; return d ? `Done ${shortDate(d)}` : "Done"; }
+    if (i === stageIdx) return enteredCur ? `Since ${shortDate(enteredCur)}` : "Current";
+    if (s === "Closed" && e.target_end_date) return `Est. ${shortDate(e.target_end_date)}`;
+    if (targetMs && targetMs > Date.now()) { const left = STAGES.length - 1 - stageIdx; const t = Date.now() + ((targetMs - Date.now()) * (i - stageIdx)) / left; return `Est. ${shortDate(new Date(t).toISOString())}`; }
+    return null;
+  };
+  const progress = Math.round((Math.max(0, stageIdx) / (STAGES.length - 1)) * 100);
+  const openTaskList = tasks.filter((t) => t.status !== "Done");
+  const openTasks = openTaskList.length;
+  const waiting = openTaskList.filter((t) => t.client_action || t.status === "Waiting On Client").length;
+  const nextTask = [...openTaskList].filter((t) => t.due_date).sort((a, b) => a.due_date!.localeCompare(b.due_date!))[0];
+  const nextUp = next ? `${next.title} · ${shortDate(next.scheduled_at!)}` : nextTask ? `${nextTask.title} · Due ${shortDate(nextTask.due_date!)}` : stageIdx < STAGES.length - 1 ? `Move To ${STAGES[stageIdx + 1]}` : "All Done";
+  const overdue = !!targetMs && targetMs < Date.now() && e.stage !== "Closed";
+  const finishText = e.stage === "Closed" ? (e.closed_date ? `Closed ${fmtDate(e.closed_date)}` : "Closed") : e.target_end_date ? `${fmtDate(e.target_end_date)} · ${overdue ? "Past Due" : "On Track"}` : "No Target Date Set";
+  const finishCls = e.stage === "Closed" ? "ok" : overdue ? "bad" : "";
 
   const TABS: [string, string, number | undefined][] = [
     ["overview", "Overview", undefined], ["discovery", "Discovery", p.questions.length ? answered : undefined], ["meetings", "Meetings & Transcripts", meetings.length],
@@ -126,13 +151,17 @@ export function EngagementView(p: Props) {
           <Link className="btn primary shimmer" href={`/documents?new=invoice&company=${c.id}&engagement=${e.id}`}><Icon name="plus" />New Document</Link>
         </div>
       </div>
-      <div className="stages" role="list" aria-label="Engagement Stage">
-        {STAGES.map((s, i) => (
-          <button key={s} type="button" role="listitem" className={`stg ${i < stageIdx ? "done" : i === stageIdx ? "cur" : ""}`} onClick={() => s !== e.stage && setStage(s)} title={`Move to ${s}`} aria-current={i === stageIdx ? "step" : undefined}>
-            <span className="n">{String(i + 1).padStart(2, "0")}</span><b>{s}</b><span className="bar" />
-          </button>
-        ))}
-      </div>
+      <section className="trk" aria-label="Engagement Stage">
+        <StageFlow mode="track" stages={STAGES} current={stageIdx} label="Engagement Stage" sub={stageSub}
+          onPick={(s) => { if (s !== e.stage) setStage(s); }} />
+        <div className="trk-cards">
+          <div className="trk-card"><span>Current Stage</span><b>{e.stage}{enteredCur ? ` · Day ${dayInStage}` : ""}</b>
+            <div className="trk-prog" title={`${progress}% Of The Way Through`}><i style={{ width: `${progress}%` }} /></div></div>
+          <div className="trk-card"><span>Next Up</span><b title={nextUp}>{nextUp}</b></div>
+          <div className="trk-card"><span>Target Finish</span><b className={finishCls}>{finishText}</b></div>
+          <div className="trk-card"><span>Open Tasks</span><b className={waiting ? "warn" : ""}>{openTasks} Open{waiting ? ` · ${waiting} Waiting On Client` : ""}</b></div>
+        </div>
+      </section>
       <div className="kpis">
         <KpiTile title="Fee" value={feeText(e)} back="How Selah is paid for this engagement." />
         <KpiTile title="Savings Identified" value={money(identified)} color="var(--sl-lime)" back="Yearly $ impact of all findings that aren't declined." />
