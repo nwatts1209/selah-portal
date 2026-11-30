@@ -2,7 +2,9 @@
 
 ## Next Up
 
-### Outlook Contacts Two-Way Sync (planned for Mon, Nov 30, 2026)
+### Outlook Contacts Two-Way Sync — BUILT Nov 30, 2026 (waiting on Nathan's first Connect)
+Built: Settings → Outlook Contacts card; /api/microsoft/* routes; src/lib/microsoft.ts. Not yet: background schedule while the app is closed (needs a server key), review queue screen (review items show in Recent Activity).
+
 Sync contacts between Nathan's Microsoft 365 / Outlook account and the CRM.
 
 - **Connection:** Microsoft Graph API. Nathan signs in once from Settings and approves contact access (`Contacts.ReadWrite`, `offline_access`). Needs an app registration in Microsoft Entra ID (Azure) — walk Nathan through it with direct links.
