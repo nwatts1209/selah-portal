@@ -3,7 +3,8 @@ import { ensureSubscription, runSync } from "@/lib/microsoft";
 import { hasSyncSecret, systemClient } from "@/lib/microsoftAuth";
 
 export const maxDuration = 60;
-const ORIGIN = "https://selah-portal.vercel.app";
+/** Public address of the portal; Microsoft sends contact-change notifications here. */
+const ORIGIN = process.env.APP_URL || "https://selah-portal.vercel.app";
 
 /** Background sync for every connected mailbox. Called by the database every 10 minutes and when a contact is saved. */
 export async function POST(req: NextRequest) {
