@@ -22,6 +22,10 @@ export const TERMS = {
   folder: t("Folder", "Folders", "folders", "A container for files and other folders."),
   engagement: t("Engagement", "Engagements", "engagements", "One client project, from Lead to Closed."),
   invoice: t("Invoice", "Invoices", "invoices", "A bill Selah sends a client."),
+  document: t("Document", "Documents", "documents", "An invoice, proposal, contract or change order made in Document Studio."),
+  proposal: t("Proposal", "Proposals", "documents.proposal", "A quote for scope and price that a client accepts or declines."),
+  contract: t("Contract", "Contracts", "documents.contract", "An engagement agreement or statement of work."),
+  changeOrder: t("Change Order", "Change Orders", "documents.change_order", "A signed change to a contract's scope, fee or timeline.", "CO"),
   expense: t("Expense", "Expenses", "expenses", "A cost Selah incurs while working for a client."),
   role: t("Contact Role", "Contact Roles", "contact_roles", "A label that says what a contact does in the relationship.", "Role"),
 } as const;

@@ -1,0 +1,100 @@
+/** Document Studio data shapes and per-type settings. Shared by server and client code. */
+import { term } from "../terms";
+export type DocType = "invoice" | "proposal" | "contract" | "change_order";
+
+export type DocSection = { id: string; title: string; sort: number };
+export type DocLine = {
+  id: string; section_id: string | null; item_no: string | null; service_id: string | null; code: string | null;
+  description: string; detail: string | null; qty: number; unit: string | null; rate: number; is_reimbursable: boolean; sort: number;
+};
+export type DocDiscount = { id: string; label: string; kind: "percent" | "amount"; value: number; scope: string; enabled: boolean; sort: number };
+export type DocOption = { id: string; description: string; detail: string | null; amount: number; included: boolean; sort: number };
+export type DocPayment = { id: string; paid_on: string; amount: number; method: string | null; reference: string | null };
+export type DocClause = { id: string; clause_id: string | null; title: string; body: string; included: boolean; sort: number };
+export type Milestone = { id: string; label: string; pct: number; due?: string };
+
+export type DocSettings = { show_qur?: boolean; show_pay_box?: boolean; show_contract_summary?: boolean };
+export type ContractNumbers = { original: number; prior_cos: number; previously_billed: number };
+export type Signatures = { client_name?: string; client_title?: string; selah_name?: string; selah_title?: string; signed_on?: string };
+export type DocExtras = {
+  billing_period?: string;                 // invoice
+  duration?: string;                       // proposal
+  inclusions?: string[]; exclusions?: string[];
+  schedule?: Milestone[];                  // proposal + contract payment schedule
+  term?: string; fee_type?: string;        // contract
+  signatures?: Signatures;
+  reasons?: string[]; reason_text?: string; // change order
+  respond_by?: string; schedule_days?: number; schedule_text?: string; billing_impact?: string;
+  contract?: ContractNumbers;              // invoice contract summary + change order contract impact
+};
+
+export type DocHeader = {
+  id: string | null; number: string | null; doc_type: DocType; status: string; title: string | null;
+  company_id: string | null; engagement_id: string | null; contact_id: string | null; bill_to_address: string | null;
+  issue_date: string; due_date: string | null; valid_until: string | null; terms: string | null; client_po: string | null;
+  tax_rate: number; retainage_pct: number; summary: string | null; notes: string | null;
+  settings: DocSettings; extras: DocExtras; source_doc_id: string | null; sent_at: string | null; is_example?: boolean;
+};
+export type DocFull = DocHeader & {
+  sections: DocSection[]; lines: DocLine[]; discounts: DocDiscount[]; options: DocOption[]; payments: DocPayment[]; clauses: DocClause[];
+};
+
+/** A row in the documents list / rollups (stored totals, no child rows). */
+export type DocRow = {
+  id: string; number: string; doc_type: DocType; status: string; title: string | null;
+  company_id: string; engagement_id: string | null; issue_date: string; due_date: string | null; valid_until: string | null;
+  total: number; amount_paid: number; balance_due: number; retainage_amount: number; source_doc_id: string | null;
+  is_example: boolean; payments: { paid_on: string; amount: number }[];
+};
+
+export type OrgSettings = {
+  company_name: string; tagline: string | null; website: string | null; email: string | null; phone: string | null;
+  address1: string | null; city: string | null; state: string | null; postal_code: string | null;
+  default_terms: string | null; default_tax_rate: number; default_valid_days: number;
+  invoice_footer: string | null; remit_to: string | null; pay_online_text: string | null;
+  signer_name: string | null; signer_title: string | null;
+};
+export type LibraryClause = { id: string; title: string; category: string | null; body: string; default_included: boolean; sort: number; active: boolean };
+
+/** Lookup data the editor needs. */
+export type DocLookups = {
+  companies: { id: string; name: string; dba: string | null; aliases: string[] | null; website: string | null; main_phone: string | null; payment_terms: string | null; billing_email: string | null; legal_name: string | null }[];
+  engagements: { id: string; company_id: string; name: string; fee_type: string | null; fee_amount: number | null; scope_summary: string | null; type_name: string | null }[];
+  contacts: { id: string; company_id: string | null; first_name: string; last_name: string | null; email: string | null; job_title: string | null; phone_office: string | null; is_billing: boolean; is_signer: boolean }[];
+  locations: { company_id: string; address1: string | null; address2: string | null; city: string | null; state: string | null; postal_code: string | null; is_primary: boolean }[];
+  services: { id: string; name: string; description: string | null; code: string | null; unit: string | null; default_rate: number | null }[];
+  terms: string[]; units: string[]; methods: string[];
+};
+
+type TypeInfo = {
+  label: string; short: string; prefix: string; fileTag: string; blurb: string;
+  statuses: string[];          // statuses a person can pick
+  auto: string[];              // statuses the app sets by itself
+  primary: { label: string; status: string };
+  pill: string;                // type pill class
+};
+export const DOC_TYPES: Record<DocType, TypeInfo> = {
+  invoice: { label: term("invoice").singular, short: term("invoice").short, prefix: "INV", fileTag: "inv", blurb: "Bill a client for work done or a milestone reached.",
+    statuses: ["Draft", "Sent", "Partially Paid", "Paid", "Void"], auto: ["Overdue"], primary: { label: "Save & Mark Sent", status: "Sent" }, pill: "p-att" },
+  proposal: { label: term("proposal").singular, short: term("proposal").short, prefix: "PRO", fileTag: "pro", blurb: "Quote scope, price and optional add-ons for a client to accept.",
+    statuses: ["Draft", "Sent", "Accepted", "Declined", "Void"], auto: ["Expired"], primary: { label: "Save & Mark Sent", status: "Sent" }, pill: "p-info" },
+  contract: { label: term("contract").singular, short: term("contract").short, prefix: "CTR", fileTag: "ctr", blurb: "Engagement agreement or statement of work with clauses and signatures.",
+    statuses: ["Draft", "Sent", "Signed", "Active", "Completed", "Void"], auto: [], primary: { label: "Save & Mark Signed", status: "Signed" }, pill: "p-done" },
+  change_order: { label: term("changeOrder").singular, short: term("changeOrder").short, prefix: "CO", fileTag: "co", blurb: "Change the scope, fee or timeline of a signed engagement.",
+    statuses: ["Draft", "Pending Approval", "Approved", "Declined", "Void"], auto: [], primary: { label: "Save & Send For Approval", status: "Pending Approval" }, pill: "p-mute" },
+};
+export const DOC_TYPE_KEYS = Object.keys(DOC_TYPES) as DocType[];
+export const isDocType = (s: string | null | undefined): s is DocType => !!s && s in DOC_TYPES;
+
+export const STATUS_PILL: Record<string, string> = {
+  Draft: "p-mute", Sent: "p-info", "Partially Paid": "p-att", Paid: "p-done", Overdue: "p-bad", Void: "p-mute",
+  Accepted: "p-done", Declined: "p-bad", Expired: "p-bad", Signed: "p-done", Active: "p-info", Completed: "p-done",
+  "Pending Approval": "p-att", Approved: "p-done",
+};
+
+export const CO_REASONS = ["Client Request", "Scope Addition", "Scope Reduction", "Timeline Change", "Fee Adjustment"];
+
+export const newId = (): string => {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => { const r = (Math.random() * 16) | 0; return (c === "x" ? r : (r & 0x3) | 0x8).toString(16); });
+};

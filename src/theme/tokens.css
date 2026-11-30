@@ -49,3 +49,14 @@
   --sl-scrim: rgba(20,30,50,.35);
   color-scheme: light;
 }
+
+/* Document Studio paper colors. Documents are always printed on white paper, so these do not change in light/dark mode. */
+:root {
+  --sl-doc-navy: #0D1424;    --sl-doc-navy-2: #16233F;
+  --sl-doc-ink: #141A26;     --sl-doc-muted: #5B6782;   --sl-doc-line: #E3E8F2;   --sl-doc-soft: #F5F7FB;
+  --sl-doc-yellow: #FFC400;  --sl-doc-yellow-ink: #8A6400;
+  --sl-doc-blue: #2F7BFF;    --sl-doc-blue-ink: #1F5FD6;
+  --sl-doc-green: #2E7D32;   --sl-doc-green-soft: #EAF6EA;
+  --sl-doc-red: #C8341F;     --sl-doc-red-soft: #FCEBE8;
+  --sl-doc-width: 816px;     /* 8.5in at 96dpi */
+}
