@@ -1,0 +1,253 @@
+<title>Selah Settings Layout</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: portal shell + Settings with a grouped left tab rail (dropdown on phones); one section shown at a time. App Terms is fully interactive. */
+:root{
+  --bg:#F4F4F4;--panel:#FFFFFF;--panel2:#F7F6F2;--line:rgba(17,26,46,.12);--line2:rgba(17,26,46,.24);
+  --text:#1F2433;--muted:#50555F;--faint:#696E78;--gold:#C5A059;--gold-ink:#8C6A2C;--on-gold:#111A2E;--champ:#E3C88E;
+  --ok:#2F7D52;--info:#2F5FB0;--bad:#B4443A;--amber:#A3600F;--side:#111A2E;--side-muted:#A9B1C1;--side-line:rgba(160,178,214,.14);
+  --rail-a:#ECEAE4;--rail-b:#E3E0D8;--shadow:0 8px 24px rgba(17,26,46,.08);
+  --serif:'Cinzel','Trajan Pro',Georgia,serif;--sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'JetBrains Mono',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1222;--panel:#111A2E;--panel2:#19243C;--line:rgba(160,178,214,.16);--line2:rgba(160,178,214,.30);--text:#F1EEE6;--muted:#B4BAC6;--faint:#98A1B3;--gold-ink:#E3C88E;--ok:#6CC191;--info:#8FB3EA;--bad:#E37064;--amber:#E09A50;--side:#0A1120;--rail-a:#19243C;--rail-b:#111A2E;--shadow:0 10px 30px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1222;--panel:#111A2E;--panel2:#19243C;--line:rgba(160,178,214,.16);--line2:rgba(160,178,214,.30);--text:#F1EEE6;--muted:#B4BAC6;--faint:#98A1B3;--gold-ink:#E3C88E;--ok:#6CC191;--info:#8FB3EA;--bad:#E37064;--amber:#E09A50;--side:#0A1120;--rail-a:#19243C;--rail-b:#111A2E;--shadow:0 10px 30px rgba(0,0,0,.35);color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);color:#F1EEE6;padding:18px 12px;display:flex;flex-direction:column;gap:3px}
+.brand{display:flex;align-items:center;gap:10px;margin:0 6px 18px;font-family:var(--serif);font-weight:600;font-size:15px;letter-spacing:.04em}
+.lion{width:30px;height:31px;border:1px solid var(--gold);border-radius:8px;display:grid;place-items:center;color:var(--gold);font-family:var(--serif);font-weight:700}
+.nav{padding:9px 10px;border-radius:10px;color:var(--side-muted);font-weight:500}
+.nav.on{background:rgba(197,160,89,.18);color:#E3C88E;box-shadow:inset 3px 0 0 var(--gold);font-weight:600}
+.navlab{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--side-muted);padding:12px 10px 4px;text-transform:uppercase}
+.sp{flex:1}
+main{padding-block:22px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));min-width:0;display:flex;flex-direction:column;gap:16px}
+@media (min-width:900px){main{padding-left:28px;padding-right:28px}}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-ink)}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(24px,3vw,30px);margin:2px 0 0;letter-spacing:.03em}
+.sub{color:var(--muted);margin:4px 0 0;max-width:72ch}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);font-weight:600;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer}
+.btn.p{background:var(--gold);border-color:var(--gold);color:var(--on-gold);box-shadow:0 0 14px rgba(197,160,89,.28)}
+.btn.sm{min-height:32px;padding:0 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+.set{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}
+.rail{position:sticky;top:16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:2px}
+.rail .grp{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding:10px 10px 4px}
+.rail button{display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;background:none;text-align:left;padding:9px 10px;border-radius:10px;color:var(--muted);font-weight:600;cursor:pointer}
+.rail button:hover{background:var(--panel2);color:var(--text)}
+.rail button.on{background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--text);box-shadow:inset 3px 0 0 var(--gold)}
+.rail button small{font-family:var(--mono);font-size:10.5px;color:var(--faint);font-weight:500}
+.rail .new{font-family:var(--mono);font-size:9.5px;background:var(--gold);color:var(--on-gold);padding:1px 6px;border-radius:99px}
+.phone-pick{display:none}
+.phone-pick select{width:100%;min-height:44px;border:1px solid var(--line2);border-radius:12px;background:var(--panel);padding:0 12px;font-weight:600}
+@media (max-width:980px){.set{grid-template-columns:1fr}.rail{display:none}.phone-pick{display:block}}
+@media (max-width:860px){.app{grid-template-columns:1fr}.side{display:none}}
+.pane{display:flex;flex-direction:column;gap:14px;min-width:0}
+.pane-h{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.pane-h h2{font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:.03em;margin:0}
+.pane-h p{margin:2px 0 0;color:var(--muted);max-width:70ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);min-width:0}
+.ch{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.ch h3{margin:0;font-family:var(--serif);font-size:15px;font-weight:600;letter-spacing:.04em;flex:1;min-width:0}
+.ch i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--gold));box-shadow:0 0 8px var(--c,var(--gold))}
+.ch .meta{font-family:var(--mono);font-size:11px;color:var(--faint);white-space:nowrap}
+.cb{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
+.f{display:flex;flex-direction:column;gap:5px;min-width:0}.f.full{grid-column:1/-1}
+.f label{font-size:12px;font-weight:700;color:var(--muted)}
+.inp{width:100%;min-height:40px;border:1px solid var(--line2);border-radius:10px;background:var(--panel2);padding:8px 10px;color:var(--text)}
+textarea.inp{min-height:70px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:14px}
+.note{font-size:13px;color:var(--muted);margin:0}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.p-ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}.p-mute{color:var(--muted);background:color-mix(in srgb,var(--muted) 14%,transparent)}
+.p-gold{color:var(--gold-ink);background:color-mix(in srgb,var(--gold) 16%,transparent)}.p-info{color:var(--info);background:color-mix(in srgb,var(--info) 14%,transparent)}
+/* terms table */
+.tt{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,1.4fr) minmax(0,1.2fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,2.2fr);}
+.thd{background:linear-gradient(180deg,var(--rail-a),var(--rail-b));font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--gold) 55%,transparent)}
+.thd>div{padding:10px 8px;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thd>div::after{content:"";position:absolute;right:0;top:8px;bottom:8px;width:2px;background:var(--line2);border-radius:2px}
+.thd>div:last-child::after{display:none}
+.trow{border-bottom:1px solid var(--line)}
+.trow>div{padding:6px 8px;min-width:0;display:flex;align-items:center}
+.trow.on{background:color-mix(in srgb,var(--gold) 7%,transparent)}
+.cell{width:100%;min-height:34px;border:1px solid transparent;border-radius:8px;background:transparent;padding:4px 7px;min-width:0;text-overflow:ellipsis}
+.cell:hover{border-color:var(--line)}.cell:focus{border-color:var(--gold);background:var(--panel2);outline:none}
+.cell.std{font-weight:700;border-color:var(--line);background:var(--panel2)}
+.cell.auto{color:var(--muted)}
+.cell.over{color:var(--text);font-style:italic}
+.code{font-family:var(--mono);font-size:11.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mean{font-size:12.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.changed-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 6px var(--gold);flex:none;margin-left:4px}
+.preview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px}
+.pv{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2);min-width:0}
+.pv span{display:block;font-size:10.5px;color:var(--faint);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.pv b{font-weight:600}
+.pv .mockbtn{display:inline-flex;gap:6px;align-items:center;background:var(--gold);color:var(--on-gold);border-radius:8px;padding:4px 10px;font-weight:700;font-size:13px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--faint)}
+.legend em{font-style:italic;color:var(--text)}
+@media (max-width:1100px){
+  .tt{grid-template-columns:1fr 1fr}
+  .thd{display:none}
+  .trow{padding:10px 8px;gap:2px 10px}
+  .trow>div{flex-direction:column;align-items:stretch}
+  .trow>div::before{content:attr(data-l);font-size:10.5px;color:var(--faint);font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding-left:8px}
+  .trow>div.wide{grid-column:1/-1}
+}
+.search{min-height:38px;border:1px solid var(--line2);border-radius:10px;background:var(--panel2);padding:0 12px;flex:1 1 220px;max-width:340px;min-width:0}
+/* pick lists */
+.lists{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel2);border-radius:99px;padding:4px 6px 4px 10px;font-size:13px;font-weight:600}
+.chip button{border:0;background:none;color:var(--faint);cursor:pointer;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;padding:0}
+.chip button:hover{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.add{display:flex;gap:6px}.add input{flex:1;min-width:0}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);min-width:0}
+.row:last-child{border-bottom:0}
+.row b{display:block}.row small{color:var(--faint)}
+.row .t{min-width:0}.row .t b,.row .t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.toggle{width:38px;height:22px;border-radius:99px;background:var(--gold);position:relative;flex:none}
+.toggle::after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+.toggle.off{background:var(--line2)}.toggle.off::after{right:auto;left:3px}
+.paper{background:#fff;color:#2C2C2C;border-radius:10px;padding:16px;border:1px solid #E4E2DC;font-size:12px}
+.paper .lh{display:flex;gap:10px;align-items:center;border-bottom:2px solid #C5A059;padding-bottom:8px}
+.paper .lh b{font-family:var(--serif);color:#111A2E;font-size:15px;display:block}
+.paper .lh i{font-style:normal;color:#8C6A2C;font-size:11px;font-weight:600}
+.paper small{color:#62666F}
+.banner{display:flex;gap:10px;align-items:center;padding:10px 14px;border:1px dashed var(--line2);border-radius:12px;font-size:13px;color:var(--muted);background:var(--panel)}
+</style>
+
+<div class="app">
+  <aside class="side" aria-label="Main Menu">
+    <div class="brand"><span class="lion">S</span>Selah Portal</div>
+    <div class="nav">Home</div><div class="navlab">CRM</div><div class="nav">Companies</div><div class="nav">Contacts</div><div class="nav">Files</div>
+    <div class="navlab">Work</div><div class="nav">Engagements</div><div class="nav">Services</div><div class="nav">Document Studio</div>
+    <div class="sp"></div><div class="nav on">Settings</div><div class="nav">Sign Out</div>
+  </aside>
+  <main>
+    <div class="head"><div><div class="eyebrow">Settings</div><h1>Settings</h1><p class="sub">Everything that shapes how the portal works, grouped into sections. Pick a section on the left.</p></div></div>
+    <div class="phone-pick"><label class="sr" for="secPick" hidden>Section</label><select id="secPick"></select></div>
+    <div class="set">
+      <nav class="rail" id="rail" aria-label="Settings Sections"></nav>
+      <section class="pane" id="pane"></section>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ---------------- App Terms (with auto-fill rules) ---------------- */
+const pluralOf=w=>{const s=w.trim();if(!s)return'';const parts=s.split(' ');let l=parts.pop();const lw=l.toLowerCase();
+  const irr={person:'people',child:'children',man:'men',woman:'women'}; let p;
+  if(irr[lw])p=irr[lw].replace(/^./,c=>l[0]===l[0].toUpperCase()?c.toUpperCase():c);
+  else if(/[^aeiou]y$/i.test(l))p=l.slice(0,-1)+'ies'; else if(/(s|x|z|ch|sh)$/i.test(l))p=l+'es'; else p=l+'s';
+  return [...parts,p].join(' ')};
+const poss=w=>w?w+"'s":'';const plPoss=w=>w?(w.endsWith('s')?w+"'":w+"'s"):'';
+const short=w=>w.split(' ')[0];
+const derive=std=>({plural:pluralOf(std),possessive:poss(std),pluralPossessive:plPoss(pluralOf(std)),inSentence:std.toLowerCase(),short:short(std)});
+const BASE=[
+ ['company','Company','companies','A business you work with or are talking to.'],
+ ['contact','Contact','contacts','A person, usually at a company.'],
+ ['vendor','Vendor','vendors','A provider a client pays: phone, software, insurance and so on.'],
+ ['engagement','Engagement','engagements','One client project, from Lead to Closed.'],
+ ['service','Service','services','Something Selah sells: scope, price and timeline.'],
+ ['billService','Bill & Service','company_services','Software, vendors, utilities and other things a company pays for.'],
+ ['finding','Finding','findings','A savings or improvement discovered during an engagement.'],
+ ['task','Task','engagement_tasks','A to-do on an engagement.'],
+ ['meeting','Meeting','engagement_meetings','A call or visit, with notes and transcript.'],
+ ['proposal','Proposal','documents.proposal','A quote for scope and price that a client accepts or declines.'],
+ ['invoice','Invoice','documents.invoice','A bill Selah sends a client.'],
+ ['contract','Contract','documents.contract','An engagement agreement or statement of work.'],
+ ['changeOrder','Change Order','documents.change_order','A signed change to a contract’s scope, fee or timeline.'],
+ ['location','Location','company_locations','A physical site a company operates from.'],
+ ['note','Research Note','research_notes','Anything learned about a company, with its source and date.'],
+ ['file','File','files','A document stored in the portal.'],
+];
+const FIELDS=['plural','possessive','pluralPossessive','inSentence','short'];
+let terms=BASE.map(([k,std,code,mean])=>({k,std,code,mean,orig:std,over:{}}));
+const val=(t,f)=>t.over[f]??derive(t.std)[f];
+
+/* ---------------- sections ---------------- */
+const SECTIONS=[
+ ['General',[['company','Company Profile'],['terms','App Terms',null,true]]],
+ ['Lists & Options',[['lists','Pick Lists','10'],['roles','Contact Roles','7']]],
+ ['Work',[['types','Engagement Types','5'],['questions','Discovery Questions','42'],['services','Services','10']]],
+ ['Documents',[['docs','Document Defaults'],['clauses','Clause Library','9']]],
+ ['Connections',[['integrations','Integrations','2']]],
+];
+let cur=(location.hash||'#terms').slice(1); if(!SECTIONS.some(g=>g[1].some(s=>s[0]===cur)))cur='terms';
+function rail(){
+  document.getElementById('rail').innerHTML=SECTIONS.map(([g,items])=>`<div class="grp">${g}</div>`+items.map(([k,l,n,isNew])=>`<button data-sec="${k}" class="${k===cur?'on':''}" aria-current="${k===cur?'page':'false'}"><span>${l}</span>${isNew?'<span class="new">NEW</span>':n?`<small>${n}</small>`:''}</button>`).join('')).join('');
+  document.getElementById('secPick').innerHTML=SECTIONS.map(([g,items])=>`<optgroup label="${g}">${items.map(([k,l])=>`<option value="${k}" ${k===cur?'selected':''}>${l}</option>`).join('')}</optgroup>`).join('');
+}
+const card=(title,body,meta='',c='')=>`<div class="card" ${c?`style="--c:${c}"`:''}><div class="ch"><i></i><h3>${title}</h3>${meta?`<span class="meta">${meta}</span>`:''}</div><div class="cb">${body}</div></div>`;
+const head=(t,p,act='')=>`<div class="pane-h"><div><h2>${t}</h2><p>${p}</p></div>${act}</div>`;
+const field=(l,v,full)=>`<div class="f ${full?'full':''}"><label>${l}</label><input class="inp" value="${v}"></div>`;
+
+function paneTerms(){
+  const q=(window._tq||'').toLowerCase();
+  const rows=terms.filter(t=>(t.std+t.code+t.mean).toLowerCase().includes(q));
+  const changed=terms.filter(t=>t.std!==t.orig||Object.keys(t.over).length).length;
+  const co=terms.find(t=>t.k==='company'), en=terms.find(t=>t.k==='engagement');
+  return head('App Terms','The words the portal uses everywhere: menus, buttons, page titles, documents and emails. Change the Standard name and the other forms fill in for you. Every page updates. No code changes needed.',
+    `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="reset" ${changed?'':'disabled'}>Reset All</button><button class="btn p" ${changed?'':'disabled'}>Save Terms${changed?` (${changed})`:''}</button></div>`)
+  +card('Live Preview',`<div class="preview">
+     <div class="pv"><span>Menu & Page Title</span><b>${val(co,'plural')}</b></div>
+     <div class="pv"><span>Button</span><span class="mockbtn">+ New ${co.std}</span></div>
+     <div class="pv"><span>Tab On A ${co.std} Page</span><b>${co.std} Profile · ${val(en,'plural')} 2</b></div>
+     <div class="pv"><span>In A Sentence</span>No ${val(en,'inSentence')}s yet for this ${val(co,'inSentence')}. Add the ${val(co,'possessive').toLowerCase()} first ${val(en,'inSentence')}.</div>
+   </div>`,'Updates As You Type','var(--info)')
+  +card('Terms',`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between"><input class="search" id="tq" placeholder="Search terms…" value="${window._tq||''}"><div class="legend"><span>Gray = filled in automatically</span><span><em>Italic</em> = you typed your own</span><span>Code Name never changes</span></div></div>
+   <div class="tbl" style="border:1px solid var(--line);border-radius:12px;overflow:hidden">
+    <div class="tt thd"><div>Standard</div><div>Plural</div><div>Possessive</div><div>Plural Possessive</div><div>In A Sentence</div><div>Short</div><div>Code Name</div><div>Meaning</div></div>
+    ${rows.map(t=>{const ch=t.std!==t.orig||Object.keys(t.over).length;return `<div class="tt trow ${ch?'on':''}">
+      <div data-l="Standard"><input class="cell std" data-k="${t.k}" data-f="std" value="${t.std}" aria-label="${t.orig} standard name">${ch?'<span class="changed-dot" title="Changed"></span>':''}</div>
+      ${FIELDS.map(f=>`<div data-l="${({plural:'Plural',possessive:'Possessive',pluralPossessive:'Plural Possessive',inSentence:'In A Sentence',short:'Short'})[f]}"><input class="cell ${t.over[f]!=null?'over':'auto'}" data-k="${t.k}" data-f="${f}" value="${val(t,f)}" aria-label="${t.std} ${f}"></div>`).join('')}
+      <div data-l="Code Name"><span class="code" title="Used by the system; never changes">${t.code}</span></div>
+      <div data-l="Meaning" class="wide"><span class="mean" title="${t.mean}">${t.mean}</span></div></div>`}).join('')}
+   </div>
+   <p class="note">Try it: change <b>Company</b> to <b>Client</b>. Plural, possessive and the rest update, and so does the preview above.</p>`,`${terms.length} Terms`);
+}
+function paneCompany(){
+  return head('Company Profile','Your business details. Used on the letterhead, documents, emails and the client portal.','<button class="btn p">Save</button>')
+  +`<div class="two">`+card('Business',`<div class="form">${field('Company Name','Selah Consulting')}${field('Tagline','Turn insight into action.')}${field('Website','selahimpact.com')}${field('Email','nathan@selahimpact.com')}${field('Phone','(423) 521-0111')}${field('Street Address','')}${field('City','Chattanooga')}${field('State','TN')}${field('ZIP','')}</div>`)
+  +card('Signer & Brand',`<div class="form">${field('Signer Name','Nathan Watts')}${field('Signer Title','Founder')}</div><div class="row"><div class="t"><b>Logo</b><small>Lion mark and full logo are loaded</small></div><button class="btn sm">Replace</button></div>`)+`</div>`;
+}
+function paneLists(){
+  const L={Industries:['HVAC & Mechanical','Plumbing','Logistics','Dental','Marina','Roofing'],'Lead Sources':['Referral','Website','LinkedIn','Networking Event'],'Revenue Ranges':['Under $1M','$1M–$5M','$5M–$10M','$10M+'],'Entity Types':['LLC','S-Corp','C-Corp','Sole Proprietor'],'Ownership Types':['Family-Owned','Private Equity','Founder-Led'],'Location Types':['Headquarters','Branch','Warehouse','Yard'],'Billing Frequencies':['Monthly','Quarterly','Annual'],'Bill & Service Categories':['Telecom','Software','Insurance','Utilities','Merchant Processing'],'Research Note Categories':['Opportunity','Pain Point','Operations','Finance'],'Domain Uses':['Website','Email','Redirect']};
+  return head('Pick Lists','The choices in every dropdown. Add, rename, reorder or remove options. Changes show up in forms right away.','<input class="search" placeholder="Search lists…">')
+  +`<div class="lists">${Object.entries(L).map(([n,v])=>card(n,`<div class="chips">${v.map(x=>`<span class="chip">${x}<button aria-label="Remove ${x}">×</button></span>`).join('')}</div><div class="add"><input class="inp" placeholder="Add an option…"><button class="btn sm">Add</button></div>`,`${v.length} Options`)).join('')}</div>`;
+}
+function paneRoles(){return head('Contact Roles','Labels for what a contact does in the relationship. Mark roles clients should never see as internal.','<button class="btn p">+ Add Role</button>')+card('Roles',['Primary POC','Executive Sponsor','Decision Maker','Authorized Signer','Billing Contact','Champion','Skeptic (Internal)'].map(r=>`<div class="row"><div class="t"><b>${r}</b><small>${r.includes('Internal')?'Hidden from clients':'Clients can see'}</small></div><span class="pill ${r.includes('Internal')?'p-mute':'p-ok'}">${r.includes('Internal')?'Internal':'Visible'}</span></div>`).join(''),'7 Roles')}
+function paneTypes(){return head('Engagement Types','The kinds of work Selah does. Each type has its own discovery questions and default fee type.','<button class="btn p">+ Add Type</button>')+card('Types',[['Bill & Vendor Cost Review','Contingency',8],['Operational Efficiency Audit','Fixed Fee',14],['Process Consulting','Hourly',7],['Technology & Software Review','Fixed Fee',8],['Implementation Support','Retainer',5]].map(([n,f,q])=>`<div class="row"><div class="t"><b>${n}</b><small>${f} · ${q} Discovery Questions</small></div><button class="btn sm">Edit</button></div>`).join(''),'5 Types')}
+function paneQuestions(){return head('Discovery Questions','Questions you work through during Discovery, per engagement type.','<button class="btn p">+ Add Question</button>')+card('Operational Efficiency Audit',['How do jobs get scheduled and dispatched today?','What software runs the business day to day?','Where do you feel time is wasted most?','How many trucks / field staff?'].map((x,i)=>`<div class="row"><div class="t"><b>${x}</b><small>Section ${i<2?'Operations':'Pain Points'} · Short Answer</small></div><button class="btn sm">Edit</button></div>`).join(''),'14 Questions')}
+function paneServices(){return head('Services','Your services have their own page with scope, timelines and pricing.','<button class="btn p">Open Services →</button>')+card('Summary','<div class="row"><div class="t"><b>5 Core Services · 4 Add-Ons · 1 Expense</b><small>Used on proposals, invoices and new engagements</small></div></div>')}
+function paneDocs(){return head('Document Defaults','Defaults for invoices, proposals, contracts and change orders made in Document Studio.','<button class="btn p">Save</button>')
+  +`<div class="two">`+card('Defaults',`<div class="form">${field('Default Invoice Terms','Net 15')}${field('Default Tax Rate (%)','0')}${field('Proposals Valid For (Days)','30')}<div class="f full"><label>Remit-To Text</label><textarea class="inp">Selah Consulting · Chattanooga, TN</textarea></div><div class="f full"><label>Pay Online Instructions</label><textarea class="inp">Pay by card or ACH using the link on this invoice.</textarea></div><div class="f full"><label>Invoice Footer</label><textarea class="inp">Thank you for your business.</textarea></div></div>`)
+  +card('How It Looks',`<div class="paper"><div class="lh"><span class="lion" style="color:#C5A059">S</span><div><b>Selah Consulting</b><i>Turn insight into action.</i><br><small>selahimpact.com · nathan@selahimpact.com · (423) 521-0111</small></div></div><p style="margin:10px 0 0">Letterhead details come from <b>Company Profile</b>.</p></div>`,'','var(--info)')+`</div>`}
+function paneClauses(){return head('Clause Library','Reusable contract sections. Turn on the ones that go into every new contract by default.','<button class="btn p">+ Add Clause</button>')+card('Clauses',['Scope Of Work','Fees & Payment','Confidentiality','Independent Contractor','Vendor Neutrality & No Referral Fees','Term & Termination','Limitation Of Liability','Governing Law','Entire Agreement'].map((c,i)=>`<div class="row"><div class="t"><b>${c}</b><small>${i<6?'On by default':'Optional'}</small></div><span class="toggle ${i<6?'':'off'}" aria-hidden="true"></span></div>`).join(''),'9 Clauses')}
+function paneIntegrations(){return head('Integrations','Outside services the portal connects to.','')
+  +card('Outlook Contacts',`<div class="row"><div class="t"><b>Microsoft 365 · nathan@selahimpact.com</b><small>Last sync 2:14 PM · 1 added to Outlook</small></div><span class="pill p-ok">Connected</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm p">Sync Now</button><button class="btn sm">Reconnect</button><button class="btn sm">Disconnect</button></div>`,'Two-Way Sync','var(--info)')
+  +card('Address Lookup',`<div class="row"><div class="t"><b>Google Places</b><small>Fills in addresses as you type</small></div><span class="pill p-ok">Working</span></div>`)
+  +card('Sign-In Emails',`<div class="row"><div class="t"><b>Microsoft 365 SMTP · noreply@selahimpact.com</b><small>Branded templates in use</small></div><span class="pill p-ok">Working</span></div>`)}
+const PANES={company:paneCompany,terms:paneTerms,lists:paneLists,roles:paneRoles,types:paneTypes,questions:paneQuestions,services:paneServices,docs:paneDocs,clauses:paneClauses,integrations:paneIntegrations};
+function render(keepFocus){
+  rail(); const a=document.activeElement, sel=a&&a.dataset?{k:a.dataset.k,f:a.dataset.f,id:a.id,pos:a.selectionStart}:null;
+  document.getElementById('pane').innerHTML=PANES[cur]();
+  if(keepFocus&&sel){const el=sel.id?document.getElementById(sel.id):document.querySelector(`[data-k="${sel.k}"][data-f="${sel.f}"]`); if(el){el.focus(); try{el.setSelectionRange(sel.pos,sel.pos)}catch{}}}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sec]'); if(b){cur=b.dataset.sec;history.replaceState(null,'','#'+cur);render();return}
+  if(e.target.closest('[data-act="reset"]')){terms=BASE.map(([k,std,code,mean])=>({k,std,code,mean,orig:std,over:{}}));render()}});
+document.addEventListener('change',e=>{if(e.target.id==='secPick'){cur=e.target.value;history.replaceState(null,'','#'+cur);render()}});
+document.addEventListener('input',e=>{
+  if(e.target.id==='tq'){window._tq=e.target.value;render(true);return}
+  const k=e.target.dataset?.k,f=e.target.dataset?.f; if(!k)return; const t=terms.find(x=>x.k===k);
+  if(f==='std'){t.std=e.target.value;} else { const auto=derive(t.std)[f]; if(e.target.value===auto||e.target.value==='') delete t.over[f]; else t.over[f]=e.target.value; }
+  render(true);
+});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1); if(PANES[h]){cur=h;render()}});
+render();
+</script>
