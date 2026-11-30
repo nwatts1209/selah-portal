@@ -8,15 +8,15 @@ import { useToast } from "./Toast";
 
 type Item = { href: string; label: string; icon: string; soon?: boolean };
 const SECTIONS: { label?: string; items: Item[] }[] = [
-  { items: [{ href: "/home", label: "Home", icon: "home", soon: true }] },
+  { items: [{ href: "/home", label: "Home", icon: "home" }] },
   { label: "CRM", items: [
     { href: "/companies", label: term("company").plural, icon: "building" },
     { href: "/contacts", label: term("contact").plural, icon: "users" },
     { href: "/files", label: term("file").plural, icon: "folder" },
   ] },
   { label: "Work", items: [
-    { href: "/engagements", label: term("engagement").plural, icon: "list", soon: true },
-    { href: "/billing", label: "Proposals & Invoices", icon: "doc", soon: true },
+    { href: "/engagements", label: term("engagement").plural, icon: "list" },
+    { href: "/documents", label: "Document Studio", icon: "doc" },
   ] },
 ];
 
@@ -28,7 +28,7 @@ export function Shell({ children, userName }: { children: React.ReactNode; userN
   return (
     <div className="app">
       <aside className={`side ${open ? "open" : ""}`} aria-label="Main Menu">
-        <Link href="/companies" className="brand"><div className="logo">S</div><div><b>Selah Portal</b><small>Admin</small></div></Link>
+        <Link href="/home" className="brand"><div className="logo">S</div><div><b>Selah Portal</b><small>Admin</small></div></Link>
         {SECTIONS.map((s, i) => (
           <nav className="nav" key={i}>
             {s.label && <div className="navlab">{s.label}</div>}

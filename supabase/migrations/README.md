@@ -20,3 +20,5 @@ Later migrations:
 |---|---|---|
 | (applied) | more_pick_lists | Industry, domain-use and billing-frequency pick lists |
 | (applied) | primary_location_and_formatting | Renames is_headquarters to is_primary, one primary per company, reformats saved phone numbers |
+| (applied) | engagements_core | Engagement types, discovery questions, services catalog, engagements, answers, findings, tasks, meetings; files gain engagement_id, meeting_id, file_role |
+| (applied) | engagements_seed | Discovery questions per type, services catalog, example engagements, findings, tasks, meetings |
