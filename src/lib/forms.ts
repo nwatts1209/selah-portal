@@ -1,5 +1,5 @@
 /** Form definitions for every editable record. One RecordForm renders all of them. */
-import { term, getTermOverrides } from "@/lib/terms";
+import { term, getTermOverrides } from "./terms";
 export type FieldType = "text" | "textarea" | "number" | "money" | "date" | "datetime" | "select" | "check" | "tags" | "company" | "contact" | "url" | "email" | "phone" | "ein" | "zip" | "state" | "domain" | "address" | "lines" | "phases" | "multi";
 export type FieldDef = {
   name: string; label: string; type: FieldType;
