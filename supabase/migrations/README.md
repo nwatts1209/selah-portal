@@ -27,3 +27,4 @@ Later migrations:
 | 20261130052522 | services_portfolio | Services become a full portfolio: kind, summary, best for, outcomes, pricing model + range, timeline, phases, deliverables, not included, client responsibilities, add-ons, client visibility; engagements gain service_id; existing services filled with real content (SQL saved in this folder) |
 | (applied) | services_default_rate_sync | Trigger keeps services.default_rate equal to price_min (null for contingency) (SQL appended to services_portfolio.sql) |
 | (applied) | engagement_stage_history | When each engagement entered each stage (Engagement Tracker dates); trigger logs changes |
+| (applied) | outlook_contacts_sync | Microsoft 365 connection (encrypted tokens), contact ↔ Outlook links, pending deletes, sync log |
