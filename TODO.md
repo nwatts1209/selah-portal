@@ -1,0 +1,25 @@
+# Selah Portal — To Do
+
+## Next Up
+
+### Outlook Contacts Two-Way Sync (planned for Mon, Nov 30, 2026)
+Sync contacts between Nathan's Microsoft 365 / Outlook account and the CRM.
+
+- **Connection:** Microsoft Graph API. Nathan signs in once from Settings and approves contact access (`Contacts.ReadWrite`, `offline_access`). Needs an app registration in Microsoft Entra ID (Azure) — walk Nathan through it with direct links.
+- **Scope:** sync a dedicated **"Selah CRM"** contacts folder in Outlook, not all personal contacts.
+- **Outlook → CRM:** scheduled job every few minutes using Graph delta queries (new, changed, deleted). Optionally Graph change notifications (webhooks) for near-instant updates.
+- **CRM → Outlook:** push on save (create/update) from the contact form.
+- **Matching:** by email address first, then name + company. Outlook "Company" maps to a CRM company (auto-link on exact/alias match, otherwise flag for review).
+- **CRM-only fields stay in the CRM:** roles, Reports To, portal access, internal notes.
+- **Conflicts:** latest edit wins; keep a sync log table (what changed, when, which side).
+- **Deletes:** deleting in Outlook marks the CRM contact "Former" (keeps history); deleting in the CRM removes it from the Outlook folder.
+- **Database:** `integrations` (encrypted tokens per user), `contact_sync_links` (contact_id ↔ Outlook id, etag, last synced), `sync_log`.
+- **UI:** Settings → Integrations → Microsoft 365 (Connect, last sync time, Sync Now, review queue for unmatched companies).
+
+## Later
+- Engagements (pipeline, phases, tasks, findings, documents)
+- Proposals & invoices (Stripe)
+- Client portal
+- Admin Home dashboard
+- SmartSuite import
+- Pull exact migration SQL into `supabase/migrations/`

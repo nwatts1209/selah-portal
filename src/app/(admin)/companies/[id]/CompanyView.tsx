@@ -12,6 +12,7 @@ import { CompanyLogo } from "@/components/crm/CompanyLogo";
 import { ContactForm, RoleChip } from "@/components/crm/ContactForm";
 import { ContactsTable } from "@/components/crm/ContactsTable";
 import { OrgChart } from "@/components/crm/OrgChart";
+import { ProfileCard } from "@/components/crm/ProfileCard";
 import { FileBrowser } from "@/components/crm/FileBrowser";
 import { intakePct } from "../CompaniesView";
 import { FORMS, STATUS_PILL } from "@/lib/forms";
@@ -31,6 +32,7 @@ type FormState = { table: string; title: string; initial?: Record<string, unknow
 export function CompanyView(p: Props) {
   const { company: c, contacts, roles, locations, domains, services, notes } = p;
   const [editing, setEditing] = useState(false);
+  const [profileCust, setProfileCust] = useState(false);
   const [form, setForm] = useState<FormState>(null);
   const [contactOpen, setContactOpen] = useState<string | "new" | null>(null);
   const [noteCat, setNoteCat] = useState("");
@@ -63,30 +65,15 @@ export function CompanyView(p: Props) {
     toast("Logo Updated"); router.refresh();
   }
 
-  const field = (k: string, v: React.ReactNode, phase?: string) => (
-    <div className="field" key={k}><div className="k">{k}{phase === "Discovery" && <span className="phase disc">Discovery</span>}</div>
-      <div className={`v ${v ? "" : "empty"}`} title={typeof v === "string" ? v : undefined}>{v || "Not Collected Yet"}</div></div>
-  );
   const add = (table: string, title: string, initial?: Record<string, unknown>) => setForm({ table, title, initial });
+  const editCompany = () => add("companies", "Edit Company", c as unknown as Record<string, unknown>);
 
   const tiles = [
-    { id: "profile", title: "Company Profile", meta: "Intake", w: 16, action: <button className="kebab" onClick={() => add("companies", "Edit Company", c as unknown as Record<string, unknown>)} title="Edit" aria-label="Edit Company"><Icon name="edit" /></button>,
-      body: <>
-        <div className="fields">
-          {field("Legal Name", c.legal_name)}{field("DBA / Also Known As", c.dba)}{field("Entity Type", c.entity_type)}{field("EIN", c.ein)}
-          {field("Fiscal Year End", c.fiscal_year_end)}{field("Ownership", c.ownership_type)}{field("NAICS Code", c.naics_code)}{field("Main Phone", c.main_phone)}
-          {field("Website", c.website)}{field("Primary Location", hq ? [hq.address1, hq.city, hq.state, hq.postal_code].filter(Boolean).join(", ") || hq.name : null)}{field("Lead Source", c.lead_source)}{field("Client Since", c.customer_since ? fmtDate(c.customer_since) : null)}{field("Other Names", c.aliases.join(", "))}
-        </div>
-        {c.description && <p className="note" style={{ margin: "12px 0 0" }}>{c.description}</p>}
-        {c.tags.length > 0 && <div className="chips" style={{ marginTop: 10 }}>{c.tags.map((t) => <span key={t} className="tag">{t}</span>)}</div>}
-      </> },
-    { id: "numbers", title: "Key Numbers", meta: "Intake", w: 8,
-      body: <div className="statrow">
-        <div className="stat"><div className="k">Employees</div><div className="v">{c.employee_count ?? "—"}</div></div>
-        <div className="stat"><div className="k">Annual Revenue</div><div className="v" style={{ fontSize: 19 }}>{c.revenue_range ?? "—"}</div></div>
-        <div className="stat"><div className="k">{term("location").plural}</div><div className="v">{locations.length}</div></div>
-        <div className="stat"><div className="k">Founded</div><div className="v">{c.year_founded ?? "—"}</div></div>
-      </div> },
+    { id: "profile", title: "Company Profile", w: 24,
+      action: profileCust ? undefined : <span style={{ display: "inline-flex", gap: 6 }}>
+        <button className="btn sm" onClick={() => setProfileCust(true)} title="Choose and arrange what this card shows"><Icon name="sliders" />Customize</button>
+        <button className="kebab" onClick={editCompany} title="Edit Company" aria-label="Edit Company"><Icon name="edit" /></button></span>,
+      body: <ProfileCard company={c} logoUrl={p.logoUrl} locations={locations} intake={pct} customizing={profileCust} setCustomizing={setProfileCust} onEdit={editCompany} /> },
     { id: "keyc", title: "Key Contacts", w: 8, color: "var(--sl-blue-soft)", action: <button className="kebab" onClick={() => setContactOpen("new")} title="Add Contact" aria-label="Add Contact"><Icon name="plus" /></button>,
       body: <div className="list">
         {contacts.filter((x) => x.role_ids.some((r) => roleById[r]?.is_key)).map((x) => (
