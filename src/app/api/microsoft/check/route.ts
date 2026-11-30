@@ -23,14 +23,15 @@ export async function GET(req: NextRequest) {
   out.signInPageErrors = codes;
   out.redirectUri = `${req.nextUrl.origin}/api/microsoft/callback`;
   out.ok = r.ok && codes.length === 0;
-  // 3) If a mailbox is connected: how many contacts are in the "Selah CRM" folder? (names/emails are not returned)
+  // 3) If a mailbox is connected: how many contacts are in Outlook Contacts? (names/emails are not returned)
   const { data: integ } = await admin.sb.from("integrations").select("token_enc, folder_id").eq("provider", "microsoft").limit(1).maybeSingle();
   const tok = unseal(integ?.token_enc ?? null);
   if (tok && Date.now() < tok.expires_at) {
     try {
       const g = new Graph(tok.access_token);
-      out.selahFolderFound = !!integ?.folder_id;
-      if (integ?.folder_id) { const c = await g.req<{ "@odata.count"?: number; value: unknown[] }>("GET", `/me/contactFolders/${integ.folder_id}/contacts?$count=true&$top=1&$select=id`); out.selahFolderContacts = c["@odata.count"] ?? c.value.length; }
+      const c = await g.req<{ "@odata.count"?: number; value: unknown[] }>("GET", "/me/contacts?$count=true&$top=1&$select=id");
+      out.outlookContacts = c["@odata.count"] ?? c.value.length;
+      out.stillOnOldFolder = !!integ?.folder_id;
     } catch (e) { out.mailboxError = (e as Error).message; }
   } else if (integ) out.mailbox = "token expired; it refreshes on the next sync";
   return NextResponse.json(out);

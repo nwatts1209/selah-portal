@@ -56,18 +56,18 @@ export function OutlookCard({ status, configured, log }: { status: OutlookStatus
       <div className="ol-body">
         {!configured && <p className="note">The Microsoft app details aren&apos;t set up in Vercel yet (Client ID, Tenant ID, Client Secret).</p>}
         {configured && !status && (
-          <p className="note">Connect your Microsoft 365 account to keep a <b>Selah CRM</b> contacts folder in Outlook in two-way sync with the CRM. Your other Outlook contacts are left alone.
+          <p className="note">Connect your Microsoft 365 account to keep your Outlook Contacts and the CRM in two-way sync. Matched by email, so nothing doubles up.
             Edits on either side carry over, matched by email. Deleting in Outlook marks the CRM contact Former. Roles, Reports To and internal notes stay in the CRM only. Example data is never sent.</p>
         )}
         {status && (
           <div className="ol-facts">
             <div><span>Account</span><b title={status.account_email ?? ""}>{status.account_name ?? status.account_email ?? "Microsoft 365"}</b></div>
-            <div><span>Outlook Folder</span><b>Selah CRM</b></div>
+            <div><span>Outlook Contacts</span><b>All (Main Contacts)</b></div>
             <div><span>Last Sync</span><b>{status.last_sync_at ? fmtDateTime(status.last_sync_at) : "Not Yet"}</b></div>
             <div className="wide"><span>Last Result</span><b className={status.last_result?.startsWith("Error") ? "bad" : ""} title={status.last_result ?? ""}>{status.last_result ?? "—"}</b></div>
           </div>
         )}
-        {status && <p className="note">Syncs automatically every 10 minutes, right after a contact changes in the portal or in Outlook, and when you open the portal. Use Sync Now any time. In Outlook, look under People → <b>Selah CRM</b>. Anything you add to that folder comes into the portal.</p>}
+        {status && <p className="note">Syncs automatically every 10 minutes, right after a contact changes in the portal or in Outlook, and when you open the portal. Use Sync Now any time. Everything in your Outlook Contacts comes into the portal, and contacts you add here show up in Outlook (labeled <b>Selah CRM</b>).</p>}
         {log.length > 0 && (
           <div className="ol-log">
             <div className="ol-log-h">Recent Activity</div>

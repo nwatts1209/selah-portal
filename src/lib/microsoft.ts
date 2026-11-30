@@ -5,13 +5,13 @@ import { formatPhone } from "@/lib/format";
 
 /* ------------------------------------------------------------------ *
  * Microsoft 365 (Outlook) two-way contact sync.
- * Scope: the "Selah CRM" contacts folder in the signed-in mailbox (contacts there also carry a "Selah CRM" category).
+ * Scope: the main Contacts folder of the connected mailbox (everything, both ways). Contacts the portal creates get a "Selah CRM" category.
  * Matching: Outlook id link first, then email. Latest edit wins.
  * Outlook delete → CRM contact marked "Former". CRM delete → removed from Outlook.
  * CRM-only fields (roles, reports-to, portal access, notes) never leave the CRM.
  * ------------------------------------------------------------------ */
 
-export const FOLDER_NAME = "Selah CRM";
+export const FOLDER_NAME = "Selah CRM"; // old sub-folder; contacts are moved out of it once, then it's removed
 export const CATEGORY = "Selah CRM";
 const GRAPH = "https://graph.microsoft.com/v1.0";
 const SCOPES = "offline_access User.Read Contacts.ReadWrite";
@@ -63,7 +63,7 @@ export class Graph {
   async req<T = Record<string, unknown>>(method: string, path: string, body?: unknown): Promise<T> {
     const url = path.startsWith("http") ? path : `${GRAPH}${path}`;
     for (let attempt = 0; attempt < 3; attempt++) {
-      const r = await fetch(url, { method, headers: { Authorization: `Bearer ${this.token}`, "Content-Type": "application/json", Prefer: 'IdType="ImmutableId"' }, body: body ? JSON.stringify(body) : undefined });
+      const r = await fetch(url, { method, headers: { Authorization: `Bearer ${this.token}`, "Content-Type": "application/json", Prefer: 'IdType="ImmutableId", odata.maxpagesize=200' }, body: body ? JSON.stringify(body) : undefined });
       if (r.status === 429 || r.status === 503) { await new Promise((ok) => setTimeout(ok, 1000 * Number(r.headers.get("Retry-After") ?? 1))); continue; }
       if (r.status === 204) return {} as T;
       const j = await r.json().catch(() => ({}));
@@ -103,7 +103,6 @@ export function toOutlook(c: Contact, company: Company | undefined): Record<stri
     companyName: company?.name ?? "",
     emailAddresses: c.email ? [{ address: c.email, name: [c.first_name, c.last_name].filter(Boolean).join(" ") }] : [],
     businessPhones: c.phone_office ? [c.phone_office] : [], mobilePhone: c.phone_mobile ?? "",
-    categories: [CATEGORY],
   };
 }
 export function fromOutlook(o: OContact) {
@@ -163,19 +162,33 @@ async function syncOnce(sb: SupabaseClient, integId: string): Promise<SyncResult
   const log: { direction: string; action: string; contact_id?: string | null; detail?: string }[] = [];
 
   const loadContacts = async () => ((await sb.from("contacts").select("id, company_id, first_name, last_name, job_title, department, email, phone_mobile, phone_office, status, is_example, updated_at, outlook_id, outlook_change_key, outlook_synced_at")).data ?? []) as Contact[];
-  const contacts = await loadContacts();
+  let contacts = await loadContacts();
   const companies = ((await sb.from("companies").select("id, name, dba, aliases, is_example")).data ?? []) as Company[];
 
-  let folderId: string = integ.folder_id;
-  if (!folderId) { folderId = await ensureFolder(g); await sb.from("integrations").update({ folder_id: folderId, delta_link: null }).eq("id", integ.id); integ.delta_link = null; }
+  // One-time move out of the old "Selah CRM" sub-folder into the main Contacts folder.
+  if (integ.folder_id) {
+    for (const c of contacts.filter((x) => x.outlook_id)) {
+      try {
+        const made = await g.req<OContact>("POST", "/me/contacts", { ...toOutlook(c, companies.find((x) => x.id === c.company_id)), categories: [CATEGORY] });
+        await g.req("DELETE", `/me/contacts/${c.outlook_id}`).catch(() => {});
+        await sb.from("contacts").update({ outlook_id: made.id, outlook_change_key: made.changeKey ?? null, outlook_synced_at: new Date().toISOString() }).eq("id", c.id);
+        log.push({ direction: "CRM → Outlook", action: "Updated", contact_id: c.id, detail: `${c.first_name} ${c.last_name ?? ""} moved to your main Contacts`.trim() });
+      } catch (e) { res.errors++; log.push({ direction: "CRM → Outlook", action: "Error", contact_id: c.id, detail: (e as Error).message }); }
+    }
+    await g.req("DELETE", `/me/contactFolders/${integ.folder_id}`).catch(() => {});
+    await sb.from("integrations").update({ folder_id: null, delta_link: null, subscription_id: null, subscription_expires: null }).eq("id", integ.id);
+    integ.folder_id = null; integ.delta_link = null;
+    contacts = await loadContacts();
+  }
 
   const exampleCo = new Set(companies.filter((c) => c.is_example).map((c) => c.id));
   const byOutlook = new Map(contacts.filter((c) => c.outlook_id).map((c) => [c.outlook_id!, c]));
   const byEmail = new Map(contacts.filter((c) => c.email && !c.is_example).map((c) => [lower(c.email), c]));
   const touched = new Set<string>();
 
-  // 1) Outlook → CRM: changes since last time in the Selah CRM folder.
-  const fresh = `/me/contactFolders/${folderId}/contacts/delta?$select=${SELECT}`;
+  // 1) Outlook → CRM: changes since last time in the main Contacts folder.
+  const fresh = `/me/contacts/delta?$select=${SELECT}`;
+  const newRows: { row: Record<string, unknown>; name: string; companyName: string | null; matched: boolean }[] = [];
   let next: string | undefined = integ.delta_link || fresh;
   let deltaLink: string | null = null;
   while (next) {
@@ -198,6 +211,7 @@ async function syncOnce(sb: SupabaseClient, integId: string): Promise<SyncResult
         const match = linked ?? (fields.email ? byEmail.get(fields.email) : undefined);
         const co = matchCompany(o.companyName, companies);
         const now = new Date().toISOString();
+        if (match && !match.id) continue; // same email already being added in this run
         if (match) {
           const crmChanged = !match.outlook_synced_at || new Date(match.updated_at) > new Date(match.outlook_synced_at);
           const outlookTime = o.lastModifiedDateTime ? new Date(o.lastModifiedDateTime) : new Date();
@@ -211,16 +225,28 @@ async function syncOnce(sb: SupabaseClient, integId: string): Promise<SyncResult
           touched.add(match.id); res.pulledUpdated++;
           log.push({ direction: "Outlook → CRM", action: "Updated", contact_id: match.id, detail: `${fields.first_name} ${fields.last_name ?? ""}`.trim() });
         } else {
-          const { data: made, error } = await sb.from("contacts").insert({ ...fields, company_id: co?.id ?? null, status: "Active", outlook_id: o.id, outlook_change_key: o.changeKey ?? null, outlook_synced_at: now }).select("id").single();
-          if (error) throw error;
-          touched.add(made.id); res.pulledNew++;
-          log.push({ direction: "Outlook → CRM", action: "Created", contact_id: made.id, detail: `${fields.first_name} ${fields.last_name ?? ""}`.trim() });
-          if (o.companyName && !co) { res.review++; log.push({ direction: "Info", action: "Needs Review", contact_id: made.id, detail: `No company named "${o.companyName}" in the CRM. Link it on the contact.` }); }
+          // new contact: saved in bulk below (the first sync can bring in hundreds)
+          newRows.push({ row: { ...fields, company_id: co?.id ?? null, status: "Active", outlook_id: o.id, outlook_change_key: o.changeKey ?? null, outlook_synced_at: now },
+            name: `${fields.first_name} ${fields.last_name ?? ""}`.trim(), companyName: clean(o.companyName), matched: !!co });
+          if (fields.email) byEmail.set(fields.email, { id: "", outlook_id: o.id } as Contact); // avoid doubles within this run
         }
       } catch (e) { res.errors++; log.push({ direction: "Outlook → CRM", action: "Error", detail: (e as Error).message }); }
     }
     next = page["@odata.nextLink"]; if (page["@odata.deltaLink"]) deltaLink = page["@odata.deltaLink"];
   }
+  for (let i = 0; i < newRows.length; i += 200) {
+    const chunk = newRows.slice(i, i + 200);
+    const { data: made, error } = await sb.from("contacts").insert(chunk.map((n) => n.row)).select("id, outlook_id");
+    if (error) { res.errors += chunk.length; log.push({ direction: "Outlook → CRM", action: "Error", detail: error.message }); continue; }
+    const idOf = new Map((made ?? []).map((m) => [m.outlook_id, m.id]));
+    for (const n of chunk) {
+      const id = idOf.get(n.row.outlook_id as string) ?? null; if (id) touched.add(id);
+      res.pulledNew++;
+      if (newRows.length <= 50) log.push({ direction: "Outlook → CRM", action: "Created", contact_id: id, detail: n.name });
+      if (n.companyName && !n.matched) { res.review++; if (res.review <= 50) log.push({ direction: "Info", action: "Needs Review", contact_id: id, detail: `${n.name}: no company named "${n.companyName}" in the CRM yet` }); }
+    }
+  }
+  if (newRows.length > 50) log.push({ direction: "Outlook → CRM", action: "Created", detail: `${newRows.length} contacts brought in from Outlook` });
 
   // 2) CRM deletes → remove from Outlook
   const { data: dels } = await sb.from("outlook_pending_deletes").select("outlook_id");
@@ -232,7 +258,7 @@ async function syncOnce(sb: SupabaseClient, integId: string): Promise<SyncResult
 
   // 3) CRM → Outlook (new or edited since last sync). Example data never goes to Outlook; Former contacts are removed.
   const create = async (c: Contact, company: Company | undefined) => {
-    const made = await g.req<OContact>("POST", `/me/contactFolders/${folderId}/contacts`, toOutlook(c, company));
+    const made = await g.req<OContact>("POST", "/me/contacts", { ...toOutlook(c, company), categories: [CATEGORY] });
     await sb.from("contacts").update({ outlook_id: made.id, outlook_change_key: made.changeKey ?? null, outlook_synced_at: new Date().toISOString() }).eq("id", c.id);
   };
   for (const c of contacts) {
@@ -274,8 +300,8 @@ async function syncOnce(sb: SupabaseClient, integId: string): Promise<SyncResult
 export async function ensureSubscription(sb: SupabaseClient, integId: string, origin: string) {
   const secret = process.env.SYNC_SECRET; if (!secret) return;
   const { data: row } = await sb.from("integrations").select("id, token_enc, folder_id, subscription_id, subscription_expires").eq("id", integId).single();
-  if (!row?.folder_id) return;
-  const integ = row as { id: string; token_enc: string | null; folder_id: string; subscription_id: string | null; subscription_expires: string | null };
+  if (!row || row.folder_id) return; // still on the old sub-folder; the next sync moves it first
+  const integ = row as { id: string; token_enc: string | null; subscription_id: string | null; subscription_expires: string | null };
   if (integ.subscription_expires && new Date(integ.subscription_expires).getTime() - Date.now() > 24 * 3600 * 1000) return;
   const g = new Graph((await freshTokens(sb, integ)).access_token);
   const expires = new Date(Date.now() + 4000 * 60 * 1000).toISOString(); // Graph allows up to ~3 days for contacts
@@ -286,7 +312,7 @@ export async function ensureSubscription(sb: SupabaseClient, integId: string, or
   } catch (e) {
     if ((e as { status?: number }).status !== 404) throw e;
     const sub = await g.req<{ id: string }>("POST", "/subscriptions", {
-      changeType: "created,updated,deleted", notificationUrl: `${origin}/api/microsoft/notify`, resource: `me/contactFolders/${integ.folder_id}/contacts`, expirationDateTime: expires, clientState: secret,
+      changeType: "created,updated,deleted", notificationUrl: `${origin}/api/microsoft/notify`, resource: "me/contacts", expirationDateTime: expires, clientState: secret,
     });
     integ.subscription_id = sub.id;
   }
