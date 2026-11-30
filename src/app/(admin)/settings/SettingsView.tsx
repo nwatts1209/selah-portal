@@ -13,14 +13,39 @@ import { saveRecord } from "@/lib/actions";
 import type { EngagementType, PickLists, Question, Role } from "@/lib/types";
 import { term } from "@/lib/terms";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { TermsEditor } from "@/components/settings/TermsEditor";
+import { DocSettingsView } from "./documents/DocSettingsView";
+import { removePickListItem } from "@/lib/settingsActions";
+import type { TermOverride } from "@/lib/terms";
+import type { LibraryClause, OrgSettings } from "@/lib/docs/types";
 
-const LISTS: [string, string][] = [
-  ["industry", "Industries"], ["domain_used_for", "Domain Uses"], ["billing_frequency", "Billing Frequencies"],
-  ["note_category", "Research Note Categories"], ["service_category", "Bill & Service Categories"], ["lead_source", "Lead Sources"],
-  ["revenue_range", "Revenue Ranges"], ["ownership_type", "Ownership Types"], ["entity_type", "Entity Types"], ["location_type", "Location Types"],
-];
+/** Friendly names for pick lists. Lists not named here show their key in Title Case. Built at render time so App Terms renames apply. */
+const listLabel = (k: string): string => ({
+  industry: "Industries", domain_used_for: `${term("domain").singular} Uses`, billing_frequency: "Billing Frequencies",
+  note_category: `${term("note").singular} Categories`, service_category: `${term("service").singular} Categories`, lead_source: "Lead Sources",
+  revenue_range: "Revenue Ranges", ownership_type: "Ownership Types", entity_type: "Entity Types", location_type: `${term("location").singular} Types`,
+  doc_terms: "Invoice Terms", doc_unit: "Line Item Units", payment_method: "Payment Methods",
+} as Record<string, string>)[k] ?? k.split("_").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
 
-export function SettingsView({ roles, pickLists, types, questions, outlook, outlookConfigured, syncLog }: { roles: Role[]; pickLists: PickLists; types: EngagementType[]; questions: Question[]; outlook: OutlookStatus; outlookConfigured: boolean; syncLog: SyncLogRow[] }) {
+type SectionKey = "company" | "terms" | "lists" | "roles" | "types" | "questions" | "services" | "docs" | "clauses" | "integrations";
+
+export function SettingsView({ roles, pickLists, types, questions, outlook, outlookConfigured, syncLog, termOverrides, org, library, docTerms, serviceCount }: {
+  roles: Role[]; pickLists: PickLists; types: EngagementType[]; questions: Question[]; outlook: OutlookStatus; outlookConfigured: boolean; syncLog: SyncLogRow[];
+  termOverrides: Record<string, TermOverride>; org: OrgSettings; library: LibraryClause[]; docTerms: string[]; serviceCount: number;
+}) {
+  const params = useSearchParams();
+  const GROUPS: [string, [SectionKey, string, number | null][]][] = [
+    ["General", [["company", `${term("company").singular} Profile`.replace(/^Company Profile$/, "Company Profile"), null], ["terms", "App Terms", null]]],
+    ["Lists & Options", [["lists", "Pick Lists", Object.keys(pickLists).length], ["roles", term("role").plural, roles.length]]],
+    ["Work", [["types", `${term("engagement").singular} Types`, types.length], ["questions", "Discovery Questions", questions.length], ["services", term("catalogService").plural, serviceCount]]],
+    [term("document").plural, [["docs", `${term("document").singular} Defaults`, null], ["clauses", "Clause Library", library.length]]],
+    ["Connections", [["integrations", "Integrations", null]]],
+  ];
+  const all = GROUPS.flatMap((g) => g[1]);
+  const fromUrl = params.get("s") as SectionKey | null;
+  const [sec, setSec] = useState<SectionKey>(fromUrl && all.some((x) => x[0] === fromUrl) ? fromUrl : "company");
+  const go = (k: SectionKey) => { setSec(k); window.history.replaceState(null, "", `/settings?s=${k}`); window.scrollTo({ top: 0 }); };
   const [rec, setRec] = useState<{ table: string; title: string; initial?: Record<string, unknown> & { id?: string }; fixed?: Record<string, unknown> } | null>(null);
   const [qType, setQType] = useState(types[0]?.id ?? "");
   const typeOpts = types.map((t) => ({ value: t.id, label: t.name }));
@@ -33,14 +58,50 @@ export function SettingsView({ roles, pickLists, types, questions, outlook, outl
     if (!r.ok) return toast(r.error, true);
     setDraft((d) => ({ ...d, [list]: "" })); toast("Option Added"); router.refresh();
   }
-  return (
-    <>
-      <PageHeader eyebrow="Settings" title="Settings" sub="Pick lists, engagement types, discovery questions and document letterhead."
-        actions={<Link className="btn" href="/settings/documents"><Icon name="doc" />Document Studio Settings</Link>} />
-      <div className="grid" style={{ marginBottom: "var(--sl-gap)" }}>
-        <OutlookCard status={outlook} configured={outlookConfigured} log={syncLog} />
+  async function removeItem(list: string, value: string) {
+    const r = await removePickListItem(list, value);
+    if (!r.ok) return toast(r.error, true);
+    toast("Option Removed"); router.refresh();
+  }
+  const head = (title: string, sub: string, act?: React.ReactNode) => <div className="set-h"><div><h2>{title}</h2><p>{sub}</p></div>{act && <div className="set-acts">{act}</div>}</div>;
+  const listKeys = Array.from(new Set(Object.keys(pickLists))).sort((a, b) => listLabel(a).localeCompare(listLabel(b)));
+  const body: Record<SectionKey, React.ReactNode> = {
+    company: <DocSettingsView part="company" org={org} library={library} terms={docTerms} />,
+    terms: <TermsEditor saved={termOverrides} />,
+    lists: <>
+      {head("Pick Lists", "The choices in every dropdown. Add or remove options; forms update right away.")}
+      <div className="grid">
+        <section className="card size-l" style={{ "--c": "var(--sl-blue-soft)" } as React.CSSProperties}>
+          <div className="c-h"><span className="dot" /><h3>{term("company").singular} Statuses</h3><span className="meta">Built In</span></div>
+          <div className="chips">{STATUSES.map((s) => <span key={s} className={`pill ${STATUS_PILL[s]}`}>{s}</span>)}</div>
+        </section>
+        {listKeys.map((k) => (
+          <section key={k} className="card size-l" style={{ "--c": "var(--sl-blue-soft)" } as React.CSSProperties}>
+            <div className="c-h"><span className="dot" /><h3>{listLabel(k)}</h3><span className="meta">{pickLists[k]?.length ?? 0} Options</span></div>
+            <div className="chips">{(pickLists[k] ?? []).map((v) => <span key={v} className="tag pl-chip">{v}<button type="button" aria-label={`Remove ${v}`} title="Remove" onClick={() => removeItem(k, v)}>×</button></span>)}</div>
+            <form className="toolbar" style={{ margin: "12px 0 0" }} onSubmit={(e) => { e.preventDefault(); addItem(k); }}>
+              <div className="grow field-row"><label className="fl" htmlFor={`pl-${k}`}>New Option</label><input id={`pl-${k}`} className="inp" value={draft[k] ?? ""} onChange={(e) => setDraft((d) => ({ ...d, [k]: e.target.value }))} /></div>
+              <button className="btn" type="submit"><Icon name="plus" />Add</button>
+            </form>
+          </section>
+        ))}
+      </div>
+    </>,
+    roles: <>{head(term("role").plural, "Labels for what a contact does in the relationship. Mark roles clients should never see as internal.")}<div className="grid">
         <section className="card size-xl">
-          <div className="c-h"><span className="dot" /><h3>Engagement Types</h3><span className="meta">{types.length} Types</span><button className="btn sm" onClick={() => setRec({ table: "engagement_types", title: "Add Engagement Type", initial: { active: true, sort_order: 100 } })}><Icon name="plus" />Add Type</button></div>
+          <div className="c-h"><span className="dot" /><h3>{term("role").plural}</h3><span className="meta">{roles.length} Options</span><button className="btn sm" onClick={() => setForm("new")}><Icon name="plus" />Add Role</button></div>
+          <DataTable tableKey="roles" rows={roles} onRowClick={setForm} columns={[
+            { key: "name", label: "Role", width: 1.8, render: (r) => <RoleChip role={r} /> },
+            { key: "description", label: "What It Means", width: 4, text: (r) => r.description ?? "" },
+            { key: "is_key", label: "Key Role", width: 1, text: (r) => (r.is_key ? "Yes" : "No"), render: (r) => r.is_key ? <span className="pill p-att">Yes</span> : <span className="note">—</span> },
+            { key: "is_internal", label: "Client Can See", width: 1.2, text: (r) => (r.is_internal ? "No" : "Yes"), render: (r) => r.is_internal ? <span className="pill p-bad">No</span> : <span className="pill p-done">Yes</span> },
+          ]} />
+          <p className="note" style={{ margin: "10px 0 0" }}>Gold roles are the key ones shown on the company page. Dashed roles are internal only and never show in the Client Portal.</p>
+        </section>
+      </div></>,
+    types: <>{head(`${term("engagement").singular} Types`, `The kinds of work Selah does. Each type has its own discovery questions and default fee.`)}<div className="grid">
+        <section className="card size-xl">
+          <div className="c-h"><span className="dot" /><h3>{term("engagement").singular} Types</h3><span className="meta">{types.length} Types</span><button className="btn sm" onClick={() => setRec({ table: "engagement_types", title: "Add Engagement Type", initial: { active: true, sort_order: 100 } })}><Icon name="plus" />Add Type</button></div>
           <DataTable tableKey="eng-types" rows={types} onRowClick={(t) => setRec({ table: "engagement_types", title: `Type: ${t.name}`, initial: t as unknown as Record<string, unknown> & { id: string } })} columns={[
             { key: "name", label: "Type", width: 2.4, render: (t) => <span className="pill" style={{ color: t.color ?? undefined, background: `color-mix(in srgb, ${t.color ?? "var(--sl-blue)"} 15%, transparent)` }}>{t.name}</span>, text: (t) => t.name },
             { key: "description", label: "What It Is", width: 4, text: (t) => t.description ?? "" },
@@ -48,6 +109,8 @@ export function SettingsView({ roles, pickLists, types, questions, outlook, outl
             { key: "questions", label: "Questions", width: 1, numeric: true, text: (t) => String(questions.filter((q) => q.engagement_type_id === t.id).length) },
           ]} />
         </section>
+      </div></>,
+    questions: <>{head("Discovery Questions", `Questions you work through during Discovery, per ${term("engagement").inSentence} type.`)}<div className="grid">
         <section className="card size-xl">
           <div className="c-h"><span className="dot" /><h3>Discovery Questions</h3>
             <select className="sel" style={{ width: "auto", minWidth: 220, maxWidth: "100%" }} value={qType} onChange={(e) => setQType(e.target.value)} aria-label="Engagement Type">{types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
@@ -59,37 +122,42 @@ export function SettingsView({ roles, pickLists, types, questions, outlook, outl
             { key: "sort_order", label: "Order", width: 0.8, numeric: true, text: (q) => String(q.sort_order), sortValue: (q) => q.sort_order },
           ]} />
         </section>
-        <section className="card size-xl">
-          <div className="c-h"><span className="dot" /><h3>{term("catalogService").plural}</h3><span className="meta">Used On Proposals, Invoices &amp; Engagements</span></div>
-          <p className="note" style={{ margin: "0 0 12px" }}>Your services (scope, pricing, timeline, deliverables and add-ons) now live on their own page.</p>
-          <div><Link className="btn" href="/services"><Icon name="layers" />Open {term("catalogService").plural}</Link></div>
-        </section>
+      </div></>,
+    services: <>{head(term("catalogService").plural, "Your services have their own page with scope, timelines and pricing.", <Link className="btn primary" href="/services"><Icon name="layers" />Open {term("catalogService").plural}</Link>)}
+      <section className="card size-xl"><div className="c-h"><span className="dot" /><h3>Summary</h3></div>
+        <p className="note" style={{ margin: 0 }}>{serviceCount} {term("catalogService").inSentencePlural}, used on {term("proposal").inSentencePlural}, {term("invoice").inSentencePlural} and new {term("engagement").inSentencePlural}.</p></section></>,
+    docs: <DocSettingsView part="docs" org={org} library={library} terms={docTerms} />,
+    clauses: <DocSettingsView part="clauses" org={org} library={library} terms={docTerms} />,
+    integrations: <>{head("Integrations", "Outside services the portal connects to.")}<div className="grid">
+      <OutlookCard status={outlook} configured={outlookConfigured} log={syncLog} />
+      <section className="card size-l"><div className="c-h"><span className="dot" /><h3>Address Lookup</h3><span className="meta">Google Places</span></div><p className="note" style={{ margin: 0 }}>Fills in addresses as you type on {term("location").inSentence} and company forms.</p></section>
+      <section className="card size-l"><div className="c-h"><span className="dot" /><h3>Sign-In Emails</h3><span className="meta">Microsoft 365</span></div><p className="note" style={{ margin: 0 }}>Branded sign-in emails are sent from noreply@selahimpact.com.</p></section>
+    </div></>,
+  };
+
+  return (
+    <>
+      <PageHeader eyebrow="Settings" title="Settings" sub="Everything that shapes how the portal works, grouped into sections." />
+      <div className="phone-pick">
+        <label className="fl" htmlFor="set-pick">Section</label>
+        <select id="set-pick" className="sel" value={sec} onChange={(e) => go(e.target.value as SectionKey)}>
+          {GROUPS.map(([g, items]) => <optgroup key={g} label={g}>{items.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</optgroup>)}
+        </select>
       </div>
-      <div className="grid">
-        <section className="card size-xl">
-          <div className="c-h"><span className="dot" /><h3>Contact Roles</h3><span className="meta">{roles.length} Options</span><button className="btn sm" onClick={() => setForm("new")}><Icon name="plus" />Add Role</button></div>
-          <DataTable tableKey="roles" rows={roles} onRowClick={setForm} columns={[
-            { key: "name", label: "Role", width: 1.8, render: (r) => <RoleChip role={r} /> },
-            { key: "description", label: "What It Means", width: 4, text: (r) => r.description ?? "" },
-            { key: "is_key", label: "Key Role", width: 1, text: (r) => (r.is_key ? "Yes" : "No"), render: (r) => r.is_key ? <span className="pill p-att">Yes</span> : <span className="note">—</span> },
-            { key: "is_internal", label: "Client Can See", width: 1.2, text: (r) => (r.is_internal ? "No" : "Yes"), render: (r) => r.is_internal ? <span className="pill p-bad">No</span> : <span className="pill p-done">Yes</span> },
-          ]} />
-          <p className="note" style={{ margin: "10px 0 0" }}>Gold roles are the key ones shown on the company page. Dashed roles are internal only and never show in the Client Portal.</p>
-        </section>
-        <section className="card size-l" style={{ "--c": "var(--sl-blue-soft)" } as React.CSSProperties}>
-          <div className="c-h"><span className="dot" /><h3>Company Statuses</h3><span className="meta">Fixed</span></div>
-          <div className="chips">{STATUSES.map((s) => <span key={s} className={`pill ${STATUS_PILL[s]}`}>{s}</span>)}</div>
-        </section>
-        {LISTS.map(([k, label]) => (
-          <section key={k} className="card size-l" style={{ "--c": "var(--sl-blue-soft)" } as React.CSSProperties}>
-            <div className="c-h"><span className="dot" /><h3>{label}</h3><span className="meta">{pickLists[k]?.length ?? 0} Options</span></div>
-            <div className="chips">{(pickLists[k] ?? []).map((v) => <span key={v} className="tag">{v}</span>)}</div>
-            <form className="toolbar" style={{ margin: "12px 0 0" }} onSubmit={(e) => { e.preventDefault(); addItem(k); }}>
-              <div className="grow field-row"><label className="fl" htmlFor={`pl-${k}`}>New Option</label><input id={`pl-${k}`} className="inp" value={draft[k] ?? ""} onChange={(e) => setDraft((d) => ({ ...d, [k]: e.target.value }))} /></div>
-              <button className="btn" type="submit"><Icon name="plus" />Add</button>
-            </form>
-          </section>
-        ))}
+      <div className="set">
+        <nav className="set-rail" aria-label="Settings Sections">
+          {GROUPS.map(([g, items]) => (
+            <div key={g} className="set-grp">
+              <div className="set-grp-h">{g}</div>
+              {items.map(([k, l, n]) => (
+                <button key={k} type="button" className={sec === k ? "on" : ""} aria-current={sec === k ? "page" : undefined} onClick={() => go(k)}>
+                  <span className="ell">{l}</span>{n !== null && <small>{n}</small>}
+                </button>
+              ))}
+            </div>
+          ))}
+        </nav>
+        <div className="set-pane">{body[sec]}</div>
       </div>
       {rec && <RecordForm table={rec.table} title={rec.title} fields={FORMS[rec.table]} initial={rec.initial} fixed={rec.fixed}
         ctx={{ pickLists, options: { engagement_type_id: typeOpts } }} deletable={!!rec.initial?.id} onClose={() => setRec(null)} />}
