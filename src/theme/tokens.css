@@ -1,62 +1,70 @@
 /* Selah theme tokens — the only place colors, fonts, radii and shadows are defined.
    See design/DESIGN.md section 2. Dark is the default; light follows the system or the toggle. */
 :root {
-  --sl-bg: #060A13;          --sl-panel: #0D1424;
-  --sl-surface: rgba(13,20,36,.94);   --sl-surface-2: rgba(22,32,54,.90);
-  --sl-line: rgba(150,180,255,.17);   --sl-line-strong: rgba(150,180,255,.32);
-  --sl-text: #F4F7FF;        --sl-muted: #A9B6D0;   --sl-faint: #8E9BB8;
-  --sl-yellow: #FFC400;      --sl-yellow-ink: #FFC400;  --sl-on-yellow: #060A13;
-  --sl-lime: #C6FF3D;
-  --sl-blue: #2F7BFF;        --sl-blue-soft: #7FB0FF;
-  --sl-red: #FF5F4A;
-  --sl-glow: 0 0 0 1px rgba(255,196,0,.45), 0 0 18px rgba(255,196,0,.28);
-  --sl-glow-soft: 0 0 14px rgba(255,196,0,.32);
+  /* Brand (from the Selah brand sheet): Primary Navy #111A2E, Metallic Gold #C5A059, Champagne Gold #E3C88E,
+     Charcoal #2C2C2C, Fade/BG #F4F4F4. Token names kept from v1: "yellow" = the brand gold (actions). */
+  --sl-bg: #0B1222;          --sl-panel: #111A2E;
+  --sl-surface: rgba(17,26,46,.94);   --sl-surface-2: rgba(25,36,60,.90);
+  --sl-line: rgba(160,178,214,.16);   --sl-line-strong: rgba(160,178,214,.30);
+  --sl-text: #F1EEE6;        --sl-muted: #B4BAC6;   --sl-faint: #98A1B3;
+  --sl-yellow: #C5A059;      --sl-yellow-ink: #E3C88E;  --sl-on-yellow: #111A2E;
+  --sl-lime: #6CC191;
+  --sl-blue: #4F7FD6;        --sl-blue-soft: #8FB3EA;
+  --sl-red: #E37064;
+  --sl-amber: #E09A50;
+  --sl-glow: 0 0 0 1px rgba(197,160,89,.50), 0 0 18px rgba(197,160,89,.24);
+  --sl-glow-soft: 0 0 14px rgba(197,160,89,.28);
   --sl-shadow: 0 10px 30px rgba(0,0,0,.35);
-  --sl-rail-a: #141E34;      --sl-rail-b: #0D1424;   --sl-rail-text: #F4F7FF;
-  --sl-topo: rgba(169,182,208,.09);
-  --sl-scrim: rgba(3,6,12,.55);
-  --sl-paper: #FFFFFF;       --sl-paper-ink: #141A26;  --sl-paper-line: #E3E8F2;
+  --sl-rail-a: #19243C;      --sl-rail-b: #111A2E;   --sl-rail-text: #F1EEE6;
+  --sl-topo: rgba(197,160,89,.06);
+  --sl-scrim: rgba(4,7,14,.55);
+  /* Sidebar: navy in both modes */
+  --sl-side-bg: #0A1120;     --sl-side-text: #F1EEE6;  --sl-side-muted: #A9B1C1;  --sl-side-line: rgba(160,178,214,.14);
+  --sl-navy: #111A2E;        --sl-champagne: #E3C88E;
+  --sl-paper: #FFFFFF;       --sl-paper-ink: #2C2C2C;  --sl-paper-line: #E4E2DC;
   --sl-radius: 16px;         --sl-radius-sm: 10px;
   --sl-gap: 14px;
   --sl-font: Inter, "Segoe UI", system-ui, sans-serif;
-  --sl-font-display: Oswald, "Arial Narrow", sans-serif;
+  --sl-font-display: Cinzel, "Trajan Pro", Georgia, serif;
   --sl-font-mono: "JetBrains Mono", ui-monospace, monospace;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
-    --sl-bg: #EEF1F7;  --sl-panel: #FFFFFF;  --sl-surface: rgba(255,255,255,.94);  --sl-surface-2: #F3F5FA;
-    --sl-line: rgba(20,40,90,.14);  --sl-line-strong: rgba(20,40,90,.28);
-    --sl-text: #0B1222;  --sl-muted: #44506A;  --sl-faint: #5B6782;
-    --sl-yellow-ink: #8A6400;  --sl-lime: #3F7A00;  --sl-blue: #1F5FD6;  --sl-blue-soft: #1F5FD6;  --sl-red: #C8341F;
-    --sl-glow: 0 0 0 1px rgba(200,150,0,.45), 0 0 14px rgba(255,196,0,.25);
-    --sl-glow-soft: 0 0 12px rgba(255,196,0,.28);
-    --sl-shadow: 0 8px 24px rgba(20,40,90,.10);
-    --sl-rail-a: #E3E8F2;  --sl-rail-b: #D7DEEB;  --sl-rail-text: #0B1222;  --sl-topo: rgba(20,40,90,.07);
-    --sl-scrim: rgba(20,30,50,.35);
+    --sl-bg: #F4F4F4;  --sl-panel: #FFFFFF;  --sl-surface: rgba(255,255,255,.96);  --sl-surface-2: #F7F6F2;
+    --sl-line: rgba(17,26,46,.12);  --sl-line-strong: rgba(17,26,46,.24);
+    --sl-text: #1F2433;  --sl-muted: #50555F;  --sl-faint: #696E78;
+    --sl-yellow-ink: #8C6A2C;  --sl-lime: #2F7D52;  --sl-blue: #2F5FB0;  --sl-blue-soft: #2F5FB0;  --sl-red: #B4443A;  --sl-amber: #A3600F;
+    --sl-glow: 0 0 0 1px rgba(197,160,89,.55), 0 0 14px rgba(197,160,89,.22);
+    --sl-glow-soft: 0 0 12px rgba(197,160,89,.26);
+    --sl-shadow: 0 8px 24px rgba(17,26,46,.08);
+    --sl-rail-a: #ECEAE4;  --sl-rail-b: #E3E0D8;  --sl-rail-text: #111A2E;  --sl-topo: rgba(17,26,46,.05);
+    --sl-scrim: rgba(17,26,46,.35);
+    --sl-side-bg: #111A2E;
     color-scheme: light;
   }
 }
 :root[data-theme="light"] {
-  --sl-bg: #EEF1F7;  --sl-panel: #FFFFFF;  --sl-surface: rgba(255,255,255,.94);  --sl-surface-2: #F3F5FA;
-  --sl-line: rgba(20,40,90,.14);  --sl-line-strong: rgba(20,40,90,.28);
-  --sl-text: #0B1222;  --sl-muted: #44506A;  --sl-faint: #5B6782;
-  --sl-yellow-ink: #8A6400;  --sl-lime: #3F7A00;  --sl-blue: #1F5FD6;  --sl-blue-soft: #1F5FD6;  --sl-red: #C8341F;
-  --sl-glow: 0 0 0 1px rgba(200,150,0,.45), 0 0 14px rgba(255,196,0,.25);
-  --sl-glow-soft: 0 0 12px rgba(255,196,0,.28);
-  --sl-shadow: 0 8px 24px rgba(20,40,90,.10);
-  --sl-rail-a: #E3E8F2;  --sl-rail-b: #D7DEEB;  --sl-rail-text: #0B1222;  --sl-topo: rgba(20,40,90,.07);
-  --sl-scrim: rgba(20,30,50,.35);
+  --sl-bg: #F4F4F4;  --sl-panel: #FFFFFF;  --sl-surface: rgba(255,255,255,.96);  --sl-surface-2: #F7F6F2;
+  --sl-line: rgba(17,26,46,.12);  --sl-line-strong: rgba(17,26,46,.24);
+  --sl-text: #1F2433;  --sl-muted: #50555F;  --sl-faint: #696E78;
+  --sl-yellow-ink: #8C6A2C;  --sl-lime: #2F7D52;  --sl-blue: #2F5FB0;  --sl-blue-soft: #2F5FB0;  --sl-red: #B4443A;  --sl-amber: #A3600F;
+  --sl-glow: 0 0 0 1px rgba(197,160,89,.55), 0 0 14px rgba(197,160,89,.22);
+  --sl-glow-soft: 0 0 12px rgba(197,160,89,.26);
+  --sl-shadow: 0 8px 24px rgba(17,26,46,.08);
+  --sl-rail-a: #ECEAE4;  --sl-rail-b: #E3E0D8;  --sl-rail-text: #111A2E;  --sl-topo: rgba(17,26,46,.05);
+  --sl-scrim: rgba(17,26,46,.35);
+  --sl-side-bg: #111A2E;
   color-scheme: light;
 }
 
 /* Document Studio paper colors. Documents are always printed on white paper, so these do not change in light/dark mode. */
 :root {
-  --sl-doc-navy: #0D1424;    --sl-doc-navy-2: #16233F;
-  --sl-doc-ink: #141A26;     --sl-doc-muted: #5B6782;   --sl-doc-line: #E3E8F2;   --sl-doc-soft: #F5F7FB;
-  --sl-doc-yellow: #FFC400;  --sl-doc-yellow-ink: #8A6400;
-  --sl-doc-blue: #2F7BFF;    --sl-doc-blue-ink: #1F5FD6;
-  --sl-doc-green: #2E7D32;   --sl-doc-green-soft: #EAF6EA;
-  --sl-doc-red: #C8341F;     --sl-doc-red-soft: #FCEBE8;
+  --sl-doc-navy: #111A2E;    --sl-doc-navy-2: #1B2942;
+  --sl-doc-ink: #2C2C2C;     --sl-doc-muted: #62666F;   --sl-doc-line: #E4E2DC;   --sl-doc-soft: #F7F6F2;
+  --sl-doc-yellow: #C5A059;  --sl-doc-yellow-ink: #8C6A2C;
+  --sl-doc-blue: #4F7FD6;    --sl-doc-blue-ink: #2F5FB0;
+  --sl-doc-green: #2F7D52;   --sl-doc-green-soft: #EAF6EA;
+  --sl-doc-red: #B4443A;     --sl-doc-red-soft: #FCEBE8;
   --sl-doc-width: 816px;     /* 8.5in at 96dpi */
 }

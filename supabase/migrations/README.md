@@ -23,3 +23,4 @@ Later migrations:
 | (applied) | engagements_core | Engagement types, discovery questions, services catalog, engagements, answers, findings, tasks, meetings; files gain engagement_id, meeting_id, file_role |
 | (applied) | engagements_seed | Discovery questions per type, services catalog, example engagements, findings, tasks, meetings |
 | (applied) | docs_schema / docs_seed_library / docs_touch_search_path | Document Studio tables, numbering, save_document(), clause library, pick lists (SQL saved in this folder) |
+| (applied) | tagline_action | Tagline changed to "Turn insight into action." |

@@ -30,7 +30,7 @@ export function DocumentsRollupView({ rows, today, companyId, engagementId, comp
         <KpiTile title="Total Contracted" value={m0(r.contracted)} back="Accepted proposals + signed or active contracts + approved change orders." />
         <KpiTile title="Invoiced" value={m0(r.invoiced)} color="var(--sl-blue-soft)" back="Total of invoices that have been sent (drafts and void invoices are left out)." />
         <KpiTile title="Collected" value={m0(r.collected)} color="var(--sl-lime)" back="Payments recorded against these invoices." />
-        <KpiTile title="Outstanding" value={m0(r.outstanding)} color={r.overdueCount ? "var(--sl-red)" : "var(--sl-yellow)"} back={r.overdueCount ? `${m0(r.overdue)} of this is overdue on ${r.overdueCount} invoice${r.overdueCount === 1 ? "" : "s"}.` : "Unpaid balances on sent invoices. Nothing is overdue."} />
+        <KpiTile title="Outstanding" value={m0(r.outstanding)} color={r.overdueCount ? "var(--sl-red)" : "var(--sl-yellow-ink)"} back={r.overdueCount ? `${m0(r.overdue)} of this is overdue on ${r.overdueCount} invoice${r.overdueCount === 1 ? "" : "s"}.` : "Unpaid balances on sent invoices. Nothing is overdue."} />
         <KpiTile title="Retainage Held" value={m0(r.retainageHeld)} color="var(--sl-faint)" back="Amounts held back on invoices as retainage, to be billed when the work is accepted." />
       </div>
       {!engagementId && (

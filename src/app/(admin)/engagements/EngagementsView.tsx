@@ -57,7 +57,7 @@ export function EngagementsView({ engagements, types, companies, contacts, pickL
         <KpiTile title="Active Engagements" value={active.length} back="Engagements with status Active, in any stage." />
         <KpiTile title="Pipeline Value" value={money(pipelineValue)} color="var(--sl-blue-soft)" back="Expected fees from active Leads and Proposals. Contingency uses estimated savings × your %." />
         <KpiTile title="Savings Identified" value={money(identified)} color="var(--sl-lime)" back="Yearly $ impact of findings on active engagements (not counting declined ones)." />
-        <KpiTile title="Tasks Due This Week" value={dueSoon} color={dueSoon ? "var(--sl-red)" : "var(--sl-yellow)"} back="Open tasks due in the next 7 days or already overdue." />
+        <KpiTile title="Tasks Due This Week" value={dueSoon} color={dueSoon ? "var(--sl-red)" : "var(--sl-yellow-ink)"} back="Open tasks due in the next 7 days or already overdue." />
       </div>
       <section className="card" style={{ marginBottom: "var(--sl-gap)" }}>
         <div className="c-h"><span className="dot" /><h3>Where Every Engagement Stands</h3><span className="meta">{stage ? `Showing ${stage}` : "Click A Stage To Filter"}</span></div>

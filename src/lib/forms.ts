@@ -187,7 +187,7 @@ export const FORMS: Record<string, FieldDef[]> = {
     { name: "name", label: "Engagement Type", type: "text", required: true, full: true },
     { name: "short_name", label: "Short Name", type: "text" },
     { name: "default_fee_type", label: "Default Fee Type", type: "select", options: ["Fixed Fee", "Hourly", "Contingency", "Retainer", "Hybrid"] },
-    { name: "color", label: "Color", type: "text", placeholder: "#FFC400" },
+    { name: "color", label: "Color", type: "text", placeholder: "#C5A059" },
     { name: "sort_order", label: "Sort Order", type: "number" },
     { name: "active", label: "Active", type: "check" },
     { name: "description", label: "Description", type: "textarea", full: true },

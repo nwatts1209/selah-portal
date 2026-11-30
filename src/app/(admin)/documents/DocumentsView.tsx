@@ -28,7 +28,7 @@ export function DocumentsView({ rows, lookups, org, library, today, initial, ban
         actions={<><Link className="btn" href="/settings/documents">Letterhead & Clauses</Link><NewDocMenu /></>} />
       {notFound && <div className="banner">That document no longer exists. It may have been deleted.</div>}
       <div className="kpis docs-kpis">
-        <KpiTile title="Outstanding A/R" value={m0(r.outstanding)} color={r.overdueCount ? "var(--sl-red)" : "var(--sl-yellow)"} back={`Unpaid balance on ${r.openCount} sent invoice${r.openCount === 1 ? "" : "s"}, after retainage and payments.`} />
+        <KpiTile title="Outstanding A/R" value={m0(r.outstanding)} color={r.overdueCount ? "var(--sl-red)" : "var(--sl-yellow-ink)"} back={`Unpaid balance on ${r.openCount} sent invoice${r.openCount === 1 ? "" : "s"}, after retainage and payments.`} />
         <KpiTile title="Overdue" value={m0(r.overdue)} color="var(--sl-red)" back={`${r.overdueCount} invoice${r.overdueCount === 1 ? " is" : "s are"} past the due date with money still owed.`} />
         <KpiTile title="Collected (This Year)" value={m0(r.collectedThisYear)} color="var(--sl-lime)" back={`Payments recorded in ${today.slice(0, 4)} across all invoices.`} />
         <KpiTile title="Pending Approval" value={m0(r.pendingValue)} color="var(--sl-blue-soft)" back={`${r.pendingCount} sent proposal${r.pendingCount === 1 ? "" : "s"}, contract${r.pendingCount === 1 ? "" : "s"} or change order${r.pendingCount === 1 ? "" : "s"} waiting on the client.`} />

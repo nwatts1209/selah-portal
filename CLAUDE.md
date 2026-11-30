@@ -1,6 +1,6 @@
 # Selah Portal — Standing Rules For Claude Code
 
-Selah Consulting (selahimpact.com) is a diagnostic business consulting firm: operational efficiency audits, process consulting, and vendor/bill cost audits for small businesses. Vendor-neutral, no referral fees. Tagline: "Turn insight into impact."
+Selah Consulting (selahimpact.com) is a diagnostic business consulting firm: operational efficiency audits, process consulting, and vendor/bill cost audits for small businesses. Vendor-neutral, no referral fees. Tagline: "Turn insight into action."
 
 This repo is the Selah business portal: one web app with an **Admin side** (Nathan running the business: CRM, engagements, proposals, invoices) and a **Client side** (what clients log into — simpler, friendlier, same theme). The client side never shows internal data (margin, hours, costs, internal notes, research).
 

@@ -137,7 +137,7 @@ export function HomeView({ userName, engagements, types, companies, contacts, do
         <KpiTile title="Active Engagements" value={active.length} back={`Across ${new Set(active.map((e) => e.company_id)).size} companies and ${types.filter((t) => active.some((e) => e.engagement_type_id === t.id)).length} service types.`} />
         <KpiTile title="Pipeline Value" value={money(pipelineValue)} color="var(--sl-blue-soft)" back="Expected fees from active Leads and Proposals." />
         <KpiTile title="Invoiced This Month" value={money(invoicedMonth)} color="var(--sl-lime)" back="Invoices issued this month (not drafts or voided)." />
-        <KpiTile title="Overdue" value={money(overdueAmt)} color={overdueAmt ? "var(--sl-red)" : "var(--sl-yellow)"} back={`${overdue.length} invoice${overdue.length === 1 ? "" : "s"} past due with a balance.`} />
+        <KpiTile title="Overdue" value={money(overdueAmt)} color={overdueAmt ? "var(--sl-red)" : "var(--sl-yellow-ink)"} back={`${overdue.length} invoice${overdue.length === 1 ? "" : "s"} past due with a balance.`} />
       </div>
       <div className="toolbar" style={{ justifyContent: "flex-end", marginBottom: 10 }}>{!editing && <span className="tilebtn"><button className="btn sm" onClick={() => setEditing(true)}><Icon name="edit" />Rearrange Tiles</button></span>}</div>
       <Tiles pageKey="home" tiles={tiles} editing={editing} setEditing={setEditing} />

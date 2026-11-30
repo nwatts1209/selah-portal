@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 
-export function KpiTile({ title, value, delta, back, color = "var(--sl-yellow)" }: {
+export function KpiTile({ title, value, delta, back, color = "var(--sl-yellow-ink)" }: {
   title: string; value: React.ReactNode; delta?: string; back: string; color?: string;
 }) {
   const [flip, setFlip] = useState(false);
