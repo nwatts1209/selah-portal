@@ -54,7 +54,7 @@ export async function getDocLookups(): Promise<DocLookups> {
   const [co, en, ct, lo, sv, pl] = await Promise.all([
     sb.from("companies").select("id, name, dba, aliases, website, main_phone, payment_terms, billing_email, legal_name").order("name"),
     sb.from("engagements").select("id, company_id, name, fee_type, fee_amount, scope_summary, engagement_types(name)").order("name"),
-    sb.from("contacts").select("id, company_id, first_name, last_name, email, job_title, phone_office, contact_role_assignments(contact_roles(name))").order("last_name"),
+    sb.from("contacts").select("id, company_id, first_name, last_name, email, job_title, phone_office, contact_role_assignments(contact_roles(name))").order("first_name").order("last_name"),
     sb.from("company_locations").select("company_id, address1, address2, city, state, postal_code, is_primary"),
     sb.from("services").select(SERVICE_COLUMNS).eq("active", true).order("sort_order"),
     sb.from("pick_list_items").select("list_key, value, sort_order").in("list_key", ["doc_terms", "doc_unit", "payment_method"]).order("sort_order"),

@@ -28,3 +28,4 @@ Later migrations:
 | (applied) | services_default_rate_sync | Trigger keeps services.default_rate equal to price_min (null for contingency) (SQL appended to services_portfolio.sql) |
 | (applied) | engagement_stage_history | When each engagement entered each stage (Engagement Tracker dates); trigger logs changes |
 | (applied) | outlook_contacts_sync | Microsoft 365 connection (encrypted tokens), contact ↔ Outlook links, pending deletes, sync log |
+| (applied) | contacts_full_name | Contacts get an automatic Full Name (first + last); lists sort by first name |

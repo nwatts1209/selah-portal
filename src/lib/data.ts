@@ -19,7 +19,7 @@ export async function getRoles(): Promise<Role[]> {
 
 export async function getContacts(companyId?: string): Promise<Contact[]> {
   const sb = await supabaseServer();
-  let q = sb.from("contacts").select("*, contact_role_assignments(role_id)").order("last_name");
+  let q = sb.from("contacts").select("*, contact_role_assignments(role_id)").order("first_name").order("last_name");
   if (companyId) q = q.eq("company_id", companyId);
   const { data } = await q;
   return (data ?? []).map(({ contact_role_assignments, ...c }) => ({ ...c, role_ids: (contact_role_assignments ?? []).map((r: { role_id: string }) => r.role_id) })) as Contact[];
