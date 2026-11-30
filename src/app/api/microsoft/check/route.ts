@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { authorizeUrl, msConfig, unseal, Graph, FOLDER_NAME } from "@/lib/microsoft";
+import { authorizeUrl, msConfig, unseal, Graph } from "@/lib/microsoft";
 import { requireAdmin } from "@/lib/microsoftAuth";
 
 /** Admin-only health check: are the Microsoft app details valid? Never returns secrets. */
@@ -23,17 +23,14 @@ export async function GET(req: NextRequest) {
   out.signInPageErrors = codes;
   out.redirectUri = `${req.nextUrl.origin}/api/microsoft/callback`;
   out.ok = r.ok && codes.length === 0;
-  // 3) If a mailbox is connected: does the "Selah CRM" folder exist, and how many contacts are in it? (names/emails are not returned)
+  // 3) If a mailbox is connected: how many contacts are in the "Selah CRM" folder? (names/emails are not returned)
   const { data: integ } = await admin.sb.from("integrations").select("token_enc, folder_id").eq("provider", "microsoft").limit(1).maybeSingle();
   const tok = unseal(integ?.token_enc ?? null);
   if (tok && Date.now() < tok.expires_at) {
     try {
       const g = new Graph(tok.access_token);
-      const folders = await g.req<{ value: { id: string; displayName: string; parentFolderId?: string }[] }>("GET", "/me/contactFolders?$top=50");
-      const mine = folders.value.find((f) => f.id === integ!.folder_id) ?? folders.value.find((f) => f.displayName === FOLDER_NAME);
-      out.folders = folders.value.map((f) => f.displayName);
-      out.selahFolderFound = !!mine;
-      if (mine) { const c = await g.req<{ "@odata.count"?: number; value: unknown[] }>("GET", `/me/contactFolders/${mine.id}/contacts?$top=1&$count=true&$select=id`); out.selahFolderContacts = c["@odata.count"] ?? c.value.length; }
+      out.selahFolderFound = !!integ?.folder_id;
+      if (integ?.folder_id) { const c = await g.req<{ "@odata.count"?: number; value: unknown[] }>("GET", `/me/contactFolders/${integ.folder_id}/contacts?$count=true&$top=1&$select=id`); out.selahFolderContacts = c["@odata.count"] ?? c.value.length; }
     } catch (e) { out.mailboxError = (e as Error).message; }
   } else if (integ) out.mailbox = "token expired; it refreshes on the next sync";
   return NextResponse.json(out);

@@ -56,7 +56,7 @@ export function OutlookCard({ status, configured, log }: { status: OutlookStatus
       <div className="ol-body">
         {!configured && <p className="note">The Microsoft app details aren&apos;t set up in Vercel yet (Client ID, Tenant ID, Client Secret).</p>}
         {configured && !status && (
-          <p className="note">Connect your Microsoft 365 account to keep a <b>Selah CRM</b> contacts folder in Outlook in two-way sync with the CRM.
+          <p className="note">Connect your Microsoft 365 account to keep a <b>Selah CRM</b> contacts folder in Outlook in two-way sync with the CRM. Your other Outlook contacts are left alone.
             Edits on either side carry over, matched by email. Deleting in Outlook marks the CRM contact Former. Roles, Reports To and internal notes stay in the CRM only. Example data is never sent.</p>
         )}
         {status && (
@@ -67,7 +67,7 @@ export function OutlookCard({ status, configured, log }: { status: OutlookStatus
             <div className="wide"><span>Last Result</span><b className={status.last_result?.startsWith("Error") ? "bad" : ""} title={status.last_result ?? ""}>{status.last_result ?? "—"}</b></div>
           </div>
         )}
-        {status && <p className="note">Syncs automatically when you open the portal (at most every 10 minutes) and after you save a contact. Use Sync Now any time.</p>}
+        {status && <p className="note">Syncs automatically every 10 minutes, right after a contact changes in the portal or in Outlook, and when you open the portal. Use Sync Now any time. In Outlook, look under People → <b>Selah CRM</b>. Anything you add to that folder comes into the portal.</p>}
         {log.length > 0 && (
           <div className="ol-log">
             <div className="ol-log-h">Recent Activity</div>

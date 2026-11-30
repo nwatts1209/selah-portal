@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/auth"];
+const PUBLIC_PATHS = ["/login", "/auth", "/api/microsoft/notify", "/api/microsoft/run"]; // the last two check their own secret
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });

@@ -5,13 +5,14 @@ import { formatPhone } from "@/lib/format";
 
 /* ------------------------------------------------------------------ *
  * Microsoft 365 (Outlook) two-way contact sync.
- * Scope: a dedicated "Selah CRM" contacts folder in the signed-in mailbox.
+ * Scope: the "Selah CRM" contacts folder in the signed-in mailbox (contacts there also carry a "Selah CRM" category).
  * Matching: Outlook id link first, then email. Latest edit wins.
  * Outlook delete → CRM contact marked "Former". CRM delete → removed from Outlook.
  * CRM-only fields (roles, reports-to, portal access, notes) never leave the CRM.
  * ------------------------------------------------------------------ */
 
 export const FOLDER_NAME = "Selah CRM";
+export const CATEGORY = "Selah CRM";
 const GRAPH = "https://graph.microsoft.com/v1.0";
 const SCOPES = "offline_access User.Read Contacts.ReadWrite";
 
@@ -89,7 +90,7 @@ type Contact = {
 type OContact = {
   id: string; changeKey?: string; lastModifiedDateTime?: string; givenName?: string | null; surname?: string | null; jobTitle?: string | null;
   department?: string | null; companyName?: string | null; emailAddresses?: { address?: string; name?: string }[]; businessPhones?: string[];
-  mobilePhone?: string | null; "@removed"?: unknown;
+  mobilePhone?: string | null; categories?: string[]; parentFolderId?: string; "@removed"?: unknown;
 };
 type Company = { id: string; name: string; dba: string | null; aliases: string[] | null; is_example?: boolean };
 
@@ -102,6 +103,7 @@ export function toOutlook(c: Contact, company: Company | undefined): Record<stri
     companyName: company?.name ?? "",
     emailAddresses: c.email ? [{ address: c.email, name: [c.first_name, c.last_name].filter(Boolean).join(" ") }] : [],
     businessPhones: c.phone_office ? [c.phone_office] : [], mobilePhone: c.phone_mobile ?? "",
+    categories: [CATEGORY],
   };
 }
 export function fromOutlook(o: OContact) {
@@ -119,46 +121,75 @@ export function matchCompany(name: string | null | undefined, companies: Company
 }
 
 /* ---------- the sync ---------- */
-export type SyncResult = { pulledNew: number; pulledUpdated: number; markedFormer: number; pushedNew: number; pushedUpdated: number; removed: number; review: number; errors: number; message: string };
+export type SyncResult = { pulledNew: number; pulledUpdated: number; markedFormer: number; pushedNew: number; pushedUpdated: number; removed: number; review: number; errors: number; message: string; skipped?: boolean };
+const SELECT = "givenName,surname,jobTitle,department,companyName,emailAddresses,businessPhones,mobilePhone,lastModifiedDateTime,changeKey,categories";
 
-export async function runSync(sb: SupabaseClient, userId: string): Promise<SyncResult> {
-  const res: SyncResult = { pulledNew: 0, pulledUpdated: 0, markedFormer: 0, pushedNew: 0, pushedUpdated: 0, removed: 0, review: 0, errors: 0, message: "" };
-  const { data: integ } = await sb.from("integrations").select("*").eq("provider", "microsoft").eq("user_id", userId).maybeSingle();
-  if (!integ) throw new Error("Outlook isn't connected yet.");
+async function freshTokens(sb: SupabaseClient, integ: { id: string; token_enc: string | null }): Promise<Tokens> {
   let tokens = unseal(integ.token_enc);
   if (!tokens) throw new Error("Outlook connection expired. Click Reconnect.");
   if (Date.now() > tokens.expires_at) {
     tokens = await tokenRequest({ grant_type: "refresh_token", refresh_token: tokens.refresh_token });
     await sb.from("integrations").update({ token_enc: seal(tokens), updated_at: new Date().toISOString() }).eq("id", integ.id);
   }
+  return tokens;
+}
+
+/** One sync at a time per mailbox. If a sync is already running, ask it to run once more when it finishes. */
+export async function runSync(sb: SupabaseClient, userId: string): Promise<SyncResult> {
+  const { data: integ } = await sb.from("integrations").select("id").eq("provider", "microsoft").eq("user_id", userId).maybeSingle();
+  if (!integ) throw new Error("Outlook isn't connected yet.");
+  const lockUntil = new Date(Date.now() + 90_000).toISOString(), nowIso = new Date().toISOString();
+  const { data: got } = await sb.from("integrations").update({ sync_lock_until: lockUntil, rerun: false })
+    .eq("id", integ.id).or(`sync_lock_until.is.null,sync_lock_until.lt.${nowIso}`).select("id");
+  if (!got?.length) {
+    await sb.from("integrations").update({ rerun: true }).eq("id", integ.id);
+    return { pulledNew: 0, pulledUpdated: 0, markedFormer: 0, pushedNew: 0, pushedUpdated: 0, removed: 0, review: 0, errors: 0, message: "A sync is already running; it will pick this up.", skipped: true };
+  }
+  try {
+    let res = await syncOnce(sb, integ.id);
+    const { data: again } = await sb.from("integrations").select("rerun").eq("id", integ.id).single();
+    if (again?.rerun) { await sb.from("integrations").update({ rerun: false }).eq("id", integ.id); res = await syncOnce(sb, integ.id); }
+    return res;
+  } finally {
+    await sb.from("integrations").update({ sync_lock_until: null }).eq("id", integ.id);
+  }
+}
+
+async function syncOnce(sb: SupabaseClient, integId: string): Promise<SyncResult> {
+  const res: SyncResult = { pulledNew: 0, pulledUpdated: 0, markedFormer: 0, pushedNew: 0, pushedUpdated: 0, removed: 0, review: 0, errors: 0, message: "" };
+  const { data: integ } = await sb.from("integrations").select("*").eq("id", integId).single();
+  const tokens = await freshTokens(sb, integ);
   const g = new Graph(tokens.access_token);
-  const folderId: string = integ.folder_id || await ensureFolder(g);
   const log: { direction: string; action: string; contact_id?: string | null; detail?: string }[] = [];
 
-  const [{ data: contactRows }, { data: companyRows }] = await Promise.all([
-    sb.from("contacts").select("id, company_id, first_name, last_name, job_title, department, email, phone_mobile, phone_office, status, is_example, updated_at, outlook_id, outlook_change_key, outlook_synced_at"),
-    sb.from("companies").select("id, name, dba, aliases, is_example"),
-  ]);
-  const contacts = (contactRows ?? []) as Contact[]; const companies = (companyRows ?? []) as Company[];
+  const loadContacts = async () => ((await sb.from("contacts").select("id, company_id, first_name, last_name, job_title, department, email, phone_mobile, phone_office, status, is_example, updated_at, outlook_id, outlook_change_key, outlook_synced_at")).data ?? []) as Contact[];
+  let contacts = await loadContacts();
+  const companies = ((await sb.from("companies").select("id, name, dba, aliases, is_example")).data ?? []) as Company[];
+
+  let folderId: string = integ.folder_id;
+  if (!folderId) { folderId = await ensureFolder(g); await sb.from("integrations").update({ folder_id: folderId, delta_link: null }).eq("id", integ.id); integ.delta_link = null; }
+
   const exampleCo = new Set(companies.filter((c) => c.is_example).map((c) => c.id));
   const byOutlook = new Map(contacts.filter((c) => c.outlook_id).map((c) => [c.outlook_id!, c]));
-  const byEmail = new Map(contacts.filter((c) => c.email).map((c) => [lower(c.email), c]));
+  const byEmail = new Map(contacts.filter((c) => c.email && !c.is_example).map((c) => [lower(c.email), c]));
   const touched = new Set<string>();
 
-  // 1) Outlook → CRM (delta: only what changed since last time)
-  let next: string | undefined = integ.delta_link && integ.folder_id === folderId ? integ.delta_link
-    : `/me/contactFolders/${folderId}/contacts/delta?$select=givenName,surname,jobTitle,department,companyName,emailAddresses,businessPhones,mobilePhone,lastModifiedDateTime,changeKey`;
+  // 1) Outlook → CRM: changes since last time in the Selah CRM folder.
+  const fresh = `/me/contactFolders/${folderId}/contacts/delta?$select=${SELECT}`;
+  let next: string | undefined = integ.delta_link || fresh;
   let deltaLink: string | null = null;
   while (next) {
-    const page: { value: OContact[]; "@odata.nextLink"?: string; "@odata.deltaLink"?: string } = await g.req("GET", next);
+    let page: { value: OContact[]; "@odata.nextLink"?: string; "@odata.deltaLink"?: string };
+    try { page = await g.req("GET", next); }
+    catch (e) { if ((e as { status?: number }).status === 410 && integ.delta_link) { next = fresh; integ.delta_link = null; continue; } throw e; }
     for (const o of page.value ?? []) {
       try {
         const linked = byOutlook.get(o.id);
         if (o["@removed"]) {
           if (linked && linked.status !== "Former") {
             await sb.from("contacts").update({ status: "Former", outlook_id: null, outlook_change_key: null, outlook_synced_at: new Date().toISOString() }).eq("id", linked.id);
-            res.markedFormer++; log.push({ direction: "Outlook → CRM", action: "Marked Former", contact_id: linked.id, detail: `${linked.first_name} ${linked.last_name ?? ""} was deleted in Outlook` });
-          } else if (linked) await sb.from("contacts").update({ outlook_id: null, outlook_change_key: null }).eq("id", linked.id);
+            res.markedFormer++; log.push({ direction: "Outlook → CRM", action: "Marked Former", contact_id: linked.id, detail: `${linked.first_name} ${linked.last_name ?? ""} was deleted in Outlook`.trim() });
+          } else if (linked) await sb.from("contacts").update({ outlook_id: null, outlook_change_key: null, outlook_synced_at: new Date().toISOString() }).eq("id", linked.id);
           if (linked) touched.add(linked.id);
           continue;
         }
@@ -170,8 +201,8 @@ export async function runSync(sb: SupabaseClient, userId: string): Promise<SyncR
         if (match) {
           const crmChanged = !match.outlook_synced_at || new Date(match.updated_at) > new Date(match.outlook_synced_at);
           const outlookTime = o.lastModifiedDateTime ? new Date(o.lastModifiedDateTime) : new Date();
-          if (crmChanged && new Date(match.updated_at) > outlookTime) { // CRM edit is newer: keep it, it gets pushed below
-            await sb.from("contacts").update({ outlook_id: o.id }).eq("id", match.id); match.outlook_id = o.id; continue;
+          if (crmChanged && new Date(match.updated_at) > outlookTime) { // CRM edit is newer: keep it, it's pushed below
+            await sb.from("contacts").update({ outlook_id: o.id, outlook_synced_at: match.outlook_synced_at }).eq("id", match.id); match.outlook_id = o.id; continue;
           }
           const upd: Record<string, unknown> = { ...fields, outlook_id: o.id, outlook_change_key: o.changeKey ?? null, outlook_synced_at: now };
           if (co && !match.company_id) upd.company_id = co.id;
@@ -199,7 +230,11 @@ export async function runSync(sb: SupabaseClient, userId: string): Promise<SyncR
     await sb.from("outlook_pending_deletes").delete().eq("outlook_id", d.outlook_id);
   }
 
-  // 3) CRM → Outlook (new or edited since last sync). Example/demo data and Former contacts stay out of Outlook.
+  // 3) CRM → Outlook (new or edited since last sync). Example data never goes to Outlook; Former contacts are removed.
+  const create = async (c: Contact, company: Company | undefined) => {
+    const made = await g.req<OContact>("POST", `/me/contactFolders/${folderId}/contacts`, toOutlook(c, company));
+    await sb.from("contacts").update({ outlook_id: made.id, outlook_change_key: made.changeKey ?? null, outlook_synced_at: new Date().toISOString() }).eq("id", c.id);
+  };
   for (const c of contacts) {
     if (touched.has(c.id) || c.is_example || (c.company_id && exampleCo.has(c.company_id))) continue;
     const company = companies.find((x) => x.id === c.company_id);
@@ -209,8 +244,7 @@ export async function runSync(sb: SupabaseClient, userId: string): Promise<SyncR
         continue;
       }
       if (!c.outlook_id) {
-        const made = await g.req<OContact>("POST", `/me/contactFolders/${folderId}/contacts`, toOutlook(c, company));
-        await sb.from("contacts").update({ outlook_id: made.id, outlook_change_key: made.changeKey ?? null, outlook_synced_at: new Date().toISOString() }).eq("id", c.id);
+        await create(c, company);
         res.pushedNew++; log.push({ direction: "CRM → Outlook", action: "Created", contact_id: c.id, detail: `${c.first_name} ${c.last_name ?? ""}`.trim() });
       } else if (!c.outlook_synced_at || new Date(c.updated_at) > new Date(c.outlook_synced_at)) {
         try {
@@ -219,10 +253,7 @@ export async function runSync(sb: SupabaseClient, userId: string): Promise<SyncR
           res.pushedUpdated++; log.push({ direction: "CRM → Outlook", action: "Updated", contact_id: c.id, detail: `${c.first_name} ${c.last_name ?? ""}`.trim() });
         } catch (e) {
           if ((e as { status?: number }).status !== 404) throw e;
-          // Gone from Outlook without a delta event (e.g. folder changed): re-create it.
-          const made = await g.req<OContact>("POST", `/me/contactFolders/${folderId}/contacts`, toOutlook(c, company));
-          await sb.from("contacts").update({ outlook_id: made.id, outlook_change_key: made.changeKey ?? null, outlook_synced_at: new Date().toISOString() }).eq("id", c.id);
-          res.pushedNew++;
+          await create(c, company); res.pushedNew++; // gone from Outlook without a delete event: re-create
         }
       }
     } catch (e) { res.errors++; log.push({ direction: "CRM → Outlook", action: "Error", contact_id: c.id, detail: (e as Error).message }); }
@@ -234,7 +265,30 @@ export async function runSync(sb: SupabaseClient, userId: string): Promise<SyncR
     res.review && `${res.review} need review`, res.errors && `${res.errors} errors`,
   ].filter(Boolean);
   res.message = parts.length ? parts.join(" · ") : "Everything already matches";
-  await sb.from("integrations").update({ folder_id: folderId, delta_link: deltaLink ?? integ.delta_link, last_sync_at: new Date().toISOString(), last_result: res.message, updated_at: new Date().toISOString() }).eq("id", integ.id);
+  await sb.from("integrations").update({ delta_link: deltaLink ?? integ.delta_link, last_sync_at: new Date().toISOString(), last_result: res.message, updated_at: new Date().toISOString() }).eq("id", integ.id);
   if (log.length) await sb.from("sync_log").insert(log.slice(0, 500).map((l) => ({ provider: "microsoft", ...l })));
   return res;
+}
+
+/* ---------- instant updates from Outlook (Microsoft Graph change notifications) ---------- */
+export async function ensureSubscription(sb: SupabaseClient, integId: string, origin: string) {
+  const secret = process.env.SYNC_SECRET; if (!secret) return;
+  const { data: row } = await sb.from("integrations").select("id, token_enc, folder_id, subscription_id, subscription_expires").eq("id", integId).single();
+  if (!row?.folder_id) return;
+  const integ = row as { id: string; token_enc: string | null; folder_id: string; subscription_id: string | null; subscription_expires: string | null };
+  if (integ.subscription_expires && new Date(integ.subscription_expires).getTime() - Date.now() > 24 * 3600 * 1000) return;
+  const g = new Graph((await freshTokens(sb, integ)).access_token);
+  const expires = new Date(Date.now() + 4000 * 60 * 1000).toISOString(); // Graph allows up to ~3 days for contacts
+  try {
+    if (integ.subscription_id) {
+      await g.req("PATCH", `/subscriptions/${integ.subscription_id}`, { expirationDateTime: expires });
+    } else throw Object.assign(new Error("none"), { status: 404 });
+  } catch (e) {
+    if ((e as { status?: number }).status !== 404) throw e;
+    const sub = await g.req<{ id: string }>("POST", "/subscriptions", {
+      changeType: "created,updated,deleted", notificationUrl: `${origin}/api/microsoft/notify`, resource: `me/contactFolders/${integ.folder_id}/contacts`, expirationDateTime: expires, clientState: secret,
+    });
+    integ.subscription_id = sub.id;
+  }
+  await sb.from("integrations").update({ subscription_id: integ.subscription_id, subscription_expires: expires }).eq("id", integ.id);
 }
