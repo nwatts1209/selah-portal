@@ -74,17 +74,21 @@ type TypeInfo = {
   primary: { label: string; status: string };
   pill: string;                // type pill class
 };
-export const DOC_TYPES: Record<DocType, TypeInfo> = {
+/** Built on demand so labels pick up the user's renamed terms. */
+const docTypes = (): Record<DocType, TypeInfo> => ({
   invoice: { label: term("invoice").singular, short: term("invoice").short, prefix: "INV", fileTag: "inv", blurb: "Bill a client for work done or a milestone reached.",
     statuses: ["Draft", "Sent", "Partially Paid", "Paid", "Void"], auto: ["Overdue"], primary: { label: "Save & Mark Sent", status: "Sent" }, pill: "p-att" },
   proposal: { label: term("proposal").singular, short: term("proposal").short, prefix: "PRO", fileTag: "pro", blurb: "Quote scope, price and optional add-ons for a client to accept.",
     statuses: ["Draft", "Sent", "Accepted", "Declined", "Void"], auto: ["Expired"], primary: { label: "Save & Mark Sent", status: "Sent" }, pill: "p-info" },
-  contract: { label: term("contract").singular, short: term("contract").short, prefix: "CTR", fileTag: "ctr", blurb: "Engagement agreement or statement of work with clauses and signatures.",
+  contract: { label: term("contract").singular, short: term("contract").short, prefix: "CTR", fileTag: "ctr", blurb: `${term("engagement").singular} agreement or statement of work with clauses and signatures.`,
     statuses: ["Draft", "Sent", "Signed", "Active", "Completed", "Void"], auto: [], primary: { label: "Save & Mark Signed", status: "Signed" }, pill: "p-done" },
-  change_order: { label: term("changeOrder").singular, short: term("changeOrder").short, prefix: "CO", fileTag: "co", blurb: "Change the scope, fee or timeline of a signed engagement.",
+  change_order: { label: term("changeOrder").singular, short: term("changeOrder").short, prefix: "CO", fileTag: "co", blurb: `Change the scope, fee or timeline of a signed ${term("engagement").inSentence}.`,
     statuses: ["Draft", "Pending Approval", "Approved", "Declined", "Void"], auto: [], primary: { label: "Save & Send For Approval", status: "Pending Approval" }, pill: "p-mute" },
-};
-export const DOC_TYPE_KEYS = Object.keys(DOC_TYPES) as DocType[];
+});
+export const DOC_TYPE_KEYS: DocType[] = ["invoice", "proposal", "contract", "change_order"];
+/** Each lookup returns labels with the current terms applied. */
+export const DOC_TYPES = {} as Record<DocType, TypeInfo>;
+for (const k of DOC_TYPE_KEYS) Object.defineProperty(DOC_TYPES, k, { enumerable: true, get: () => docTypes()[k] });
 export const isDocType = (s: string | null | undefined): s is DocType => !!s && s in DOC_TYPES;
 
 export const STATUS_PILL: Record<string, string> = {

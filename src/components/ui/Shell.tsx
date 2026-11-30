@@ -8,7 +8,8 @@ import { term } from "@/lib/terms";
 import { useToast } from "./Toast";
 
 type Item = { href: string; label: string; icon: string; soon?: boolean };
-const SECTIONS: { label?: string; items: Item[] }[] = [
+/** Built at render time so renamed terms show up in the menu. */
+const sections = (): { label?: string; items: Item[] }[] => [
   { items: [{ href: "/home", label: "Home", icon: "home" }] },
   { label: "CRM", items: [
     { href: "/companies", label: term("company").plural, icon: "building" },
@@ -18,7 +19,7 @@ const SECTIONS: { label?: string; items: Item[] }[] = [
   { label: "Work", items: [
     { href: "/engagements", label: term("engagement").plural, icon: "list" },
     { href: "/services", label: term("catalogService").plural, icon: "layers" },
-    { href: "/documents", label: "Document Studio", icon: "doc" },
+    { href: "/documents", label: `${term("document").singular} Studio`, icon: "doc" },
   ] },
 ];
 
@@ -35,7 +36,7 @@ export function Shell({ children, userName }: { children: React.ReactNode; userN
     <div className="app">
       <aside className={`side ${open ? "open" : ""}`} aria-label="Main Menu">
         <Link href="/home" className="brand"><BrandMark size={38} /><div><b>Selah Portal</b><small>Admin</small></div></Link>
-        {SECTIONS.map((s, i) => (
+        {sections().map((s, i) => (
           <nav className="nav" key={i}>
             {s.label && <div className="navlab">{s.label}</div>}
             {s.items.map((it) =>

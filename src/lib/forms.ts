@@ -1,4 +1,5 @@
 /** Form definitions for every editable record. One RecordForm renders all of them. */
+import { term, getTermOverrides } from "@/lib/terms";
 export type FieldType = "text" | "textarea" | "number" | "money" | "date" | "datetime" | "select" | "check" | "tags" | "company" | "contact" | "url" | "email" | "phone" | "ein" | "zip" | "state" | "domain" | "address" | "lines" | "phases" | "multi";
 export type FieldDef = {
   name: string; label: string; type: FieldType;
@@ -13,9 +14,12 @@ export const STATUSES = ["Lead", "Prospect", "Client", "Former Client", "Not A F
 export const STATUS_PILL: Record<string, string> = { Lead: "p-info", Prospect: "p-att", Client: "p-done", "Former Client": "p-mute", "Not A Fit": "p-bad" };
 export const VISIBILITY = ["Internal", "Shared With Client", "Locked Until Paid"] as const;
 
-export const FORMS: Record<string, FieldDef[]> = {
+/** Built on demand so labels pick up the user's renamed terms (Settings → App Terms). */
+function buildForms(): Record<string, FieldDef[]> {
+  const co = term("company"), loc = term("location"), eng = term("engagement"), svc = term("catalogService");
+  return {
   companies: [
-    { name: "name", label: "Company Name", type: "text", required: true, phase: "Intake" },
+    { name: "name", label: `${co.singular} Name`, type: "text", required: true, phase: "Intake" },
     { name: "legal_name", label: "Legal Name", type: "text", phase: "Intake" },
     { name: "dba", label: "DBA / Also Known As", type: "text", phase: "Intake" },
     { name: "aliases", label: "Other Names (For Search)", type: "tags", help: "Former names, nicknames, abbreviations. Comma separated.", phase: "Intake" },
@@ -33,8 +37,8 @@ export const FORMS: Record<string, FieldDef[]> = {
     { name: "main_phone", label: "Main Phone", type: "phone", phase: "Intake" },
     { name: "website", label: "Website", type: "domain", placeholder: "example.com", phase: "Intake" },
     { name: "customer_since", label: "Client Since", type: "date" },
-    { name: "payment_terms", label: "Payment Terms", type: "select", pickList: "doc_terms", help: "Used as the default terms and due date on invoices." },
-    { name: "billing_email", label: "Billing Email", type: "email", help: "Shown in the Bill To block on invoices." },
+    { name: "payment_terms", label: "Payment Terms", type: "select", pickList: "doc_terms", help: `Used as the default terms and due date on ${term("invoice").inSentencePlural}.` },
+    { name: "billing_email", label: "Billing Email", type: "email", help: `Shown in the Bill To block on ${term("invoice").inSentencePlural}.` },
     { name: "brand_color", label: "Brand Color", type: "text", placeholder: "#C2410C", help: "Used for the logo tile until a logo is uploaded." },
     { name: "linkedin_url", label: "LinkedIn", type: "url" },
     { name: "facebook_url", label: "Facebook", type: "url" },
@@ -48,7 +52,7 @@ export const FORMS: Record<string, FieldDef[]> = {
     { name: "last_name", label: "Last Name", type: "text", tidy: true },
     { name: "job_title", label: "Job Title", type: "text" },
     { name: "department", label: "Department", type: "text" },
-    { name: "company_id", label: "Company", type: "company", help: "Leave empty for people not tied to a company." },
+    { name: "company_id", label: co.singular, type: "company", help: `Leave empty for people not tied to a ${co.inSentence}.` },
     { name: "reports_to_id", label: "Reports To", type: "contact" },
     { name: "email", label: "Email", type: "email" },
     { name: "phone_mobile", label: "Mobile Phone", type: "phone" },
@@ -61,20 +65,20 @@ export const FORMS: Record<string, FieldDef[]> = {
     { name: "notes", label: "Notes", type: "textarea", full: true },
   ],
   company_locations: [
-    { name: "name", label: "Location Name", type: "text", required: true, placeholder: "e.g. Main Office" },
+    { name: "name", label: `${loc.singular} Name`, type: "text", required: true, placeholder: "e.g. Main Office" },
     { name: "location_type", label: "Type", type: "select", pickList: "location_type" },
-    { name: "is_primary", label: "Primary Location", type: "check", help: "Shown on the Company Profile. Only one location can be primary." },
+    { name: "is_primary", label: `Primary ${loc.singular}`, type: "check", help: `Shown on the ${co.singular} Profile. Only one ${loc.inSentence} can be primary.` },
     { name: "address1", label: "Street Address", type: "address", full: true, help: "Type the street with the city and state (or ZIP), then pick the verified match to fill in the rest." },
     { name: "address2", label: "Suite / Unit", type: "text" },
     { name: "city", label: "City", type: "text", tidy: true },
     { name: "state", label: "State", type: "state", placeholder: "TN" },
     { name: "postal_code", label: "ZIP", type: "zip" },
     { name: "phone", label: "Phone", type: "phone" },
-    { name: "employee_count", label: "Staff At This Location", type: "number" },
+    { name: "employee_count", label: `Staff At This ${loc.singular}`, type: "number" },
     { name: "notes", label: "Notes", type: "textarea", full: true },
   ],
   company_domains: [
-    { name: "domain", label: "Domain", type: "domain", required: true, placeholder: "example.com" },
+    { name: "domain", label: term("domain").singular, type: "domain", required: true, placeholder: "example.com" },
     { name: "used_for", label: "Used For", type: "select", pickList: "domain_used_for" },
     { name: "registrar", label: "Registrar", type: "text" },
     { name: "dns_host", label: "DNS Host", type: "text" },
@@ -87,7 +91,7 @@ export const FORMS: Record<string, FieldDef[]> = {
     { name: "kind", label: "Type", type: "select", options: ["Software", "Vendor / Service"], required: true },
     { name: "category", label: "Category", type: "select", pickList: "service_category" },
     { name: "name", label: "Product / Service", type: "text", required: true },
-    { name: "vendor", label: "Vendor", type: "text" },
+    { name: "vendor", label: term("vendor").singular, type: "text" },
     { name: "account_ref", label: "Account / Policy Number", type: "text", help: "Store only the last 4 digits." },
     { name: "users_count", label: "Users / Lines", type: "number" },
     { name: "monthly_cost", label: "Monthly Cost", type: "money" },
@@ -104,25 +108,25 @@ export const FORMS: Record<string, FieldDef[]> = {
     { name: "noted_on", label: "Date", type: "date" },
   ],
   folders: [
-    { name: "name", label: "Folder Name", type: "text", required: true },
-    { name: "default_tags", label: "Default Tags For New Files", type: "tags" },
+    { name: "name", label: `${term("folder").singular} Name`, type: "text", required: true },
+    { name: "default_tags", label: `Default Tags For New ${term("file").plural}`, type: "tags" },
     { name: "default_visibility", label: "Default Visibility", type: "select", options: [...VISIBILITY] },
   ],
   contact_roles: [
-    { name: "name", label: "Role Name", type: "text", required: true },
+    { name: "name", label: `${term("role").short} Name`, type: "text", required: true },
     { name: "description", label: "What It Means", type: "text", full: true },
-    { name: "is_key", label: "Key Role (Shown On Company Page)", type: "check" },
+    { name: "is_key", label: `Key ${term("role").short} (Shown On ${co.singular} Page)`, type: "check" },
     { name: "is_internal", label: "Internal Only (Hidden From Clients)", type: "check" },
     { name: "sort_order", label: "Sort Order", type: "number" },
   ],
   engagements: [
-    { name: "name", label: "Engagement Name", type: "text", required: true, placeholder: "e.g. Ridgeline — Vendor Cost Review", full: true },
-    { name: "company_id", label: "Company", type: "company", required: true },
-    { name: "service_id", label: "Service", type: "select", help: "Fills in the type, fee and target end date from the service." },
-    { name: "engagement_type_id", label: "Engagement Type", type: "select", required: true },
+    { name: "name", label: `${eng.singular} Name`, type: "text", required: true, placeholder: "e.g. Ridgeline — Vendor Cost Review", full: true },
+    { name: "company_id", label: co.singular, type: "company", required: true },
+    { name: "service_id", label: svc.singular, type: "select", help: `Fills in the type, fee and target end date from the ${svc.inSentence}.` },
+    { name: "engagement_type_id", label: `${eng.singular} Type`, type: "select", required: true },
     { name: "stage", label: "Stage", type: "select", options: ["Lead", "Proposal", "Discovery", "Audit", "Recommendations", "Implementation", "Closed"], required: true },
     { name: "status", label: "Status", type: "select", options: ["Active", "On Hold", "Complete", "Lost"], required: true },
-    { name: "primary_contact_id", label: "Primary Contact", type: "contact" },
+    { name: "primary_contact_id", label: `Primary ${term("contact").singular}`, type: "contact" },
     { name: "fee_type", label: "Fee Type", type: "select", options: ["Fixed Fee", "Hourly", "Contingency", "Retainer", "Hybrid"] },
     { name: "fee_amount", label: "Fixed Fee / Retainer Amount", type: "money" },
     { name: "hourly_rate", label: "Hourly Rate", type: "money" },
@@ -136,7 +140,7 @@ export const FORMS: Record<string, FieldDef[]> = {
     { name: "internal_notes", label: "Internal Notes", type: "textarea", full: true },
   ],
   findings: [
-    { name: "title", label: "Finding", type: "text", required: true, full: true },
+    { name: "title", label: term("finding").singular, type: "text", required: true, full: true },
     { name: "category", label: "Category", type: "select", pickList: "service_category" },
     { name: "priority", label: "Priority", type: "select", options: ["High", "Medium", "Low"], required: true },
     { name: "effort", label: "Effort", type: "select", options: ["Quick Win", "Moderate", "Major Project"] },
@@ -148,14 +152,14 @@ export const FORMS: Record<string, FieldDef[]> = {
     { name: "recommendation", label: "Recommendation", type: "textarea", full: true },
   ],
   engagement_tasks: [
-    { name: "title", label: "Task", type: "text", required: true, full: true },
+    { name: "title", label: term("task").singular, type: "text", required: true, full: true },
     { name: "status", label: "Status", type: "select", options: ["To Do", "In Progress", "Waiting On Client", "Done"], required: true },
     { name: "due_date", label: "Due Date", type: "date" },
     { name: "assigned_to", label: "Assigned To", type: "text", placeholder: "e.g. Nathan" },
     { name: "client_action", label: "Client Needs To Do This", type: "check", help: "Shows in their Waiting On You list later." },
   ],
   engagement_meetings: [
-    { name: "title", label: "Meeting Title", type: "text", required: true, full: true },
+    { name: "title", label: `${term("meeting").singular} Title`, type: "text", required: true, full: true },
     { name: "meeting_type", label: "Type", type: "select", options: ["Discovery Call", "Site Visit", "Interview", "Check-In", "Presentation", "Other"] },
     { name: "status", label: "Status", type: "select", options: ["Scheduled", "Completed", "Canceled"], required: true },
     { name: "scheduled_at", label: "Date & Time", type: "datetime" },
@@ -167,18 +171,18 @@ export const FORMS: Record<string, FieldDef[]> = {
     { name: "action_items", label: "Action Items", type: "textarea", full: true },
   ],
   services: [
-    { name: "name", label: "Service Name", type: "text", required: true, full: true },
+    { name: "name", label: `${svc.singular} Name`, type: "text", required: true, full: true },
     { name: "code", label: "Code", type: "text", placeholder: "e.g. EA-100" },
     { name: "kind", label: "Kind", type: "select", options: ["Core Service", "Add-On", "Expense"], required: true },
-    { name: "engagement_type_id", label: "Engagement Type", type: "select" },
+    { name: "engagement_type_id", label: `${eng.singular} Type`, type: "select" },
     { name: "pricing_model", label: "Pricing Model", type: "select", options: ["Fixed Fee", "Hourly", "Contingency", "Retainer", "Per Day", "Per Item", "Per Mile"] },
-    { name: "price_min", label: "Price (From)", type: "money", help: "Used as the line rate on documents." },
+    { name: "price_min", label: "Price (From)", type: "money", help: `Used as the line rate on ${term("document").inSentencePlural}.` },
     { name: "price_max", label: "Price (Up To)", type: "money", help: "Leave empty for one set price." },
     { name: "contingency_pct", label: "Contingency % Of Savings", type: "number" },
     { name: "unit", label: "Line Unit", type: "select", options: ["Each", "Hour", "Day", "Month", "Mile", "Project"] },
     { name: "price_note", label: "Price Note", type: "text", full: true, placeholder: "e.g. 50% at kickoff, 50% at findings presentation" },
     { name: "duration_min_weeks", label: "Shortest Timeline (Weeks)", type: "number" },
-    { name: "duration_max_weeks", label: "Longest Timeline (Weeks)", type: "number", help: "Sets the target end date on new engagements." },
+    { name: "duration_max_weeks", label: "Longest Timeline (Weeks)", type: "number", help: `Sets the target end date on new ${eng.inSentencePlural}.` },
     { name: "duration_label", label: "Timeline Label", type: "text", placeholder: "e.g. 4–6 Weeks, 1 Day, As Needed" },
     { name: "summary", label: "One-Line Summary (Client-Facing)", type: "textarea", full: true },
     { name: "best_for", label: "Best For", type: "textarea", full: true },
@@ -188,7 +192,7 @@ export const FORMS: Record<string, FieldDef[]> = {
     { name: "not_included", label: "Not Included (One Per Line)", type: "lines", full: true },
     { name: "client_responsibilities", label: "Client Does (One Per Line)", type: "lines", full: true },
     { name: "addon_ids", label: "Suggested Add-Ons", type: "multi", full: true },
-    { name: "description", label: "Line Item Detail", type: "textarea", full: true, help: "The gray line under the item on proposals and invoices." },
+    { name: "description", label: "Line Item Detail", type: "textarea", full: true, help: `The gray line under the item on ${term("proposal").inSentencePlural} and ${term("invoice").inSentencePlural}.` },
     { name: "client_visible", label: "Shown To Clients", type: "check" },
     { name: "active", label: "Active", type: "check" },
     { name: "internal_notes", label: "Internal Notes", type: "textarea", full: true, help: "Never shown to clients." },
@@ -203,7 +207,7 @@ export const FORMS: Record<string, FieldDef[]> = {
     { name: "required", label: "Required", type: "check" },
   ],
   engagement_types: [
-    { name: "name", label: "Engagement Type", type: "text", required: true, full: true },
+    { name: "name", label: `${eng.singular} Type`, type: "text", required: true, full: true },
     { name: "short_name", label: "Short Name", type: "text" },
     { name: "default_fee_type", label: "Default Fee Type", type: "select", options: ["Fixed Fee", "Hourly", "Contingency", "Retainer", "Hybrid"] },
     { name: "color", label: "Color", type: "text", placeholder: "#C5A059" },
@@ -211,7 +215,17 @@ export const FORMS: Record<string, FieldDef[]> = {
     { name: "active", label: "Active", type: "check" },
     { name: "description", label: "Description", type: "textarea", full: true },
   ],
-};
+  };
+}
+let formsCache: { key: unknown; forms: Record<string, FieldDef[]> } | null = null;
+function forms(): Record<string, FieldDef[]> {
+  const key = getTermOverrides();
+  if (!formsCache || formsCache.key !== key) formsCache = { key, forms: buildForms() };
+  return formsCache.forms;
+}
+/** Every form, by table. Each lookup returns labels with the current terms applied. */
+export const FORMS: Record<string, FieldDef[]> = {};
+for (const k of Object.keys(buildForms())) Object.defineProperty(FORMS, k, { enumerable: true, get: () => forms()[k] });
 
 /** Columns that server actions may write, per table. */
 export const WRITABLE: Record<string, string[]> = Object.fromEntries(
