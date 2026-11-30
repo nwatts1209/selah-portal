@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Icon } from "./Icon";
 import { signedFileUrl } from "@/lib/actions";
 import { sanitizeHtml } from "@/lib/sanitize";
+import { term } from "@/lib/terms";
 
 export type PreviewFile = { name: string; mime_type: string | null; storage_path: string | null };
 
@@ -36,7 +37,7 @@ export function FilePreview({ file, autoLoad = true }: { file: PreviewFile; auto
     (async () => {
       try {
         const u = await signedFileUrl(file.storage_path!);
-        if (!u) throw new Error("Couldn't open this file.");
+        if (!u) throw new Error(`Couldn't open this ${term("file").inSentence}.`);
         if (cancel) return; setUrl(u);
         if (kind === "text") { const t = await (await fetch(u)).text(); if (!cancel) setText(t); }
         if (kind === "docx") {
@@ -45,12 +46,12 @@ export function FilePreview({ file, autoLoad = true }: { file: PreviewFile; auto
           const r = await mammoth.convertToHtml({ arrayBuffer: buf });
           if (!cancel) setHtml(sanitizeHtml(r.value));
         }
-      } catch (e) { if (!cancel) setErr(e instanceof Error ? e.message : "Couldn't open this file."); }
+      } catch (e) { if (!cancel) setErr(e instanceof Error ? e.message : `Couldn't open this ${term("file").inSentence}.`); }
     })();
     return () => { cancel = true; };
   }, [go, file.storage_path, kind]);
 
-  if (!file.storage_path) return <p className="note">This is an example record with no file attached.</p>;
+  if (!file.storage_path) return <p className="note">This is an example record with no {term("file").inSentence} attached.</p>;
   if (!go) return <button className="btn" onClick={() => setGo(true)}><Icon name="eye" />Show Preview</button>;
   if (err) return <p className="err">{err}</p>;
   if (!url) return <p className="note">Loading preview…</p>;
@@ -72,7 +73,7 @@ export function FilePreview({ file, autoLoad = true }: { file: PreviewFile; auto
       {kind === "video" && <div className="paper"><video controls preload="metadata" src={url} style={{ width: "100%", display: "block" }} /></div>}
       {kind === "text" && <div className="paper doc-text" style={{ fontSize: `${14 * zoom}px` }}>{text ?? "Loading…"}</div>}
       {kind === "docx" && <div className="paper doc-html" style={{ fontSize: `${14 * zoom}px` }} dangerouslySetInnerHTML={{ __html: html ?? "<p>Loading…</p>" }} />}
-      {kind === "other" && <div className="paper" style={{ padding: 24 }}>No in-app preview for this file type yet. Use Open / Download.</div>}
+      {kind === "other" && <div className="paper" style={{ padding: 24 }}>No in-app preview for this {term("file").inSentence} type yet. Use Open / Download.</div>}
     </div>
   );
 }

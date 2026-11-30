@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Contact, Role } from "@/lib/types";
 import { fullName, initials } from "@/lib/types";
+import { term, pluralOf } from "@/lib/terms";
 import { RoleChip } from "./ContactForm";
 import { Icon } from "@/components/ui/Icon";
 
@@ -111,14 +112,14 @@ export function OrgChart({ contacts, roles, onOpen }: { contacts: Contact[]; rol
     return <li key={c.id} className={hot === c.id ? "hotline" : ""}>{node(c)}{kids.length > 0 && <ul>{kids.map((k) => listItem(k))}</ul>}</li>;
   };
 
-  if (!contacts.length) return <div className="empty-state">No contacts yet. Add people and set who they report to, and the org chart builds itself.</div>;
+  if (!contacts.length) return <div className="empty-state">No {term("contact").inSentencePlural} yet. Add people and set who they report to, and the org chart builds itself.</div>;
 
   return (
     <div>
       <div className="orgstats">
         <div className="s"><b>{contacts.length}</b><span>People</span></div>
         <div className="s"><b>{depth}</b><span>Levels</span></div>
-        <div className="s"><b>{filled}/{keyRoles.length}</b><span>Key Roles Filled</span></div>
+        <div className="s"><b>{filled}/{keyRoles.length}</b><span>Key {pluralOf(term("role").short)} Filled</span></div>
         <div className="s"><b>{contacts.filter((c) => c.portal_access).length}</b><span>Portal Logins</span></div>
         <div className="orglegend">
           <span><i style={{ borderColor: "var(--sl-yellow)" }} />Decision Maker / Signer</span>

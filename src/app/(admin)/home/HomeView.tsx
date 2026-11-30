@@ -13,6 +13,7 @@ import { expectedValue } from "../engagements/EngagementsView";
 import { intakePct } from "../companies/CompaniesView";
 import type { Company, Contact, Engagement, EngagementType, Meeting, Task } from "@/lib/types";
 import { STAGES, fmtDate, fmtTime, fullName, money } from "@/lib/types";
+import { term } from "@/lib/terms";
 
 type Doc = { doc_type: string; status: string; total: number | null; balance_due: number | null; amount_paid: number | null; issue_date: string | null; due_date: string | null; company_id: string | null };
 type Hit = { href: string; label: string; sub: string; icon: string };
@@ -25,6 +26,7 @@ export function HomeView({ userName, engagements, types, companies, contacts, do
   const [editing, setEditing] = useState(false);
   const [doneIds, setDoneIds] = useState<string[]>([]);
   const router = useRouter(); const toast = useToast();
+  const co = term("company"), ct = term("contact"), eng = term("engagement"), inv = term("invoice");
   const coById = Object.fromEntries(companies.map((c) => [c.id, c]));
   const engById = Object.fromEntries(engagements.map((e) => [e.id, e]));
   const today = new Date().toISOString().slice(0, 10);
@@ -36,11 +38,11 @@ export function HomeView({ userName, engagements, types, companies, contacts, do
   const hits = useMemo<Hit[]>(() => {
     const s = q.trim().toLowerCase(); if (s.length < 2) return [];
     const out: Hit[] = [];
-    companies.filter((c) => [c.name, c.dba, c.website, ...c.aliases].join(" ").toLowerCase().includes(s)).slice(0, 5).forEach((c) => out.push({ href: `/companies/${c.id}`, label: c.name, sub: `Company · ${c.status}`, icon: "building" }));
-    contacts.filter((c) => [fullName(c), c.email, c.job_title].join(" ").toLowerCase().includes(s)).slice(0, 5).forEach((c) => out.push({ href: `/contacts/${c.id}`, label: fullName(c), sub: `Contact · ${[c.job_title, coById[c.company_id ?? ""]?.name].filter(Boolean).join(" · ")}`, icon: "users" }));
-    engagements.filter((e) => e.name.toLowerCase().includes(s)).slice(0, 5).forEach((e) => out.push({ href: `/engagements/${e.id}`, label: e.name, sub: `Engagement · ${e.stage}`, icon: "list" }));
+    companies.filter((c) => [c.name, c.dba, c.website, ...c.aliases].join(" ").toLowerCase().includes(s)).slice(0, 5).forEach((c) => out.push({ href: `/companies/${c.id}`, label: c.name, sub: `${co.singular} · ${c.status}`, icon: "building" }));
+    contacts.filter((c) => [fullName(c), c.email, c.job_title].join(" ").toLowerCase().includes(s)).slice(0, 5).forEach((c) => out.push({ href: `/contacts/${c.id}`, label: fullName(c), sub: `${ct.singular} · ${[c.job_title, coById[c.company_id ?? ""]?.name].filter(Boolean).join(" · ")}`, icon: "users" }));
+    engagements.filter((e) => e.name.toLowerCase().includes(s)).slice(0, 5).forEach((e) => out.push({ href: `/engagements/${e.id}`, label: e.name, sub: `${eng.singular} · ${e.stage}`, icon: "list" }));
     return out;
-  }, [q, companies, contacts, engagements, coById]);
+  }, [q, companies, contacts, engagements, coById, co, ct, eng]);
 
   // KPIs
   const active = engagements.filter((e) => e.status === "Active");
@@ -66,7 +68,7 @@ export function HomeView({ userName, engagements, types, companies, contacts, do
     setDoneIds((d) => [...d, t.id]);
     const r = await saveRecord("engagement_tasks", t.id, { status: "Done" });
     if (!r.ok) { setDoneIds((d) => d.filter((x) => x !== t.id)); return toast(r.error, true); }
-    toast("Task Done"); router.refresh();
+    toast(`${term("task").singular} Done`); router.refresh();
   }
   const meetingRow = (m: Meeting) => {
     const e = m.engagement_id ? engById[m.engagement_id] : null; const d = new Date(m.scheduled_at!);
@@ -87,14 +89,14 @@ export function HomeView({ userName, engagements, types, companies, contacts, do
       </div> },
     { id: "needs", title: "Needs You", meta: `${myTasks.length + intakeGaps.length + noContact.length + overdue.length} Items`, w: 12,
       body: <div>
-        {overdue.map((d, i) => <div key={`o${i}`} className="need"><Icon name="money" /><div style={{ minWidth: 0 }}><div className="t" style={{ color: "var(--sl-red)" }}>Overdue Invoice · {money(d.balance_due)}</div><div className="s">{coById[d.company_id ?? ""]?.name} · Due {fmtDate(d.due_date)}</div></div></div>)}
+        {overdue.map((d, i) => <div key={`o${i}`} className="need"><Icon name="money" /><div style={{ minWidth: 0 }}><div className="t" style={{ color: "var(--sl-red)" }}>Overdue {inv.singular} · {money(d.balance_due)}</div><div className="s">{coById[d.company_id ?? ""]?.name} · Due {fmtDate(d.due_date)}</div></div></div>)}
         {myTasks.slice(0, 8).map((t) => (
           <div key={t.id} className="need"><input type="checkbox" onChange={() => complete(t)} aria-label={`Mark ${t.title} done`} />
             <Link href={`/engagements/${t.engagement_id}?tab=tasks`} style={{ minWidth: 0, flex: 1 }}><div className="t ell">{t.title}</div>
               <div className="s ell" style={{ color: t.due_date && t.due_date < today ? "var(--sl-red)" : undefined }}>{t.due_date ? `${t.due_date < today ? "Overdue · " : ""}Due ${fmtDate(t.due_date)}` : "No due date"} · {engById[t.engagement_id]?.name ?? ""}</div></Link></div>
         ))}
-        {intakeGaps.map((c) => <div key={c.id} className="need"><Icon name="building" /><Link href={`/companies/${c.id}`} style={{ minWidth: 0 }}><div className="t">Finish Intake For {c.name}</div><div className="s">{intakePct(c)}% of standard company info collected</div></Link></div>)}
-        {noContact.map((e) => <div key={e.id} className="need"><Icon name="users" /><Link href={`/engagements/${e.id}`} style={{ minWidth: 0 }}><div className="t">Pick A Primary Contact</div><div className="s ell">{e.name}</div></Link></div>)}
+        {intakeGaps.map((c) => <div key={c.id} className="need"><Icon name="building" /><Link href={`/companies/${c.id}`} style={{ minWidth: 0 }}><div className="t">Finish Intake For {c.name}</div><div className="s">{intakePct(c)}% of standard {co.inSentence} info collected</div></Link></div>)}
+        {noContact.map((e) => <div key={e.id} className="need"><Icon name="users" /><Link href={`/engagements/${e.id}`} style={{ minWidth: 0 }}><div className="t">Pick A Primary {ct.singular}</div><div className="s ell">{e.name}</div></Link></div>)}
         {!myTasks.length && !intakeGaps.length && !noContact.length && !overdue.length && <p className="note" style={{ margin: 0 }}>You&apos;re all caught up.</p>}
       </div> },
     { id: "waiting", title: "Waiting On Clients", w: 12, color: "var(--sl-yellow)",
@@ -107,7 +109,7 @@ export function HomeView({ userName, engagements, types, companies, contacts, do
           <Link key={e.id} href={`/engagements/${e.id}?tab=findings`} style={{ textDecoration: "none", color: "inherit", display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 6 }}>
             <span className="ell" style={{ fontWeight: 600 }}>{coById[e.company_id]?.name}</span><b className="mono" style={{ color: "var(--sl-lime)" }}>{money(v)}/Yr</b>
             <span className="progress" style={{ gridColumn: "1/-1", "--c": "var(--sl-lime)" } as React.CSSProperties}><i style={{ width: `${(v / max) * 100}%` }} /></span>
-          </Link>))}</div> : <p className="note">No findings with $ impact yet.</p>;
+          </Link>))}</div> : <p className="note">No {term("finding").inSentencePlural} with $ impact yet.</p>;
       })() },
   ];
 
@@ -116,28 +118,28 @@ export function HomeView({ userName, engagements, types, companies, contacts, do
       <PageHeader eyebrow="Home" title={greet} sub="Here's where everything stands today." />
       <div className="cmd">
         <label htmlFor="cmdq"><h2>What Do You Need?</h2></label>
-        <input id="cmdq" className="inp" value={q} onChange={(e) => { setQ(e.target.value); setHi(0); }} placeholder="Search companies, contacts and engagements…" autoComplete="off"
+        <input id="cmdq" className="inp" value={q} onChange={(e) => { setQ(e.target.value); setHi(0); }} placeholder={`Search ${co.inSentencePlural}, ${ct.inSentencePlural} and ${eng.inSentencePlural}…`} autoComplete="off"
           onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setHi((h) => Math.min(h + 1, hits.length - 1)); } if (e.key === "ArrowUp") { e.preventDefault(); setHi((h) => Math.max(h - 1, 0)); } if (e.key === "Enter" && hits[hi]) router.push(hits[hi].href); if (e.key === "Escape") setQ(""); }} />
         {hits.length > 0 && <div className="cmd-res" role="listbox">{hits.map((h, i) => <Link key={h.href} href={h.href} className={i === hi ? "hi" : ""} role="option" aria-selected={i === hi}><Icon name={h.icon} /><span style={{ minWidth: 0 }}><span className="ell" style={{ display: "block", fontWeight: 600 }}>{h.label}</span><span className="note ell" style={{ display: "block" }}>{h.sub}</span></span></Link>)}</div>}
         {q.trim().length >= 2 && !hits.length && <div className="cmd-res"><p className="note" style={{ padding: 8, margin: 0 }}>No matches for &quot;{q}&quot;.</p></div>}
         <div className="chips">
-          <Link className="chipbtn" href="/companies?new=1"><Icon name="building" />New Company</Link>
-          <Link className="chipbtn" href="/engagements?new=1"><Icon name="list" />New Engagement</Link>
-          <Link className="chipbtn" href="/documents?new=proposal"><Icon name="doc" />New Proposal</Link>
-          <Link className="chipbtn" href="/documents?new=invoice"><Icon name="money" />New Invoice</Link>
-          <Link className="chipbtn" href="/contacts?new=1"><Icon name="users" />Add Contact</Link>
-          <Link className="chipbtn" href="/files"><Icon name="upload" />Upload Files</Link>
+          <Link className="chipbtn" href="/companies?new=1"><Icon name="building" />New {co.singular}</Link>
+          <Link className="chipbtn" href="/engagements?new=1"><Icon name="list" />New {eng.singular}</Link>
+          <Link className="chipbtn" href="/documents?new=proposal"><Icon name="doc" />New {term("proposal").singular}</Link>
+          <Link className="chipbtn" href="/documents?new=invoice"><Icon name="money" />New {inv.singular}</Link>
+          <Link className="chipbtn" href="/contacts?new=1"><Icon name="users" />Add {ct.singular}</Link>
+          <Link className="chipbtn" href="/files"><Icon name="upload" />Upload {term("file").plural}</Link>
         </div>
       </div>
       <section className="card" style={{ marginBottom: "var(--sl-gap)" }}>
-        <div className="c-h"><span className="dot" /><h3>Where Every Engagement Stands</h3><span className="meta">{active.length} Active</span></div>
-        <Pipeline stages={STAGES} counts={counts} values={values} onPick={(s) => router.push(s ? `/engagements?stage=${encodeURIComponent(s)}` : "/engagements")} title="Where Every Engagement Stands" />
+        <div className="c-h"><span className="dot" /><h3>Where Every {eng.singular} Stands</h3><span className="meta">{active.length} Active</span></div>
+        <Pipeline stages={STAGES} counts={counts} values={values} onPick={(s) => router.push(s ? `/engagements?stage=${encodeURIComponent(s)}` : "/engagements")} title={`Where Every ${eng.singular} Stands`} />
       </section>
       <div className="kpis">
-        <KpiTile title="Active Engagements" value={active.length} back={`Across ${new Set(active.map((e) => e.company_id)).size} companies and ${types.filter((t) => active.some((e) => e.engagement_type_id === t.id)).length} service types.`} />
+        <KpiTile title={`Active ${eng.plural}`} value={active.length} back={`Across ${new Set(active.map((e) => e.company_id)).size} ${co.inSentencePlural} and ${types.filter((t) => active.some((e) => e.engagement_type_id === t.id)).length} ${term("catalogService").inSentence} types.`} />
         <KpiTile title="Pipeline Value" value={money(pipelineValue)} color="var(--sl-blue-soft)" back="Expected fees from active Leads and Proposals." />
-        <KpiTile title="Invoiced This Month" value={money(invoicedMonth)} color="var(--sl-lime)" back="Invoices issued this month (not drafts or voided)." />
-        <KpiTile title="Overdue" value={money(overdueAmt)} color={overdueAmt ? "var(--sl-red)" : "var(--sl-yellow-ink)"} back={`${overdue.length} invoice${overdue.length === 1 ? "" : "s"} past due with a balance.`} />
+        <KpiTile title="Invoiced This Month" value={money(invoicedMonth)} color="var(--sl-lime)" back={`${inv.plural} issued this month (not drafts or voided).`} />
+        <KpiTile title="Overdue" value={money(overdueAmt)} color={overdueAmt ? "var(--sl-red)" : "var(--sl-yellow-ink)"} back={`${overdue.length} ${overdue.length === 1 ? inv.inSentence : inv.inSentencePlural} past due with a balance.`} />
       </div>
       <div className="toolbar" style={{ justifyContent: "flex-end", marginBottom: 10 }}>{!editing && <span className="tilebtn"><button className="btn sm" onClick={() => setEditing(true)}><Icon name="edit" />Rearrange Tiles</button></span>}</div>
       <Tiles pageKey="home" tiles={tiles} editing={editing} setEditing={setEditing} />

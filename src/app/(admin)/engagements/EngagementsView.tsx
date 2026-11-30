@@ -34,6 +34,7 @@ export function EngagementsView({ engagements, types, companies, contacts, pickL
   const [q, setQ] = useState(""); const [type, setType] = useState(""); const [status, setStatus] = useState("Active");
   const [adding, setAdding] = useState(openNew);
   const router = useRouter();
+  const eng = term("engagement"), co = term("company");
   const typeById = Object.fromEntries(types.map((t) => [t.id, t]));
   const coById = Object.fromEntries(companies.map((c) => [c.id, c]));
   const savings = (id: string) => findings.filter((f) => f.engagement_id === id && f.status !== "Declined").reduce((a, f) => a + Number(f.annual_impact ?? 0), 0);
@@ -51,28 +52,28 @@ export function EngagementsView({ engagements, types, companies, contacts, pickL
 
   return (
     <>
-      <PageHeader eyebrow="Work" title={term("engagement").plural} sub="Every service a client has bought or is considering, from first call to closed."
-        actions={<button className="btn primary shimmer" onClick={() => setAdding(true)}><Icon name="plus" />New {term("engagement").singular}</button>} />
+      <PageHeader eyebrow="Work" title={eng.plural} sub={`Every ${term("catalogService").inSentence} a client has bought or is considering, from first call to closed.`}
+        actions={<button className="btn primary shimmer" onClick={() => setAdding(true)}><Icon name="plus" />New {eng.singular}</button>} />
       <div className="kpis">
-        <KpiTile title="Active Engagements" value={active.length} back="Engagements with status Active, in any stage." />
+        <KpiTile title={`Active ${eng.plural}`} value={active.length} back={`${eng.plural} with status Active, in any stage.`} />
         <KpiTile title="Pipeline Value" value={money(pipelineValue)} color="var(--sl-blue-soft)" back="Expected fees from active Leads and Proposals. Contingency uses estimated savings × your %." />
-        <KpiTile title="Savings Identified" value={money(identified)} color="var(--sl-lime)" back="Yearly $ impact of findings on active engagements (not counting declined ones)." />
-        <KpiTile title="Tasks Due This Week" value={dueSoon} color={dueSoon ? "var(--sl-red)" : "var(--sl-yellow-ink)"} back="Open tasks due in the next 7 days or already overdue." />
+        <KpiTile title="Savings Identified" value={money(identified)} color="var(--sl-lime)" back={`Yearly $ impact of ${term("finding").inSentencePlural} on active ${eng.inSentencePlural} (not counting declined ones).`} />
+        <KpiTile title={`${term("task").plural} Due This Week`} value={dueSoon} color={dueSoon ? "var(--sl-red)" : "var(--sl-yellow-ink)"} back={`Open ${term("task").inSentencePlural} due in the next 7 days or already overdue.`} />
       </div>
       <section className="card" style={{ marginBottom: "var(--sl-gap)" }}>
-        <div className="c-h"><span className="dot" /><h3>Where Every Engagement Stands</h3><span className="meta">{stage ? `Showing ${stage}` : "Click A Stage To Filter"}</span></div>
-        <Pipeline stages={STAGES} counts={counts} values={values} active={stage} onPick={setStage} title="Where Every Engagement Stands" />
+        <div className="c-h"><span className="dot" /><h3>Where Every {eng.singular} Stands</h3><span className="meta">{stage ? `Showing ${stage}` : "Click A Stage To Filter"}</span></div>
+        <Pipeline stages={STAGES} counts={counts} values={values} active={stage} onPick={setStage} title={`Where Every ${eng.singular} Stands`} />
       </section>
       <div className="toolbar">
-        <div className="grow field-row"><label className="fl" htmlFor="eq">Search Engagements</label><input id="eq" className="inp" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, company or type" /></div>
+        <div className="grow field-row"><label className="fl" htmlFor="eq">Search {eng.plural}</label><input id="eq" className="inp" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Name, ${co.inSentence} or type`} /></div>
         <div className="field-row"><label className="fl" htmlFor="et">Type</label><select id="et" className="sel" value={type} onChange={(e) => setType(e.target.value)}><option value="">All Types</option>{types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></div>
         <div className="field-row"><label className="fl" htmlFor="es">Status</label><select id="es" className="sel" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All Statuses</option>{["Active", "On Hold", "Complete", "Lost"].map((s) => <option key={s}>{s}</option>)}</select></div>
       </div>
       <DataTable tableKey="engagements" rows={rows} onRowClick={(e) => router.push(`/engagements/${e.id}`)}
-        empty={engagements.length ? "No engagements match these filters." : "No engagements yet. Use New Engagement to add your first one."}
+        empty={engagements.length ? `No ${eng.inSentencePlural} match these filters.` : `No ${eng.inSentencePlural} yet. Use New ${eng.singular} to add your first one.`}
         columns={[
-          { key: "name", label: "Engagement", width: 3, render: (e) => <span className="ell" style={{ fontWeight: 600 }}>{e.name}</span>, text: (e) => e.name },
-          { key: "company", label: "Company", width: 2, text: (e) => coById[e.company_id]?.name ?? "" },
+          { key: "name", label: eng.singular, width: 3, render: (e) => <span className="ell" style={{ fontWeight: 600 }}>{e.name}</span>, text: (e) => e.name },
+          { key: "company", label: co.singular, width: 2, text: (e) => coById[e.company_id]?.name ?? "" },
           { key: "type", label: "Type", width: 1.7, text: (e) => typeById[e.engagement_type_id ?? ""]?.short_name ?? "", render: (e) => { const t = typeById[e.engagement_type_id ?? ""]; return t ? <span className="pill" style={{ color: t.color ?? undefined, background: `color-mix(in srgb, ${t.color ?? "var(--sl-blue)"} 15%, transparent)` }}>{t.short_name}</span> : "—"; } },
           { key: "stage", label: "Stage", width: 1.5, sortValue: (e) => STAGES.indexOf(e.stage as typeof STAGES[number]), render: (e) => <span className={`pill ${e.stage === "Closed" ? "p-done" : "p-att"}`}>{e.stage}</span> },
           { key: "status", label: "Status", width: 1.1, render: (e) => <span className={`pill ${STATUS_PILL_E[e.status]}`}>{e.status}</span> },

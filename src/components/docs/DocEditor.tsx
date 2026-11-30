@@ -40,6 +40,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
   const router = useRouter();
   const toast = useToast();
   const today = todayIso();
+  const co = term("company"), eng = term("engagement"), ct = term("contact"), inv = term("invoice"), ctr = term("contract"), cos = term("changeOrder"), svc = term("catalogService"), doc_ = term("document");
   const info = DOC_TYPES[doc.doc_type];
   const t = useMemo(() => computeTotals(doc), [doc]);
   const status = effectiveStatus({ ...doc, balance_due: t.balanceDue }, today);
@@ -113,7 +114,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
     const signed = mine.filter((r) => r.doc_type === "contract" && ["Signed", "Active", "Completed"].includes(r.status)).sort((a, b) => b.issue_date.localeCompare(a.issue_date))[0];
     setDoc((d) => ({ ...d, source_doc_id: d.doc_type === "change_order" && signed && !d.source_doc_id ? signed.id : d.source_doc_id,
       extras: { ...d.extras, contract: { original, prior_cos: prior, previously_billed: billed } } }));
-    toast("Filled From Engagement");
+    toast(`Filled From ${eng.singular}`);
   }
 
   // ---------- Split pane ----------
@@ -139,7 +140,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
   const engOptions = lookups.engagements.filter((e) => !doc.company_id || e.company_id === doc.company_id)
     .map((e) => ({ value: e.id, label: e.name, sub: [e.type_name, lookups.companies.find((c) => c.id === e.company_id)?.name].filter(Boolean).join(" · ") }));
   const ctOptions = lookups.contacts.filter((c) => c.company_id === doc.company_id)
-    .map((c) => ({ value: c.id, label: [c.first_name, c.last_name].filter(Boolean).join(" "), sub: [c.job_title, c.email, c.is_billing ? "Billing Contact" : ""].filter(Boolean).join(" · ") }));
+    .map((c) => ({ value: c.id, label: [c.first_name, c.last_name].filter(Boolean).join(" "), sub: [c.job_title, c.email, c.is_billing ? `Billing ${ct.singular}` : ""].filter(Boolean).join(" · ") }));
   const svcOptions = [{ value: "__blank__", label: "Blank Item", sub: "Type your own description and rate" },
     ...lookups.services.map((s) => ({ value: s.id, label: s.name, sub: [s.code, s.pricing_model, s.duration_label, priceShort(s) || (s.default_rate != null ? `${m2(s.default_rate)} / ${s.unit ?? "Each"}` : null)].filter(Boolean).join(" · "), search: [s.description, s.summary, s.kind].filter(Boolean).join(" ") }))];
   const scopeOptions = lookups.services.filter((s) => s.kind === "Core Service" && (s.phases.length || s.deliverables.length || s.summary))
@@ -164,7 +165,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
       return { ...d, lines };
     });
   };
-  const sectionOptions = [{ v: "document", l: "Whole Document" }, ...doc.sections.map((s) => ({ v: s.id, l: `Section: ${s.title || "Untitled"}` }))];
+  const sectionOptions = [{ v: "document", l: `Whole ${doc_.singular}` }, ...doc.sections.map((s) => ({ v: s.id, l: `Section: ${s.title || "Untitled"}` }))];
   const sch = doc.extras.schedule ?? [];
   const mil = milestoneAmounts(sch, t.total);
   const cs = contractSummary(doc.extras.contract, t.total);
@@ -179,7 +180,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
     <div className={`dedit ${narrow ? "narrow" : ""}`} ref={rootRef}>
       <div className="dbar">
         <div className="grow">
-          <button className="backlink" onClick={() => { if (!dirty || confirm("Leave without saving your changes?")) router.push(backHref); }}>← Back To Documents</button>
+          <button className="backlink" onClick={() => { if (!dirty || confirm("Leave without saving your changes?")) router.push(backHref); }}>← Back To {doc_.plural}</button>
           <h1><span className={`typepill ${info.pill}`}>{info.label}</span>{doc.number ?? `New ${info.label}`}<span className={`pill ${STATUS_PILL[status] ?? "p-mute"}`}>{status}</span>{dirty && <span className="pill p-att">Unsaved</span>}</h1>
         </div>
         <div className="acts">
@@ -197,12 +198,12 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
           {/* ---------- Details ---------- */}
           <Card title="Details">
             <div className="form-grid">
-              <F id="d-company" label={term("company").singular}><Picker id="d-company" value={doc.company_id} options={coOptions} allowEmpty={false} placeholder="Search Companies…" onChange={(v) => setDoc((d) => applyCompany(d, v, lookups))} /></F>
-              <F id="d-eng" label={term("engagement").singular}><Picker id="d-eng" value={doc.engagement_id} options={engOptions} emptyLabel="— Company Account (No Engagement) —" placeholder="Company Account" onChange={(v) => setDoc((d) => applyEngagement({ ...d, engagement_id: v }, v, lookups))} /></F>
-              <F id="d-contact" label={doc.doc_type === "invoice" ? "Bill To / Attention" : "Client Contact"}><Picker id="d-contact" value={doc.contact_id} options={ctOptions} placeholder={doc.company_id ? "Search Contacts…" : "Pick A Company First"} onChange={(v) => set({ contact_id: v })} /></F>
+              <F id="d-company" label={co.singular}><Picker id="d-company" value={doc.company_id} options={coOptions} allowEmpty={false} placeholder={`Search ${co.plural}…`} onChange={(v) => setDoc((d) => applyCompany(d, v, lookups))} /></F>
+              <F id="d-eng" label={eng.singular}><Picker id="d-eng" value={doc.engagement_id} options={engOptions} emptyLabel={`— ${co.singular} Account (No ${eng.singular}) —`} placeholder={`${co.singular} Account`} onChange={(v) => setDoc((d) => applyEngagement({ ...d, engagement_id: v }, v, lookups))} /></F>
+              <F id="d-contact" label={doc.doc_type === "invoice" ? "Bill To / Attention" : `Client ${ct.singular}`}><Picker id="d-contact" value={doc.contact_id} options={ctOptions} placeholder={doc.company_id ? `Search ${ct.plural}…` : `Pick A ${co.singular} First`} onChange={(v) => set({ contact_id: v })} /></F>
               <F id="d-status" label="Status"><select id="d-status" className="sel" value={doc.status} onChange={(e) => set({ status: e.target.value })}>{statuses.map((s) => <option key={s}>{s}</option>)}</select></F>
               <F id="d-title" label="Title" full><input id="d-title" className="inp" value={val(doc.title)} placeholder="e.g. Dispatch & Operations Audit" onChange={(e) => set({ title: nul(e.target.value) })} /></F>
-              <F id="d-issue" label={doc.doc_type === "invoice" ? "Invoice Date" : doc.doc_type === "contract" ? "Effective Date" : doc.doc_type === "proposal" ? "Proposal Date" : "Issued"}>
+              <F id="d-issue" label={doc.doc_type === "invoice" ? `${inv.singular} Date` : doc.doc_type === "contract" ? "Effective Date" : doc.doc_type === "proposal" ? `${term("proposal").singular} Date` : "Issued"}>
                 <input id="d-issue" type="date" className="inp" value={doc.issue_date} onChange={(e) => { const v = e.target.value; setDoc((d) => ({ ...d, issue_date: v, due_date: d.doc_type === "invoice" ? dueDateFromTerms(v, d.terms) ?? d.due_date : d.due_date })); }} /></F>
               {doc.doc_type === "invoice" && <>
                 <F id="d-terms" label="Terms"><select id="d-terms" className="sel" value={val(doc.terms)} onChange={(e) => { const v = e.target.value; setDoc((d) => ({ ...d, terms: v, due_date: dueDateFromTerms(d.issue_date, v) ?? d.due_date })); }}>{[...new Set([...lookups.terms, ...(doc.terms ? [doc.terms] : [])])].map((x) => <option key={x}>{x}</option>)}</select></F>
@@ -231,8 +232,8 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
             <div className="field-row"><label className="fl" id="d-summary-label" htmlFor="d-summary">{SUMMARY_LABEL[doc.doc_type]}</label>
               <RichText id="d-summary" value={doc.summary} onChange={(v) => set({ summary: v || null })} placeholder="Describe the work in plain language…" /></div>
             {doc.doc_type === "proposal" && scopeOptions.length > 0 && (
-              <div className="field-row"><label className="fl" htmlFor="d-scope">Insert Scope From Service</label>
-                <Picker id="d-scope" value={null} options={scopeOptions} allowEmpty={false} placeholder="Pick a service to add its phases, deliverables and timeline…" onChange={insertScope} />
+              <div className="field-row"><label className="fl" htmlFor="d-scope">Insert Scope From {svc.singular}</label>
+                <Picker id="d-scope" value={null} options={scopeOptions} allowEmpty={false} placeholder={`Pick a ${svc.inSentence} to add its phases, deliverables and timeline…`} onChange={insertScope} />
                 <span className="note" style={{ marginTop: 4 }}>Adds the phases and timeline to the Overview and fills Included / Not Included. Everything stays editable.</span></div>
             )}
             {doc.doc_type === "invoice" && (
@@ -265,7 +266,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
                         <div className="c-rate field-row"><label className="fl" htmlFor={`l-r-${l.id}`}>Rate</label><input id={`l-r-${l.id}`} className="inp" type="number" step="any" value={l.rate} onChange={(e) => setLine(l.id, { rate: e.target.value === "" ? 0 : Number(e.target.value) })} /></div>
                         <div className={`c-amt ${a < 0 ? "neg" : ""}`} title={a < 0 ? "Credit" : "Amount"}>{a < 0 ? `Credit ${m2(a)}` : m2(a)}</div>
                         <div className="c-tools">
-                          <label className="check" style={{ minHeight: 32 }}><input type="checkbox" checked={l.is_reimbursable} onChange={(e) => setLine(l.id, { is_reimbursable: e.target.checked })} />Reimbursable Expense</label>
+                          <label className="check" style={{ minHeight: 32 }}><input type="checkbox" checked={l.is_reimbursable} onChange={(e) => setLine(l.id, { is_reimbursable: e.target.checked })} />Reimbursable {term("expense").singular}</label>
                           <span style={{ display: "flex", gap: 4 }}>
                             <button className="btn icon sm ghost" title="Move Up" aria-label="Move Item Up" onClick={() => setDoc((d) => ({ ...d, lines: move(d.lines, idx, -1) }))}>↑</button>
                             <button className="btn icon sm ghost" title="Move Down" aria-label="Move Item Down" onClick={() => setDoc((d) => ({ ...d, lines: move(d.lines, idx, 1) }))}>↓</button>
@@ -354,41 +355,41 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
 
           {/* ---------- Change order impact ---------- */}
           {doc.doc_type === "change_order" && (
-            <Card title="Reason, Contract & Schedule Impact" color="var(--sl-blue-soft)">
+            <Card title={`Reason, ${ctr.singular} & Schedule Impact`} color="var(--sl-blue-soft)">
               <div><div className="fl">Reason Tags</div><div className="chips">{CO_REASONS.map((r) => {
                 const on = (doc.extras.reasons ?? []).includes(r);
                 return <button key={r} type="button" className={`chip ${on ? "on" : ""}`} aria-pressed={on} onClick={() => setX({ reasons: on ? (doc.extras.reasons ?? []).filter((y) => y !== r) : [...(doc.extras.reasons ?? []), r] })}>{r}</button>;
               })}</div></div>
               <F id="d-reason" label="Reason For Change"><textarea id="d-reason" className="inp" value={val(doc.extras.reason_text)} onChange={(e) => setX({ reason_text: e.target.value })} /></F>
               <div className="form-grid">
-                <F id="d-orig" label="Original Contract"><input id="d-orig" className="inp" type="number" step="any" value={doc.extras.contract?.original ?? 0} onChange={(e) => setX({ contract: { ...(doc.extras.contract ?? { original: 0, prior_cos: 0, previously_billed: 0 }), original: Number(e.target.value) || 0 } })} /></F>
-                <F id="d-prior" label="Prior Change Orders"><input id="d-prior" className="inp" type="number" step="any" value={doc.extras.contract?.prior_cos ?? 0} onChange={(e) => setX({ contract: { ...(doc.extras.contract ?? { original: 0, prior_cos: 0, previously_billed: 0 }), prior_cos: Number(e.target.value) || 0 } })} /></F>
+                <F id="d-orig" label={`Original ${ctr.singular}`}><input id="d-orig" className="inp" type="number" step="any" value={doc.extras.contract?.original ?? 0} onChange={(e) => setX({ contract: { ...(doc.extras.contract ?? { original: 0, prior_cos: 0, previously_billed: 0 }), original: Number(e.target.value) || 0 } })} /></F>
+                <F id="d-prior" label={`Prior ${cos.plural}`}><input id="d-prior" className="inp" type="number" step="any" value={doc.extras.contract?.prior_cos ?? 0} onChange={(e) => setX({ contract: { ...(doc.extras.contract ?? { original: 0, prior_cos: 0, previously_billed: 0 }), prior_cos: Number(e.target.value) || 0 } })} /></F>
                 <F id="d-days" label="Schedule Impact (Days)"><input id="d-days" className="inp" type="number" value={doc.extras.schedule_days ?? 0} onChange={(e) => setX({ schedule_days: Number(e.target.value) || 0 })} /></F>
                 <F id="d-schtext" label="Schedule Notes"><input id="d-schtext" className="inp" value={val(doc.extras.schedule_text)} onChange={(e) => setX({ schedule_text: e.target.value })} /></F>
-                <F id="d-bill" label="Billing Impact" full><input id="d-bill" className="inp" value={val(doc.extras.billing_impact)} placeholder="e.g. Added to the final invoice" onChange={(e) => setX({ billing_impact: e.target.value })} /></F>
+                <F id="d-bill" label="Billing Impact" full><input id="d-bill" className="inp" value={val(doc.extras.billing_impact)} placeholder={`e.g. Added to the final ${inv.inSentence}`} onChange={(e) => setX({ billing_impact: e.target.value })} /></F>
               </div>
               <div className="statrow">
                 <div className="stat"><div className="k">Net Change</div><div className="v">{m2(t.total)}</div></div>
-                <div className="stat"><div className="k">New Contract Total</div><div className="v">{m2((doc.extras.contract?.original ?? 0) + (doc.extras.contract?.prior_cos ?? 0) + t.total)}</div></div>
+                <div className="stat"><div className="k">New {ctr.singular} Total</div><div className="v">{m2((doc.extras.contract?.original ?? 0) + (doc.extras.contract?.prior_cos ?? 0) + t.total)}</div></div>
               </div>
-              <div><button className="btn sm" onClick={fillFromEngagement}>Fill From Engagement</button></div>
+              <div><button className="btn sm" onClick={fillFromEngagement}>Fill From {eng.singular}</button></div>
             </Card>
           )}
 
           {/* ---------- Invoice progress billing ---------- */}
           {doc.doc_type === "invoice" && (
             <Card title="Progress Billing" color="var(--sl-blue-soft)" meta={doc.settings.show_contract_summary ? `${pctFmt(cs.pctBilled)} Billed` : "Off"}>
-              <div className="swrow"><Switch on={!!doc.settings.show_contract_summary} label="Show Contract Summary" onClick={() => setS({ show_contract_summary: !doc.settings.show_contract_summary })} /><span>Show Contract Summary On Invoice</span></div>
+              <div className="swrow"><Switch on={!!doc.settings.show_contract_summary} label={`Show ${ctr.singular} Summary`} onClick={() => setS({ show_contract_summary: !doc.settings.show_contract_summary })} /><span>Show {ctr.singular} Summary On {inv.singular}</span></div>
               {doc.settings.show_contract_summary && <>
                 <div className="form-grid">
                   {(["original", "prior_cos", "previously_billed"] as const).map((k) => (
-                    <F key={k} id={`cs-${k}`} label={k === "original" ? "Original Contract" : k === "prior_cos" ? "Approved Change Orders" : "Previously Billed"}>
+                    <F key={k} id={`cs-${k}`} label={k === "original" ? `Original ${ctr.singular}` : k === "prior_cos" ? `Approved ${cos.plural}` : "Previously Billed"}>
                       <input id={`cs-${k}`} className="inp" type="number" step="any" value={doc.extras.contract?.[k] ?? 0} onChange={(e) => setX({ contract: { ...(doc.extras.contract ?? { original: 0, prior_cos: 0, previously_billed: 0 }), [k]: Number(e.target.value) || 0 } })} />
                     </F>
                   ))}
                 </div>
                 <div className="mbar"><div className="progress"><i style={{ width: `${cs.pctBilled}%` }} /></div><span>{pctFmt(cs.pctBilled)} Billed · {m2(cs.remaining)} Left</span></div>
-                <div><button className="btn sm" onClick={fillFromEngagement}>Fill From Engagement</button></div>
+                <div><button className="btn sm" onClick={fillFromEngagement}>Fill From {eng.singular}</button></div>
               </>}
             </Card>
           )}
@@ -415,20 +416,20 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
             </div>
             <div className="swrow"><Switch on={doc.settings.show_qur !== false} label="Show Qty, Unit And Rate" onClick={() => setS({ show_qur: doc.settings.show_qur === false })} /><span>Show Qty, Unit And Rate Columns</span></div>
             {doc.doc_type === "invoice" && <div className="swrow"><Switch on={doc.settings.show_pay_box !== false} label="Show Pay Online Box" onClick={() => setS({ show_pay_box: doc.settings.show_pay_box === false })} /><span>Show Pay Online Box</span></div>}
-            {doc.doc_type === "invoice" && t.retainageAmount > 0 && <p className="note">Retainage held on this invoice: <b>{m2(t.retainageAmount)}</b></p>}
+            {doc.doc_type === "invoice" && t.retainageAmount > 0 && <p className="note">Retainage held on this {inv.inSentence}: <b>{m2(t.retainageAmount)}</b></p>}
           </Card>
 
           {/* ---------- Notes ---------- */}
           <Card title={doc.doc_type === "change_order" ? "Terms" : "Notes"}>
             <div className="field-row"><label className="fl" id="d-notes-label" htmlFor="d-notes">{doc.doc_type === "change_order" ? "Terms" : "Notes"}</label>
-              <RichText id="d-notes" value={doc.notes} onChange={(v) => set({ notes: v || null })} placeholder="Shown on the document" /></div>
+              <RichText id="d-notes" value={doc.notes} onChange={(v) => set({ notes: v || null })} placeholder={`Shown on the ${doc_.inSentence}`} /></div>
           </Card>
 
           {/* ---------- Actions ---------- */}
           <Card title="Actions" color="var(--sl-yellow)">
             {doc.doc_type === "invoice" && <>
               <div className="statrow">
-                <div className="stat"><div className="k">Invoice Total</div><div className="v">{m2(t.total)}</div></div>
+                <div className="stat"><div className="k">{inv.singular} Total</div><div className="v">{m2(t.total)}</div></div>
                 <div className="stat"><div className="k">Paid</div><div className="v">{m2(t.amountPaid)}</div></div>
                 <div className="stat"><div className="k">Balance Due</div><div className="v">{m2(t.balanceDue)}</div></div>
               </div>
@@ -442,8 +443,8 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
             </>}
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               {doc.doc_type === "proposal" && <>
-                <button className="btn sm" onClick={() => goConvert("contract")}>Convert To Contract</button>
-                <button className="btn sm" onClick={() => goConvert("invoice")}>Convert To Invoice</button>
+                <button className="btn sm" onClick={() => goConvert("contract")}>Convert To {ctr.singular}</button>
+                <button className="btn sm" onClick={() => goConvert("invoice")}>Convert To {inv.singular}</button>
               </>}
               <button className="btn sm" onClick={goDuplicate}><Icon name="copy" />Duplicate</button>
               <button className="btn sm" onClick={print}><Icon name="download" />Print / PDF</button>
@@ -489,9 +490,9 @@ function AddItem({ sectionId, options, onAdd }: { sectionId: string; options: { 
   if (!open) return <div><button className="btn sm" onClick={() => setOpen(true)}><Icon name="plus" />Item</button></div>;
   return (
     <div className="field-row">
-      <label className="fl" htmlFor={`add-${sectionId}`}>Add Item From Services (Or Blank)</label>
+      <label className="fl" htmlFor={`add-${sectionId}`}>Add Item From {term("catalogService").plural} (Or Blank)</label>
       <div style={{ display: "flex", gap: 8 }}>
-        <div style={{ flex: 1, minWidth: 0 }}><Picker id={`add-${sectionId}`} value={null} options={options} allowEmpty={false} placeholder="Search Services…" onChange={(v) => { if (v) onAdd(v); setOpen(false); }} /></div>
+        <div style={{ flex: 1, minWidth: 0 }}><Picker id={`add-${sectionId}`} value={null} options={options} allowEmpty={false} placeholder={`Search ${term("catalogService").plural}…`} onChange={(v) => { if (v) onAdd(v); setOpen(false); }} /></div>
         <button className="btn sm ghost" onClick={() => setOpen(false)}>Cancel</button>
       </div>
     </div>
@@ -520,9 +521,9 @@ function ClausesCard({ clauses, library, onChange, Switch }: { clauses: DocClaus
   const mv = (i: number, dir: number) => { const j = i + dir; if (j < 0 || j >= clauses.length) return; const a = [...clauses]; [a[i], a[j]] = [a[j], a[i]]; onChange(a); };
   return (
     <section className="card" style={{ "--c": "var(--sl-blue-soft)" } as React.CSSProperties}>
-      <div className="c-h"><span className="dot" /><h3>Contract Clauses</h3><span className="meta">{clauses.filter((c) => c.included).length} On</span></div>
+      <div className="c-h"><span className="dot" /><h3>{term("contract").singular} Clauses</h3><span className="meta">{clauses.filter((c) => c.included).length} On</span></div>
       <div className="c-b" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        <p className="note">Each contract gets its own copy, so edits here don&apos;t change the library. <span className="mono">{"{{client}}"}</span> and <span className="mono">{"{{selah}}"}</span> fill in automatically.</p>
+        <p className="note">Each {term("contract").inSentence} gets its own copy, so edits here don&apos;t change the library. <span className="mono">{"{{client}}"}</span> and <span className="mono">{"{{selah}}"}</span> fill in automatically.</p>
         {clauses.map((c, i) => (
           <div key={c.id} className="trow" style={{ flexDirection: "column", alignItems: "stretch", flexWrap: "nowrap" }}>
             <div style={{ display: "flex", gap: 8, alignItems: "center", minWidth: 0 }}>

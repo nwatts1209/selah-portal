@@ -9,6 +9,7 @@ import { FORMS } from "@/lib/forms";
 import { uploadFiles, guessRole } from "@/lib/upload";
 import type { FileRow, Meeting, PickLists } from "@/lib/types";
 import { fmtTime } from "@/lib/types";
+import { term } from "@/lib/terms";
 
 /** Meetings with their Plaud recordings, raw transcripts and cleaned summaries. */
 export function MeetingsPanel({ meetings, files, engagementId, companyId, pickLists, userName }: {
@@ -18,12 +19,12 @@ export function MeetingsPanel({ meetings, files, engagementId, companyId, pickLi
   return (
     <div>
       <div className="toolbar" style={{ alignItems: "center" }}>
-        <p className="note grow" style={{ margin: 0 }}>Upload the voice recording, the full transcript, the cleaned-up summary, or any combination. Click any file to play or read it right here.</p>
-        <button className="btn primary shimmer" onClick={() => setForm("new")}><Icon name="plus" />Add Meeting</button>
+        <p className="note grow" style={{ margin: 0 }}>Upload the voice recording, the full transcript, the cleaned-up summary, or any combination. Click any {term("file").inSentence} to play or read it right here.</p>
+        <button className="btn primary shimmer" onClick={() => setForm("new")}><Icon name="plus" />Add {term("meeting").singular}</button>
       </div>
-      {!meetings.length && <div className="empty-state">No meetings yet. Add one, then upload its recording and transcripts.</div>}
+      {!meetings.length && <div className="empty-state">No {term("meeting").inSentencePlural} yet. Add one, then upload its recording and transcripts.</div>}
       <div className="mtg">{meetings.map((m) => <MeetingCard key={m.id} m={m} files={files.filter((f) => f.meeting_id === m.id)} onEdit={() => setForm(m)} engagementId={engagementId} companyId={companyId} userName={userName} />)}</div>
-      {form && <RecordForm table="engagement_meetings" title={form === "new" ? "Add Meeting" : `Edit: ${form.title}`} fields={FORMS.engagement_meetings}
+      {form && <RecordForm table="engagement_meetings" title={form === "new" ? `Add ${term("meeting").singular}` : `Edit: ${form.title}`} fields={FORMS.engagement_meetings}
         initial={(form === "new" ? { status: "Scheduled", meeting_type: "Discovery Call" } : form) as unknown as Record<string, unknown> & { id?: string }}
         fixed={{ engagement_id: engagementId, company_id: companyId }} ctx={{ pickLists }} deletable={form !== "new"} onClose={() => setForm(null)} />}
     </div>
@@ -44,7 +45,7 @@ function MeetingCard({ m, files, onEdit, engagementId, companyId, userName }: { 
       const { errors } = await uploadFiles([f], { company_id: companyId, engagement_id: engagementId, meeting_id: m.id, file_role: role === "Auto-Detect" ? guessRole(f) : role, tags: ["Meeting"], uploaded_by_name: userName }, setBusy);
       errors.forEach((e) => toast(e, true));
     }
-    setBusy(""); toast(list.length === 1 ? "File Uploaded" : `${list.length} Files Uploaded`); router.refresh();
+    setBusy(""); toast(list.length === 1 ? `${term("file").singular} Uploaded` : `${list.length} ${term("file").plural} Uploaded`); router.refresh();
   }
   const statusPill = m.status === "Completed" ? "p-done" : m.status === "Canceled" ? "p-mute" : "p-info";
   return (
@@ -75,7 +76,7 @@ function MeetingCard({ m, files, onEdit, engagementId, companyId, userName }: { 
           <select id={`role-${m.id}`} className="sel" value={role} onChange={(e) => setRole(e.target.value)}><option>Auto-Detect</option>{FILE_ROLES.slice(0, 4).map((r) => <option key={r}>{r}</option>)}<option>Supporting Document</option></select></div>
         <input ref={input} type="file" multiple hidden accept="audio/*,video/*,.txt,.vtt,.srt,.md,.docx,.pdf,image/*" onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
         <button className="btn" onClick={() => input.current?.click()} disabled={!!busy}><Icon name="upload" />{busy || "Upload Recording / Transcript"}</button>
-        <span className="note">or drop files on this card</span>
+        <span className="note">or drop {term("file").inSentencePlural} on this card</span>
         {/* LATER: "Clean Up With AI" — send the raw transcript to Claude and save the cleaned version + summary here. */}
       </div>
     </section>

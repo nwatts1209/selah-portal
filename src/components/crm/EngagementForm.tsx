@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { RecordForm } from "@/components/ui/RecordForm";
 import { useToast } from "@/components/ui/Toast";
 import { FORMS } from "@/lib/forms";
+import { term } from "@/lib/terms";
 import { saveRecord } from "@/lib/actions";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { SERVICE_COLUMNS, addWeeks, engagementFeeFromService, phaseWeeks, toService } from "@/lib/services";
@@ -28,7 +29,7 @@ export function EngagementForm({ engagement, defaults, types, companies, contact
   const canMakeTasks = !engagement && !!svc && svc.phases.length > 0;
 
   return (
-    <RecordForm table="engagements" title={engagement ? `Edit: ${engagement.name}` : "New Engagement"} fields={FORMS.engagements}
+    <RecordForm table="engagements" title={engagement ? `Edit: ${engagement.name}` : `New ${term("engagement").singular}`} fields={FORMS.engagements}
       initial={(engagement ?? { stage: "Lead", status: "Active", ...defaults }) as unknown as Record<string, unknown> & { id?: string }}
       ctx={{ pickLists, companies, contacts, options: {
         engagement_type_id: types.filter((t) => t.active).map((t) => ({ value: t.id, label: t.name })),
@@ -51,7 +52,7 @@ export function EngagementForm({ engagement, defaults, types, companies, contact
       }}
       extra={canMakeTasks ? (
         <label className="check"><input type="checkbox" checked={makeTasks} onChange={(e) => setMakeTasks(e.target.checked)} />
-          Create {svc!.phases.length} Tasks, One Per Phase{picked.start ? " (Due At The End Of Each Phase)" : ""}</label>
+          Create {svc!.phases.length} {term("task").plural}, One Per Phase{picked.start ? " (Due At The End Of Each Phase)" : ""}</label>
       ) : undefined}
       deletable={!!engagement} onClose={onClose}
       afterSave={async (id) => {

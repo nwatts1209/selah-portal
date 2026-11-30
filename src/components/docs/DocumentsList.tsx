@@ -13,7 +13,7 @@ import { m2 } from "./format";
 export type NameMaps = { companies: Record<string, string>; engagements: Record<string, string> };
 
 /** "+ New Document" menu with the four types. */
-export function NewDocMenu({ companyId, engagementId, label = "New Document" }: { companyId?: string | null; engagementId?: string | null; label?: string }) {
+export function NewDocMenu({ companyId, engagementId, label = `New ${term("document").singular}` }: { companyId?: string | null; engagementId?: string | null; label?: string }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const router = useRouter();
@@ -51,6 +51,7 @@ export function DocumentsList({ rows, names, today, tableKey, showCompany = true
   const [type, setType] = useState<DocType | "all">("all");
   const [q, setQ] = useState("");
   const router = useRouter();
+  const co = term("company"), eng = term("engagement"), doc = term("document");
   const counts = useMemo(() => Object.fromEntries(DOC_TYPE_KEYS.map((t) => [t, rows.filter((r) => r.doc_type === t).length])), [rows]);
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -59,8 +60,8 @@ export function DocumentsList({ rows, names, today, tableKey, showCompany = true
   const cols: Column<DocRow>[] = [
     { key: "type", label: "Type", width: 1.35, text: (r) => DOC_TYPES[r.doc_type].label, render: (r) => <span className={`typepill ${DOC_TYPES[r.doc_type].pill}`}>{DOC_TYPES[r.doc_type].label}</span> },
     { key: "number", label: "Number", width: 1, text: (r) => r.number, render: (r) => <span className="mono">{r.number}</span> },
-    ...(showCompany ? [{ key: "company", label: "Company", width: 1.8, text: (r: DocRow) => names.companies[r.company_id] ?? "", render: (r: DocRow) => <span className="ell">{names.companies[r.company_id] ?? ""}</span> }] : []),
-    ...(showEngagement ? [{ key: "eng", label: "Engagement", width: 2, text: (r: DocRow) => (r.engagement_id ? names.engagements[r.engagement_id] ?? "Engagement" : "Account"), render: (r: DocRow) => <span className="ell">{r.engagement_id ? names.engagements[r.engagement_id] ?? "Engagement" : "Account"}</span> }] : []),
+    ...(showCompany ? [{ key: "company", label: co.singular, width: 1.8, text: (r: DocRow) => names.companies[r.company_id] ?? "", render: (r: DocRow) => <span className="ell">{names.companies[r.company_id] ?? ""}</span> }] : []),
+    ...(showEngagement ? [{ key: "eng", label: eng.singular, width: 2, text: (r: DocRow) => (r.engagement_id ? names.engagements[r.engagement_id] ?? eng.singular : "Account"), render: (r: DocRow) => <span className="ell">{r.engagement_id ? names.engagements[r.engagement_id] ?? eng.singular : "Account"}</span> }] : []),
     { key: "date", label: "Date", width: 1.35, text: (r) => fmtDate(r.issue_date), sortValue: (r) => r.issue_date, render: (r) => <span className="mono">{fmtDate(r.issue_date)}</span> },
     { key: "amount", label: "Amount", width: 1.1, numeric: true, text: (r) => m2(r.total), sortValue: (r) => r.total },
     { key: "balance", label: "Balance", width: 1.1, numeric: true, text: (r) => (r.doc_type === "invoice" ? m2(r.balance_due) : "—"), sortValue: (r) => (r.doc_type === "invoice" ? r.balance_due : -1) },
@@ -73,10 +74,10 @@ export function DocumentsList({ rows, names, today, tableKey, showCompany = true
           <button role="tab" aria-selected={type === "all"} className={`tab ${type === "all" ? "on" : ""}`} onClick={() => setType("all")}>All <span className="cnt">{rows.length}</span></button>
           {DOC_TYPE_KEYS.map((t) => <button key={t} role="tab" aria-selected={type === t} className={`tab ${type === t ? "on" : ""}`} onClick={() => setType(t)}>{term(t === "change_order" ? "changeOrder" : t).plural} <span className="cnt">{counts[t]}</span></button>)}
         </div>
-        <div className="grow searchbox"><label className="fl" htmlFor={`${tableKey}-q`} style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Search Documents</label>
-          <Icon name="search" /><input id={`${tableKey}-q`} className="inp" type="search" value={q} placeholder="Search Number, Company, Status…" onChange={(e) => setQ(e.target.value)} /></div>
+        <div className="grow searchbox"><label className="fl" htmlFor={`${tableKey}-q`} style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Search {doc.plural}</label>
+          <Icon name="search" /><input id={`${tableKey}-q`} className="inp" type="search" value={q} placeholder={`Search Number, ${co.singular}, Status…`} onChange={(e) => setQ(e.target.value)} /></div>
       </div>
-      <DataTable tableKey={tableKey} columns={cols} rows={shown} onRowClick={(r) => router.push(`/documents?doc=${r.id}`)} empty="No documents match." />
+      <DataTable tableKey={tableKey} columns={cols} rows={shown} onRowClick={(r) => router.push(`/documents?doc=${r.id}`)} empty={`No ${doc.inSentencePlural} match.`} />
     </div>
   );
 }

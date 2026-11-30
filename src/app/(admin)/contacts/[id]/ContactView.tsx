@@ -8,7 +8,7 @@ import { Icon } from "@/components/ui/Icon";
 import { ContactForm, RoleChip } from "@/components/crm/ContactForm";
 import { CompanyLogo } from "@/components/crm/CompanyLogo";
 import { STATUS_PILL } from "@/lib/forms";
-import { term } from "@/lib/terms";
+import { term, pluralOf } from "@/lib/terms";
 import type { Company, CompanyLite, Contact, PickLists, Role } from "@/lib/types";
 import { fullName, initials, fmtDate } from "@/lib/types";
 
@@ -19,6 +19,7 @@ export function ContactView({ contact: c, allContacts, roles, pickLists, compani
   const [edit, setEdit] = useState(false);
   const [newFor, setNewFor] = useState<Partial<Contact> | null>(null);
   const router = useRouter();
+  const ct = term("contact"), co = term("company"), roleWord = term("role").short;
   const byId = Object.fromEntries(allContacts.map((x) => [x.id, x]));
   const myRoles = c.role_ids.map((r) => roles.find((x) => x.id === r)).filter(Boolean).sort((a, b) => a!.sort_order - b!.sort_order) as Role[];
   const boss = c.reports_to_id ? byId[c.reports_to_id] : undefined;
@@ -39,45 +40,45 @@ export function ContactView({ contact: c, allContacts, roles, pickLists, compani
   const anyInfo = [c.email, c.phone_mobile, c.phone_office, c.preferred_contact_method, c.department, c.linkedin_url].some(Boolean);
 
   const tiles = [
-    { id: "info", title: "Contact Info", w: 12, action: <button className="kebab" onClick={() => setEdit(true)} title="Edit" aria-label="Edit Contact"><Icon name="edit" /></button>,
-      body: !anyInfo ? <p className="note">No contact info yet. Use Edit Contact to add it.</p> : <div className="fields">
+    { id: "info", title: "Contact Info", w: 12, action: <button className="kebab" onClick={() => setEdit(true)} title="Edit" aria-label={`Edit ${ct.singular}`}><Icon name="edit" /></button>,
+      body: !anyInfo ? <p className="note">No contact info yet. Use Edit {ct.singular} to add it.</p> : <div className="fields">
         {field("Email", c.email ? <span className="mono" style={{ fontSize: 13 }}>{c.email}</span> : null)}
         {field("Mobile Phone", c.phone_mobile)}{field("Office Phone", c.phone_office)}
         {field("Preferred Contact Method", c.preferred_contact_method)}{field("Department", c.department)}
         {field("LinkedIn", c.linkedin_url ? <a href={c.linkedin_url} target="_blank" rel="noreferrer" style={{ color: "var(--sl-yellow-ink)" }}>View Profile</a> : null)}
       </div> },
-    { id: "roles", title: "Roles", w: 12, color: "var(--sl-blue-soft)",
+    { id: "roles", title: pluralOf(roleWord), w: 12, color: "var(--sl-blue-soft)",
       body: myRoles.length ? <div className="list">{myRoles.map((r) => (
         <div key={r.id} className="li"><div className="grow"><RoleChip role={r} /><div className="s" style={{ marginTop: 4, whiteSpace: "normal" }}>{r.description}</div></div></div>
-      ))}</div> : <p className="note">No roles yet. Use Edit Contact to add them.</p> },
+      ))}</div> : <p className="note">No {pluralOf(roleWord).toLowerCase()} yet. Use Edit {ct.singular} to add them.</p> },
     { id: "reporting", title: "Reporting", w: 12, color: "var(--sl-yellow)", action: <button className="kebab" onClick={() => setNewFor({ company_id: c.company_id, reports_to_id: c.id, status: "Active" })} title="Add A Direct Report" aria-label="Add A Direct Report"><Icon name="plus" /></button>,
       body: <div className="list" style={{ gap: 14 }}>
         <div><div className="fl">Reports To</div>{boss ? person(boss) : <p className="note" style={{ margin: 0 }}>Nobody. This person is at the top of the org chart.</p>}</div>
         <div><div className="fl">Direct Reports ({directs.length})</div>{directs.length ? <div className="list">{directs.map((d) => person(d))}</div> : <p className="note" style={{ margin: 0 }}>No direct reports yet.</p>}</div>
         {chain.length > 1 && <div><div className="fl">Chain Of Command</div><div className="chips">{chain.map((x, i) => <span key={x.id} className="chip">{i > 0 && "→ "}{fullName(x)}</span>)}<span className="chip r-key">→ {fullName(c)}</span></div></div>}
       </div> },
-    { id: "company", title: term("company").singular, w: 12, color: "var(--sl-blue-soft)",
+    { id: "company", title: co.singular, w: 12, color: "var(--sl-blue-soft)",
       body: company ? <div className="list">
         <Link href={`/companies/${company.id}`} className="li" style={{ textDecoration: "none" }}>
           <CompanyLogo company={company} url={logoUrl} /><div className="grow"><div className="t ell">{company.name}</div><div className="s ell">{[company.industry, company.website].filter(Boolean).join(" · ")}</div></div>
           <span className={`pill ${STATUS_PILL[company.status]}`}>{company.status}</span>
         </Link>
         <Link href={`/companies/${company.id}?tab=org`} className="btn sm" style={{ alignSelf: "flex-start" }}>View Org Chart</Link>
-      </div> : <p className="note">Not linked to a company. Use Edit Contact to link one.</p> },
+      </div> : <p className="note">Not linked to a {co.inSentence}. Use Edit {ct.singular} to link one.</p> },
     { id: "portal", title: "Client Portal", w: 8, color: "var(--sl-lime)",
       body: <div className="fields">
         {field("Access", c.portal_access ? <span className="pill p-done">Active</span> : <span className="pill p-mute">No Login</span>)}
-        {field("Portal Role", c.portal_role)}
+        {field(`Portal ${roleWord}`, c.portal_role)}
       </div> },
-    { id: "coworkers", title: "Others At This Company", w: 8, color: "var(--sl-blue-soft)", action: c.company_id ? <button className="kebab" onClick={() => setNewFor({ company_id: c.company_id, status: "Active" })} title="Add Someone At This Company" aria-label="Add Someone At This Company"><Icon name="plus" /></button> : undefined,
+    { id: "coworkers", title: `Others At This ${co.singular}`, w: 8, color: "var(--sl-blue-soft)", action: c.company_id ? <button className="kebab" onClick={() => setNewFor({ company_id: c.company_id, status: "Active" })} title={`Add Someone At This ${co.singular}`} aria-label={`Add Someone At This ${co.singular}`}><Icon name="plus" /></button> : undefined,
       body: coworkers.length ? <div className="list">{coworkers.map((x) => person(x))}</div> : <p className="note">No one else yet.</p> },
     { id: "notes", title: "Notes", w: 8,
-      body: c.notes ? <p style={{ margin: 0, whiteSpace: "pre-wrap", lineHeight: 1.5 }}>{c.notes}</p> : <p className="note">No notes yet. Call logs and meeting history will also show here later.</p> },
+      body: c.notes ? <p style={{ margin: 0, whiteSpace: "pre-wrap", lineHeight: 1.5 }}>{c.notes}</p> : <p className="note">No notes yet. Call logs and {term("meeting").inSentence} history will also show here later.</p> },
   ];
 
   return (
     <>
-      <PageHeader crumb={<div className="crumb"><Link href="/contacts">{term("contact").plural}</Link><span>/</span>{company && <><Link href={`/companies/${company.id}?tab=contacts`} className="ell">{company.name}</Link><span>/</span></>}<span className="ell">{fullName(c)}</span></div>} />
+      <PageHeader crumb={<div className="crumb"><Link href="/contacts">{ct.plural}</Link><span>/</span>{company && <><Link href={`/companies/${company.id}?tab=contacts`} className="ell">{company.name}</Link><span>/</span></>}<span className="ell">{fullName(c)}</span></div>} />
       <div className="chead">
         <span className="bigLogo" style={{ borderRadius: "50%", background: "var(--sl-panel)", color: "var(--sl-blue-soft)", border: "3px solid var(--sl-blue-soft)" }}>{initials(c)}</span>
         <div className="info">
@@ -92,7 +93,7 @@ export function ContactView({ contact: c, allContacts, roles, pickLists, compani
         </div>
         <div className="acts">
           {!editing && <span className="tilebtn"><button className="btn" onClick={() => setEditing(true)}><Icon name="edit" />Rearrange Tiles</button></span>}
-          <button className="btn primary shimmer" onClick={() => setEdit(true)}><Icon name="edit" />Edit {term("contact").singular}</button>
+          <button className="btn primary shimmer" onClick={() => setEdit(true)}><Icon name="edit" />Edit {ct.singular}</button>
         </div>
       </div>
       <Tiles pageKey="contact-detail" tiles={tiles} editing={editing} setEditing={setEditing} />

@@ -7,6 +7,7 @@ import { AttachmentList } from "./AttachmentList";
 import { saveAnswer } from "@/lib/actions";
 import { uploadFiles } from "@/lib/upload";
 import type { FileRow, Question } from "@/lib/types";
+import { term } from "@/lib/terms";
 
 type Ans = { question_id: string; value: unknown; updated_at: string };
 
@@ -38,7 +39,7 @@ export function DiscoveryForm({ engagementId, companyId, questions, answers, fil
     setBusy(null); router.refresh();
   }
 
-  if (!questions.length) return <div className="empty-state">No discovery questions for this engagement type yet. Add them in Settings → Engagement Types.</div>;
+  if (!questions.length) return <div className="empty-state">No discovery questions for this {term("engagement").inSentence} type yet. Add them in Settings → {term("engagement").singular} Types.</div>;
 
   return (
     <div>
@@ -67,7 +68,7 @@ export function DiscoveryForm({ engagementId, companyId, questions, answers, fil
                     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                       <AttachmentList files={files.filter((f) => fileIds.includes(f.id))} empty="Nothing uploaded yet." />
                       <input ref={(el) => { inputs.current[q.id] = el; }} type="file" multiple hidden onChange={(e) => { upload(q, e.target.files); e.target.value = ""; }} />
-                      <button type="button" className="btn sm" style={{ alignSelf: "flex-start" }} onClick={() => inputs.current[q.id]?.click()} disabled={busy === q.id}><Icon name="upload" />{busy === q.id ? "Uploading…" : "Upload File"}</button>
+                      <button type="button" className="btn sm" style={{ alignSelf: "flex-start" }} onClick={() => inputs.current[q.id]?.click()} disabled={busy === q.id}><Icon name="upload" />{busy === q.id ? "Uploading…" : `Upload ${term("file").singular}`}</button>
                     </div>
                   ) : (
                     <input id={id} className="inp" style={{ maxWidth: q.field_type === "text" ? undefined : 260 }} defaultValue={(v as string) ?? ""}

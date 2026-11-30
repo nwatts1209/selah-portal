@@ -33,7 +33,7 @@ export function ServiceView({ service: s, services, types, pickLists, uses, used
   const router = useRouter(); const toast = useToast();
   const T = term("catalogService");
   const type = types.find((t) => t.id === s.engagement_type_id);
-  const typeName = s.kind === "Expense" ? "Expenses" : type?.short_name ?? type?.name ?? null;
+  const typeName = s.kind === "Expense" ? term("expense").plural : type?.short_name ?? type?.name ?? null;
   const price = priceText(s);
   const addons = s.addon_ids.map((id) => services.find((x) => x.id === id)).filter((x): x is CatalogService => !!x);
   const ph = s.phases;
@@ -154,10 +154,10 @@ export function ServiceView({ service: s, services, types, pickLists, uses, used
         </div>
       </div>
       <div className="kpis">
-        <KpiTile title="Price" value={<span className="svc-kv" title={price || "—"}>{price || "—"}</span>} back={s.price_note || "Standard price for this service."} />
-        <KpiTile title="Timeline" value={<span className="svc-kv">{s.duration_label || "—"}</span>} back="Kickoff to final delivery. Sets the target end date on new engagements." />
-        <KpiTile title="Pricing Model" value={<span className="svc-kv">{s.pricing_model || "—"}</span>} back="How this service is billed." />
-        <KpiTile title="Used This Year" value={usedThisYear} color="var(--sl-blue-soft)" back="Proposals, invoices and engagements that include this service this year." />
+        <KpiTile title="Price" value={<span className="svc-kv" title={price || "—"}>{price || "—"}</span>} back={s.price_note || `Standard price for this ${T.inSentence}.`} />
+        <KpiTile title="Timeline" value={<span className="svc-kv">{s.duration_label || "—"}</span>} back={`Kickoff to final delivery. Sets the target end date on new ${term("engagement").inSentencePlural}.`} />
+        <KpiTile title="Pricing Model" value={<span className="svc-kv">{s.pricing_model || "—"}</span>} back={`How this ${T.inSentence} is billed.`} />
+        <KpiTile title="Used This Year" value={usedThisYear} color="var(--sl-blue-soft)" back={`${term("proposal").plural}, ${term("invoice").inSentencePlural} and ${term("engagement").inSentencePlural} that include this ${T.inSentence} this year.`} />
       </div>
       <Tiles pageKey="service-detail" tiles={tiles} editing={editing} setEditing={setEditing} />
       {form && <ServiceForm service={form} services={services} types={types} pickLists={pickLists} onClose={() => setForm(null)} onSaved={(id) => router.push(`/services/${id}`)} />}
