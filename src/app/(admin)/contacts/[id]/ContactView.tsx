@@ -32,13 +32,15 @@ export function ContactView({ contact: c, allContacts, roles, pickLists, compani
       <div className="grow"><div className="t ell">{fullName(x)}</div><div className="s ell">{sub ?? x.job_title ?? "No Title Yet"}</div></div>
     </Link>
   );
-  const field = (k: string, v: React.ReactNode) => (
-    <div className="field" key={k}><div className="k">{k}</div><div className={`v ${v ? "" : "empty"}`} title={typeof v === "string" ? v : undefined}>{v || "Not Collected"}</div></div>
-  );
+  // Only fields with data are shown.
+  const field = (k: string, v: React.ReactNode) => v ? (
+    <div className="field" key={k}><div className="k">{k}</div><div className="v" title={typeof v === "string" ? v : undefined}>{v}</div></div>
+  ) : null;
+  const anyInfo = [c.email, c.phone_mobile, c.phone_office, c.preferred_contact_method, c.department, c.linkedin_url].some(Boolean);
 
   const tiles = [
     { id: "info", title: "Contact Info", w: 12, action: <button className="kebab" onClick={() => setEdit(true)} title="Edit" aria-label="Edit Contact"><Icon name="edit" /></button>,
-      body: <div className="fields">
+      body: !anyInfo ? <p className="note">No contact info yet. Use Edit Contact to add it.</p> : <div className="fields">
         {field("Email", c.email ? <span className="mono" style={{ fontSize: 13 }}>{c.email}</span> : null)}
         {field("Mobile Phone", c.phone_mobile)}{field("Office Phone", c.phone_office)}
         {field("Preferred Contact Method", c.preferred_contact_method)}{field("Department", c.department)}

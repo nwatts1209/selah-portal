@@ -45,7 +45,6 @@ export function CompanyView(p: Props) {
   const software = services.filter((s) => s.kind === "Software"), vendors = services.filter((s) => s.kind !== "Software");
   const monthly = services.reduce((a, s) => a + Number(s.monthly_cost ?? 0), 0);
   const pct = intakePct(c);
-  const keyRoles = roles.filter((r) => r.is_key);
   const hq = locations.find((l) => l.is_primary) ?? locations[0];
 
   const TABS: [string, string, number | "soon" | undefined][] = [
@@ -76,15 +75,11 @@ export function CompanyView(p: Props) {
         <button className="kebab" onClick={editCompany} title="Edit Company" aria-label="Edit Company"><Icon name="edit" /></button></span>,
       body: <ProfileCard company={c} locations={locations} customizing={profileCust} setCustomizing={setProfileCust} onEdit={editCompany} /> },
     { id: "keyc", title: "Key Contacts", w: 8, color: "var(--sl-blue-soft)", action: <button className="kebab" onClick={() => setContactOpen("new")} title="Add Contact" aria-label="Add Contact"><Icon name="plus" /></button>,
-      body: <div className="list">
+      body: !contacts.some((x) => x.role_ids.some((r) => roleById[r]?.is_key)) ? <p className="note">No key contacts yet.</p> : <div className="list">
         {contacts.filter((x) => x.role_ids.some((r) => roleById[r]?.is_key)).map((x) => (
           <button key={x.id} className="li" onClick={() => setContactOpen(x.id)}><span className="avatar">{initials(x)}</span>
             <div className="grow"><div className="t ell">{fullName(x)} <span className="s">· {x.job_title}</span></div>
               <div className="chips" style={{ marginTop: 4 }}>{x.role_ids.map((r) => roleById[r]).filter((r) => r?.is_key).map((r) => <RoleChip key={r.id} role={r} />)}</div></div></button>
-        ))}
-        {keyRoles.filter((r) => !contacts.some((x) => x.role_ids.includes(r.id))).map((r) => (
-          <div key={r.id} className="li"><span className="avatar" style={{ background: "color-mix(in srgb,var(--sl-yellow) 18%,transparent)", color: "var(--sl-yellow-ink)" }}>?</span>
-            <div className="grow"><div className="t">No {r.name} Yet</div><div className="s">Assign this role to a contact</div></div></div>
         ))}
       </div> },
     { id: "collect", title: "Data Collection", w: 8, color: "var(--sl-lime)",

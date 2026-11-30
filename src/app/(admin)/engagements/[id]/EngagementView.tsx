@@ -80,12 +80,9 @@ export function EngagementView(p: Props) {
       </div> },
     { id: "terms", title: "Fee & Timeline", w: 12, color: "var(--sl-blue-soft)",
       body: <div className="fields">
-        <div className="field"><div className="k">Fee Type</div><div className="v">{e.fee_type ?? "—"}</div></div>
-        <div className="field"><div className="k">Fee</div><div className="v">{feeText(e)}</div></div>
-        <div className="field"><div className="k">Est. Annual Savings</div><div className="v">{money(e.estimated_savings)}</div></div>
-        <div className="field"><div className="k">Est. Hours</div><div className="v">{e.estimated_hours ?? "—"}</div></div>
-        <div className="field"><div className="k">Start</div><div className="v mono">{fmtDate(e.start_date)}</div></div>
-        <div className="field"><div className="k">Target End</div><div className="v mono">{fmtDate(e.target_end_date)}</div></div>
+        {([["Fee Type", e.fee_type], ["Fee", e.fee_type || e.fee_amount || e.hourly_rate || e.contingency_pct ? feeText(e) : null], ["Est. Annual Savings", e.estimated_savings ? money(e.estimated_savings) : null],
+          ["Est. Hours", e.estimated_hours?.toString()], ["Start", e.start_date ? fmtDate(e.start_date) : null], ["Target End", e.target_end_date ? fmtDate(e.target_end_date) : null]] as [string, string | null | undefined][])
+          .filter(([, v]) => v).map(([k, v]) => <div key={k} className="field"><div className="k">{k}</div><div className="v">{v}</div></div>)}
       </div> },
     { id: "next", title: "Next Meeting", w: 8, color: "var(--sl-lime)", action: plus(() => router.push(`?tab=meetings`), "Add Meeting"),
       body: next ? <div className="list"><Link href="?tab=meetings" className="li" style={{ textDecoration: "none" }}><div className="when" style={{ width: 48, minWidth: 48, height: 48 }}><span>{new Date(next.scheduled_at!).toLocaleDateString("en-US", { month: "short" })}</span><b style={{ fontSize: 17 }}>{new Date(next.scheduled_at!).getDate()}</b></div>

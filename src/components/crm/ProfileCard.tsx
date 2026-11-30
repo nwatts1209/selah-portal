@@ -68,6 +68,8 @@ export function ProfileCard({ company: c, locations, customizing, setCustomizing
     since: { label: "Client Since", value: c.customer_since ? fmtDate(c.customer_since) : "", icon: "calendar" },
   };
   const off = (k: string) => hidden.has(k);
+  // Only fields with data show; empty ones appear (dimmed) only while customizing.
+  const hasData = (k: string) => k === "desc" ? !!c.description : k === "tags" ? c.tags.length > 0 : k === "social" ? !!(c.linkedin_url || c.facebook_url || c.instagram_url) : !!F[k]?.value;
   const show = (k: string) => customizing || !off(k);
   const set = (fn: (s: Saved) => void) => setDraft((d) => { const n = clone(d ?? saved); fn(n); return n; });
   const toggle = (k: string) => set((s) => { s.hidden = s.hidden.includes(k) ? s.hidden.filter((x) => x !== k) : [...s.hidden, k]; });
@@ -124,7 +126,7 @@ export function ProfileCard({ company: c, locations, customizing, setCustomizing
   );
   async function copy(v: string) { try { await navigator.clipboard.writeText(v); toast("Copied"); } catch { toast("Couldn't copy — select the text instead", true); } }
 
-  const nums = layout.nums.filter(show);
+  const nums = layout.nums.filter((k) => show(k) && (customizing || hasData(k)));
   const hiddenCount = cur.hidden.length;
   const socials = [["linkedin", c.linkedin_url, "LinkedIn"], ["facebook", c.facebook_url, "Facebook"], ["instagram", c.instagram_url, "Instagram"]] as const;
 
@@ -143,14 +145,14 @@ export function ProfileCard({ company: c, locations, customizing, setCustomizing
         <div className="pc2-strip">{nums.map((k) => (
           <div key={k} data-pc className={`pc2-stat ${off(k) ? "is-off" : ""} ${dragging === k ? "pc-dragging" : ""}`} onDragOver={(e) => overNum(e, k)} onDrop={(e) => e.preventDefault()}>
             {grip("num", k, F[k].label)}
-            <div className="nv"><b>{F[k].value || "—"}</b><span>{F[k].label}</span></div>
+            <div className="nv"><b>{F[k].value || "No Data Yet"}</b><span>{F[k].label}</span></div>
             {eye(k, F[k].label)}
           </div>
         ))}</div>
       )}
       <div className="pc2-cols">
         {layout.groups.map((g) => {
-          const rows = g.fields.filter(show);
+          const rows = g.fields.filter((k) => show(k) && (customizing || hasData(k)));
           const gOff = g.fields.length > 0 && g.fields.every(off);
           if (!customizing && rows.length === 0) return null;
           return (
@@ -169,7 +171,7 @@ export function ProfileCard({ company: c, locations, customizing, setCustomizing
                     {grip("field", k, f.label)}
                     <div style={{ minWidth: 0 }}>
                       <div className="pc-k">{f.label}</div>
-                      {f.value ? <div className="pc-v" title={f.value}>{f.value}</div> : <button type="button" className="pc-add" onClick={onEdit}><Icon name="plus" size={13} />Add {f.label}</button>}
+                      {f.value ? <div className="pc-v" title={f.value}>{f.value}</div> : <span className="pc-v pc-empty">No Data Yet</span>}{false && <button type="button" className="pc-add" onClick={onEdit}><Icon name="plus" size={13} />Add {f.label}</button>}
                     </div>
                     {!customizing && <span className="pc-acts">
                       {f.value && f.copy && <button type="button" className="pc-mini" onClick={() => copy(f.value)} title={`Copy ${f.label}`} aria-label={`Copy ${f.label}`}><Icon name="copy" size={15} /></button>}
@@ -184,18 +186,21 @@ export function ProfileCard({ company: c, locations, customizing, setCustomizing
           );
         })}
       </div>
-      {(show("desc") || show("social") || show("tags")) && (
+      {(["desc", "social", "tags"] as const).some((k) => show(k) && (customizing || hasData(k))) && (
         <div className="pc-about">
-          {show("desc") && <div className={`pc-desc ${off("desc") ? "is-off" : ""}`}>{eye("desc", "Description")}{c.description ? <p>{c.description}</p> : <button type="button" className="pc-add" onClick={onEdit}><Icon name="plus" size={13} />Add Description</button>}</div>}
+          {show("desc") && (customizing || hasData("desc")) && <div className={`pc-desc ${off("desc") ? "is-off" : ""}`}>{eye("desc", "Description")}{c.description ? <p>{c.description}</p> : <span className="pc-empty">No Description Yet</span>}</div>}
           <div className="pc-right">
-            {show("social") && <div className={`pc-line ${off("social") ? "is-off" : ""}`}>{eye("social", "Social Links")}
-              {socials.map(([k, url, label]) => url
+            {show("social") && (customizing || hasData("social")) && <div className={`pc-line ${off("social") ? "is-off" : ""}`}>{eye("social", "Social Links")}
+              {socials.filter(([, url]) => url || customizing).map(([k, url, label]) => url
                 ? <a key={k} className="pc-social" href={url} target="_blank" rel="noreferrer" title={label} aria-label={label}><Icon name={k} size={15} /></a>
-                : <button key={k} type="button" className="pc-social missing" onClick={onEdit} title={`Add ${label}`} aria-label={`Add ${label}`}><Icon name={k} size={15} /></button>)}
+                : <span key={k} className="pc-social missing" title={`No ${label} Yet`}><Icon name={k} size={15} /></span>)}
             </div>}
-            {show("tags") && <div className={`pc-line ${off("tags") ? "is-off" : ""}`}>{eye("tags", "Tags")}{c.tags.map((t) => <span key={t} className="tag">{t}</span>)}<button type="button" className="pc-add" onClick={onEdit}><Icon name="plus" size={13} />Tag</button></div>}
+            {show("tags") && (customizing || hasData("tags")) && <div className={`pc-line ${off("tags") ? "is-off" : ""}`}>{eye("tags", "Tags")}{c.tags.map((t) => <span key={t} className="tag">{t}</span>)}{!c.tags.length && <span className="pc-empty">No Tags Yet</span>}</div>}
           </div>
         </div>
+      )}
+      {!customizing && nums.length === 0 && layout.groups.every((g) => !g.fields.some((k) => show(k) && hasData(k))) && (
+        <p className="note" style={{ margin: 0 }}>No profile details yet. Use Edit to add them.</p>
       )}
       {!customizing && hiddenCount > 0 && (
         <div className="pc-hidden">{hiddenCount} {hiddenCount === 1 ? "field" : "fields"} hidden. <button type="button" className="pc-add" onClick={() => setCustomizing(true)}><Icon name="sliders" size={13} />Customize</button></div>

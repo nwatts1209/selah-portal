@@ -441,6 +441,7 @@ button.li:hover{border-color:var(--sl-yellow)}
 
 
 /* Company Profile v2: key strip + columns (no banner) */
+.pc-empty{color:var(--sl-faint);font-style:italic;font-weight:500}
 .pc2{margin:0!important}
 .pc2 .pc-bar{margin:0 -16px 12px;border-top:0}
 .pc2-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
