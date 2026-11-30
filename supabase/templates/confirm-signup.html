@@ -9,29 +9,33 @@
 <style>
     :root{color-scheme:light dark;supported-color-schemes:light dark}
   body{margin:0;padding:0;background:#EEF1F6}
-  table{border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0}
+  table{border-collapse:separate;border-spacing:0;mso-table-lspace:0;mso-table-rspace:0}
   a{color:#1D4ED8}
 
-  /* Keep the designed (light) colors when the reader's mail app is in dark mode */
+  /* Dark mode: a designed Selah dark version (Apple Mail, iPhone, Outlook Mac/iOS) */
   @media (prefers-color-scheme: dark){
-    body,.x-page{background:#EEF1F6!important}
-    .x-white{background:#FFFFFF!important}
-    .x-navy{background:#060A13!important}
-    .x-navy2{background:#0B1220!important}
-    .x-code{background:#F5F7FB!important}
+    body,.x-page{background:#03060C!important}
+    .x-navy{background:#060A13!important;border:1px solid #1E2738!important;border-bottom:0!important}
+    .x-white{background:#0E1524!important;border-left:1px solid #1E2738!important;border-right:1px solid #1E2738!important}
+    .x-navy2{background:#060A13!important;border:1px solid #1E2738!important}
+    .x-code{background:#151D2E!important;border-color:#2A3550!important}
     .x-btn,.x-logo{background:#FFC400!important}
     .x-btnt,.x-logo{color:#060A13!important}
-    .x-ink{color:#0B1220!important}
-    .x-body{color:#3B4556!important}
-    .x-eyebrow{color:#B38900!important}
+    .x-ink{color:#FFFFFF!important}
+    .x-body{color:#C9D1DE!important}
+    .x-muted{color:#8B95A7!important}
+    .x-eyebrow,.x-tag{color:#FFC400!important}
     .x-wt{color:#FFFFFF!important}
-    .x-tag{color:#FFC400!important}
+    .x-link{color:#8AB4FF!important}
+    .x-div{border-top-color:#1E2738!important}
   }
-  [data-ogsb] .x-page{background:#EEF1F6!important} [data-ogsb] .x-white{background:#FFFFFF!important}
-  [data-ogsb] .x-navy{background:#060A13!important} [data-ogsb] .x-navy2{background:#0B1220!important}
-  [data-ogsb] .x-code{background:#F5F7FB!important} [data-ogsb] .x-btn{background:#FFC400!important}
-  [data-ogsc] .x-ink{color:#0B1220!important} [data-ogsc] .x-body{color:#3B4556!important}
-  [data-ogsc] .x-btnt{color:#060A13!important} [data-ogsc] .x-eyebrow{color:#B38900!important}
+  /* Outlook.com / Outlook app dark mode */
+  [data-ogsb] .x-page{background:#03060C!important} [data-ogsb] .x-white{background:#0E1524!important}
+  [data-ogsb] .x-navy,[data-ogsb] .x-navy2{background:#060A13!important} [data-ogsb] .x-code{background:#151D2E!important}
+  [data-ogsb] .x-btn,[data-ogsb] .x-logo{background:#FFC400!important}
+  [data-ogsc] .x-ink,[data-ogsc] .x-wt{color:#FFFFFF!important} [data-ogsc] .x-body{color:#C9D1DE!important}
+  [data-ogsc] .x-muted{color:#8B95A7!important} [data-ogsc] .x-btnt,[data-ogsc] .x-logo{color:#060A13!important}
+  [data-ogsc] .x-eyebrow,[data-ogsc] .x-tag{color:#FFC400!important} [data-ogsc] .x-link{color:#8AB4FF!important}
   @media (max-width:600px){ .wrap{width:100%!important} .pad{padding-left:24px!important;padding-right:24px!important} .h1{font-size:28px!important} .tag{display:none!important} }
 </style>
 </head>
@@ -59,8 +63,8 @@
           <a href="{{ .ConfirmationURL }}" target="_blank" class="x-btnt" style="display:inline-block;padding:15px 32px;border:1px solid #FFC400;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:bold;color:#060A13;text-decoration:none;border-radius:10px;mso-padding-alt:0;">Confirm My Email&nbsp;&rarr;</a>
         </td></tr></table>
       
-      <p style="margin:0 0 28px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;">Button not working? Copy and paste this link into your browser:<br><a href="{{ .ConfirmationURL }}" style="color:#1D4ED8;word-break:break-all;">{{ .ConfirmationURL }}</a></p>
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-top:1px solid #E8ECF2;padding:20px 0 28px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;">
+      <p class="x-muted" style="margin:0 0 28px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;">Button not working? Copy and paste this link into your browser:<br><a href="{{ .ConfirmationURL }}" class="x-link" style="color:#1D4ED8;word-break:break-all;">{{ .ConfirmationURL }}</a></p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="x-muted x-div" style="border-top:1px solid #E8ECF2;padding:20px 0 28px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;">
         <span>&#128274;</span>&nbsp; If you didn’t create an account, you can ignore this email.
       </td></tr></table>
     </td></tr>

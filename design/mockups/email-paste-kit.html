@@ -32,29 +32,33 @@ button.pri{background:var(--y);color:var(--yi);border-color:var(--y)}button.ok{b
 &lt;style&gt;
     :root{color-scheme:light dark;supported-color-schemes:light dark}
   body{margin:0;padding:0;background:#EEF1F6}
-  table{border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0}
+  table{border-collapse:separate;border-spacing:0;mso-table-lspace:0;mso-table-rspace:0}
   a{color:#1D4ED8}
 
-  /* Keep the designed (light) colors when the reader&#x27;s mail app is in dark mode */
+  /* Dark mode: a designed Selah dark version (Apple Mail, iPhone, Outlook Mac/iOS) */
   @media (prefers-color-scheme: dark){
-    body,.x-page{background:#EEF1F6!important}
-    .x-white{background:#FFFFFF!important}
-    .x-navy{background:#060A13!important}
-    .x-navy2{background:#0B1220!important}
-    .x-code{background:#F5F7FB!important}
+    body,.x-page{background:#03060C!important}
+    .x-navy{background:#060A13!important;border:1px solid #1E2738!important;border-bottom:0!important}
+    .x-white{background:#0E1524!important;border-left:1px solid #1E2738!important;border-right:1px solid #1E2738!important}
+    .x-navy2{background:#060A13!important;border:1px solid #1E2738!important}
+    .x-code{background:#151D2E!important;border-color:#2A3550!important}
     .x-btn,.x-logo{background:#FFC400!important}
     .x-btnt,.x-logo{color:#060A13!important}
-    .x-ink{color:#0B1220!important}
-    .x-body{color:#3B4556!important}
-    .x-eyebrow{color:#B38900!important}
+    .x-ink{color:#FFFFFF!important}
+    .x-body{color:#C9D1DE!important}
+    .x-muted{color:#8B95A7!important}
+    .x-eyebrow,.x-tag{color:#FFC400!important}
     .x-wt{color:#FFFFFF!important}
-    .x-tag{color:#FFC400!important}
+    .x-link{color:#8AB4FF!important}
+    .x-div{border-top-color:#1E2738!important}
   }
-  [data-ogsb] .x-page{background:#EEF1F6!important} [data-ogsb] .x-white{background:#FFFFFF!important}
-  [data-ogsb] .x-navy{background:#060A13!important} [data-ogsb] .x-navy2{background:#0B1220!important}
-  [data-ogsb] .x-code{background:#F5F7FB!important} [data-ogsb] .x-btn{background:#FFC400!important}
-  [data-ogsc] .x-ink{color:#0B1220!important} [data-ogsc] .x-body{color:#3B4556!important}
-  [data-ogsc] .x-btnt{color:#060A13!important} [data-ogsc] .x-eyebrow{color:#B38900!important}
+  /* Outlook.com / Outlook app dark mode */
+  [data-ogsb] .x-page{background:#03060C!important} [data-ogsb] .x-white{background:#0E1524!important}
+  [data-ogsb] .x-navy,[data-ogsb] .x-navy2{background:#060A13!important} [data-ogsb] .x-code{background:#151D2E!important}
+  [data-ogsb] .x-btn,[data-ogsb] .x-logo{background:#FFC400!important}
+  [data-ogsc] .x-ink,[data-ogsc] .x-wt{color:#FFFFFF!important} [data-ogsc] .x-body{color:#C9D1DE!important}
+  [data-ogsc] .x-muted{color:#8B95A7!important} [data-ogsc] .x-btnt,[data-ogsc] .x-logo{color:#060A13!important}
+  [data-ogsc] .x-eyebrow,[data-ogsc] .x-tag{color:#FFC400!important} [data-ogsc] .x-link{color:#8AB4FF!important}
   @media (max-width:600px){ .wrap{width:100%!important} .pad{padding-left:24px!important;padding-right:24px!important} .h1{font-size:28px!important} .tag{display:none!important} }
 &lt;/style&gt;
 &lt;/head&gt;
@@ -83,11 +87,11 @@ button.pri{background:var(--y);color:var(--yi);border-color:var(--y)}button.ok{b
         &lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
       &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;margin:0 0 28px;&quot;&gt;&lt;tr&gt;
         &lt;td class=&quot;x-code&quot; bgcolor=&quot;#F5F7FB&quot; style=&quot;background:#F5F7FB;border:1px solid #E2E7F0;border-radius:12px;padding:20px 24px;&quot;&gt;
-          &lt;div style=&quot;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:13px;color:#6B7486;margin:0 0 6px;&quot;&gt;Or enter this one-time code:&lt;/div&gt;
+          &lt;div class=&quot;x-muted&quot; style=&quot;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:13px;color:#6B7486;margin:0 0 6px;&quot;&gt;Or enter this one-time code:&lt;/div&gt;
           &lt;div class=&quot;x-ink&quot; style=&quot;font-family:&#x27;JetBrains Mono&#x27;,Menlo,Consolas,monospace;font-size:30px;font-weight:600;letter-spacing:8px;color:#0B1220;&quot;&gt;{{ .Token }}&lt;/div&gt;
         &lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
-      &lt;p style=&quot;margin:0 0 28px;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;Button not working? Copy and paste this link into your browser:&lt;br&gt;&lt;a href=&quot;{{ .ConfirmationURL }}&quot; style=&quot;color:#1D4ED8;word-break:break-all;&quot;&gt;{{ .ConfirmationURL }}&lt;/a&gt;&lt;/p&gt;
-      &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tr&gt;&lt;td style=&quot;border-top:1px solid #E8ECF2;padding:20px 0 28px;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;
+      &lt;p class=&quot;x-muted&quot; style=&quot;margin:0 0 28px;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;Button not working? Copy and paste this link into your browser:&lt;br&gt;&lt;a href=&quot;{{ .ConfirmationURL }}&quot; class=&quot;x-link&quot; style=&quot;color:#1D4ED8;word-break:break-all;&quot;&gt;{{ .ConfirmationURL }}&lt;/a&gt;&lt;/p&gt;
+      &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tr&gt;&lt;td class=&quot;x-muted x-div&quot; style=&quot;border-top:1px solid #E8ECF2;padding:20px 0 28px;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;
         &lt;span&gt;&amp;#128274;&lt;/span&gt;&amp;nbsp; If you didn’t request this, you can ignore this email. Your account is safe.
       &lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
     &lt;/td&gt;&lt;/tr&gt;
@@ -114,29 +118,33 @@ button.pri{background:var(--y);color:var(--yi);border-color:var(--y)}button.ok{b
 &lt;style&gt;
     :root{color-scheme:light dark;supported-color-schemes:light dark}
   body{margin:0;padding:0;background:#EEF1F6}
-  table{border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0}
+  table{border-collapse:separate;border-spacing:0;mso-table-lspace:0;mso-table-rspace:0}
   a{color:#1D4ED8}
 
-  /* Keep the designed (light) colors when the reader&#x27;s mail app is in dark mode */
+  /* Dark mode: a designed Selah dark version (Apple Mail, iPhone, Outlook Mac/iOS) */
   @media (prefers-color-scheme: dark){
-    body,.x-page{background:#EEF1F6!important}
-    .x-white{background:#FFFFFF!important}
-    .x-navy{background:#060A13!important}
-    .x-navy2{background:#0B1220!important}
-    .x-code{background:#F5F7FB!important}
+    body,.x-page{background:#03060C!important}
+    .x-navy{background:#060A13!important;border:1px solid #1E2738!important;border-bottom:0!important}
+    .x-white{background:#0E1524!important;border-left:1px solid #1E2738!important;border-right:1px solid #1E2738!important}
+    .x-navy2{background:#060A13!important;border:1px solid #1E2738!important}
+    .x-code{background:#151D2E!important;border-color:#2A3550!important}
     .x-btn,.x-logo{background:#FFC400!important}
     .x-btnt,.x-logo{color:#060A13!important}
-    .x-ink{color:#0B1220!important}
-    .x-body{color:#3B4556!important}
-    .x-eyebrow{color:#B38900!important}
+    .x-ink{color:#FFFFFF!important}
+    .x-body{color:#C9D1DE!important}
+    .x-muted{color:#8B95A7!important}
+    .x-eyebrow,.x-tag{color:#FFC400!important}
     .x-wt{color:#FFFFFF!important}
-    .x-tag{color:#FFC400!important}
+    .x-link{color:#8AB4FF!important}
+    .x-div{border-top-color:#1E2738!important}
   }
-  [data-ogsb] .x-page{background:#EEF1F6!important} [data-ogsb] .x-white{background:#FFFFFF!important}
-  [data-ogsb] .x-navy{background:#060A13!important} [data-ogsb] .x-navy2{background:#0B1220!important}
-  [data-ogsb] .x-code{background:#F5F7FB!important} [data-ogsb] .x-btn{background:#FFC400!important}
-  [data-ogsc] .x-ink{color:#0B1220!important} [data-ogsc] .x-body{color:#3B4556!important}
-  [data-ogsc] .x-btnt{color:#060A13!important} [data-ogsc] .x-eyebrow{color:#B38900!important}
+  /* Outlook.com / Outlook app dark mode */
+  [data-ogsb] .x-page{background:#03060C!important} [data-ogsb] .x-white{background:#0E1524!important}
+  [data-ogsb] .x-navy,[data-ogsb] .x-navy2{background:#060A13!important} [data-ogsb] .x-code{background:#151D2E!important}
+  [data-ogsb] .x-btn,[data-ogsb] .x-logo{background:#FFC400!important}
+  [data-ogsc] .x-ink,[data-ogsc] .x-wt{color:#FFFFFF!important} [data-ogsc] .x-body{color:#C9D1DE!important}
+  [data-ogsc] .x-muted{color:#8B95A7!important} [data-ogsc] .x-btnt,[data-ogsc] .x-logo{color:#060A13!important}
+  [data-ogsc] .x-eyebrow,[data-ogsc] .x-tag{color:#FFC400!important} [data-ogsc] .x-link{color:#8AB4FF!important}
   @media (max-width:600px){ .wrap{width:100%!important} .pad{padding-left:24px!important;padding-right:24px!important} .h1{font-size:28px!important} .tag{display:none!important} }
 &lt;/style&gt;
 &lt;/head&gt;
@@ -164,8 +172,8 @@ button.pri{background:var(--y);color:var(--yi);border-color:var(--y)}button.ok{b
           &lt;a href=&quot;{{ .ConfirmationURL }}&quot; target=&quot;_blank&quot; class=&quot;x-btnt&quot; style=&quot;display:inline-block;padding:15px 32px;border:1px solid #FFC400;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:bold;color:#060A13;text-decoration:none;border-radius:10px;mso-padding-alt:0;&quot;&gt;Confirm My Email&amp;nbsp;&amp;rarr;&lt;/a&gt;
         &lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
       
-      &lt;p style=&quot;margin:0 0 28px;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;Button not working? Copy and paste this link into your browser:&lt;br&gt;&lt;a href=&quot;{{ .ConfirmationURL }}&quot; style=&quot;color:#1D4ED8;word-break:break-all;&quot;&gt;{{ .ConfirmationURL }}&lt;/a&gt;&lt;/p&gt;
-      &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tr&gt;&lt;td style=&quot;border-top:1px solid #E8ECF2;padding:20px 0 28px;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;
+      &lt;p class=&quot;x-muted&quot; style=&quot;margin:0 0 28px;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;Button not working? Copy and paste this link into your browser:&lt;br&gt;&lt;a href=&quot;{{ .ConfirmationURL }}&quot; class=&quot;x-link&quot; style=&quot;color:#1D4ED8;word-break:break-all;&quot;&gt;{{ .ConfirmationURL }}&lt;/a&gt;&lt;/p&gt;
+      &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tr&gt;&lt;td class=&quot;x-muted x-div&quot; style=&quot;border-top:1px solid #E8ECF2;padding:20px 0 28px;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;
         &lt;span&gt;&amp;#128274;&lt;/span&gt;&amp;nbsp; If you didn’t create an account, you can ignore this email.
       &lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
     &lt;/td&gt;&lt;/tr&gt;
@@ -192,29 +200,33 @@ button.pri{background:var(--y);color:var(--yi);border-color:var(--y)}button.ok{b
 &lt;style&gt;
     :root{color-scheme:light dark;supported-color-schemes:light dark}
   body{margin:0;padding:0;background:#EEF1F6}
-  table{border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0}
+  table{border-collapse:separate;border-spacing:0;mso-table-lspace:0;mso-table-rspace:0}
   a{color:#1D4ED8}
 
-  /* Keep the designed (light) colors when the reader&#x27;s mail app is in dark mode */
+  /* Dark mode: a designed Selah dark version (Apple Mail, iPhone, Outlook Mac/iOS) */
   @media (prefers-color-scheme: dark){
-    body,.x-page{background:#EEF1F6!important}
-    .x-white{background:#FFFFFF!important}
-    .x-navy{background:#060A13!important}
-    .x-navy2{background:#0B1220!important}
-    .x-code{background:#F5F7FB!important}
+    body,.x-page{background:#03060C!important}
+    .x-navy{background:#060A13!important;border:1px solid #1E2738!important;border-bottom:0!important}
+    .x-white{background:#0E1524!important;border-left:1px solid #1E2738!important;border-right:1px solid #1E2738!important}
+    .x-navy2{background:#060A13!important;border:1px solid #1E2738!important}
+    .x-code{background:#151D2E!important;border-color:#2A3550!important}
     .x-btn,.x-logo{background:#FFC400!important}
     .x-btnt,.x-logo{color:#060A13!important}
-    .x-ink{color:#0B1220!important}
-    .x-body{color:#3B4556!important}
-    .x-eyebrow{color:#B38900!important}
+    .x-ink{color:#FFFFFF!important}
+    .x-body{color:#C9D1DE!important}
+    .x-muted{color:#8B95A7!important}
+    .x-eyebrow,.x-tag{color:#FFC400!important}
     .x-wt{color:#FFFFFF!important}
-    .x-tag{color:#FFC400!important}
+    .x-link{color:#8AB4FF!important}
+    .x-div{border-top-color:#1E2738!important}
   }
-  [data-ogsb] .x-page{background:#EEF1F6!important} [data-ogsb] .x-white{background:#FFFFFF!important}
-  [data-ogsb] .x-navy{background:#060A13!important} [data-ogsb] .x-navy2{background:#0B1220!important}
-  [data-ogsb] .x-code{background:#F5F7FB!important} [data-ogsb] .x-btn{background:#FFC400!important}
-  [data-ogsc] .x-ink{color:#0B1220!important} [data-ogsc] .x-body{color:#3B4556!important}
-  [data-ogsc] .x-btnt{color:#060A13!important} [data-ogsc] .x-eyebrow{color:#B38900!important}
+  /* Outlook.com / Outlook app dark mode */
+  [data-ogsb] .x-page{background:#03060C!important} [data-ogsb] .x-white{background:#0E1524!important}
+  [data-ogsb] .x-navy,[data-ogsb] .x-navy2{background:#060A13!important} [data-ogsb] .x-code{background:#151D2E!important}
+  [data-ogsb] .x-btn,[data-ogsb] .x-logo{background:#FFC400!important}
+  [data-ogsc] .x-ink,[data-ogsc] .x-wt{color:#FFFFFF!important} [data-ogsc] .x-body{color:#C9D1DE!important}
+  [data-ogsc] .x-muted{color:#8B95A7!important} [data-ogsc] .x-btnt,[data-ogsc] .x-logo{color:#060A13!important}
+  [data-ogsc] .x-eyebrow,[data-ogsc] .x-tag{color:#FFC400!important} [data-ogsc] .x-link{color:#8AB4FF!important}
   @media (max-width:600px){ .wrap{width:100%!important} .pad{padding-left:24px!important;padding-right:24px!important} .h1{font-size:28px!important} .tag{display:none!important} }
 &lt;/style&gt;
 &lt;/head&gt;
@@ -242,8 +254,8 @@ button.pri{background:var(--y);color:var(--yi);border-color:var(--y)}button.ok{b
           &lt;a href=&quot;{{ .ConfirmationURL }}&quot; target=&quot;_blank&quot; class=&quot;x-btnt&quot; style=&quot;display:inline-block;padding:15px 32px;border:1px solid #FFC400;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:bold;color:#060A13;text-decoration:none;border-radius:10px;mso-padding-alt:0;&quot;&gt;Accept Invitation&amp;nbsp;&amp;rarr;&lt;/a&gt;
         &lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
       
-      &lt;p style=&quot;margin:0 0 28px;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;Button not working? Copy and paste this link into your browser:&lt;br&gt;&lt;a href=&quot;{{ .ConfirmationURL }}&quot; style=&quot;color:#1D4ED8;word-break:break-all;&quot;&gt;{{ .ConfirmationURL }}&lt;/a&gt;&lt;/p&gt;
-      &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tr&gt;&lt;td style=&quot;border-top:1px solid #E8ECF2;padding:20px 0 28px;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;
+      &lt;p class=&quot;x-muted&quot; style=&quot;margin:0 0 28px;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;Button not working? Copy and paste this link into your browser:&lt;br&gt;&lt;a href=&quot;{{ .ConfirmationURL }}&quot; class=&quot;x-link&quot; style=&quot;color:#1D4ED8;word-break:break-all;&quot;&gt;{{ .ConfirmationURL }}&lt;/a&gt;&lt;/p&gt;
+      &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tr&gt;&lt;td class=&quot;x-muted x-div&quot; style=&quot;border-top:1px solid #E8ECF2;padding:20px 0 28px;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;
         &lt;span&gt;&amp;#128274;&lt;/span&gt;&amp;nbsp; This invitation was sent by Selah Consulting. If you weren’t expecting it, you can ignore this email.
       &lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
     &lt;/td&gt;&lt;/tr&gt;
@@ -270,29 +282,33 @@ button.pri{background:var(--y);color:var(--yi);border-color:var(--y)}button.ok{b
 &lt;style&gt;
     :root{color-scheme:light dark;supported-color-schemes:light dark}
   body{margin:0;padding:0;background:#EEF1F6}
-  table{border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0}
+  table{border-collapse:separate;border-spacing:0;mso-table-lspace:0;mso-table-rspace:0}
   a{color:#1D4ED8}
 
-  /* Keep the designed (light) colors when the reader&#x27;s mail app is in dark mode */
+  /* Dark mode: a designed Selah dark version (Apple Mail, iPhone, Outlook Mac/iOS) */
   @media (prefers-color-scheme: dark){
-    body,.x-page{background:#EEF1F6!important}
-    .x-white{background:#FFFFFF!important}
-    .x-navy{background:#060A13!important}
-    .x-navy2{background:#0B1220!important}
-    .x-code{background:#F5F7FB!important}
+    body,.x-page{background:#03060C!important}
+    .x-navy{background:#060A13!important;border:1px solid #1E2738!important;border-bottom:0!important}
+    .x-white{background:#0E1524!important;border-left:1px solid #1E2738!important;border-right:1px solid #1E2738!important}
+    .x-navy2{background:#060A13!important;border:1px solid #1E2738!important}
+    .x-code{background:#151D2E!important;border-color:#2A3550!important}
     .x-btn,.x-logo{background:#FFC400!important}
     .x-btnt,.x-logo{color:#060A13!important}
-    .x-ink{color:#0B1220!important}
-    .x-body{color:#3B4556!important}
-    .x-eyebrow{color:#B38900!important}
+    .x-ink{color:#FFFFFF!important}
+    .x-body{color:#C9D1DE!important}
+    .x-muted{color:#8B95A7!important}
+    .x-eyebrow,.x-tag{color:#FFC400!important}
     .x-wt{color:#FFFFFF!important}
-    .x-tag{color:#FFC400!important}
+    .x-link{color:#8AB4FF!important}
+    .x-div{border-top-color:#1E2738!important}
   }
-  [data-ogsb] .x-page{background:#EEF1F6!important} [data-ogsb] .x-white{background:#FFFFFF!important}
-  [data-ogsb] .x-navy{background:#060A13!important} [data-ogsb] .x-navy2{background:#0B1220!important}
-  [data-ogsb] .x-code{background:#F5F7FB!important} [data-ogsb] .x-btn{background:#FFC400!important}
-  [data-ogsc] .x-ink{color:#0B1220!important} [data-ogsc] .x-body{color:#3B4556!important}
-  [data-ogsc] .x-btnt{color:#060A13!important} [data-ogsc] .x-eyebrow{color:#B38900!important}
+  /* Outlook.com / Outlook app dark mode */
+  [data-ogsb] .x-page{background:#03060C!important} [data-ogsb] .x-white{background:#0E1524!important}
+  [data-ogsb] .x-navy,[data-ogsb] .x-navy2{background:#060A13!important} [data-ogsb] .x-code{background:#151D2E!important}
+  [data-ogsb] .x-btn,[data-ogsb] .x-logo{background:#FFC400!important}
+  [data-ogsc] .x-ink,[data-ogsc] .x-wt{color:#FFFFFF!important} [data-ogsc] .x-body{color:#C9D1DE!important}
+  [data-ogsc] .x-muted{color:#8B95A7!important} [data-ogsc] .x-btnt,[data-ogsc] .x-logo{color:#060A13!important}
+  [data-ogsc] .x-eyebrow,[data-ogsc] .x-tag{color:#FFC400!important} [data-ogsc] .x-link{color:#8AB4FF!important}
   @media (max-width:600px){ .wrap{width:100%!important} .pad{padding-left:24px!important;padding-right:24px!important} .h1{font-size:28px!important} .tag{display:none!important} }
 &lt;/style&gt;
 &lt;/head&gt;
@@ -320,8 +336,8 @@ button.pri{background:var(--y);color:var(--yi);border-color:var(--y)}button.ok{b
           &lt;a href=&quot;{{ .ConfirmationURL }}&quot; target=&quot;_blank&quot; class=&quot;x-btnt&quot; style=&quot;display:inline-block;padding:15px 32px;border:1px solid #FFC400;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:bold;color:#060A13;text-decoration:none;border-radius:10px;mso-padding-alt:0;&quot;&gt;Choose New Password&amp;nbsp;&amp;rarr;&lt;/a&gt;
         &lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
       
-      &lt;p style=&quot;margin:0 0 28px;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;Button not working? Copy and paste this link into your browser:&lt;br&gt;&lt;a href=&quot;{{ .ConfirmationURL }}&quot; style=&quot;color:#1D4ED8;word-break:break-all;&quot;&gt;{{ .ConfirmationURL }}&lt;/a&gt;&lt;/p&gt;
-      &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tr&gt;&lt;td style=&quot;border-top:1px solid #E8ECF2;padding:20px 0 28px;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;
+      &lt;p class=&quot;x-muted&quot; style=&quot;margin:0 0 28px;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;Button not working? Copy and paste this link into your browser:&lt;br&gt;&lt;a href=&quot;{{ .ConfirmationURL }}&quot; class=&quot;x-link&quot; style=&quot;color:#1D4ED8;word-break:break-all;&quot;&gt;{{ .ConfirmationURL }}&lt;/a&gt;&lt;/p&gt;
+      &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tr&gt;&lt;td class=&quot;x-muted x-div&quot; style=&quot;border-top:1px solid #E8ECF2;padding:20px 0 28px;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;
         &lt;span&gt;&amp;#128274;&lt;/span&gt;&amp;nbsp; If you didn’t ask to reset your password, you can ignore this email — your password won’t change.
       &lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
     &lt;/td&gt;&lt;/tr&gt;
@@ -348,29 +364,33 @@ button.pri{background:var(--y);color:var(--yi);border-color:var(--y)}button.ok{b
 &lt;style&gt;
     :root{color-scheme:light dark;supported-color-schemes:light dark}
   body{margin:0;padding:0;background:#EEF1F6}
-  table{border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0}
+  table{border-collapse:separate;border-spacing:0;mso-table-lspace:0;mso-table-rspace:0}
   a{color:#1D4ED8}
 
-  /* Keep the designed (light) colors when the reader&#x27;s mail app is in dark mode */
+  /* Dark mode: a designed Selah dark version (Apple Mail, iPhone, Outlook Mac/iOS) */
   @media (prefers-color-scheme: dark){
-    body,.x-page{background:#EEF1F6!important}
-    .x-white{background:#FFFFFF!important}
-    .x-navy{background:#060A13!important}
-    .x-navy2{background:#0B1220!important}
-    .x-code{background:#F5F7FB!important}
+    body,.x-page{background:#03060C!important}
+    .x-navy{background:#060A13!important;border:1px solid #1E2738!important;border-bottom:0!important}
+    .x-white{background:#0E1524!important;border-left:1px solid #1E2738!important;border-right:1px solid #1E2738!important}
+    .x-navy2{background:#060A13!important;border:1px solid #1E2738!important}
+    .x-code{background:#151D2E!important;border-color:#2A3550!important}
     .x-btn,.x-logo{background:#FFC400!important}
     .x-btnt,.x-logo{color:#060A13!important}
-    .x-ink{color:#0B1220!important}
-    .x-body{color:#3B4556!important}
-    .x-eyebrow{color:#B38900!important}
+    .x-ink{color:#FFFFFF!important}
+    .x-body{color:#C9D1DE!important}
+    .x-muted{color:#8B95A7!important}
+    .x-eyebrow,.x-tag{color:#FFC400!important}
     .x-wt{color:#FFFFFF!important}
-    .x-tag{color:#FFC400!important}
+    .x-link{color:#8AB4FF!important}
+    .x-div{border-top-color:#1E2738!important}
   }
-  [data-ogsb] .x-page{background:#EEF1F6!important} [data-ogsb] .x-white{background:#FFFFFF!important}
-  [data-ogsb] .x-navy{background:#060A13!important} [data-ogsb] .x-navy2{background:#0B1220!important}
-  [data-ogsb] .x-code{background:#F5F7FB!important} [data-ogsb] .x-btn{background:#FFC400!important}
-  [data-ogsc] .x-ink{color:#0B1220!important} [data-ogsc] .x-body{color:#3B4556!important}
-  [data-ogsc] .x-btnt{color:#060A13!important} [data-ogsc] .x-eyebrow{color:#B38900!important}
+  /* Outlook.com / Outlook app dark mode */
+  [data-ogsb] .x-page{background:#03060C!important} [data-ogsb] .x-white{background:#0E1524!important}
+  [data-ogsb] .x-navy,[data-ogsb] .x-navy2{background:#060A13!important} [data-ogsb] .x-code{background:#151D2E!important}
+  [data-ogsb] .x-btn,[data-ogsb] .x-logo{background:#FFC400!important}
+  [data-ogsc] .x-ink,[data-ogsc] .x-wt{color:#FFFFFF!important} [data-ogsc] .x-body{color:#C9D1DE!important}
+  [data-ogsc] .x-muted{color:#8B95A7!important} [data-ogsc] .x-btnt,[data-ogsc] .x-logo{color:#060A13!important}
+  [data-ogsc] .x-eyebrow,[data-ogsc] .x-tag{color:#FFC400!important} [data-ogsc] .x-link{color:#8AB4FF!important}
   @media (max-width:600px){ .wrap{width:100%!important} .pad{padding-left:24px!important;padding-right:24px!important} .h1{font-size:28px!important} .tag{display:none!important} }
 &lt;/style&gt;
 &lt;/head&gt;
@@ -392,14 +412,14 @@ button.pri{background:var(--y);color:var(--yi);border-color:var(--y)}button.ok{b
     &lt;tr&gt;&lt;td class=&quot;x-white&quot; bgcolor=&quot;#FFFFFF&quot; style=&quot;background:#FFFFFF;padding:44px 40px 12px;&quot; class=&quot;pad&quot;&gt;
       &lt;div class=&quot;x-eyebrow&quot; style=&quot;font-family:&#x27;JetBrains Mono&#x27;,Menlo,Consolas,monospace;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#B38900;margin:0 0 12px;&quot;&gt;Email Change&lt;/div&gt;
       &lt;h1 class=&quot;h1 x-ink&quot; style=&quot;margin:0 0 16px;font-family:&#x27;Oswald&#x27;,&#x27;Arial Narrow&#x27;,Impact,Arial,sans-serif;font-size:32px;line-height:1.15;font-weight:600;color:#0B1220;&quot;&gt;Confirm Your New Email&lt;/h1&gt;
-      &lt;p class=&quot;x-body&quot; style=&quot;margin:0 0 28px;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.65;color:#3B4556;&quot;&gt;You asked to change your Selah Portal email from &lt;b style=&quot;color:#0B1220&quot;&gt;{{ .Email }}&lt;/b&gt; to &lt;b style=&quot;color:#0B1220&quot;&gt;{{ .NewEmail }}&lt;/b&gt;. Confirm below to finish the change.&lt;/p&gt;
+      &lt;p class=&quot;x-body&quot; style=&quot;margin:0 0 28px;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.65;color:#3B4556;&quot;&gt;You asked to change your Selah Portal email from &lt;b class=&quot;x-ink&quot; style=&quot;color:#0B1220&quot;&gt;{{ .Email }}&lt;/b&gt; to &lt;b class=&quot;x-ink&quot; style=&quot;color:#0B1220&quot;&gt;{{ .NewEmail }}&lt;/b&gt;. Confirm below to finish the change.&lt;/p&gt;
       &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;margin:0 0 28px;&quot;&gt;&lt;tr&gt;
         &lt;td class=&quot;x-btn&quot; align=&quot;center&quot; bgcolor=&quot;#FFC400&quot; style=&quot;border-radius:10px;background:#FFC400;&quot;&gt;
           &lt;a href=&quot;{{ .ConfirmationURL }}&quot; target=&quot;_blank&quot; class=&quot;x-btnt&quot; style=&quot;display:inline-block;padding:15px 32px;border:1px solid #FFC400;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:bold;color:#060A13;text-decoration:none;border-radius:10px;mso-padding-alt:0;&quot;&gt;Confirm Email Change&amp;nbsp;&amp;rarr;&lt;/a&gt;
         &lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
       
-      &lt;p style=&quot;margin:0 0 28px;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;Button not working? Copy and paste this link into your browser:&lt;br&gt;&lt;a href=&quot;{{ .ConfirmationURL }}&quot; style=&quot;color:#1D4ED8;word-break:break-all;&quot;&gt;{{ .ConfirmationURL }}&lt;/a&gt;&lt;/p&gt;
-      &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tr&gt;&lt;td style=&quot;border-top:1px solid #E8ECF2;padding:20px 0 28px;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;
+      &lt;p class=&quot;x-muted&quot; style=&quot;margin:0 0 28px;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;Button not working? Copy and paste this link into your browser:&lt;br&gt;&lt;a href=&quot;{{ .ConfirmationURL }}&quot; class=&quot;x-link&quot; style=&quot;color:#1D4ED8;word-break:break-all;&quot;&gt;{{ .ConfirmationURL }}&lt;/a&gt;&lt;/p&gt;
+      &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tr&gt;&lt;td class=&quot;x-muted x-div&quot; style=&quot;border-top:1px solid #E8ECF2;padding:20px 0 28px;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;
         &lt;span&gt;&amp;#128274;&lt;/span&gt;&amp;nbsp; If you didn’t request this change, please reply to this email right away.
       &lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
     &lt;/td&gt;&lt;/tr&gt;
@@ -426,29 +446,33 @@ button.pri{background:var(--y);color:var(--yi);border-color:var(--y)}button.ok{b
 &lt;style&gt;
     :root{color-scheme:light dark;supported-color-schemes:light dark}
   body{margin:0;padding:0;background:#EEF1F6}
-  table{border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0}
+  table{border-collapse:separate;border-spacing:0;mso-table-lspace:0;mso-table-rspace:0}
   a{color:#1D4ED8}
 
-  /* Keep the designed (light) colors when the reader&#x27;s mail app is in dark mode */
+  /* Dark mode: a designed Selah dark version (Apple Mail, iPhone, Outlook Mac/iOS) */
   @media (prefers-color-scheme: dark){
-    body,.x-page{background:#EEF1F6!important}
-    .x-white{background:#FFFFFF!important}
-    .x-navy{background:#060A13!important}
-    .x-navy2{background:#0B1220!important}
-    .x-code{background:#F5F7FB!important}
+    body,.x-page{background:#03060C!important}
+    .x-navy{background:#060A13!important;border:1px solid #1E2738!important;border-bottom:0!important}
+    .x-white{background:#0E1524!important;border-left:1px solid #1E2738!important;border-right:1px solid #1E2738!important}
+    .x-navy2{background:#060A13!important;border:1px solid #1E2738!important}
+    .x-code{background:#151D2E!important;border-color:#2A3550!important}
     .x-btn,.x-logo{background:#FFC400!important}
     .x-btnt,.x-logo{color:#060A13!important}
-    .x-ink{color:#0B1220!important}
-    .x-body{color:#3B4556!important}
-    .x-eyebrow{color:#B38900!important}
+    .x-ink{color:#FFFFFF!important}
+    .x-body{color:#C9D1DE!important}
+    .x-muted{color:#8B95A7!important}
+    .x-eyebrow,.x-tag{color:#FFC400!important}
     .x-wt{color:#FFFFFF!important}
-    .x-tag{color:#FFC400!important}
+    .x-link{color:#8AB4FF!important}
+    .x-div{border-top-color:#1E2738!important}
   }
-  [data-ogsb] .x-page{background:#EEF1F6!important} [data-ogsb] .x-white{background:#FFFFFF!important}
-  [data-ogsb] .x-navy{background:#060A13!important} [data-ogsb] .x-navy2{background:#0B1220!important}
-  [data-ogsb] .x-code{background:#F5F7FB!important} [data-ogsb] .x-btn{background:#FFC400!important}
-  [data-ogsc] .x-ink{color:#0B1220!important} [data-ogsc] .x-body{color:#3B4556!important}
-  [data-ogsc] .x-btnt{color:#060A13!important} [data-ogsc] .x-eyebrow{color:#B38900!important}
+  /* Outlook.com / Outlook app dark mode */
+  [data-ogsb] .x-page{background:#03060C!important} [data-ogsb] .x-white{background:#0E1524!important}
+  [data-ogsb] .x-navy,[data-ogsb] .x-navy2{background:#060A13!important} [data-ogsb] .x-code{background:#151D2E!important}
+  [data-ogsb] .x-btn,[data-ogsb] .x-logo{background:#FFC400!important}
+  [data-ogsc] .x-ink,[data-ogsc] .x-wt{color:#FFFFFF!important} [data-ogsc] .x-body{color:#C9D1DE!important}
+  [data-ogsc] .x-muted{color:#8B95A7!important} [data-ogsc] .x-btnt,[data-ogsc] .x-logo{color:#060A13!important}
+  [data-ogsc] .x-eyebrow,[data-ogsc] .x-tag{color:#FFC400!important} [data-ogsc] .x-link{color:#8AB4FF!important}
   @media (max-width:600px){ .wrap{width:100%!important} .pad{padding-left:24px!important;padding-right:24px!important} .h1{font-size:28px!important} .tag{display:none!important} }
 &lt;/style&gt;
 &lt;/head&gt;
@@ -474,11 +498,11 @@ button.pri{background:var(--y);color:var(--yi);border-color:var(--y)}button.ok{b
       
       &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;margin:0 0 28px;&quot;&gt;&lt;tr&gt;
         &lt;td class=&quot;x-code&quot; bgcolor=&quot;#F5F7FB&quot; style=&quot;background:#F5F7FB;border:1px solid #E2E7F0;border-radius:12px;padding:20px 24px;&quot;&gt;
-          &lt;div style=&quot;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:13px;color:#6B7486;margin:0 0 6px;&quot;&gt;Your one-time code:&lt;/div&gt;
+          &lt;div class=&quot;x-muted&quot; style=&quot;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:13px;color:#6B7486;margin:0 0 6px;&quot;&gt;Your one-time code:&lt;/div&gt;
           &lt;div class=&quot;x-ink&quot; style=&quot;font-family:&#x27;JetBrains Mono&#x27;,Menlo,Consolas,monospace;font-size:30px;font-weight:600;letter-spacing:8px;color:#0B1220;&quot;&gt;{{ .Token }}&lt;/div&gt;
         &lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
       
-      &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tr&gt;&lt;td style=&quot;border-top:1px solid #E8ECF2;padding:20px 0 28px;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;
+      &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tr&gt;&lt;td class=&quot;x-muted x-div&quot; style=&quot;border-top:1px solid #E8ECF2;padding:20px 0 28px;font-family:&#x27;Inter&#x27;,-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7486;&quot;&gt;
         &lt;span&gt;&amp;#128274;&lt;/span&gt;&amp;nbsp; If you didn’t request this code, you can ignore this email.
       &lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
     &lt;/td&gt;&lt;/tr&gt;
