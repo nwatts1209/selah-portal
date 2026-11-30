@@ -3,6 +3,7 @@ import { applyCompany, applyEngagement, applyService, blankDoc, convertProposal,
 import { isDocType, type DocFull } from "@/lib/docs/types";
 import { todayIso } from "@/components/docs/format";
 import { DocumentsView } from "./DocumentsView";
+import { term } from "@/lib/terms";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,7 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
       banner = `Copy of ${src.number}. It gets its own number when you save. Payments were not copied.`;
     } else if (src && sp.from && src.doc_type === "proposal" && (sp.new === "invoice" || sp.new === "contract")) {
       initial = convertProposal(src, sp.new, org, library, today);
-      banner = `Made from proposal ${src.number}. Review it, then save to keep it.`;
+      banner = `Made from ${term("proposal").inSentence} ${src.number}. Review it, then save to keep it.`;
     } else {
       initial = blankDoc(sp.new, org, library, today);
       if (sp.company) initial = applyCompany(initial, sp.company, lookups);
