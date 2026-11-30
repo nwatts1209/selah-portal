@@ -715,3 +715,5 @@ a.pf-v:hover{color:var(--sl-yellow-ink)}
   .tm-row>div.wide{grid-column:1/-1}
   .tm-dot{display:none}
 }
+.set-two{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:var(--sl-gap);align-items:start}
+@media (max-width:1250px){.set-two{grid-template-columns:1fr}}

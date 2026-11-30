@@ -56,7 +56,7 @@ export function DocSettingsView({ org, library, terms, part }: { org: OrgSetting
     <button className="btn" disabled={!dirty || busy} onClick={() => setV(org)}>Cancel</button>
     <button className="btn primary" onClick={save} disabled={!dirty || busy}>{busy ? "Saving…" : "Save"}</button></div>;
   const preview = (
-    <section className="card size-m" style={{ "--c": "var(--sl-blue-soft)" } as React.CSSProperties}>
+    <section className="card" style={{ "--c": "var(--sl-blue-soft)", alignSelf: "start" } as React.CSSProperties}>
       <div className="c-h"><span className="dot" /><h3>How It Looks</h3><span className="meta">On Every Document</span></div>
       <div className="paper" style={{ padding: 14 }}>
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
@@ -93,15 +93,15 @@ export function DocSettingsView({ org, library, terms, part }: { org: OrgSetting
     <>
       {part === "company" && <>
         <div className="set-h"><div><h2>Company Profile</h2><p>Your business details. Used on the letterhead, documents, emails and (later) the client portal.</p></div>{saveBtns}</div>
-        <div className="grid">
-          <section className="card size-w"><div className="c-h"><span className="dot" /><h3>Business Details</h3></div>{fieldGrid}</section>
+        <div className="set-two">
+          <section className="card"><div className="c-h"><span className="dot" /><h3>Business Details</h3></div>{fieldGrid}</section>
           {preview}
         </div>
       </>}
       {part === "docs" && <>
         <div className="set-h"><div><h2>Document Defaults</h2><p>Defaults for invoices, proposals, contracts and change orders made in Document Studio. Terms, units and payment methods are in Pick Lists.</p></div>{saveBtns}</div>
-        <div className="grid">
-          <section className="card size-w"><div className="c-h"><span className="dot" /><h3>Defaults</h3></div>{fieldGrid}</section>
+        <div className="set-two">
+          <section className="card"><div className="c-h"><span className="dot" /><h3>Defaults</h3></div>{fieldGrid}</section>
           {preview}
         </div>
       </>}
