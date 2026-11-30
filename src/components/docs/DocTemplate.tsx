@@ -1,0 +1,278 @@
+"use client";
+import "./docs.css";
+import { RichHtml } from "@/components/ui/RichText";
+import { contractImpact, contractSummary, milestoneAmounts, NO_SECTION, lineAmount, type Totals } from "@/lib/docs/pricing";
+import { CO_REASONS, DOC_TYPES } from "@/lib/docs/types";
+import type { DocFull, DocLookups, OrgSettings } from "@/lib/docs/types";
+import { d, m2, pctFmt, qtyFmt } from "./format";
+
+const PAPER_PILL: Record<string, string> = { Paid: "good", Accepted: "good", Signed: "good", Approved: "good", Completed: "good", Active: "good",
+  Overdue: "bad", Declined: "bad", Expired: "bad", Void: "bad", "Partially Paid": "att", "Pending Approval": "att", Sent: "att" };
+
+export type TemplateProps = {
+  doc: DocFull; totals: Totals; org: OrgSettings; lookups: DocLookups; status: string;
+  sourceNumber?: string | null; onToggleOption?: (id: string) => void;
+};
+
+/** Fills {{client}} / {{selah}} in clause text. */
+export const fillTokens = (html: string, client: string, selah: string) => html.replace(/\{\{\s*client\s*\}\}/gi, client || "Client").replace(/\{\{\s*selah\s*\}\}/gi, selah || "Selah Consulting");
+
+export function DocTemplate({ doc, totals: t, org, lookups, status, sourceNumber, onToggleOption }: TemplateProps) {
+  const info = DOC_TYPES[doc.doc_type];
+  const co = lookups.companies.find((c) => c.id === doc.company_id);
+  const eng = lookups.engagements.find((e) => e.id === doc.engagement_id);
+  const ct = lookups.contacts.find((c) => c.id === doc.contact_id);
+  const ctName = ct ? [ct.first_name, ct.last_name].filter(Boolean).join(" ") : "";
+  const x = doc.extras ?? {};
+  const s = doc.settings ?? {};
+  const showQur = s.show_qur !== false;
+  const clientName = co?.legal_name || co?.name || "";
+  const orgAddr = [org.address1, [org.city, [org.state, org.postal_code].filter(Boolean).join(" ")].filter(Boolean).join(", ")].filter(Boolean).join(", ");
+
+  const meta: [string, string, boolean?][] =
+    doc.doc_type === "invoice" ? [["Invoice Date", d(doc.issue_date)], ["Due Date", d(doc.due_date)], ["Terms", doc.terms || "—"], ["Amount Due", m2(t.balanceDue), true]]
+    : doc.doc_type === "proposal" ? [["Proposal Date", d(doc.issue_date)], ["Valid Until", d(doc.valid_until)], ["Estimated Duration", x.duration || "—"], ["Proposal Total", m2(t.total), true]]
+    : doc.doc_type === "contract" ? [["Effective Date", d(doc.issue_date)], ["Term", x.term || "—"], ["Fee Type", x.fee_type || "—"], ["Contract Value", m2(t.total), true]]
+    : [["Issued", d(doc.issue_date)], ["Respond By", d(x.respond_by)], ["Schedule Impact", scheduleText(x.schedule_days)], ["Net Change", (t.total > 0 ? "+" : "") + m2(t.total), true]];
+
+  const billTo = (
+    <p><b>{co?.name || "Choose A Company"}</b>{ctName ? `\nAttn: ${ctName}` : ""}{doc.bill_to_address ? `\n${doc.bill_to_address}` : ""}{ct?.email || co?.billing_email ? `\n${co?.billing_email || ct?.email}` : ""}</p>
+  );
+  const engBlock = <p><b>{eng ? eng.name : "Company Account"}</b>{eng?.type_name ? `\n${eng.type_name}` : eng ? "" : "\nBilled to the company account"}</p>;
+  const selahBlock = <p><b>{org.company_name}</b>{`\n${org.signer_name || ""}${org.signer_title ? `, ${org.signer_title}` : ""}\n${orgAddr}`}</p>;
+  const parties: [string, React.ReactNode][] =
+    doc.doc_type === "invoice" ? [["Bill To", billTo], [eng ? "Engagement" : "Account", engBlock],
+      ["Reference", <p key="r">{doc.client_po ? <>Client PO: <b>{doc.client_po}</b></> : "No Client PO"}{x.billing_period ? `\nBilling Period: ${x.billing_period}` : ""}{sourceNumber ? `\nRef: ${sourceNumber}` : ""}</p>]]
+    : doc.doc_type === "proposal" ? [["Prepared For", billTo], ["Prepared By", selahBlock], ["Engagement", engBlock]]
+    : doc.doc_type === "contract" ? [["Client", billTo], ["Consultant", selahBlock], ["Engagement", engBlock]]
+    : [["Client", billTo], ["Engagement", engBlock], ["Original Agreement", <p key="o"><b>{sourceNumber || "Engagement Agreement"}</b>{doc.client_po ? `\nClient PO: ${doc.client_po}` : ""}</p>]];
+
+  return (
+    <div className="dpaper">
+      <div className="dp-band" />
+      <div className="dp-in">
+        <header className="dp-head">
+          <div className="dp-brand">
+            <div className="dp-mono">S</div>
+            <div><b>{org.company_name}</b>{org.tagline && <i>{org.tagline}</i>}
+              <small>{[org.website, org.email, org.phone].filter(Boolean).join("  ·  ")}<br />{orgAddr}</small></div>
+          </div>
+          <div className="dp-type">
+            <h1>{info.label}</h1>
+            <div className="no">{doc.number ?? "Draft — Number On Save"}</div>
+            <span className={`dp-pill ${PAPER_PILL[status] ?? ""}`}>{status}</span>
+          </div>
+        </header>
+        {doc.title && <h2 className="dp-title">{doc.title}</h2>}
+        <div className="dp-meta">{meta.map(([k, v, key]) => <div key={k} className={key ? "key" : ""}><span>{k}</span><b title={v}>{v}</b></div>)}</div>
+        <div className="dp-parties">{parties.map(([k, v]) => <div key={k}><h4>{k}</h4>{v}</div>)}</div>
+
+        {doc.doc_type === "invoice" && <>
+          {doc.summary && <section className="dp-sec"><h3>Services Provided</h3><RichHtml className="dp-rich" html={doc.summary} /></section>}
+          <LineTable doc={doc} t={t} showQur={showQur} />
+          <div className="dp-bottom">
+            <div>
+              {s.show_pay_box !== false && <div className="dp-box pay"><div className="dp-h">Pay Online</div><b>{m2(t.balanceDue)} Due {d(doc.due_date)}</b><div>{org.pay_online_text}</div></div>}
+              {org.remit_to && <div className="dp-box"><div className="dp-h">Remit To</div>{org.remit_to}</div>}
+            </div>
+            <div>
+              <div className="dp-totals">
+                <div className="r"><span>Subtotal</span><span>{m2(t.subtotal)}</span></div>
+                {t.discountTotal > 0 && <div className="r good"><span>Discounts &amp; Credits</span><span>−{m2(t.discountTotal)}</span></div>}
+                {doc.tax_rate > 0 && <div className="r"><span>Tax ({pctFmt(doc.tax_rate)})</span><span>{m2(t.taxAmount)}</span></div>}
+                <div className="grand"><span>Invoice Total</span><b>{m2(t.total)}</b></div>
+                {t.retainageAmount > 0 && <div className="r"><span>Less Retainage ({pctFmt(doc.retainage_pct)})</span><span>−{m2(t.retainageAmount)}</span></div>}
+                {t.amountPaid > 0 && <div className="r good"><span>Payments Received</span><span>−{m2(t.amountPaid)}</span></div>}
+                <div className="due"><span>Balance Due</span><span>{m2(t.balanceDue)}</span></div>
+              </div>
+              {t.savings > 0 && <div className="dp-saved">You Saved {m2(t.savings)}</div>}
+            </div>
+          </div>
+          {s.show_contract_summary && <ContractSummary doc={doc} t={t} />}
+        </>}
+
+        {doc.doc_type === "proposal" && <>
+          {doc.summary && <section className="dp-sec"><h3>Overview</h3><RichHtml className="dp-rich" html={doc.summary} /></section>}
+          <section className="dp-sec"><h3>Scope &amp; Deliverables</h3></section>
+          <LineTable doc={doc} t={t} showQur={showQur} />
+          {doc.options.length > 0 && <section className="dp-sec"><h3>Optional Add-Ons</h3>
+            <div className="dp-opts">{doc.options.map((o) => {
+              const inner = <><span className="bx">{o.included ? "✓" : ""}</span><span className="g"><b>{o.description || "Add-On"}</b>{o.detail && <small>{o.detail}</small>}</span><span className="a">+{m2(o.amount)}</span></>;
+              return onToggleOption
+                ? <button type="button" key={o.id} className={`dp-opt ${o.included ? "on" : "off"}`} onClick={() => onToggleOption(o.id)} title="Click To Include Or Remove">{inner}</button>
+                : <div key={o.id} className={`dp-opt ${o.included ? "on" : "off"}`}>{inner}</div>;
+            })}</div></section>}
+          {((x.inclusions?.length ?? 0) > 0 || (x.exclusions?.length ?? 0) > 0) && <div className="dp-two">
+            <div><div className="dp-h">Included</div><ul className="dp-check">{(x.inclusions ?? []).filter(Boolean).map((v, i) => <li key={i}>{v}</li>)}</ul></div>
+            <div><div className="dp-h">Not Included</div><ul className="dp-check no">{(x.exclusions ?? []).filter(Boolean).map((v, i) => <li key={i}>{v}</li>)}</ul></div>
+          </div>}
+          <div className="dp-bottom"><div>{doc.notes && <><div className="dp-h">Notes</div><RichHtml className="dp-rich" html={doc.notes} /></>}</div>
+            <div><div className="dp-totals">
+              <div className="r"><span>Base Fee</span><span>{m2(t.subtotal)}</span></div>
+              {t.discountTotal > 0 && <div className="r good"><span>Discounts &amp; Credits</span><span>−{m2(t.discountTotal)}</span></div>}
+              {t.optionsTotal > 0 && <div className="r"><span>Selected Add-Ons</span><span>{m2(t.optionsTotal)}</span></div>}
+              {doc.tax_rate > 0 && <div className="r"><span>Tax ({pctFmt(doc.tax_rate)})</span><span>{m2(t.taxAmount)}</span></div>}
+              <div className="grand"><span>Proposal Total</span><b>{m2(t.total)}</b></div>
+            </div>{t.savings > 0 && <div className="dp-saved">You Saved {m2(t.savings)}</div>}</div>
+          </div>
+          <Schedule doc={doc} total={t.total} />
+          <Signatures doc={doc} org={org} clientName={co?.name ?? ""} lead="By signing, the client accepts this proposal, including the add-ons checked above." />
+        </>}
+
+        {doc.doc_type === "contract" && <>
+          {doc.summary && <section className="dp-sec"><h3>Recitals</h3><RichHtml className="dp-rich" html={doc.summary} /></section>}
+          {doc.clauses.some((c) => c.included) && <section className="dp-sec"><h3>Terms Of Agreement</h3>
+            <div className="dp-clauses">{doc.clauses.filter((c) => c.included).map((c) => (
+              <div key={c.id} className="dp-clause"><h4>{c.title}</h4><RichHtml className="dp-rich" html={fillTokens(c.body, clientName, org.company_name)} /></div>
+            ))}</div></section>}
+          <section className="dp-sec"><h3>Fee Schedule</h3></section>
+          <LineTable doc={doc} t={t} showQur={showQur} />
+          <div className="dp-bottom"><div>{doc.notes && <><div className="dp-h">Notes</div><RichHtml className="dp-rich" html={doc.notes} /></>}</div>
+            <div className="dp-totals">
+              <div className="r"><span>Fees</span><span>{m2(t.subtotal)}</span></div>
+              {t.discountTotal > 0 && <div className="r good"><span>Discounts &amp; Credits</span><span>−{m2(t.discountTotal)}</span></div>}
+              {doc.tax_rate > 0 && <div className="r"><span>Tax ({pctFmt(doc.tax_rate)})</span><span>{m2(t.taxAmount)}</span></div>}
+              <div className="grand"><span>Contract Value</span><b>{m2(t.total)}</b></div>
+            </div>
+          </div>
+          <Schedule doc={doc} total={t.total} />
+          <Signatures doc={doc} org={org} clientName={co?.name ?? ""} lead="Agreed and accepted by the parties below as of the Effective Date." />
+        </>}
+
+        {doc.doc_type === "change_order" && <>
+          <section className="dp-sec"><h3>Reason For Change</h3>
+            <div className="dp-tags">{CO_REASONS.map((r) => <span key={r} className={`dp-tag ${(x.reasons ?? []).includes(r) ? "on" : ""}`}>{r}</span>)}</div>
+            {x.reason_text && <p style={{ margin: 0, whiteSpace: "pre-line" }}>{x.reason_text}</p>}
+          </section>
+          {doc.summary && <section className="dp-sec"><h3>Description Of Change</h3><RichHtml className="dp-rich" html={doc.summary} /></section>}
+          <LineTable doc={doc} t={t} showQur={showQur} />
+          <div className="dp-bottom"><div>
+            <div className="dp-h">Contract Impact</div>
+            <ImpactFlow doc={doc} t={t} />
+          </div>
+            <div className="dp-totals">
+              <div className="r"><span>Additions</span><span>{m2(t.additions)}</span></div>
+              <div className="r good"><span>Credits</span><span>−{m2(t.credits)}</span></div>
+              {doc.tax_rate > 0 && <div className="r"><span>Tax ({pctFmt(doc.tax_rate)})</span><span>{m2(t.taxAmount)}</span></div>}
+              <div className="grand"><span>Net Change</span><b>{(t.total > 0 ? "+" : "") + m2(t.total)}</b></div>
+            </div>
+          </div>
+          <div className="dp-two">
+            <div className="dp-box"><div className="dp-h">Schedule Impact</div><b>{scheduleText(x.schedule_days)}</b>{x.schedule_text && <div>{x.schedule_text}</div>}</div>
+            <div className="dp-box"><div className="dp-h">Billing Impact</div>{x.billing_impact || "The net change will be added to the next invoice."}</div>
+          </div>
+          {doc.notes && <section className="dp-sec"><h3>Terms</h3><RichHtml className="dp-rich" html={doc.notes} /></section>}
+          <Signatures doc={doc} org={org} clientName={co?.name ?? ""} lead="All other terms of the original agreement stay the same. Work on this change begins once both parties sign." />
+        </>}
+
+        {doc.doc_type === "invoice" && doc.notes && <section className="dp-sec"><h3>Notes</h3><RichHtml className="dp-rich" html={doc.notes} /></section>}
+        <footer className="dp-foot">
+          <span>{doc.doc_type === "invoice" && org.invoice_footer ? org.invoice_footer : `${org.company_name} · ${org.website ?? ""}`}</span>
+          <span className="pgno" style={{ whiteSpace: "nowrap" }}>{doc.number ?? "Draft"} · Page 1</span>
+        </footer>
+      </div>
+    </div>
+  );
+}
+
+const scheduleText = (days: number | undefined) => !days ? "No Change" : `${days > 0 ? "+" : "−"}${Math.abs(days)} ${Math.abs(days) === 1 ? "Day" : "Days"}`;
+
+function LineTable({ doc, t, showQur }: { doc: DocFull; t: Totals; showQur: boolean }) {
+  const cols = showQur ? 5 : 2;
+  const sectionIds = new Set(doc.sections.map((s) => s.id));
+  const groups = [...doc.sections.map((s) => ({ id: s.id, title: s.title })), ...(doc.lines.some((l) => !l.section_id || !sectionIds.has(l.section_id)) ? [{ id: NO_SECTION, title: "Other" }] : [])];
+  const docDiscounts = t.discountLines.filter((x) => !sectionIds.has(x.scope));
+  if (!doc.lines.length && !docDiscounts.length) return null;
+  return (
+    <table className="dp-tbl">
+      <colgroup><col />{showQur && <><col style={{ width: 60 }} /><col style={{ width: 70 }} /><col style={{ width: 90 }} /></>}<col style={{ width: 100 }} /></colgroup>
+      <thead><tr><th>Description</th>{showQur && <><th className="n">Qty</th><th>Unit</th><th className="n">Rate</th></>}<th className="n">Amount</th></tr></thead>
+      <tbody>
+        {groups.map((g) => {
+          const lines = doc.lines.filter((l) => (g.id === NO_SECTION ? !l.section_id || !sectionIds.has(l.section_id) : l.section_id === g.id));
+          const ds = t.discountLines.filter((x) => x.scope === g.id);
+          if (!lines.length && !ds.length) return null;
+          return [
+            groups.length > 1 || g.title ? <tr key={g.id} className="sh"><td colSpan={cols - 1}>{g.title || "Services"}</td><td className="n">{m2(t.sectionTotals[g.id] ?? 0)}</td></tr> : null,
+            ...lines.map((l) => {
+              const a = lineAmount(l);
+              return (
+                <tr key={l.id} className={a < 0 ? "credit" : ""}>
+                  <td><b>{l.description || "Item"}</b>{a < 0 && " (Credit)"}{l.is_reimbursable && " (Reimbursable)"}{l.code && <span className="code">{l.code}</span>}{l.detail && <small>{l.detail}</small>}</td>
+                  {showQur && <><td className="n">{qtyFmt(l.qty)}</td><td>{l.unit}</td><td className="n">{m2(l.rate)}</td></>}
+                  <td className="n">{m2(a)}</td>
+                </tr>
+              );
+            }),
+            ...ds.map((x) => <tr key={x.id} className="disc"><td colSpan={cols - 1}>{x.label}{x.kind === "percent" ? ` (${pctFmt(x.value)})` : ""}</td><td className="n">−{m2(x.amount)}</td></tr>),
+          ];
+        })}
+        {docDiscounts.length > 0 && [
+          <tr key="dh" className="sh"><td colSpan={cols - 1}>Discounts &amp; Credits</td><td className="n">−{m2(docDiscounts.reduce((a, b) => a + b.amount, 0))}</td></tr>,
+          ...docDiscounts.map((x) => <tr key={x.id} className="disc"><td colSpan={cols - 1}>{x.label}{x.kind === "percent" ? ` (${pctFmt(x.value)})` : ""}</td><td className="n">−{m2(x.amount)}</td></tr>),
+        ]}
+      </tbody>
+    </table>
+  );
+}
+
+function ContractSummary({ doc, t }: { doc: DocFull; t: Totals }) {
+  const c = contractSummary(doc.extras.contract, t.total);
+  return (
+    <div className="dp-box">
+      <div className="dp-h">Contract Summary</div>
+      <div className="dp-cs">
+        <div><span>Original Contract</span><b>{m2(c.original)}</b></div>
+        <div><span>Approved Change Orders</span><b>{m2(c.approvedCos)}</b></div>
+        <div><span>Revised Contract</span><b>{m2(c.revised)}</b></div>
+        <div><span>Remaining After This</span><b>{m2(c.remaining)}</b></div>
+      </div>
+      <div className="dp-prog" aria-label={`${c.pctBilled}% billed`}><i className="prev" style={{ width: `${c.prevPct}%` }} /><i className="this" style={{ width: `${c.thisPct}%` }} /></div>
+      <div className="dp-legend">
+        <span><i style={{ background: "var(--sl-doc-navy)" }} />Previously Billed {m2(c.previouslyBilled)}</span>
+        <span><i style={{ background: "var(--sl-doc-yellow)" }} />This Invoice {m2(c.thisInvoice)}</span>
+        <span><b>{pctFmt(c.pctBilled)} Billed</b></span>
+      </div>
+    </div>
+  );
+}
+
+function ImpactFlow({ doc, t }: { doc: DocFull; t: Totals }) {
+  const c = contractImpact(doc.extras.contract, t.total);
+  return (
+    <div className="dp-flow">
+      <div><span>Original</span><b>{m2(c.original)}</b></div><em>+</em>
+      <div><span>Prior COs</span><b>{m2(c.prior)}</b></div><em>+</em>
+      <div><span>This CO</span><b className={c.change < 0 ? "dp-good" : ""}>{m2(c.change)}</b></div><em>=</em>
+      <div className="key"><span>New Total</span><b>{m2(c.newTotal)}</b></div>
+    </div>
+  );
+}
+
+function Schedule({ doc, total }: { doc: DocFull; total: number }) {
+  const sch = doc.extras.schedule ?? [];
+  if (!sch.length) return null;
+  const m = milestoneAmounts(sch, total);
+  return (
+    <section className="dp-sec"><h3>Payment Schedule</h3>
+      <div className="dp-miles">{m.rows.map((r) => <div key={r.id} className="dp-mile"><span>{r.label || "Milestone"} · {pctFmt(r.pct)}</span><b>{m2(r.amount)}</b>{r.due && <span>{r.due}</span>}</div>)}</div>
+    </section>
+  );
+}
+
+function Signatures({ doc, org, clientName, lead }: { doc: DocFull; org: OrgSettings; clientName: string; lead: string }) {
+  const sg = doc.extras.signatures ?? {};
+  const signed = ["Signed", "Active", "Completed", "Accepted", "Approved"].includes(doc.status);
+  return (
+    <section className="dp-sec">
+      <h3>Signatures</h3>
+      <p style={{ margin: "0 0 4px", color: "var(--sl-doc-muted)" }}>{lead}</p>
+      <div className="dp-sigs">
+        <div className="dp-sig"><div className="line">{signed && sg.client_name ? sg.client_name : ""}</div>
+          <b>{sg.client_name || "Client Signer"}</b><small>{[sg.client_title, clientName].filter(Boolean).join(", ")}</small><small>Date: {signed && sg.signed_on ? d(sg.signed_on) : "________________"}</small></div>
+        <div className="dp-sig"><div className="line">{signed ? sg.selah_name || org.signer_name : ""}</div>
+          <b>{sg.selah_name || org.signer_name || "Selah Consulting"}</b><small>{sg.selah_title || org.signer_title}</small><small>Date: {signed && sg.signed_on ? d(sg.signed_on) : "________________"}</small></div>
+      </div>
+    </section>
+  );
+}

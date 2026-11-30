@@ -1,0 +1,130 @@
+/** Build new documents: blank drafts, conversions, duplicates, and company/engagement auto-fill. Pure functions. */
+import { addDays, computeTotals, dueDateFromTerms } from "./pricing";
+import { DOC_TYPES, newId } from "./types";
+import type { DocFull, DocLookups, DocType, LibraryClause, OrgSettings } from "./types";
+
+const FIRST_SECTION: Record<DocType, string> = { invoice: "Services Provided", proposal: "Scope & Fees", contract: "Fee Schedule", change_order: "Changes" };
+
+export function blankLine(sectionId: string, sort = 0) {
+  return { id: newId(), section_id: sectionId, item_no: null, service_id: null, code: null, description: "", detail: null, qty: 1, unit: "Each", rate: 0, is_reimbursable: false, sort };
+}
+
+export function defaultClauses(library: LibraryClause[]) {
+  return library.filter((c) => c.active && c.default_included).sort((a, b) => a.sort - b.sort)
+    .map((c, i) => ({ id: newId(), clause_id: c.id, title: c.title, body: c.body, included: true, sort: i }));
+}
+
+export function blankDoc(type: DocType, org: OrgSettings, library: LibraryClause[], today: string): DocFull {
+  const sid = newId();
+  const terms = type === "invoice" ? org.default_terms ?? "Net 15" : null;
+  const sig = { client_name: "", client_title: "", selah_name: org.signer_name ?? "", selah_title: org.signer_title ?? "" };
+  return {
+    id: null, number: null, doc_type: type, status: "Draft", title: null,
+    company_id: null, engagement_id: null, contact_id: null, bill_to_address: null,
+    issue_date: today, due_date: type === "invoice" ? dueDateFromTerms(today, terms) : null,
+    valid_until: type === "proposal" ? addDays(today, org.default_valid_days || 30) : null,
+    terms, client_po: null, tax_rate: Number(org.default_tax_rate) || 0, retainage_pct: 0, summary: null, notes: null,
+    settings: { show_qur: true, show_pay_box: type === "invoice", show_contract_summary: false },
+    extras: type === "proposal" ? { duration: "4–6 Weeks", inclusions: [], exclusions: [], signatures: sig,
+        schedule: [{ id: newId(), label: "At Signing", pct: 50 }, { id: newId(), label: "At Final Report", pct: 50 }] }
+      : type === "contract" ? { term: "Until The Services Are Complete", fee_type: "Fixed Fee", signatures: sig,
+        schedule: [{ id: newId(), label: "At Signing", pct: 50 }, { id: newId(), label: "At Final Report", pct: 50 }] }
+      : type === "change_order" ? { reasons: [], reason_text: "", respond_by: addDays(today, 7), schedule_days: 0, schedule_text: "", billing_impact: "", signatures: sig,
+        contract: { original: 0, prior_cos: 0, previously_billed: 0 } }
+      : { billing_period: "", contract: { original: 0, prior_cos: 0, previously_billed: 0 } },
+    source_doc_id: null, sent_at: null,
+    sections: [{ id: sid, title: FIRST_SECTION[type], sort: 0 }], lines: [blankLine(sid)],
+    discounts: [], options: [], payments: [], clauses: type === "contract" ? defaultClauses(library) : [],
+  };
+}
+
+const fmtAddress = (l?: DocLookups["locations"][number]) =>
+  l ? [l.address1, l.address2, [l.city, [l.state, l.postal_code].filter(Boolean).join(" ")].filter(Boolean).join(", ")].filter(Boolean).join("\n") : null;
+
+/** Picking a company fills in the bill-to contact, billing address and terms (invoice due date follows Net X). */
+export function applyCompany(doc: DocFull, companyId: string | null, lk: DocLookups): DocFull {
+  const next: DocFull = { ...doc, company_id: companyId };
+  if (!companyId) return { ...next, contact_id: null, bill_to_address: null, engagement_id: null };
+  if (doc.engagement_id && lk.engagements.find((e) => e.id === doc.engagement_id)?.company_id !== companyId) next.engagement_id = null;
+  const co = lk.companies.find((c) => c.id === companyId);
+  const people = lk.contacts.filter((c) => c.company_id === companyId);
+  const pick = doc.doc_type === "contract" || doc.doc_type === "change_order"
+    ? people.find((c) => c.is_signer) ?? people.find((c) => c.is_billing) ?? people[0]
+    : people.find((c) => c.is_billing) ?? people[0];
+  next.contact_id = pick?.id ?? null;
+  const locs = lk.locations.filter((l) => l.company_id === companyId);
+  next.bill_to_address = fmtAddress(locs.find((l) => l.is_primary) ?? locs[0]);
+  if (doc.doc_type === "invoice" && co?.payment_terms) next.terms = co.payment_terms;
+  if (doc.doc_type === "invoice") next.due_date = dueDateFromTerms(next.issue_date, next.terms) ?? next.due_date;
+  const signer = people.find((c) => c.is_signer);
+  if (next.extras.signatures && signer) next.extras = { ...next.extras, signatures: { ...next.extras.signatures, client_name: [signer.first_name, signer.last_name].filter(Boolean).join(" "), client_title: signer.job_title ?? "" } };
+  return next;
+}
+
+/** Picking an engagement with no company fills in its company; contracts also take the fee type. */
+export function applyEngagement(doc: DocFull, engagementId: string | null, lk: DocLookups): DocFull {
+  let next: DocFull = { ...doc, engagement_id: engagementId };
+  const e = lk.engagements.find((x) => x.id === engagementId);
+  if (!e) return next;
+  if (!doc.company_id || doc.company_id !== e.company_id) next = { ...applyCompany(next, e.company_id, lk), engagement_id: engagementId };
+  if (!next.title) next.title = e.name.split(" — ").pop() ?? e.name;
+  if (next.doc_type === "contract" && e.fee_type) next.extras = { ...next.extras, fee_type: e.fee_type };
+  return next;
+}
+
+/** Fresh ids for every child row, keeping line → section and discount → section links. */
+function cloneChildren(src: DocFull) {
+  const map = new Map<string, string>();
+  const sections = src.sections.map((s) => { const id = newId(); map.set(s.id, id); return { ...s, id }; });
+  const lines = src.lines.map((l) => ({ ...l, id: newId(), section_id: l.section_id ? map.get(l.section_id) ?? null : null }));
+  const discounts = src.discounts.map((d) => ({ ...d, id: newId(), scope: d.scope === "document" ? "document" : map.get(d.scope) ?? "document" }));
+  return { sections, lines, discounts };
+}
+
+export function duplicateDoc(src: DocFull, today: string): DocFull {
+  const c = cloneChildren(src);
+  return {
+    ...src, ...c, id: null, number: null, status: "Draft", sent_at: null, source_doc_id: null, is_example: false, issue_date: today,
+    due_date: src.doc_type === "invoice" ? dueDateFromTerms(today, src.terms) ?? src.due_date : src.due_date,
+    options: src.options.map((o) => ({ ...o, id: newId() })), payments: [],
+    clauses: src.clauses.map((x) => ({ ...x, id: newId() })),
+    extras: JSON.parse(JSON.stringify(src.extras ?? {})), settings: { ...src.settings },
+  };
+}
+
+/** Proposal → Invoice or Contract. Opens as an unsaved draft linked to the proposal. */
+export function convertProposal(src: DocFull, target: "invoice" | "contract", org: OrgSettings, library: LibraryClause[], today: string): DocFull {
+  const base = blankDoc(target, org, library, today);
+  const c = cloneChildren(src);
+  const picked = src.options.filter((o) => o.included);
+  if (picked.length) {
+    const sid = newId();
+    c.sections.push({ id: sid, title: "Selected Add-Ons", sort: c.sections.length });
+    picked.forEach((o, i) => c.lines.push({ ...blankLine(sid, i), description: o.description, detail: o.detail, qty: 1, unit: "Each", rate: Number(o.amount) }));
+  }
+  const srcTotals = computeTotals(src);
+  const proposalTotal = srcTotals.total;
+  // Whole-document % discounts become their dollar amount, so the add-ons section doesn't change the total.
+  c.discounts = c.discounts.map((x) => {
+    if (x.scope !== "document" || x.kind !== "percent") return x;
+    const orig = src.discounts.find((d) => d.label === x.label && d.scope === "document" && d.kind === "percent" && d.value === x.value);
+    const amt = srcTotals.discountLines.find((l) => l.id === orig?.id)?.amount ?? 0;
+    return { ...x, kind: "amount" as const, value: amt, label: `${x.label} (${x.value}%)` };
+  });
+  const doc: DocFull = {
+    ...base, ...c, title: src.title, company_id: src.company_id, engagement_id: src.engagement_id, contact_id: src.contact_id,
+    bill_to_address: src.bill_to_address, tax_rate: src.tax_rate, summary: src.summary, source_doc_id: src.id,
+    options: [], payments: [],
+  };
+  if (target === "invoice") {
+    doc.settings = { ...doc.settings, show_contract_summary: true };
+    doc.extras = { ...doc.extras, contract: { original: proposalTotal, prior_cos: 0, previously_billed: 0 } };
+  } else {
+    doc.extras = { ...doc.extras, schedule: (src.extras.schedule ?? doc.extras.schedule ?? []).map((m) => ({ ...m, id: newId() })),
+      signatures: { ...(doc.extras.signatures ?? {}), ...(src.extras.signatures ?? {}), signed_on: undefined } };
+  }
+  return doc;
+}
+
+export const fileName = (companyName: string, doc: Pick<DocFull, "doc_type" | "number">) =>
+  `${companyName || "Selah"}_${DOC_TYPES[doc.doc_type].fileTag} - ${doc.number ?? "Draft"}`;
