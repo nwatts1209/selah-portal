@@ -763,6 +763,7 @@ a.pf-v:hover{color:var(--sl-yellow-ink)}
 .cm-meta span{color:var(--sl-muted)}
 .cm-meta b{font-weight:500;overflow-wrap:anywhere}
 .cm-text p{margin:0 0 10px;line-height:1.6;white-space:pre-wrap}
+.cm-paper,.cm-meta,.cm-atts,.cm-text{flex:none}
 .cm-paper iframe{height:min(60vh,560px);min-height:260px}
 .cm-foot{flex:1 1 100%;display:flex;flex-direction:column;gap:10px;min-width:0}
 .cm-acts{display:flex;gap:8px;flex-wrap:wrap}
@@ -796,5 +797,6 @@ a.pf-v:hover{color:var(--sl-yellow-ink)}
   .cm-ico{width:30px;height:30px}
   .cm-search{max-width:none}
   .cm-att-a{justify-content:flex-start}
+  .drawer .df:has(.cm-foot){max-height:45vh;overflow-y:auto}
 }
 @media (prefers-reduced-motion:reduce){.cm-skel{animation:none}}
