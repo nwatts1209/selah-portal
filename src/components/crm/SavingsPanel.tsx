@@ -10,7 +10,7 @@ import { useToast } from "@/components/ui/Toast";
 import { DeleteConfirm } from "@/components/ui/DeleteConfirm";
 import { term } from "@/lib/terms";
 import {
-  PLANS, VENDOR_CATEGORIES, billedSoFar, buildSchedule, money, moneyWhole, monthLabel, monthlySaved, monthsText, pctText, planSentence, savingsTotals,
+  PLANS, VENDOR_CATEGORIES, billedSoFar, buildSchedule, maxPayments, paymentsOf, money, moneyWhole, monthLabel, monthlySaved, monthsText, pctText, planSentence, savingsTotals,
   type SavingsInvoice, type SavingsTerms, type SavingsVendor,
 } from "@/lib/savings";
 import { createSavingsInvoice, deleteSavingsVendor, saveSavingsTerms, saveSavingsVendor } from "@/lib/savingsActions";
@@ -80,22 +80,24 @@ export function SavingsPanel({ engagementId, saved, defaults, vendors, invoices 
         <section className="card">
           <div className="c-h"><span className="dot" /><h3>Savings Terms</h3><span className="meta">{saved ? "This Engagement" : "Not Saved Yet · Using Defaults"}</span></div>
           <div className="form-grid sv-form">
-            {numIn("sv-fee", "Review Fee", t.review_fee, (v) => set({ review_fee: v }), "$ flat")}
+            {numIn("sv-bills", "Bills Reviewed", t.bills_reviewed, (v) => set({ bills_reviewed: Math.max(0, Math.round(v)), review_fee: Math.max(0, Math.round(v)) * t.fee_per_bill }), "bills", "1")}
+            {numIn("sv-fee", "Review Fee Per Bill", t.fee_per_bill, (v) => set({ fee_per_bill: v, review_fee: t.bills_reviewed * v }), "$ each")}
             {numIn("sv-share", "Savings Share", t.share_pct, (v) => set({ share_pct: v }), "% of savings", "0.5")}
-            {numIn("sv-months", "Share Period", t.share_months, (v) => set({ share_months: Math.max(1, Math.round(v)) }), "months", "1")}
+            {numIn("sv-months", "Share Period", t.share_months, (v) => set({ share_months: Math.max(1, Math.round(v)), payments: null }), "months", "1")}
             <div className="field-row"><label className="fl" htmlFor="sv-start">Savings Start</label>
               <input id="sv-start" className="inp" type="month" value={(t.start_month ?? "").slice(0, 7)} onChange={(e) => set({ start_month: e.target.value ? `${e.target.value}-01` : null })} /></div>
             <div className="field-row full"><span className="fl" id="sv-plan-l">How They Pay Your Share</span>
               <div className="segbtns" role="radiogroup" aria-labelledby="sv-plan-l">
-                {PLANS.map((p) => <button key={p.key} type="button" role="radio" aria-checked={t.plan === p.key} className={t.plan === p.key ? "on" : ""} onClick={() => set({ plan: p.key })}>
+                {PLANS.map((p) => <button key={p.key} type="button" role="radio" aria-checked={t.plan === p.key} className={t.plan === p.key ? "on" : ""} onClick={() => set({ plan: p.key, payments: null })}>
                   {p.key === "periodic" ? `Every ${t.cadence_months} Months` : p.label}</button>)}
               </div></div>
-            {t.plan === "periodic" && numIn("sv-cad", "Bill Every", t.cadence_months, (v) => set({ cadence_months: Math.max(1, Math.round(v)) }), "months", "1")}
+            {t.plan === "periodic" && numIn("sv-cad", "Bill Every", t.cadence_months, (v) => set({ cadence_months: Math.max(1, Math.round(v)), payments: null }), "months", "1")}
+            {t.plan !== "upfront" && numIn("sv-pays", "Number Of Payments", paymentsOf(t), (v) => set({ payments: Math.min(maxPayments(t), Math.max(1, Math.round(v))) }), `of ${maxPayments(t)}`, "1")}
             {t.plan === "upfront" && numIn("sv-disc", "Up-Front Discount", t.upfront_discount_pct, (v) => set({ upfront_discount_pct: v }), "%", "0.5")}
             <label className="check full"><input type="checkbox" checked={t.share_on_credits} onChange={(e) => set({ share_on_credits: e.target.checked })} />Charge the share on one-time refunds and credits we recover</label>
             <label className="check full"><input type="checkbox" checked={t.credit_review_fee} onChange={(e) => set({ credit_review_fee: e.target.checked })} />Credit the review fee toward their savings share</label>
           </div>
-          <div className="sv-terms">On documents: <b>{money(t.review_fee)} review fee</b>, plus <b>{pctText(t.share_pct)} of verified savings for {monthsText(t.share_months)}</b>, paid {planSentence(t)}.</div>
+          <div className="sv-terms">On documents: <b>{money(t.fee_per_bill)} per bill × {t.bills_reviewed} = {money(t.review_fee)} review fee</b>, plus <b>{pctText(t.share_pct)} of verified savings for {monthsText(t.share_months)}</b>, paid {planSentence(t)}.</div>
           <p className="note" style={{ margin: "8px 0 0" }}>Starting values come from Settings → Document Defaults. Agreements use these terms through fill-in fields like <span className="mono">{"{{savings_share}}"}</span>; invoices use them when created.</p>
           <div className="set-acts" style={{ marginTop: 12 }}>
             <button className="btn" disabled={!saved || !dirty || !!busy} onClick={() => setT(saved ?? defaults)}>Cancel</button>

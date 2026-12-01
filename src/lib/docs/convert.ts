@@ -94,13 +94,22 @@ export function applyCompany(doc: DocFull, companyId: string | null, lk: DocLook
 }
 
 /** Picking an engagement with no company fills in its company; contracts also take the fee type. */
-export function applyEngagement(doc: DocFull, engagementId: string | null, lk: DocLookups): DocFull {
+/** Engagement types that use the savings share model (bill / vendor / cost reviews). */
+export const isBillAudit = (typeName: string | null | undefined) => /bill|vendor|cost/i.test(typeName ?? "");
+
+export function applyEngagement(doc: DocFull, engagementId: string | null, lk: DocLookups, library?: LibraryClause[]): DocFull {
   let next: DocFull = { ...doc, engagement_id: engagementId };
   const e = lk.engagements.find((x) => x.id === engagementId);
   if (!e) return next;
   if (!doc.company_id || doc.company_id !== e.company_id) next = { ...applyCompany(next, e.company_id, lk), engagement_id: engagementId };
   if (!next.title) next.title = e.name.split(" — ").pop() ?? e.name;
   if (next.doc_type === "contract" && e.fee_type) next.extras = { ...next.extras, fee_type: e.fee_type };
+  // Bill audit contracts get the fee and savings-obligation clauses (they fill in from this engagement's savings terms).
+  if (next.doc_type === "contract" && library && isBillAudit(e.type_name)) {
+    const have = new Set(next.clauses.map((c) => c.clause_id));
+    const add = library.filter((c) => c.active && c.category === "Bill Audit" && !have.has(c.id)).sort((a, b) => a.sort - b.sort);
+    if (add.length) next = { ...next, clauses: [...next.clauses, ...add.map((c, i) => ({ id: newId(), clause_id: c.id, title: c.title, body: c.body, included: true, sort: next.clauses.length + i }))] };
+  }
   return next;
 }
 

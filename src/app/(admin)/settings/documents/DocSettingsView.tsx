@@ -20,7 +20,7 @@ const FIELDS: { k: keyof OrgSettings; label: string; type?: "number" | "area"; f
   { k: "signer_name", label: "Signer Name" }, { k: "signer_title", label: "Signer Title" },
   { k: "default_tax_rate", label: "Default Tax Rate (%)", type: "number" }, { k: "default_valid_days", label: "Proposals Valid For (Days)", type: "number" },
   { k: "remit_to", label: "Remit-To Text", type: "area", full: true }, { k: "pay_online_text", label: "Pay Online Instructions", type: "area", full: true },
-  { k: "default_review_fee", label: "Bill Audit Review Fee ($)", type: "number" }, { k: "default_savings_share", label: "Bill Audit Savings Share (%)", type: "number" },
+  { k: "default_review_fee", label: "Bill Audit Review Fee Per Bill ($)", type: "number" }, { k: "default_savings_share", label: "Bill Audit Savings Share (%)", type: "number" },
   { k: "default_share_months", label: "Savings Share Period (Months)", type: "number" }, { k: "default_upfront_discount", label: "Up-Front Payment Discount (%)", type: "number" },
   { k: "invoice_footer", label: "Invoice Footer", type: "area", full: true },
 ];
@@ -135,7 +135,7 @@ export function DocSettingsView({ org, library, terms, part }: { org: OrgSetting
             <button className="btn primary" onClick={saveC}>Save Clause</button></>}>
           <div className="form-grid">
             <div className="field-row full"><label className="fl" htmlFor="cl-title">Title</label><input id="cl-title" className="inp" value={edit.title} onChange={(e) => setEdit({ ...edit, title: e.target.value })} /></div>
-            <div className="field-row"><label className="fl" htmlFor="cl-cat">Category</label><select id="cl-cat" className="sel" value={edit.category ?? ""} onChange={(e) => setEdit({ ...edit, category: e.target.value })}>{["Scope", "Fees", "Legal", "General"].map((x) => <option key={x}>{x}</option>)}</select></div>
+            <div className="field-row"><label className="fl" htmlFor="cl-cat">Category</label><select id="cl-cat" className="sel" value={edit.category ?? ""} onChange={(e) => setEdit({ ...edit, category: e.target.value })}>{["Scope", "Fees", "Bill Audit", "Legal", "General"].map((x) => <option key={x}>{x}</option>)}</select></div>
             <div className="field-row"><label className="fl" htmlFor="cl-sort">Order</label><input id="cl-sort" className="inp" type="number" value={edit.sort} onChange={(e) => setEdit({ ...edit, sort: Number(e.target.value) || 0 })} /></div>
             <label className="check full"><input type="checkbox" checked={edit.default_included} onChange={(e) => setEdit({ ...edit, default_included: e.target.checked })} />On By Default In New Contracts</label>
             <div className="field-row full"><label className="fl" id="cl-body-label" htmlFor="cl-body">Clause Text</label><RichText id="cl-body" value={edit.body} onChange={(b) => setEdit({ ...edit, body: b })} minHeight={160} /></div>

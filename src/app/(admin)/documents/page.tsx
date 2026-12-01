@@ -35,7 +35,7 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
       const tpl = sp.new === "document" && sp.template ? (await getDocTemplates(true)).find((t) => t.id === sp.template) : undefined;
       initial = tpl ? docFromTemplate(tpl, org, today) : blankDoc(sp.new, org, library, today);
       if (sp.company) initial = applyCompany(initial, sp.company, lookups);
-      if (sp.engagement) initial = applyEngagement(initial, sp.engagement, lookups);
+      if (sp.engagement) initial = applyEngagement(initial, sp.engagement, lookups, library);
       if (sp.service) initial = applyService(initial, sp.service, lookups);
     }
   }

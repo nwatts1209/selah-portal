@@ -133,7 +133,8 @@ export const FILL_FIELDS: { token: string; label: string }[] = [
   { token: "{{effective_date}}", label: "Document Date" }, { token: "{{today}}", label: "Today" },
   { token: "{{engagement}}", label: "Engagement" }, { token: "{{selah}}", label: "Selah Name" },
   { token: "{{selah_signer}}", label: "Selah Signer" }, { token: "{{selah_signer_title}}", label: "Selah Signer Title" },
-  { token: "{{review_fee}}", label: "Review Fee" }, { token: "{{savings_share}}", label: "Savings Share %" },
+  { token: "{{review_fee}}", label: "Review Fee (Total)" }, { token: "{{review_fee_per_bill}}", label: "Review Fee Per Bill" },
+  { token: "{{bills_reviewed}}", label: "Bills Reviewed" }, { token: "{{savings_share}}", label: "Savings Share %" },
   { token: "{{share_months}}", label: "Share Period" }, { token: "{{billing_plan}}", label: "How Share Is Billed" },
-  { token: "{{upfront_discount}}", label: "Up-Front Discount" },
+  { token: "{{number_of_payments}}", label: "Number Of Payments" }, { token: "{{upfront_discount}}", label: "Up-Front Discount" },
 ];

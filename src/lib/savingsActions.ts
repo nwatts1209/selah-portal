@@ -5,7 +5,7 @@ import { getOrgSettings } from "@/lib/docs/data";
 import { blankDoc, blankLine } from "@/lib/docs/convert";
 import { saveDocument } from "@/lib/docs/actions";
 import { dueDateFromTerms } from "@/lib/docs/pricing";
-import { billedSoFar, buildSchedule, cleanTerms, cleanVendor, defaultTerms, monthLabel, money, monthlySaved, pctText, savingsTotals, type SavingsInvoice, type SavingsTerms, type SavingsVendor } from "@/lib/savings";
+import { billedSoFar, buildSchedule, cleanTerms, maxPayments, cleanVendor, defaultTerms, monthLabel, money, monthlySaved, monthsText, pctText, savingsTotals, type SavingsInvoice, type SavingsTerms, type SavingsVendor } from "@/lib/savings";
 
 type Result = { ok: true; id?: string; number?: string } | { ok: false; error: string };
 
@@ -21,9 +21,11 @@ export async function saveSavingsTerms(t: SavingsTerms): Promise<Result> {
   try {
     const sb = await admin();
     const row = {
-      engagement_id: t.engagement_id, review_fee: Math.max(0, n(t.review_fee)), share_pct: Math.min(100, Math.max(0, n(t.share_pct))),
+      engagement_id: t.engagement_id, bills_reviewed: Math.max(0, Math.round(n(t.bills_reviewed))), fee_per_bill: Math.max(0, n(t.fee_per_bill)),
+      review_fee: Math.max(0, Math.round(n(t.bills_reviewed))) * Math.max(0, n(t.fee_per_bill)), share_pct: Math.min(100, Math.max(0, n(t.share_pct))),
       share_months: Math.min(120, Math.max(1, Math.round(n(t.share_months)))), start_month: t.start_month ? `${t.start_month.slice(0, 7)}-01` : null,
-      plan: t.plan, cadence_months: Math.min(60, Math.max(1, Math.round(n(t.cadence_months)))), upfront_discount_pct: Math.min(100, Math.max(0, n(t.upfront_discount_pct))),
+      plan: t.plan, cadence_months: Math.min(60, Math.max(1, Math.round(n(t.cadence_months)))),
+      payments: t.plan === "upfront" || t.payments == null ? null : Math.min(maxPayments(t), Math.max(1, Math.round(n(t.payments)))), upfront_discount_pct: Math.min(100, Math.max(0, n(t.upfront_discount_pct))),
       share_on_credits: !!t.share_on_credits, credit_review_fee: !!t.credit_review_fee, updated_at: new Date().toISOString(),
     };
     const { error } = await sb.from("savings_terms").upsert(row);
@@ -84,10 +86,9 @@ export async function createSavingsInvoice(engagementId: string): Promise<Result
     const today = new Date().toISOString().slice(0, 10);
     const doc = blankDoc("invoice", org, [], today);
     const sid = doc.sections[0].id;
-    const shareMo = Math.round(tot.monthly * terms.share_pct) / 100;
-    const period = row.months <= 1 ? monthLabel(row.month, 0) : `${monthLabel(row.month, 0)} – ${monthLabel(row.month, row.months - 1)}`;
+    const period = row.months <= 1 ? monthLabel(row.month, 0) : `${monthLabel(row.month, 0)} – ${monthLabel(row.month, Math.ceil(row.months) - 1)}`;
     const line = (sort: number, description: string, detail: string, qty: number, unit: string, rate: number) => ({ ...blankLine(sid, sort), description, detail, qty, unit, rate });
-    const lines = row.months > 0 ? [line(0, `Savings Share: ${row.label}`, `${pctText(terms.share_pct)} of ${money(tot.monthly)} verified monthly savings`, row.months, "Month", shareMo)] : [];
+    const lines = row.months > 0 ? [line(0, `Savings Share: ${row.label}`, `${pctText(terms.share_pct)} of ${money(tot.monthly)} verified monthly savings × ${monthsText(row.months)}`, 1, "Each", row.shareAmount)] : [];
     if (row.creditShare > 0) lines.push(line(1, "Savings Share: One-Time Credits Recovered", `${pctText(terms.share_pct)} of ${money(tot.credits)} in refunds and credits`, 1, "Each", row.creditShare));
     if (row.discount > 0) lines.push(line(2, `Up-Front Payment Discount (${pctText(terms.upfront_discount_pct)})`, "For paying the full savings share up front", 1, "Each", -row.discount));
     if (row.feeCredit > 0) lines.push(line(3, "Review Fee Credit", "Review fee applied toward the savings share", 1, "Each", -row.feeCredit));
