@@ -124,17 +124,20 @@ button.tag.on{border-color:var(--sl-yellow)}
 .soon-panel h3{margin:0;font-family:var(--sl-font-display);font-size:22px;font-weight:600}
 
 /* ---------- Tiles (24-col board with edge resizing) ---------- */
-.tboard{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));grid-auto-rows:4px;column-gap:16px;row-gap:16px;grid-auto-flow:row}
-.tile{position:relative;min-width:0;min-height:0}
+.tboard{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));grid-auto-rows:4px;column-gap:16px;row-gap:0;grid-auto-flow:row}
+/* Each tile owns its 16px bottom gap; the card fills the rest so every bottom edge sits exactly on the 4px grid. */
+.tile{position:relative;min-width:0;min-height:0;padding-bottom:16px}
 .tile>.card{height:100%;overflow:hidden}
-.tile.fixed>.card .c-b{overflow-y:auto;overflow-x:hidden}
+.tmeasure{display:flex;flex-direction:column;min-width:0;flex:none}
+.tile.fixed .tmeasure{flex:1 1 0;min-height:0}
+.tile.fixed .c-b{overflow-y:auto;overflow-x:hidden;min-height:0}
 .tile .thandle{display:none;position:absolute;z-index:5;touch-action:none}
 .tedit .tile.active .thandle{display:block}
-.thandle.e{top:14px;bottom:14px;right:-6px;width:12px;cursor:ew-resize}
-.thandle.w{top:14px;bottom:14px;left:-6px;width:12px;cursor:ew-resize}
-.thandle.s{left:14px;right:14px;bottom:-6px;height:12px;cursor:ns-resize}
-.thandle.n{left:14px;right:14px;top:-6px;height:12px;cursor:ns-resize}
-.thandle.se{right:-9px;bottom:-9px;width:20px;height:20px;cursor:nwse-resize}
+.thandle.e{top:14px;bottom:30px;right:-14px;width:12px;cursor:ew-resize}
+.thandle.w{top:14px;bottom:30px;left:-14px;width:12px;cursor:ew-resize}
+.thandle.s{left:14px;right:14px;bottom:2px;height:12px;cursor:ns-resize}
+.thandle.n{left:14px;right:14px;top:-10px;height:12px;cursor:ns-resize}
+.thandle.se{right:-12px;bottom:0;width:20px;height:20px;cursor:nwse-resize}
 .thandle::before{content:"";position:absolute;background:color-mix(in srgb,var(--sl-yellow) 35%,transparent)}
 .thandle.e::before,.thandle.w::before{left:5px;width:2px;top:0;bottom:0}
 .thandle.s::before,.thandle.n::before{top:5px;height:2px;left:0;right:0}
@@ -145,21 +148,33 @@ button.tag.on{border-color:var(--sl-yellow)}
 .thandle.se::after{inset:3px;border-radius:50%;border:2px solid var(--sl-on-yellow)}
 .thandle:hover::before,.thandle.on::before{background:var(--sl-yellow);box-shadow:0 0 8px var(--sl-yellow)}
 .thandle:hover::after,.thandle.on::after{transform:scale(1.15)}
+/* Edit mode: nothing changes size. Header extras stay in place (just hidden), tools float in a pill on the top edge. */
 .tedit .tile>.card{border-style:dashed;border-color:color-mix(in srgb,var(--sl-yellow) 40%,transparent)}
 .tedit .tile.active>.card{border-style:solid;border-color:var(--sl-yellow);box-shadow:var(--sl-glow)}
-.tboard.resizing .tile:not(.active){opacity:.5}
-.tedit .tile.drag-over>.card{box-shadow:0 0 0 2px var(--sl-yellow),0 0 22px color-mix(in srgb,var(--sl-yellow) 35%,transparent)}
-.tile.dragging>.card{opacity:.35;border:2px dashed var(--sl-yellow)!important;box-shadow:none!important}
+.tedit .c-h .meta,.tedit .c-h .tact{visibility:hidden}
+.tedit .tile .c-h{cursor:grab;user-select:none;touch-action:none}
+.tedit .tile .c-b{pointer-events:none;user-select:none}
+.tboard.resizing .tile:not(.active){opacity:.55}
+.tpill{position:absolute;top:-15px;left:50%;transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:var(--sl-panel);border:1px solid color-mix(in srgb,var(--sl-yellow) 55%,transparent);box-shadow:var(--sl-shadow);white-space:nowrap}
+.tile.active .tpill{border-color:var(--sl-yellow);box-shadow:var(--sl-glow)}
+.tpill button{height:24px;min-width:24px;border-radius:999px;border:0;background:transparent;color:var(--sl-muted);font-size:11px;font-weight:700;padding:0 6px;display:grid;place-items:center}
+.tpill button:hover{color:var(--sl-text);background:color-mix(in srgb,var(--sl-yellow) 14%,transparent)}
+.tpill .tgrip{cursor:grab;color:var(--sl-yellow-ink);touch-action:none;padding:0 8px}
+.tpill .tgrip:active{cursor:grabbing}
+.tpill svg{width:14px;height:14px}
+.tpill .tsz.on{background:var(--sl-yellow);color:var(--sl-on-yellow)}
+.tpill-more{display:none;align-items:center;gap:2px}
+.tile.active .tpill-more{display:flex}
+.tile.active{z-index:4}
+.tmenu{position:absolute;top:30px;left:50%;transform:translateX(-50%);z-index:20;display:flex;flex-direction:column;gap:1px;padding:6px;min-width:220px;border-radius:12px;background:var(--sl-panel);border:1px solid var(--sl-line-strong);box-shadow:var(--sl-shadow)}
+.tmenu .btn{justify-content:flex-start;border:0}
+/* Moving: the tile's spot becomes a gold "lands here" slot; a floating copy follows the pointer. */
+.tile.dragging>.card{background:color-mix(in srgb,var(--sl-yellow) 8%,transparent)!important;border:2px dashed var(--sl-yellow)!important;box-shadow:inset 0 0 24px color-mix(in srgb,var(--sl-yellow) 18%,transparent)!important}
 .tile.dragging>.card>*{visibility:hidden}
-.tmove{display:none;cursor:grab}
-.tedit .tmove{display:grid}
-.tedit .c-h .meta{display:none}
-.sizechips{display:none;gap:3px}
-.tedit .sizechips{display:flex}
-.sizechips button{min-width:28px;height:26px;border-radius:7px;border:1px solid var(--sl-line-strong);background:transparent;color:var(--sl-muted);font-size:11.5px;font-weight:700;padding:0 6px}
-.sizechips button.on{background:var(--sl-yellow);border-color:var(--sl-yellow);color:var(--sl-on-yellow)}
-.tedit-only{display:none}
-.tedit .tedit-only{display:grid}
+.tile.dragging>.card::after{content:"Drops Here";position:absolute;inset:0;display:grid;place-items:center;font-family:var(--sl-font-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--sl-yellow-ink)}
+.tile.dragging .tpill,.tile.dragging .thandle{visibility:hidden}
+.tghost{position:fixed;z-index:1000;pointer-events:none;margin:0;overflow:hidden;opacity:.94;box-shadow:0 18px 50px rgba(0,0,0,.45),var(--sl-glow)!important;border-color:var(--sl-yellow)!important;will-change:transform}
+body.tdragging,body.tdragging *{cursor:grabbing!important;user-select:none!important}
 .sizehud{position:absolute;right:10px;bottom:10px;z-index:6;font-family:var(--sl-font-mono);font-size:11px;padding:2px 7px;border-radius:6px;background:var(--sl-yellow);color:var(--sl-on-yellow)}
 .editbar{align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 14px;margin-bottom:14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--sl-yellow) 50%,transparent);background:color-mix(in srgb,var(--sl-yellow) 8%,transparent);font-size:13.5px;display:flex}
 .hidden-tray{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-width:0}
@@ -167,6 +182,7 @@ button.tag.on{border-color:var(--sl-yellow)}
   .tboard{display:flex;flex-direction:column}
   .tile{height:auto!important}
   .tile>.card{height:auto}
+  .tile.fixed .tmeasure{flex:none}
   .tilebtn{display:none!important}
 }
 

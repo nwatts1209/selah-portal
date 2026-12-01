@@ -99,7 +99,7 @@ Chart/series palette order: gold, blue-soft, blue, lime, faint, red (red only wh
 - `useTiles(pageKey, defaultLayout)` + `<TileTools/>` (Rearrange / Reset / Cancel / Save) + `<TileBoard>` with `<Tile id name>` children + `<TileGroup>` for small tiles inside a tile.
 - Main grid: 24 columns, 4px rows, 16px gaps. Small-tile grid: 26px rows, 10px gaps.
 - **Auto Height** by default (a tile hugs its content); dragging a tile's height turns it off for that tile; the ruler menu turns it back on.
-- Edit mode: move main tiles with a floating pill; resize handles sit in the gaps. Editing adds nothing that takes up space, so what you see is what saves. Small tiles: grab anywhere to move, resize from the edges or corner.
+- Edit mode: move main tiles with a floating pill (✥ grip + S/M/L/W/XL + ruler + hide) on the tile's top edge, or drag the title. A floating copy follows the pointer and a gold "Drops Here" slot shows where it lands (Esc cancels). Resize handles sit in the gaps; heights snap to 4px and to neighbors' bottoms ("Lined Up ✓"). Editing adds nothing that takes up space, so what you see is what saves. Each tile owns its 16px bottom gap and its card fills the slot, so bottoms line up exactly. Small tiles: grab anywhere to move, resize from the edges or corner.
 - Ruler menu: Copy / Paste Size, Paste Width Only, Paste Height Only, Match All In This Group, Auto Height, Shrink Group To Fit Tiles, Stretch Tiles To Fill Group.
 - Hide tiles; bring them back from a Hidden Tiles tray.
 - Under 860px: tiles stack in saved order and editing is off.
