@@ -112,6 +112,22 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .grp .inp:focus,.grp .sel:focus{border-color:var(--g);box-shadow:0 0 0 1px var(--g)}
 .kpi-f.kg{border-top:4px solid var(--g)}
 .ktag{position:absolute;right:10px;top:9px;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--g);max-width:50%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmpgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;grid-auto-rows:auto}
+.cmpcol{position:relative;display:grid;grid-row:span 6;grid-template-rows:subgrid;row-gap:4px;align-content:start;min-width:0;text-align:left;padding:12px;border-radius:12px;border:1px solid var(--line2);background:var(--surface2);overflow-wrap:anywhere;font:inherit;color:inherit}
+button.cmpcol{cursor:pointer}button.cmpcol:hover{border-color:var(--gold)}
+.cmpcol.sel{border:2px solid var(--gold);box-shadow:var(--glow);background:color-mix(in srgb,var(--gold) 8%,var(--surface2))}
+.cmpcol.best{border-color:var(--lime)}.cmpcol.sel.best{border-color:var(--gold)}
+.cslot{display:block;min-height:20px}
+.cbadge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--lime) 18%,transparent);color:var(--lime)}
+.cname{font-family:var(--serif);font-weight:600;font-size:14.5px;align-self:end}
+.chead{font-family:var(--serif);font-size:clamp(18px,2vw,22px);font-weight:600;color:var(--gold-ink);line-height:1.15}
+.cmpcol.best .chead{color:var(--lime)}
+.csub{font-size:11.5px;color:var(--faint)}
+.crows{display:grid;gap:0;margin-top:6px;border-top:1px dashed var(--line2)}
+.crows span{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:12.5px;flex-wrap:wrap}
+.crows i{font-style:normal;color:var(--muted)}.crows b{font-family:var(--mono);font-weight:600;font-size:12px;text-align:right;margin-left:auto}
+.cfoot{align-self:end;padding-top:8px;font-size:12px;font-weight:700;color:var(--gold-ink)}
+.cmpcol.sel .cfoot{color:var(--gold-ink)}
 .lrow{display:flex;align-items:center;gap:6px;min-width:0}
 .ib{width:18px;height:18px;border-radius:50%;border:1px solid var(--line2);background:transparent;color:var(--gold-ink);font-family:var(--serif);font-weight:700;font-size:11px;line-height:1;padding:0;display:grid;place-items:center;flex:none}
 .ib:hover,.ib.on{background:var(--gold);color:#111A2E;border-color:var(--gold)}
@@ -174,6 +190,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
       <div class="drag" id="dragbar" title="Drag To Resize Panes" role="separator" aria-orientation="vertical"></div>
       <div class="res">
         <div class="kpis" id="kpis"></div>
+        <div class="card cmpcard" id="cmp" style="--c:var(--gold);margin-bottom:14px" hidden></div>
         <div class="card" style="--c:var(--lime)"><div class="c-h"><span class="dot"></span><h3>Breakdown</h3></div><div id="extra"></div><div class="rows" id="rows"></div><p class="note" id="how" style="margin-top:10px"></p></div>
       </div>
     </div>
@@ -318,6 +335,37 @@ const GROUPS={
 /* Which section feeds each result tile (by position). */
 const KG={bill:["after",null,"terms","terms",null],merchant:["them","cmp",null,null,"them"],waste:["task","task","est","est"],roi:[null,null,null],price:["rates","rates",null]};
 
+
+/* Side-by-side comparisons. Each column: name, headline, rows; "best" gets a badge; picking a column sets those inputs. */
+const COMPARE={
+ bill(v){const mo=v.was-v.now,sh=v.share/100,months=Math.max(1,Math.round(v.months)),base=mo*sh*months,cr=v.credits*sh,fee=Math.max(0,Math.round(v.bills))*v.feePer;
+  const plans=[["monthly","Monthly",months,base+cr],["every 6 months","Every 6 Months",Math.ceil(months/6),base+cr],["up front","All Up Front",1,base*(1-v.disc/100)+cr]];
+  const mOwed=base+cr;
+  const cols=plans.map(([key,name,maxN,owed])=>{const n=key===v.plan&&key!=="up front"?Math.min(maxN,Math.max(1,Math.round(v.pays||maxN))):maxN;const saved=mOwed-owed;
+   return{name,pick:{plan:key},sel:v.plan===key,total:owed+fee,head:m(owed+fee),sub:"total to Selah",
+    rows:[["Payments",n===1?"1 × "+m2(owed):`${n} × ${m2(owed/n)}`],["Savings share",m2(owed)],["Review fees",m2(fee)],["Finished in",key==="up front"?"Day one":`${key==="monthly"?n:n*6} months`],["Saves vs monthly",saved>0.005?m2(saved):"—"]]};});
+  const low=Math.min(...cols.map(c=>c.total));cols.forEach(c=>c.best=c.total===low&&cols.some(o=>o.total>low));
+  const up=cols[2],mon=cols[0];
+  return{title:"Compare Payment Options",note:up.total<mon.total?`Paying up front saves them ${m2(mon.total-up.total)} (the ${pc(v.disc,1)} discount) and it's done in one payment.`:"Set an up-front discount to reward paying in one payment.",cols};},
+ merchant(v){const now=v.curMode==="statement total fees"?v.fees:v.vol*v.curPct/100+v.tx*v.curPer+v.curMo;const nat=v.vol*v.nat/100,q=v.vol*v.qPct/100+v.tx*v.qPer+v.qMo;
+  const col=(name,cost,sub,pick,sel)=>({name,total:cost,head:m(cost)+"/mo",sub,pick,sel,rows:[["Effective rate",pc(cost/Math.max(1,v.vol)*100)],["Per year",m(cost*12)],["Per sale",m2(cost/Math.max(1,v.tx))],["Vs today / yr",cost<now-0.005?"Saves "+m(( now-cost)*12):cost>now+0.005?"Costs "+m((cost-now)*12)+" more":"—"]]});
+  const cols=[col("Today",now,"what they pay now",null,false),col("National Average",nat,`at ${pc(v.nat)}`,{cmpMode:"national average"},v.cmpMode==="national average"),col("The Quote",q,`${pc(v.qPct)} + ${m2(v.qPer)} + ${m(v.qMo)}/mo`,{cmpMode:"a processor's quote"},v.cmpMode!=="national average")];
+  const low=Math.min(...cols.map(c=>c.total));cols.forEach(c=>c.best=c.total===low&&cols.some(o=>o.total>low));
+  return{title:"Compare Side By Side",note:"Click National Average or The Quote to compare against it in the results above.",cols};},
+ seats(v){const now=v.seats*v.price*v.tools,rs=v.used*v.price*v.tools;
+  const cols=[{name:"Today",total:now,head:m(now)+"/mo",sub:`${nf(v.seats*v.tools,0)} seats`,rows:[["Per year",m(now*12)],["Idle seats",nf(Math.max(0,v.seats-v.used)*v.tools,0)]]},
+   {name:"Right-Sized",total:rs,head:m(rs)+"/mo",sub:`${nf(v.used*v.tools,0)} seats`,rows:[["Per year",m(rs*12)],["Saves / yr",m((now-rs)*12)]]}];
+  cols.forEach(c=>c.best=c.total===Math.min(now,rs)&&now!==rs);return{title:"Today Vs Right-Sized",cols};},
+ waste(v){const hrs=v.people*v.hrs*v.weeks,cost=hrs*v.rate,after=cost*(1-v.cut/100);
+  const cols=[{name:"Today",total:cost,head:m(cost)+"/yr",sub:`${nf(hrs,0)} hours a year`,rows:[["Hours / week",nf(v.people*v.hrs,1)],["Per month",m(cost/12)]]},
+   {name:"After The Fix",total:after,head:m(after)+"/yr",sub:`${nf(hrs*(1-v.cut/100),0)} hours a year`,rows:[["Hours / week",nf(v.people*v.hrs*(1-v.cut/100),1)],["Saves / yr",m(cost-after)]]}];
+  cols.forEach(c=>c.best=c.total===Math.min(cost,after)&&cost!==after);return{title:"Today Vs After The Fix",cols};},
+ retainer(v){const hourly=v.hrs*v.rate;
+  const cols=[{name:"Retainer",total:v.ret,head:m(v.ret)+"/mo",sub:`≈ ${m2(v.ret/Math.max(1,v.hrs))}/hr`,rows:[["Per year",m(v.ret*12)],["Predictable","Yes, same every month"]]},
+   {name:"Hourly",total:hourly,head:m(hourly)+"/mo",sub:`${nf(v.hrs,1)} hrs × ${m2(v.rate)}`,rows:[["Per year",m(hourly*12)],["Predictable","Varies with hours"]]}];
+  return{title:"Retainer Vs Hourly",note:v.ret>=hourly?"The retainer earns you at least as much as hourly at these hours.":"At these hours the retainer is a discount for the client.",cols};},
+};
+
 let helpOpen=false;
 let tipTimer=null;
 /* Keep a shown note fully on screen: nudge it left/right if it would run past an edge. */
@@ -350,10 +398,15 @@ function openCalc(id){cur=CALCS.find(c=>c.id===id)||CALCS[0];vals=Object.fromEnt
 function calc(){if(cur.show)document.querySelectorAll("#form [data-k]").forEach(el=>{const f=cur.show[el.dataset.k];el.hidden=f?!f(vals):false;});const r=cur.run(vals);
  $("kpis").innerHTML=r.k.map(([k,v,c,d,b],i)=>{const g=(KG[cur.id]||[])[i];const gc=g?G[g]:null;return `<button class="kpi" aria-label="${k}, flip for how it's calculated"><div class="kpi-in"><div class="kpi-f ${gc?"kg":""}" style="--kc:${c};${gc?`--g:${gc[0]}`:""}"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div><div class="kpi-b"><b>${k}</b><br>${b}</div></div></button>`;}).join("");
  document.querySelectorAll(".kpi").forEach(e=>e.onclick=()=>e.classList.toggle("flip"));
+ renderCompare();
  $("rows").innerHTML=r.r.map(([a,b,t])=>`<div class="${t?"tot":""}"><span>${a}</span><span>${b}</span></div>`).join("");
  const tot=(r.bar||[]).reduce((a,x)=>a+Math.max(0,x[0]),0);
  $("extra").innerHTML=r.bar&&tot>0?`<div class="bar">${r.bar.map(x=>`<i style="width:${Math.max(0,x[0])/tot*100}%;background:${x[1]}"></i>`).join("")}</div><div class="legend" style="margin-bottom:8px">${r.bar.map(x=>`<span style="--lc:${x[1]}">${x[2]} ${m(x[0])}</span>`).join("")}</div>`:"";
  $("how").textContent=r.how||"";}
+function renderCompare(){const fn=COMPARE[cur.id];const box=$("cmp");if(!fn){box.hidden=true;return;}const c=fn(vals);box.hidden=false;
+ box.innerHTML=`<div class="c-h"><span class="dot"></span><h3>${c.title}</h3></div>${c.note?`<p class="note" style="margin:-4px 0 10px">${c.note}</p>`:""}<div class="cmpgrid">${c.cols.map((col,i)=>{const tag=col.pick?"button":"div";
+  return `<${tag} class="cmpcol ${col.sel?"sel":""} ${col.best?"best":""}" ${col.pick?`type="button" data-i="${i}" aria-pressed="${col.sel}"`:""}><span class="cslot">${col.best?'<span class="cbadge">Best Price</span>':""}</span><span class="cname">${col.name}</span><span class="chead">${col.head}</span><span class="csub">${col.sub||""}</span><span class="crows">${col.rows.map(([a,b])=>`<span><i>${a}</i><b>${b}</b></span>`).join("")}</span><span class="cfoot">${col.pick?(col.sel?"✓ Selected":"Use This"):""}</span></${tag}>`;}).join("")}</div>`;
+ box.querySelectorAll("button.cmpcol").forEach(b=>b.onclick=()=>{const pick=c.cols[+b.dataset.i].pick;Object.entries(pick).forEach(([k,val])=>{vals[k]=val;const el=$("i-"+k);if(el)el.value=val;if(cur.fix)cur.fix(vals,k);});calc();});}
 function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;setTimeout(()=>e.hidden=true,1800);}
 $("resetBtn").onclick=()=>openCalc(cur.id);
 
