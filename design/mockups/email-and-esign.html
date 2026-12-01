@@ -1,0 +1,370 @@
+<title>Email And E-Signatures</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Great+Vibes&family=Allura&family=Dancing+Script:wght@600&family=Homemade+Apple&display=swap">
+<style>
+/* Layout: six screens of one flow — send from the portal, the client's email, the public signing page (draw / type),
+   the signed result with Certificate of Completion, the document's signing timeline, and new-lead alert emails. Colors and fonts from design/DESIGN.md. */
+:root{
+  --bg:#F4F4F4;--panel:#FFFFFF;--panel2:#F7F6F2;--line:rgba(17,26,46,.12);--line2:rgba(17,26,46,.24);
+  --text:#1F2433;--muted:#50555F;--faint:#696E78;--gold:#C5A059;--gold-ink:#8C6A2C;--on-gold:#111A2E;--navy:#111A2E;
+  --ok:#2F7D52;--info:#2F5FB0;--bad:#B4443A;--amber:#A3600F;--violet:#6B4FA0;--shadow:0 8px 24px rgba(17,26,46,.08);
+  --glow:0 0 0 1px rgba(197,160,89,.55),0 0 14px rgba(197,160,89,.22);
+  --paper:#FFFFFF;--ink:#2C2C2C;--pline:#E4E2DC;--psoft:#F7F6F2;
+  --serif:'Cinzel','Trajan Pro',Georgia,serif;--sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'JetBrains Mono',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1222;--panel:#111A2E;--panel2:#19243C;--line:rgba(160,178,214,.16);--line2:rgba(160,178,214,.30);--text:#F1EEE6;--muted:#B4BAC6;--faint:#98A1B3;--gold-ink:#E3C88E;--ok:#6CC191;--info:#8FB3EA;--bad:#E37064;--amber:#E09A50;--violet:#B79CE6;--shadow:0 10px 30px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1222;--panel:#111A2E;--panel2:#19243C;--line:rgba(160,178,214,.16);--line2:rgba(160,178,214,.30);--text:#F1EEE6;--muted:#B4BAC6;--faint:#98A1B3;--gold-ink:#E3C88E;--ok:#6CC191;--info:#8FB3EA;--bad:#E37064;--amber:#E09A50;--violet:#B79CE6;--shadow:0 10px 30px rgba(0,0,0,.35);color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-ink)}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(22px,3vw,28px);margin:2px 0 0;letter-spacing:.03em;text-wrap:balance}
+.sub{color:var(--muted);margin:2px 0 0;max-width:74ch}
+.note{color:var(--muted);font-size:12.5px;margin:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);min-width:0;padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.c-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.c-h .dot{width:8px;height:8px;border-radius:50%;background:var(--c,var(--gold));box-shadow:0 0 10px var(--c,var(--gold));flex:none}
+.c-h h3{margin:0;font-family:var(--serif);font-size:15.5px;font-weight:600;letter-spacing:.02em;flex:1;min-width:80px}
+.c-h .meta{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);font-weight:600;white-space:nowrap;text-decoration:none;color:inherit}
+.btn:hover{border-color:var(--gold)}
+.btn.sm{min-height:34px;padding:0 11px;font-size:13px}
+.btn.primary{background:var(--gold);border-color:transparent;color:var(--on-gold);box-shadow:var(--glow)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-done{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.p-info{color:var(--info);background:color-mix(in srgb,var(--info) 16%,transparent)}
+.p-att{color:var(--amber);background:color-mix(in srgb,var(--amber) 15%,transparent)}
+.p-mute{color:var(--muted);background:color-mix(in srgb,var(--muted) 14%,transparent)}
+.p-gold{color:var(--gold-ink);background:color-mix(in srgb,var(--gold) 16%,transparent)}
+.p-vio{color:var(--violet);background:color-mix(in srgb,var(--violet) 15%,transparent)}
+.inp,.sel{width:100%;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2)}
+textarea.inp{min-height:120px;padding:10px 12px;line-height:1.55;resize:vertical}
+.fl{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.check{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--gold);margin-top:2px;flex:none}
+.mock-nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 12px;border-radius:14px;border:1px dashed var(--line2);background:color-mix(in srgb,var(--gold) 6%,transparent)}
+.mock-nav b{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink);margin-right:6px}
+.tab{display:inline-flex;align-items:center;min-height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-weight:600;font-size:13px;text-decoration:none}
+.tab.on{color:var(--text);border-color:var(--gold);box-shadow:var(--glow)}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:14px;align-items:start}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:13px}
+.attach{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.attach i{width:34px;height:40px;border-radius:5px;background:#B4443A;color:#fff;font-style:normal;font-size:10px;font-weight:700;display:grid;place-items:center;flex:none}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:none;padding:8px 14px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--gold);color:var(--on-gold)}
+.signer{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.signer .n{width:26px;height:26px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;font-family:var(--serif);font-weight:600;color:var(--gold-ink);font-size:13px}
+/* email mock (always light, like an inbox) */
+.inbox{background:#fff;color:#1F2433;border-radius:14px;border:1px solid #E4E2DC;box-shadow:var(--shadow);overflow:hidden;max-width:680px;margin:0 auto;width:100%}
+.inbox .bar{display:flex;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid #EEE;font-size:13px;color:#50555F;flex-wrap:wrap}
+.inbox .from{display:flex;align-items:center;gap:10px}
+.inbox .av{width:32px;height:32px;border-radius:50%;background:#111A2E;color:#E3C88E;display:grid;place-items:center;font-family:var(--serif);font-weight:700}
+.mail{padding:0 0 22px}
+.mail .band{height:6px;background:linear-gradient(90deg,#111A2E 0 50%,#C5A059 50% 82%,#4F7FD6 82%)}
+.mail .in{padding:22px 26px}
+.mail .brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.mail .brand b{font-family:var(--serif);letter-spacing:.06em;color:#111A2E}
+.mail .brand small{display:block;color:#8C6A2C;font-size:11px;font-weight:600}
+.mail p{margin:0 0 12px;line-height:1.6}
+.mail .cta{display:inline-block;background:#C5A059;color:#111A2E;font-weight:700;border-radius:10px;padding:12px 22px;text-decoration:none;margin:6px 0 14px}
+.mail .doccard{border:1px solid #E4E2DC;border-radius:12px;padding:12px 14px;background:#F7F6F2;margin:4px 0 14px;font-size:13px}
+.mail .fine{font-size:11.5px;color:#696E78;border-top:1px solid #EEE;padding-top:12px;margin-top:14px}
+/* signing page */
+.signtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:14px;background:var(--navy);color:#F1EEE6}
+.signtop b{font-family:var(--serif);letter-spacing:.06em}
+.signtop small{color:#B4BAC6}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.step{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid rgba(160,178,214,.3);color:#B4BAC6}
+.step.on{border-color:#C5A059;color:#E3C88E}
+.step.done{border-color:transparent;background:rgba(108,193,145,.18);color:#6CC191}
+.paper{background:var(--paper);color:var(--ink);border-radius:10px;box-shadow:var(--shadow);padding:clamp(18px,4vw,40px);font-size:13px;line-height:1.6}
+.paper h2{font-family:var(--serif);color:#111A2E;text-align:center;font-size:17px;letter-spacing:.05em;margin:0 0 14px}
+.paper h4{font-family:var(--serif);color:#111A2E;font-size:12.5px;margin:12px 0 2px}
+.paper p{margin:0 0 6px}
+.sigs{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:22px}
+.sigbox{min-width:0}
+.sigbox .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#8C6A2C}
+.sigbox .slot{height:64px;border-bottom:1px solid #2C2C2C;display:flex;align-items:flex-end;padding-bottom:2px;position:relative}
+.sigbox .slot.here{border:2px dashed #C5A059;border-radius:8px;background:rgba(197,160,89,.08);justify-content:center;align-items:center;cursor:pointer;color:#8C6A2C;font-weight:700}
+.sigbox .slot img{max-height:58px;max-width:100%}
+.sigbox .typed{font-size:34px;line-height:1;color:#111A2E}
+.sigbox .who{font-size:12px;color:#62666F;margin-top:4px}
+.sigbox .seal{position:absolute;right:0;top:0;font-family:var(--mono);font-size:9px;color:#2F7D52;border:1px solid #2F7D52;border-radius:4px;padding:1px 4px;background:#fff}
+/* adopt signature modal */
+.scrim{position:fixed;inset:0;background:rgba(4,7,14,.55);z-index:50;display:grid;place-items:center;padding:16px}
+.modal{background:var(--panel);border:1px solid var(--line2);border-radius:16px;box-shadow:var(--shadow);width:min(620px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:18px;display:flex;flex-direction:column;gap:14px}
+.pad{width:100%;height:170px;border:1px dashed var(--line2);border-radius:12px;background:#fff;touch-action:none;display:block;cursor:crosshair}
+.fonts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.fopt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line2);border-radius:12px;background:#fff;color:#111A2E;padding:12px 14px;min-height:78px}
+.fopt.on{border-color:var(--gold);box-shadow:var(--glow)}
+.fopt span{font-size:32px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.fopt small{font-family:var(--mono);font-size:10px;color:#696E78}
+.code{display:flex;gap:8px}
+.code input{width:44px;height:52px;text-align:center;font-size:22px;font-family:var(--mono);border-radius:10px;border:1px solid var(--line2);background:var(--panel2)}
+/* timeline + certificate */
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tl li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+.tl li:last-child{border-bottom:0}
+.tl .d{width:12px;height:12px;border-radius:50%;margin-top:4px;background:var(--c);box-shadow:0 0 8px var(--c)}
+.tl b{display:block}
+.tl small{color:var(--muted)}
+.tl time{font-family:var(--mono);font-size:11.5px;color:var(--muted);white-space:nowrap}
+.cert{border:2px solid #111A2E;border-radius:10px;padding:18px;background:#fff;color:#1F2433}
+.cert h3{font-family:var(--serif);color:#111A2E;margin:0 0 4px;letter-spacing:.06em}
+.cert table{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
+.cert th{text-align:left;color:#62666F;font-weight:600;padding:6px 8px 6px 0;vertical-align:top;width:34%}
+.cert td{padding:6px 0;border-bottom:1px solid #EEE;word-break:break-word}
+.hash{font-family:var(--mono);font-size:11px;word-break:break-all}
+.ok-banner{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--ok) 12%,transparent);border:1px solid color-mix(in srgb,var(--ok) 40%,transparent)}
+.ok-banner b{color:var(--ok)}
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+@media (max-width:560px){.sigs{grid-template-columns:1fr}.code input{width:40px;height:48px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <nav class="mock-nav" aria-label="Mockup Screens">
+    <b>Mockup</b>
+    <a class="tab" href="#send" data-v="send">1 · Send For Signature</a>
+    <a class="tab" href="#email" data-v="email">2 · Client's Email</a>
+    <a class="tab" href="#sign" data-v="sign">3 · Signing Page</a>
+    <a class="tab" href="#done" data-v="done">4 · Signed + Certificate</a>
+    <a class="tab" href="#status" data-v="status">5 · In The Portal</a>
+    <a class="tab" href="#lead" data-v="lead">6 · New Lead Alerts</a>
+  </nav>
+
+  <!-- ===== 1. SEND ===== -->
+  <section id="v-send" hidden>
+    <div class="head">
+      <div><div class="eyebrow">DOC-1001 · Client Confidentiality Agreement</div><h1>Send For Signature</h1>
+        <p class="sub">Sends from your Microsoft 365 mailbox (nathan@selahimpact.com) with the PDF attached and a private signing link. Every step is logged.</p></div>
+      <div class="acts"><button class="btn ghost">Cancel</button><button class="btn primary" onclick="go('email')">✉ Send For Signature</button></div>
+    </div>
+    <div class="two">
+      <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+        <section class="card">
+          <div class="c-h"><span class="dot"></span><h3>What To Send</h3></div>
+          <div class="seg" role="group" aria-label="Send Type"><button class="on">Ask For Signatures</button><button>Just Email It</button></div>
+          <p class="note">“Just Email It” sends the PDF only (invoices, letters). “Ask For Signatures” adds a signing link for each signer.</p>
+        </section>
+        <section class="card">
+          <div class="c-h"><span class="dot"></span><h3>Message</h3></div>
+          <div><label class="fl" for="s-to">To</label><div class="inp" id="s-to" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:44px;padding:4px 8px"><span class="chip">Jane Sample · jane@samplehvac.com ×</span><span class="note">Add Cc…</span></div></div>
+          <div><label class="fl" for="s-sub">Subject</label><input class="inp" id="s-sub" value="Please sign: Confidentiality Agreement with Selah Consulting"></div>
+          <div><label class="fl" for="s-msg">Message</label><textarea class="inp" id="s-msg">Hi Jane,
+
+Before we start reviewing your bills and contracts, here is our Confidentiality Agreement. It's our written promise that everything you share with us stays private.
+
+Please review and sign using the button below. It takes about two minutes.
+
+Thank you,
+Nathan</textarea></div>
+          <div class="attach"><i>PDF</i><div style="min-width:0"><b>Sample HVAC Co_doc - DOC-1001.pdf</b><div class="note">Attached automatically · 2 pages</div></div></div>
+        </section>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+        <section class="card">
+          <div class="c-h"><span class="dot" style="--c:var(--ok)"></span><h3>Signers</h3><span class="meta">In Order</span></div>
+          <div class="signer"><span class="n">1</span><div style="min-width:0"><b>Jane Sample</b><div class="note">Owner · jane@samplehvac.com</div></div><span class="pill p-info">Signs First</span></div>
+          <div class="signer"><span class="n">2</span><div style="min-width:0"><b>Nathan Watts (You)</b><div class="note">Founder · signs right now</div></div><span class="pill p-done">Pre-Signed</span></div>
+          <label class="check"><input type="checkbox" checked><span>Sign now with my saved signature, so the client gets a document that's already signed by Selah</span></label>
+          <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid var(--line)"><span style="font-family:'Great Vibes',cursive;font-size:30px;color:#111A2E;line-height:1">Nathan Watts</span><button class="btn sm ghost" style="margin-left:auto" onclick="openAdopt('Nathan Watts')">Change</button></div>
+        </section>
+        <section class="card">
+          <div class="c-h"><span class="dot" style="--c:var(--info)"></span><h3>Identity Check</h3></div>
+          <label class="check"><input type="checkbox" checked><span><b>Email a 6-digit code</b> to the signer before they can sign (recommended)</span></label>
+          <label class="check"><input type="checkbox" checked><span>Send a reminder after <b>3 days</b> if not signed</span></label>
+          <div><label class="fl" for="s-exp">Link Expires</label><select class="sel" id="s-exp"><option>In 14 Days</option><option>In 30 Days</option></select></div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 2. EMAIL ===== -->
+  <section id="v-email" hidden>
+    <div class="head"><div><div class="eyebrow">What Jane Receives</div><h1>The Client's Email</h1><p class="sub">Sent from your real Microsoft 365 address, so it lands in the inbox and replies come to you.</p></div></div>
+    <div class="inbox">
+      <div class="bar"><div class="from"><span class="av">S</span><div><b style="color:#1F2433">Nathan Watts</b> &lt;nathan@selahimpact.com&gt;<br>to jane@samplehvac.com</div></div><span style="margin-left:auto">10:42 AM</span></div>
+      <div class="mail"><div class="band"></div><div class="in">
+        <div class="brand"><span class="av" style="width:36px;height:36px">S</span><div><b>SELAH CONSULTING</b><small>Turn insight into action.</small></div></div>
+        <p style="font-size:16px"><b>Please sign: Confidentiality Agreement with Selah Consulting</b></p>
+        <p>Hi Jane,</p>
+        <p>Before we start reviewing your bills and contracts, here is our Confidentiality Agreement. It's our written promise that everything you share with us stays private.</p>
+        <p>Please review and sign using the button below. It takes about two minutes.</p>
+        <div class="doccard"><b>DOC-1001 · Confidentiality &amp; Non-Disclosure Agreement</b><br>Already signed by Nathan Watts, Selah Consulting · PDF attached</div>
+        <a class="cta" href="#sign">Review &amp; Sign</a>
+        <p>Thank you,<br>Nathan</p>
+        <div class="fine">This link is private to you and expires Dec 15, 2026. For your security, we'll email you a one-time code before you sign. Questions? Just reply to this email.</div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ===== 3. SIGN ===== -->
+  <section id="v-sign" hidden>
+    <div class="signtop">
+      <div><b>SELAH CONSULTING</b><br><small>Secure signing · DOC-1001</small></div>
+      <div class="steps"><span class="step done" id="st1">1 Review</span><span class="step on" id="st2">2 Verify</span><span class="step" id="st3">3 Sign</span></div>
+    </div>
+    <div class="two">
+      <div class="paper" id="signpaper">
+        <h2>CONFIDENTIALITY &amp; NON-DISCLOSURE AGREEMENT</h2>
+        <p>This Agreement is made on <b>December 1, 2026</b> between <b>Selah Consulting</b> of Chattanooga, Tennessee ("Selah") and <b>Sample HVAC Co, LLC</b>, 100 Market Street, Chattanooga, TN 37402 (the "Client").</p>
+        <h4>1. Purpose</h4><p>The Client will share information with Selah so Selah can review the Client's operations, bills, vendor contracts and costs and recommend improvements.</p>
+        <h4>2. What Is Confidential</h4><p>All non-public information the Client shares, including financial records, bills, pricing, contracts and personal information…</p>
+        <p class="note" style="color:#62666F">… 8 more sections · full text in the attached PDF</p>
+        <div class="sigs">
+          <div class="sigbox"><div class="lbl">Sample HVAC Co, LLC</div><div class="slot here" id="myslot" onclick="openAdopt('Jane Sample')">✎ Click To Sign</div><div class="who">Jane Sample, Owner</div></div>
+          <div class="sigbox"><div class="lbl">Selah Consulting</div><div class="slot"><span class="typed" style="font-family:'Great Vibes',cursive">Nathan Watts</span><span class="seal">✓ VERIFIED</span></div><div class="who">Nathan Watts, Founder · Dec 1, 2026</div></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+        <section class="card" id="verifycard">
+          <div class="c-h"><span class="dot" style="--c:var(--info)"></span><h3>Confirm It's You</h3></div>
+          <p class="note">We emailed a 6-digit code to <b>j•••@samplehvac.com</b>.</p>
+          <div class="code" aria-label="Verification Code">${Array.from({length:6},()=>'<input inputmode="numeric" maxlength="1">').join('')}</div>
+          <div class="acts"><button class="btn primary" onclick="verified()">Verify</button><button class="btn ghost sm">Resend Code</button></div>
+        </section>
+        <section class="card">
+          <div class="c-h"><span class="dot"></span><h3>Before You Sign</h3></div>
+          <label class="check"><input type="checkbox" id="consent" checked><span>I agree to use electronic records and signatures for this document, and that my electronic signature is the legal equivalent of my handwritten signature.</span></label>
+          <p class="note">You can download the PDF, or ask Nathan for a paper copy instead at any time.</p>
+          <button class="btn primary" id="finish" disabled onclick="go('done')">Finish &amp; Sign</button>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 4. DONE ===== -->
+  <section id="v-done" hidden>
+    <div class="ok-banner"><span style="font-size:26px">✓</span><div><b>Signed by everyone.</b><div class="note">Jane and Nathan each got an email with the signed PDF and the Certificate of Completion. It's saved on the client's record.</div></div></div>
+    <div class="two">
+      <div class="paper">
+        <h2>CONFIDENTIALITY &amp; NON-DISCLOSURE AGREEMENT</h2>
+        <p class="note" style="color:#62666F;text-align:center">… agreement text …</p>
+        <div class="sigs">
+          <div class="sigbox"><div class="lbl">Sample HVAC Co, LLC</div><div class="slot" id="finalsig"><span class="typed" style="font-family:'Allura',cursive">Jane Sample</span><span class="seal">✓ VERIFIED</span></div><div class="who">Jane Sample, Owner · Dec 2, 2026</div></div>
+          <div class="sigbox"><div class="lbl">Selah Consulting</div><div class="slot"><span class="typed" style="font-family:'Great Vibes',cursive">Nathan Watts</span><span class="seal">✓ VERIFIED</span></div><div class="who">Nathan Watts, Founder · Dec 1, 2026</div></div>
+        </div>
+        <p class="note" style="color:#62666F;margin-top:14px;font-size:11px">Electronically signed · Envelope SE-7F3A-21C9 · Verify at selahimpact.com/verify</p>
+      </div>
+      <div class="cert">
+        <div class="eyebrow" style="color:#8C6A2C">Last Page Of The Signed PDF</div>
+        <h3>CERTIFICATE OF COMPLETION</h3>
+        <div style="font-size:12px;color:#62666F">Envelope SE-7F3A-21C9 · DOC-1001 · Completed Dec 2, 2026 9:14 AM ET</div>
+        <table>
+          <tr><th>Document Fingerprint (SHA-256)</th><td class="hash">9c1e4b07a2f3d8e6b5c4…e81d22f0a7</td></tr>
+          <tr><th>Signer 1</th><td><b>Jane Sample</b>, Owner, Sample HVAC Co<br>jane@samplehvac.com · Code verified by email<br>Signed Dec 2, 2026 9:14 AM ET · Typed (Allura)<br>IP 73.22.••.•• · Chrome on iPhone</td></tr>
+          <tr><th>Signer 2</th><td><b>Nathan Watts</b>, Founder, Selah Consulting<br>nathan@selahimpact.com · Signed in to Selah Portal<br>Signed Dec 1, 2026 10:41 AM ET · Typed (Great Vibes)</td></tr>
+          <tr><th>Consent</th><td>Both signers agreed to sign electronically (ESIGN Act / UETA)</td></tr>
+          <tr><th>History</th><td>Sent Dec 1 10:42 AM · Opened Dec 2 9:09 AM · Code verified 9:11 AM · Signed 9:14 AM</td></tr>
+        </table>
+        <p style="font-size:11px;color:#62666F;margin:10px 0 0">Anyone can upload the signed PDF at selahimpact.com/verify to confirm it hasn't been changed since signing.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 5. STATUS ===== -->
+  <section id="v-status" hidden>
+    <div class="head"><div><div class="eyebrow">Selah Portal · DOC-1001</div><h1 style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">DOC-1001 <span class="pill p-att">Waiting On Client</span></h1><p class="sub">The document's read-only view shows where every signature stands.</p></div>
+      <div class="acts"><button class="btn">Send Reminder</button><button class="btn">Copy Signing Link</button><button class="btn ghost" style="color:var(--bad)">Cancel Request</button></div></div>
+    <div class="two">
+      <section class="card">
+        <div class="c-h"><span class="dot" style="--c:var(--ok)"></span><h3>Signing Progress</h3><span class="meta">1 Of 2 Signed</span></div>
+        <ol class="tl">
+          <li style="--c:var(--ok)"><span class="d"></span><div><b>Nathan Watts signed</b><small>Typed signature · Signed in to the portal</small></div><time>Dec 1 · 10:41 AM</time></li>
+          <li style="--c:var(--info)"><span class="d"></span><div><b>Sent to Jane Sample</b><small>jane@samplehvac.com · from nathan@selahimpact.com</small></div><time>Dec 1 · 10:42 AM</time></li>
+          <li style="--c:var(--violet)"><span class="d"></span><div><b>Jane opened the email</b><small>Chrome on iPhone</small></div><time>Dec 2 · 9:09 AM</time></li>
+          <li style="--c:var(--line2)"><span class="d"></span><div><b>Waiting for Jane to sign</b><small>Reminder goes out Dec 4 if not signed · Link expires Dec 15</small></div><time>—</time></li>
+        </ol>
+      </section>
+      <section class="card">
+        <div class="c-h"><span class="dot"></span><h3>Your Signature</h3></div>
+        <p class="note">Saved once, used whenever you pre-sign. Only you can apply it, while signed in.</p>
+        <div style="padding:12px;border-radius:12px;background:#fff;border:1px solid var(--line)"><span style="font-family:'Great Vibes',cursive;font-size:38px;color:#111A2E">Nathan Watts</span></div>
+        <div class="acts"><button class="btn sm" onclick="openAdopt('Nathan Watts')">Change My Signature</button></div>
+        <div class="c-h" style="margin-top:6px"><span class="dot" style="--c:var(--info)"></span><h3>Emails Sent From This Record</h3></div>
+        <div class="attach" style="background:transparent"><span class="pill p-info">Sent</span><div style="min-width:0"><b>Please sign: Confidentiality Agreement…</b><div class="note">To Jane Sample · Dec 1 · PDF attached</div></div></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ===== 6. LEADS ===== -->
+  <section id="v-lead" hidden>
+    <div class="head"><div><div class="eyebrow">Website → Your Inbox</div><h1>New Lead Alerts</h1><p class="sub">The moment someone books a consultation, you get an alert and they get an automatic, friendly reply from you.</p></div></div>
+    <div class="two">
+      <div class="inbox">
+        <div class="bar"><b style="color:#1F2433">To you</b><span style="margin-left:auto">2:17 PM</span></div>
+        <div class="mail"><div class="band"></div><div class="in">
+          <p style="font-size:16px"><b>🔔 New consultation request: Mike Rivera, Rivera Plumbing</b></p>
+          <div class="doccard" style="line-height:1.7"><b>Mike Rivera</b>, Owner · Rivera Plumbing<br>mike@riveraplumbing.com · (423) 555-0188<br>25–49 employees · Interested in: Bill &amp; Vendor Costs, Operational Efficiency<br>Best times: Tue or Thu mornings</div>
+          <p><b>Biggest challenge:</b><br>“Our fuel and phone bills went up 30% this year and I don't know why.”</p>
+          <a class="cta" href="#status">Open In Portal</a>
+        </div></div>
+      </div>
+      <div class="inbox">
+        <div class="bar"><div class="from"><span class="av">S</span><div><b style="color:#1F2433">Nathan Watts</b> &lt;nathan@selahimpact.com&gt;<br>to mike@riveraplumbing.com</div></div><span style="margin-left:auto">2:17 PM</span></div>
+        <div class="mail"><div class="band"></div><div class="in">
+          <p>Hi Mike,</p>
+          <p>Thanks for reaching out to Selah Consulting. I've got your request and will be in touch within one business day to set up your free consultation.</p>
+          <p>You mentioned Tue or Thu mornings work best. I'll aim for one of those.</p>
+          <p>Talk soon,<br>Nathan Watts<br>Selah Consulting · Chattanooga, TN</p>
+          <div class="fine">You'll be able to change this message in Portal → Website → Site Settings.</div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Adopt signature modal -->
+<div class="scrim" id="adopt" hidden onclick="if(event.target===this)closeAdopt()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ad-h">
+    <div class="c-h"><span class="dot"></span><h3 id="ad-h">Adopt Your Signature</h3><button class="btn sm ghost" onclick="closeAdopt()" aria-label="Close">✕</button></div>
+    <div><label class="fl" for="ad-name">Full Name</label><input class="inp" id="ad-name" oninput="drawFonts()"></div>
+    <div class="seg" role="tablist" aria-label="Signature Style"><button class="on" id="tab-type" onclick="mode('type')">Type</button><button id="tab-draw" onclick="mode('draw')">Draw</button></div>
+    <div id="m-type"><div class="fonts" id="fonts"></div></div>
+    <div id="m-draw" hidden><canvas class="pad" id="pad" width="1160" height="340" aria-label="Draw Your Signature"></canvas>
+      <div class="acts" style="margin-top:8px"><button class="btn sm ghost" onclick="clearPad()">Clear</button><span class="note" style="align-self:center">Use your mouse, finger or stylus.</span></div></div>
+    <p class="note">By clicking Adopt &amp; Sign, I agree this electronic signature is the legal equivalent of my handwritten signature on this document.</p>
+    <div class="acts" style="justify-content:flex-end"><button class="btn ghost" onclick="closeAdopt()">Cancel</button><button class="btn primary" onclick="adopt()">Adopt &amp; Sign</button></div>
+  </div>
+</div>
+
+<script>
+const FONTS=[["Great Vibes","Great Vibes"],["Allura","Allura"],["Dancing Script","Dancing Script"],["Homemade Apple","Homemade Apple"]];
+let font="Allura", m="type", drew=false;
+function drawFonts(){const n=document.getElementById("ad-name").value||"Your Name";document.getElementById("fonts").innerHTML=FONTS.map(([f,l])=>`<button class="fopt ${f===font?"on":""}" onclick="font='${f}';drawFonts()"><span style="font-family:'${f}',cursive">${n.replace(/</g,"&lt;")}</span><small>${l}</small></button>`).join("");}
+function openAdopt(n){document.getElementById("ad-name").value=n;drawFonts();document.getElementById("adopt").hidden=false;}
+function closeAdopt(){document.getElementById("adopt").hidden=true;}
+function mode(k){m=k;document.getElementById("m-type").hidden=k!=="type";document.getElementById("m-draw").hidden=k!=="draw";document.getElementById("tab-type").classList.toggle("on",k==="type");document.getElementById("tab-draw").classList.toggle("on",k==="draw");}
+const pad=document.getElementById("pad"),ctx=pad.getContext("2d");let down=false;
+ctx.lineWidth=5;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#111A2E";
+function pt(e){const r=pad.getBoundingClientRect();return[(e.clientX-r.left)*pad.width/r.width,(e.clientY-r.top)*pad.height/r.height];}
+pad.addEventListener("pointerdown",e=>{down=true;drew=true;pad.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(...pt(e));});
+pad.addEventListener("pointermove",e=>{if(!down)return;ctx.lineTo(...pt(e));ctx.stroke();});
+pad.addEventListener("pointerup",()=>down=false);
+function clearPad(){ctx.clearRect(0,0,pad.width,pad.height);drew=false;}
+function adopt(){
+  const n=document.getElementById("ad-name").value||"Jane Sample";
+  const html = m==="draw"&&drew ? `<img alt="Signature" src="${pad.toDataURL()}">` : `<span class="typed" style="font-family:'${font}',cursive">${n.replace(/</g,"&lt;")}</span>`;
+  const slot=document.getElementById("myslot");
+  if(slot && location.hash==="#sign"){slot.className="slot";slot.innerHTML=html;slot.onclick=null;document.getElementById("st3").className="step done";document.getElementById("finish").disabled=false;
+    const f=document.getElementById("finalsig"); if(f) f.innerHTML=html+'<span class="seal">✓ VERIFIED</span>';}
+  closeAdopt();
+}
+function verified(){document.getElementById("verifycard").innerHTML='<div class="c-h"><span class="dot" style="--c:var(--ok)"></span><h3>Identity Confirmed</h3></div><p class="note">Code verified for j•••@samplehvac.com. Now click <b>Click To Sign</b> on the document.</p>';document.getElementById("st2").className="step done";document.getElementById("st3").className="step on";}
+// fill the code boxes (template literal above isn't evaluated in HTML)
+document.querySelector(".code").innerHTML=Array.from({length:6},(_, i)=>`<input inputmode="numeric" maxlength="1" aria-label="Digit ${i+1}" value="${"482913"[i]}">`).join("");
+function go(v){location.hash=v;}
+function show(){const v=(location.hash||"#send").slice(1);["send","email","sign","done","status","lead"].forEach(k=>document.getElementById("v-"+k).hidden=k!==v);document.querySelectorAll(".mock-nav .tab").forEach(a=>a.classList.toggle("on",a.dataset.v===v));window.scrollTo({top:0});}
+window.addEventListener("hashchange",show);drawFonts();show();
+</script>
