@@ -56,6 +56,9 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
   const gen = doc.doc_type === "document"; // general document: letterhead, letters, NDAs — no pricing
   const [tplName, setTplName] = useState<string | null>(null);
   const [sending, setSending] = useState<"sign" | "email" | null>(null);
+  const canSign = ["proposal", "contract", "change_order"].includes(doc.doc_type) || (gen && !!doc.settings.show_signatures);
+  /** From the editor: save first (the email always sends the saved version), then open the send panel. */
+  async function openSend(kind: "sign" | "email") { const s = await ensureSaved(); if (s?.id) setSending(kind); }
 
   useEffect(() => { setDoc(initial); setSaved(initial.id ? JSON.stringify(initial) : ""); setMode(initial.id && !banner && !startEditing ? "view" : "edit"); }, [initial, banner, startEditing]);
   useEffect(() => {
@@ -208,7 +211,6 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
     const dateLabel = doc.doc_type === "invoice" ? `${inv.singular} Date` : doc.doc_type === "contract" ? "Effective Date" : "Date";
     const sg = doc.extras.signatures ?? {};
     const isSigned = doc.status === "Signed";
-    const canSign = ["proposal", "contract", "change_order"].includes(doc.doc_type) || (gen && !!doc.settings.show_signatures);
     const fmtD = (d: string | null | undefined) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—");
     const facts: [string, React.ReactNode][] = [
       [co.singular, company?.name ?? "—"],
@@ -586,7 +588,8 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
               {tplName !== null && <TemplateNameForm initial={tplName} onCancel={() => setTplName(null)} onSave={saveAsTemplate} />}
               <button className="btn sm" onClick={print}><Icon name="download" />Print / PDF</button>
               {/* TODO(Email Send / Stripe / QuickBooks): later phases. */}
-              <button className="btn sm ghost" onClick={() => toast("Email Sending Is Coming In A Later Phase")}>Email To Client <span className="mono" style={{ fontSize: 11, color: "var(--sl-faint)" }}>Later</span></button>
+              <button className="btn sm" onClick={() => openSend("email")}><Icon name="mail" />Email To Client</button>
+              {canSign && <button className="btn sm" onClick={() => openSend("sign")}><Icon name="edit" />Send For Signature</button>}
               {doc.doc_type === "invoice" && <button className="btn sm ghost" onClick={() => toast("Online Pay Links Are Coming In A Later Phase")}>Pay Link <span className="mono" style={{ fontSize: 11, color: "var(--sl-faint)" }}>Later</span></button>}
             </div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
@@ -605,6 +608,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
         </div>
       </div>
       <PrintCopy {...previewProps} />
+      {sending && <SendDialog kind={sending} doc={doc} totals={t} lookups={lookups} saved={esign?.saved ?? null} canSign={canSign} onClose={() => setSending(null)} />}
     </div>
   );
 }
