@@ -41,9 +41,9 @@ export function NewDocumentView({ templates, companyId, engagementId }: { templa
   const doc = term("document");
   return (
     <>
-      <PageHeader eyebrow={`${doc.singular} Studio`} title={`Start A New ${doc.singular}`}
+      <PageHeader eyebrow={doc.plural} title={`Start A New ${doc.singular}`}
         sub="Pick a starting point. Templates fill in the client's name, address and dates, and everything prints on your letterhead."
-        crumb={<div className="crumb"><Link href="/documents">← Back To {doc.singular} Studio</Link></div>}
+        crumb={<div className="crumb"><Link href="/documents">← Back To {doc.plural}</Link></div>}
         actions={<Link className="btn" href="/settings?s=templates"><Icon name="sliders" />Manage Templates</Link>} />
       <div className="nd">
         <nav className="card nd-cats" aria-label="Template Categories">

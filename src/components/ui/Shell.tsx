@@ -19,7 +19,7 @@ const sections = (): { label?: string; items: Item[] }[] => [
   { label: "Work", items: [
     { href: "/engagements", label: term("engagement").plural, icon: "list" },
     { href: "/services", label: term("catalogService").plural, icon: "layers" },
-    { href: "/documents", label: `${term("document").singular} Studio`, icon: "doc" },
+    { href: "/documents", label: term("document").plural, icon: "doc" },
   ] },
   { label: "Marketing", items: [
     { href: "/website", label: "Website", icon: "globe" },

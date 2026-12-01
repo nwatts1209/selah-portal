@@ -70,7 +70,7 @@ export async function getEngagements(companyId?: string): Promise<Engagement[]> 
   return (data ?? []) as Engagement[];
 }
 
-/** Document totals for KPIs; returns [] if the Document Studio tables aren't there yet. */
+/** Document totals for KPIs; returns [] if the Documents tables aren't there yet. */
 export async function getDocumentTotals(): Promise<{ doc_type: string; status: string; total: number | null; balance_due: number | null; amount_paid: number | null; issue_date: string | null; due_date: string | null; company_id: string | null; engagement_id: string | null }[]> {
   const sb = await supabaseServer();
   const { data, error } = await sb.from("documents").select("doc_type, status, total, balance_due, amount_paid, issue_date, due_date, company_id, engagement_id");

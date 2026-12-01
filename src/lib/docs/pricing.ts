@@ -1,4 +1,4 @@
-/** Pure pricing math for Document Studio. Everything here is unit-tested in pricing.test.ts. */
+/** Pure pricing math for Documents. Everything here is unit-tested in pricing.test.ts. */
 import type { ContractNumbers, DocDiscount, DocLine, DocOption, DocPayment, DocSection, DocType, Milestone } from "./types";
 
 export const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;

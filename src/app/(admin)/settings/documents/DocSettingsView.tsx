@@ -99,7 +99,7 @@ export function DocSettingsView({ org, library, terms, part }: { org: OrgSetting
         </div>
       </>}
       {part === "docs" && <>
-        <div className="set-h"><div><h2>Document Defaults</h2><p>Defaults for invoices, proposals, contracts and change orders made in Document Studio. Terms, units and payment methods are in Pick Lists.</p></div>{saveBtns}</div>
+        <div className="set-h"><div><h2>Document Defaults</h2><p>Defaults for invoices, proposals, contracts and change orders made in Documents. Terms, units and payment methods are in Pick Lists.</p></div>{saveBtns}</div>
         <div className="set-two">
           <section className="card"><div className="c-h"><span className="dot" /><h3>Defaults</h3></div>{fieldGrid}</section>
           {preview}

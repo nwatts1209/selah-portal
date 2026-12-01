@@ -53,7 +53,7 @@ export const DEFAULT_TERMS = {
   meeting: t("Meeting", "Meetings", "engagement_meetings", "A call or visit, with notes and transcript."),
   communication: t("Communication", "Communications", "logged_communications", "An Outlook email or calendar meeting with a contact. Logging one to an engagement keeps a copy there."),
   invoice: t("Invoice", "Invoices", "documents.invoice", "A bill Selah sends a client."),
-  document: t("Document", "Documents", "documents", "An invoice, proposal, contract or change order made in Document Studio."),
+  document: t("Document", "Documents", "documents", "An invoice, proposal, contract, change order, letter or agreement made in Documents."),
   proposal: t("Proposal", "Proposals", "documents.proposal", "A quote for scope and price that a client accepts or declines."),
   contract: t("Contract", "Contracts", "documents.contract", "An engagement agreement or statement of work."),
   changeOrder: t("Change Order", "Change Orders", "documents.change_order", "A signed change to a contract's scope, fee or timeline.", "CO"),

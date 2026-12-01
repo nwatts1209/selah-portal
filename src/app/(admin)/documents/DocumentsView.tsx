@@ -26,7 +26,7 @@ export function DocumentsView({ rows, lookups, org, library, today, initial, ban
   };
   return (
     <>
-      <PageHeader eyebrow="Billing & Agreements" title={`${doc.singular} Studio`} sub={`Create, send, print and track ${inv.inSentencePlural}, ${term("proposal").inSentencePlural}, ${term("contract").inSentencePlural} and ${term("changeOrder").inSentencePlural}.`}
+      <PageHeader eyebrow="Billing & Agreements" title={doc.plural} sub={`Create, send, print and track ${inv.inSentencePlural}, ${term("proposal").inSentencePlural}, ${term("contract").inSentencePlural} and ${term("changeOrder").inSentencePlural}.`}
         actions={<><Link className="btn" href="/settings/documents">Letterhead & Clauses</Link><NewDocMenu /></>} />
       {notFound && <div className="banner">That {doc.inSentence} no longer exists. It may have been deleted.</div>}
       <div className="kpis docs-kpis">

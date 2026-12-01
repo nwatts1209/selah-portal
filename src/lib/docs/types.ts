@@ -1,4 +1,4 @@
-/** Document Studio data shapes and per-type settings. Shared by server and client code. */
+/** Documents data shapes and per-type settings. Shared by server and client code. */
 import { term } from "../terms";
 import type { CatalogService } from "../types";
 export type DocType = "invoice" | "proposal" | "contract" | "change_order" | "document";
