@@ -55,9 +55,10 @@ export async function POST(req: NextRequest) {
       const rowsIn = mode === "first"
         ? [{ ...me, request_id: r.id, sort: 0, status: "Signed", sent_at: now, viewed_at: now, verified_at: now, verified_by: "Signed in to Selah Portal", consent_at: now, signed_at: now,
             sig_type: saved!.sig_type, sig_font: saved!.sig_font, sig_text: saved!.sig_type === "typed" ? saved!.name : null, sig_image: saved!.sig_image, ip, user_agent: ua },
-           { ...client, request_id: r.id, sort: 1 }]
-        : [{ ...client, request_id: r.id, sort: 0 }, { ...me, request_id: r.id, sort: 1 }];
-      const { data: signers, error: se } = await admin.sb.from("signature_signers").insert(rowsIn).select("*");
+           { ...client, request_id: r.id, sort: 1, status: "Waiting" }]
+        : [{ ...client, request_id: r.id, sort: 0, status: "Waiting" }, { ...me, request_id: r.id, sort: 1, status: "Waiting" }];
+      // defaultToNull: false → columns a row leaves out get their database default instead of null.
+      const { data: signers, error: se } = await admin.sb.from("signature_signers").insert(rowsIn, { defaultToNull: false }).select("*");
       if (se || !signers) return cancel(se?.message ?? "Couldn't add the signers.");
       await log("Created", `${doc.number} · ${mode === "first" ? "Selah signs first" : "Client signs first"}`);
       const selah = signers.find((s) => s.party === "selah")!, cl = signers.find((s) => s.party === "client")! as SignerRow;
