@@ -100,6 +100,14 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .drawer{position:fixed;right:0;top:0;bottom:0;width:min(420px,100vw);background:var(--panel);border-left:1px solid var(--line2);z-index:41;padding:18px;display:flex;flex-direction:column;gap:12px}
 .drawer h2{margin:0;font-family:var(--serif);font-size:18px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--gold);color:#111A2E;font-weight:700;padding:10px 16px;border-radius:999px;z-index:60;box-shadow:var(--shadow)}
+.grps{display:grid;gap:12px}
+.grp{margin:0;padding:10px 12px 12px;border:1px solid color-mix(in srgb,var(--g) 40%,transparent);border-left:4px solid var(--g);border-radius:12px;background:color-mix(in srgb,var(--g) 6%,transparent);min-width:0}
+.grp legend{padding:0 6px;margin-left:-4px;font-family:var(--serif);font-weight:600;font-size:14px;display:flex;align-items:center;gap:7px;color:var(--text)}
+.gdot{width:10px;height:10px;border-radius:3px;background:var(--g);box-shadow:0 0 8px var(--g)}
+.gnote{margin:0 0 8px;font-size:12px;color:var(--muted)}
+.grp .inp:focus,.grp .sel:focus{border-color:var(--g);box-shadow:0 0 0 1px var(--g)}
+.kpi-f.kg{border-top:4px solid var(--g)}
+.ktag{position:absolute;right:10px;top:9px;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--g);max-width:50%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lrow{display:flex;align-items:center;gap:6px;min-width:0}
 .ib{width:18px;height:18px;border-radius:50%;border:1px solid var(--line2);background:transparent;color:var(--gold-ink);font-family:var(--serif);font-weight:700;font-size:11px;line-height:1;padding:0;display:grid;place-items:center;flex:none}
 .ib:hover,.ib.on{background:var(--gold);color:#111A2E;border-color:var(--gold)}
@@ -146,7 +154,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
     <div class="head"><div><h1 id="cTitle"></h1><div class="sub" id="cSub"></div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="resetBtn">Reset</button><button class="btn" id="copyBtn">Copy Results</button><button class="btn primary" id="saveBtn">Save To A Company</button></div></div>
     <div class="split" id="split">
-      <div><div class="card about" id="about" style="--c:var(--gold);margin-bottom:14px"></div><div class="card" style="--c:var(--blue)"><div class="c-h"><span class="dot"></span><h3>Your Numbers</h3><button class="btn sm ghost" id="allHelp">Show All Field Help</button></div><div class="form" id="form"></div></div></div>
+      <div><div class="card about" id="about" style="--c:var(--gold);margin-bottom:14px"></div><div class="card" style="--c:var(--blue)"><div class="c-h"><span class="dot"></span><h3>Numbers</h3><button class="btn sm ghost" id="allHelp">Show All Field Help</button></div><div class="grps" id="form"></div></div></div>
       <div class="drag" id="dragbar" title="Drag To Resize Panes" role="separator" aria-orientation="vertical"></div>
       <div class="res">
         <div class="kpis" id="kpis"></div>
@@ -262,6 +270,21 @@ const INFO={
  retainer:{what:"Compares a monthly retainer to billing the same work by the hour.",where:"The retainer amount you're considering and how many hours a month you expect the client to use.",read:"If Effective Rate is at or above your normal rate, the retainer pays at least as well as hourly.",
   f:{ret:"The flat monthly amount the client would pay.",hrs:"Hours per month you expect the client to use.",rate:"Your normal hourly rate."}},
 };
+
+/* Visual sections for the inputs: whose numbers are these? Colors repeat on the result tiles they feed. */
+const G={them:["var(--blue)","What They Pay Now","From the customer: statements, bills, payroll."],cmp:["var(--gold)","What We're Comparing To","The national average or a new provider's quote."],after:["var(--lime)","After The Audit","The new rates and money recovered."],terms:["var(--violet)","Your Fee Terms","Selah's pricing for this client."],
+ task:["var(--blue)","The Task Today","From the customer: who does it and how long it takes."],est:["var(--lime)","Your Estimate","Your judgment on what can improve."],inv:["var(--amber)","The Investment","What it costs."],pay:["var(--lime)","The Payoff","What it saves or earns."],
+ job:["var(--blue)","The Work","Your estimate of the job."],rates:["var(--violet)","Your Rates","What you charge and what your time costs."],soft:["var(--blue)","Their Software","From billing pages and admin user lists."],emp:["var(--blue)","Their Employee","From payroll and benefits records."],ret:["var(--violet)","The Offer","Retainer you'd propose and your normal rate."]};
+const GROUPS={
+ bill:[["them",["was"]],["after",["now","credits"]],["terms",["fee","share","months","plan","disc"]]],
+ merchant:[["them",["vol","tx","curMode","fees","curPct","curPer","curMo"]],["cmp",["cmpMode","nat","qPct","qPer","qMo"]]],
+ seats:[["soft",["seats","used","price","tools"]]], loaded:[["emp",["wage","hrs","tax","ben","over","prod"]]],
+ waste:[["task",["people","hrs","rate","weeks"]],["est",["cut"]]], roi:[["inv",["one","mcost"]],["pay",["msave","years"]]],
+ price:[["job",["hrs","buf","exp"]],["rates",["rate","cost"]]], retainer:[["ret",["ret","rate"]],["est",["hrs"]]],
+};
+/* Which section feeds each result tile (by position). */
+const KG={bill:["after",null,"terms",null],merchant:["them","cmp",null,null,"them"],waste:["task","task","est","est"],roi:[null,null,null],price:["rates","rates",null]};
+
 let helpOpen=false; // explanations start collapsed
 let cur=null,vals={};
 function renderHub(){$("hub").innerHTML=CALCS.map(c=>`<button class="card ctile" style="--c:${c.c}" onclick="location.hash='#calc/${c.id}'"><span class="ic">${c.ic}</span><b>${c.name}</b><p>${c.blurb}</p><p class="q"><b>Use when:</b> ${(INFO[c.id]||{}).what||""}</p><span class="ex">${c.ex}</span></button>`).join("");}
@@ -271,13 +294,17 @@ function openCalc(id){cur=CALCS.find(c=>c.id===id)||CALCS[0];vals=Object.fromEnt
  $("aboutD").addEventListener("toggle",e=>helpOpen=e.target.open);
  const lab=(k,l)=>`<span class="lrow"><label class="fl" for="i-${k}">${l}</label>${I.f[k]?`<button type="button" class="ib" aria-expanded="false" aria-controls="h-${k}" title="What To Enter" data-h="${k}">i</button>`:""}</span>`;
  const hint=(k)=>I.f[k]?`<div class="fhelp" id="h-${k}" hidden>${I.f[k]}</div>`:"";
- $("form").innerHTML=cur.inputs.map(([k,l,u,d,opts])=>u==="select"?`<div class="fr" data-k="${k}">${lab(k,l)}<select id="i-${k}" class="sel">${opts.map(o=>`<option ${o===d?"selected":""}>${o}</option>`).join("")}</select>${hint(k)}</div>`
-  :`<div class="fr" data-k="${k}">${lab(k,l)}<div class="aff ${u==="$"?"hp":"hs"}">${u==="$"?'<span class="pre">$</span>':`<span class="suf">${u}</span>`}<input id="i-${k}" class="inp" type="number" step="any" value="${d}"></div>${hint(k)}</div>`).join("");
+ const field=([k,l,u,d,opts])=>u==="select"?`<div class="fr" data-k="${k}">${lab(k,l)}<select id="i-${k}" class="sel">${opts.map(o=>`<option ${o===d?"selected":""}>${o}</option>`).join("")}</select>${hint(k)}</div>`
+  :`<div class="fr" data-k="${k}">${lab(k,l)}<div class="aff ${u==="$"?"hp":"hs"}">${u==="$"?'<span class="pre">$</span>':`<span class="suf">${u}</span>`}<input id="i-${k}" class="inp" type="number" step="any" value="${d}"></div>${hint(k)}</div>`;
+ const grps=GROUPS[cur.id]||[["them",cur.inputs.map(i=>i[0])]];const used=new Set(grps.flatMap(g=>g[1]));
+ const left=cur.inputs.filter(i=>!used.has(i[0]));
+ $("form").innerHTML=grps.map(([g,keys],gi)=>{const [c,label,note]=G[g];const list=cur.inputs.filter(i=>keys.includes(i[0])).concat(gi===grps.length-1?left:[]);
+  return `<fieldset class="grp" style="--g:${c}"><legend><span class="gdot"></span>${label}</legend><p class="gnote">${note}</p><div class="form">${list.map(field).join("")}</div></fieldset>`;}).join("");
  document.querySelectorAll(".ib").forEach(b=>b.onclick=()=>{const h=$("h-"+b.dataset.h);h.hidden=!h.hidden;b.setAttribute("aria-expanded",!h.hidden);b.classList.toggle("on",!h.hidden);});
  cur.inputs.forEach(([k,,u])=>$("i-"+k).addEventListener("input",e=>{vals[k]=u==="select"?e.target.value:(+e.target.value||0);calc();}));
  calc();}
 function calc(){if(cur.show)document.querySelectorAll("#form [data-k]").forEach(el=>{const f=cur.show[el.dataset.k];el.hidden=f?!f(vals):false;});const r=cur.run(vals);
- $("kpis").innerHTML=r.k.map(([k,v,c,d,b])=>`<button class="kpi" aria-label="${k}, flip for how it's calculated"><div class="kpi-in"><div class="kpi-f" style="--kc:${c}"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div><div class="kpi-b"><b>${k}</b><br>${b}</div></div></button>`).join("");
+ $("kpis").innerHTML=r.k.map(([k,v,c,d,b],i)=>{const g=(KG[cur.id]||[])[i];const gc=g?G[g]:null;return `<button class="kpi" aria-label="${k}, flip for how it's calculated"><div class="kpi-in"><div class="kpi-f ${gc?"kg":""}" style="--kc:${c};${gc?`--g:${gc[0]}`:""}"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div><div class="kpi-b"><b>${k}</b><br>${b}</div></div></button>`;}).join("");
  document.querySelectorAll(".kpi").forEach(e=>e.onclick=()=>e.classList.toggle("flip"));
  $("rows").innerHTML=r.r.map(([a,b,t])=>`<div class="${t?"tot":""}"><span>${a}</span><span>${b}</span></div>`).join("");
  const tot=(r.bar||[]).reduce((a,x)=>a+Math.max(0,x[0]),0);
