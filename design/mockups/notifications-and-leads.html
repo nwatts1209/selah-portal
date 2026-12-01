@@ -1,0 +1,190 @@
+<title>Notifications And Leads</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: the portal shell (navy sidebar + page) showing the new bell with unread count and its dropdown, the Notifications page,
+   and Companies with website leads labeled. Colors and fonts from design/DESIGN.md (dark default, light supported). */
+:root{
+  --bg:#0B1222;--panel:#111A2E;--surface:rgba(17,26,46,.94);--surface2:rgba(25,36,60,.9);--line:rgba(160,178,214,.16);--line2:rgba(160,178,214,.3);
+  --text:#F1EEE6;--muted:#B4BAC6;--faint:#98A1B3;--gold:#C5A059;--gold-ink:#E3C88E;--on-gold:#111A2E;--lime:#6CC191;--blue:#8FB3EA;--red:#E37064;--amber:#E09A50;--violet:#B79CE6;
+  --side:#0A1120;--side-text:#F1EEE6;--side-muted:#A9B1C1;--side-line:rgba(160,178,214,.14);
+  --glow:0 0 0 1px rgba(197,160,89,.5),0 0 18px rgba(197,160,89,.24);--shadow:0 10px 30px rgba(0,0,0,.35);
+  --serif:'Cinzel',Georgia,serif;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',Menlo,monospace;color-scheme:dark;
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#F4F4F4;--panel:#FFFFFF;--surface:rgba(255,255,255,.96);--surface2:#F7F6F2;--line:rgba(17,26,46,.12);--line2:rgba(17,26,46,.24);--text:#1F2433;--muted:#50555F;--faint:#696E78;--gold-ink:#8C6A2C;--lime:#2F7D52;--blue:#2F5FB0;--red:#B4443A;--amber:#A3600F;--violet:#6B4FA0;--side:#111A2E;--shadow:0 8px 24px rgba(17,26,46,.08);color-scheme:light}}
+:root[data-theme="light"]{--bg:#F4F4F4;--panel:#FFFFFF;--surface:rgba(255,255,255,.96);--surface2:#F7F6F2;--line:rgba(17,26,46,.12);--line2:rgba(17,26,46,.24);--text:#1F2433;--muted:#50555F;--faint:#696E78;--gold-ink:#8C6A2C;--lime:#2F7D52;--blue:#2F5FB0;--red:#B4443A;--amber:#A3600F;--violet:#6B4FA0;--side:#111A2E;--shadow:0 8px 24px rgba(17,26,46,.08);color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.mock{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px dashed var(--line2);background:color-mix(in srgb,var(--gold) 6%,transparent)}
+.mock b{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink);margin-right:6px}
+.mtab{min-height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-weight:600;font-size:13px;text-decoration:none;display:inline-flex;align-items:center}
+.mtab.on{color:var(--text);border-color:var(--gold);box-shadow:var(--glow)}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - 56px)}
+.side{background:var(--side);color:var(--side-text);padding:18px 12px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--side-line)}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 16px}
+.brand i{width:34px;height:34px;border-radius:10px;border:1px solid var(--gold);display:grid;place-items:center;font-family:var(--serif);font-style:normal;color:var(--gold);font-weight:700}
+.brand b{font-family:var(--serif);display:block;font-size:15px}.brand small{font-family:var(--mono);font-size:10.5px;color:var(--side-muted);letter-spacing:.06em;text-transform:uppercase}
+.navlab{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--side-muted);padding:12px 10px 4px}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:var(--side-muted);text-decoration:none;font-weight:500}
+.nav a.on{background:color-mix(in srgb,var(--gold) 18%,transparent);color:#E3C88E;font-weight:600;box-shadow:inset 3px 0 0 var(--gold)}
+.nav a .cnt{margin-left:auto;min-width:22px;height:20px;padding:0 6px;border-radius:999px;background:var(--gold);color:#111A2E;font-size:11px;font-weight:700;display:grid;place-items:center}
+.nav a .cnt.soft{background:color-mix(in srgb,var(--gold) 25%,transparent);color:#E3C88E}
+.ico{width:18px;height:18px;flex:none;opacity:.9}
+.spacer{flex:1}
+.main{min-width:0;padding-block:22px 48px;padding-left:max(26px,env(safe-area-inset-left,0px));padding-right:max(26px,env(safe-area-inset-right,0px));position:relative}
+.head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-ink)}
+.head h1{margin:0;font-family:var(--serif);font-size:28px;font-weight:600}
+.sub{color:var(--muted);font-size:13.5px;margin-top:3px}
+.head-r{display:flex;align-items:center;gap:10px;position:relative}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:var(--surface2);font-weight:600;white-space:nowrap}
+.btn.icon{width:40px;padding:0;position:relative}
+.btn.sm{min-height:34px;padding:0 11px;font-size:13px}
+.btn.ghost{background:transparent}
+.bellcount{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--gold);color:#111A2E;font-size:11px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 2px var(--bg),var(--glow)}
+.chip-user{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+.chip-user i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#111A2E;font-style:normal;font-weight:700;font-size:12px}
+/* dropdown */
+.drop{position:absolute;right:0;top:50px;width:min(400px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line2);border-radius:16px;box-shadow:var(--shadow);z-index:30;overflow:hidden}
+.drop-h{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
+.drop-h b{font-family:var(--serif);font-size:15px}
+.linkbtn{background:none;border:0;color:var(--gold-ink);font-weight:600;font-size:12.5px;padding:0}
+.nlist{list-style:none;margin:0;padding:0}
+.nitem{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);align-items:start;cursor:pointer;position:relative}
+.nitem:hover{background:color-mix(in srgb,var(--gold) 7%,transparent)}
+.nitem.unread{background:color-mix(in srgb,var(--gold) 6%,transparent)}
+.nitem.unread::before{content:"";position:absolute;left:5px;top:22px;width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.nic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:15px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
+.nitem b{display:block;font-weight:600}
+.nitem p{margin:1px 0 0;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nitem time{font-family:var(--mono);font-size:11px;color:var(--faint);white-space:nowrap}
+.drop-f{padding:10px 14px;text-align:center}
+/* cards & tables */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px 16px;box-shadow:var(--shadow);min-width:0}
+.c-h{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.c-h .dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.c-h h3{margin:0;font-family:var(--serif);font-size:15.5px;flex:1}
+.c-h .meta{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.tab.on{color:var(--text);border-color:var(--gold);box-shadow:var(--glow)}
+.tab small{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-gold{color:var(--gold-ink);background:color-mix(in srgb,var(--gold) 16%,transparent)}
+.p-info{color:var(--blue);background:color-mix(in srgb,var(--blue) 16%,transparent)}
+.p-done{color:var(--lime);background:color-mix(in srgb,var(--lime) 14%,transparent)}
+.p-mute{color:var(--muted);background:color-mix(in srgb,var(--muted) 14%,transparent)}
+.wl{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;color:#111A2E;background:linear-gradient(90deg,#E3C88E,#C5A059)}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.tbl th{text-align:left;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:10px 12px;background:linear-gradient(180deg,#19243C,#111A2E);color:#F1EEE6}
+.tbl th:first-child{border-radius:10px 0 0 10px}.tbl th:last-child{border-radius:0 10px 10px 0}
+.tbl td{padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbl tr.new td{background:color-mix(in srgb,var(--gold) 6%,transparent)}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;align-items:start}
+.note{color:var(--muted);font-size:12.5px}
+.prefs{display:grid;gap:8px}
+.pref{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:var(--surface2)}
+.sw{width:38px;height:22px;border-radius:999px;background:var(--gold);position:relative;flex:none;border:0}
+.sw::after{content:"";position:absolute;top:3px;left:19px;width:16px;height:16px;border-radius:50%;background:#fff}
+.sw.off{background:var(--line2)}.sw.off::after{left:3px}
+@media (max-width:900px){.app{grid-template-columns:1fr}.side{display:none}.grid{grid-template-columns:1fr}}
+@media (max-width:620px){.tbl thead{display:none}.tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}.tbl tr{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:4px}.tbl td{border:0;padding:4px 10px;white-space:normal}.tbl td::before{content:attr(data-l);display:block;font-size:11px;color:var(--muted);font-weight:600}}
+</style>
+
+<nav class="mock" aria-label="Mockup Screens"><b>Mockup</b>
+  <a class="mtab on" href="#bell" data-v="bell">1 · Bell + Dropdown</a>
+  <a class="mtab" href="#page" data-v="page">2 · Notifications Page</a>
+  <a class="mtab" href="#crm" data-v="crm">3 · Leads In Companies</a>
+</nav>
+<div class="app">
+  <aside class="side" aria-label="Main Menu">
+    <div class="brand"><i>S</i><div><b>Selah Portal</b><small>Admin</small></div></div>
+    <nav class="nav"><a href="#bell" data-n="home">⌂ Home</a><a href="#page" data-n="page">🔔 Notifications <span class="cnt">3</span></a></nav>
+    <nav class="nav"><div class="navlab">CRM</div><a href="#crm" data-n="crm">▦ Companies <span class="cnt soft">2 New Leads</span></a><a href="#crm">👥 Contacts</a><a>🗀 Files</a></nav>
+    <nav class="nav"><div class="navlab">Work</div><a>☰ Engagements</a><a>◫ Services</a><a>🗎 Documents</a></nav>
+    <nav class="nav"><div class="navlab">Marketing</div><a>◍ Website <span class="cnt soft">2 New</span></a></nav>
+    <div class="spacer"></div>
+    <nav class="nav"><a>⚙ Settings</a></nav>
+  </aside>
+  <main class="main">
+    <!-- header (same on every page) -->
+    <div class="head">
+      <div><div class="eyebrow" id="ey">Overview</div><h1 id="ttl">Home</h1><div class="sub" id="sb">Your business at a glance.</div></div>
+      <div class="head-r">
+        <button class="btn icon" id="bellbtn" aria-label="Notifications, 3 unread" aria-expanded="true">🔔<span class="bellcount">3</span></button>
+        <button class="btn icon" aria-label="Switch Light Or Dark Mode">☀</button>
+        <span class="chip-user"><i>NW</i>Nathan</span>
+        <div class="drop" id="drop">
+          <div class="drop-h"><b>Notifications</b><button class="linkbtn">Mark All Read</button></div>
+          <ul class="nlist" id="dlist"></ul>
+          <div class="drop-f"><a class="linkbtn" href="#page">See All Notifications</a></div>
+        </div>
+      </div>
+    </div>
+
+    <section id="v-bell">
+      <div class="card" style="max-width:640px"><div class="c-h"><span class="dot"></span><h3>Home Dashboard</h3></div><p class="note">(Your existing Home page.) The bell sits at the top right of every page, next to the light/dark switch. The gold number counts unread alerts; clicking one opens the right record and marks it read.</p></div>
+    </section>
+
+    <section id="v-page" hidden>
+      <div class="grid">
+        <div class="card">
+          <div class="c-h"><span class="dot"></span><h3>All Notifications</h3>
+            <div class="tabs"><button class="tab on">Unread <small>3</small></button><button class="tab">All <small>9</small></button></div>
+            <button class="btn sm ghost">Mark All Read</button></div>
+          <ul class="nlist" id="plist" style="margin:0 -16px"></ul>
+        </div>
+        <div class="card">
+          <div class="c-h"><span class="dot"></span><h3>What Alerts Me</h3></div>
+          <div class="prefs">
+            <div class="pref"><span>New website lead</span><button class="sw" aria-label="On"></button></div>
+            <div class="pref"><span>Client opened a document</span><button class="sw" aria-label="On"></button></div>
+            <div class="pref"><span>Client signed</span><button class="sw" aria-label="On"></button></div>
+            <div class="pref"><span>Everyone signed (signed PDF ready)</span><button class="sw" aria-label="On"></button></div>
+            <div class="pref"><span>Signing link expired</span><button class="sw" aria-label="On"></button></div>
+            <div class="pref"><span>An email failed to send</span><button class="sw" aria-label="On"></button></div>
+            <div class="pref"><span>Also email me about each alert</span><button class="sw off" aria-label="Off"></button></div>
+          </div>
+          <p class="note" style="margin:10px 0 0">New website leads already email you; that stays on.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="v-crm" hidden>
+      <div class="tabs" style="margin-bottom:12px"><button class="tab">All <small>8</small></button><button class="tab">Clients <small>4</small></button><button class="tab">Leads <small>3</small></button><button class="tab on">Website Leads <small>2</small></button></div>
+      <div class="card">
+        <div class="c-h"><span class="dot"></span><h3>Companies</h3><span class="meta">Website Leads</span></div>
+        <table class="tbl"><colgroup><col style="width:28%"><col style="width:18%"><col style="width:16%"><col style="width:22%"><col style="width:16%"></colgroup>
+          <thead><tr><th>Company</th><th>Status</th><th>Source</th><th>Main Contact</th><th>Added</th></tr></thead>
+          <tbody>
+            <tr class="new"><td data-l="Company"><b>Rivera Plumbing</b> <span class="wl">★ Website Lead</span></td><td data-l="Status"><span class="pill p-gold">Lead</span></td><td data-l="Source">Website Inquiry</td><td data-l="Main Contact">Mike Rivera · mike@riveraplumbing.com</td><td data-l="Added">Today 2:17 PM</td></tr>
+            <tr class="new"><td data-l="Company"><b>Lookout Dental Group</b> <span class="wl">★ Website Lead</span></td><td data-l="Status"><span class="pill p-gold">Lead</span></td><td data-l="Source">Website Inquiry</td><td data-l="Main Contact">Dr. Amy Chen · amy@lookoutdental.com</td><td data-l="Added">Yesterday</td></tr>
+          </tbody></table>
+        <p class="note" style="margin:10px 0 0">Every website request now creates (or matches) the company and contact automatically, marked <b>Website Lead</b> with source "Website Inquiry". The original request and its answers are saved in the company's notes. If the person didn't give a company name, only the contact is created (with the label).</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const N=[
+  {u:1,ic:"★",c:"var(--gold)",t:"New website lead: Mike Rivera",d:"Rivera Plumbing · Bill & Vendor Costs, Operational Efficiency",w:"2:17 PM"},
+  {u:1,ic:"✍",c:"var(--lime)",t:"Jane Sample signed DOC-1004",d:"Confidentiality Agreement · Everyone has signed, signed PDF ready",w:"1:05 PM"},
+  {u:1,ic:"👁",c:"var(--blue)",t:"Jane Sample opened PRO-1003",d:"Operations Audit Proposal · first time opened",w:"11:42 AM"},
+  {u:0,ic:"★",c:"var(--gold)",t:"New website lead: Dr. Amy Chen",d:"Lookout Dental Group · Not Sure Yet",w:"Yesterday"},
+  {u:0,ic:"⏱",c:"var(--amber)",t:"Signing link expired for CTR-1002",d:"Sample HVAC Co · Send a new request",w:"Nov 28"},
+];
+const li=(n)=>`<li class="nitem ${n.u?"unread":""}"><span class="nic" style="--c:${n.c}">${n.ic}</span><div style="min-width:0"><b>${n.t}</b><p>${n.d}</p></div><time>${n.w}</time></li>`;
+document.getElementById("dlist").innerHTML=N.slice(0,4).map(li).join("");
+document.getElementById("plist").innerHTML=N.map(li).join("");
+const T={bell:["Overview","Home","Your business at a glance."],page:["Alerts","Notifications","Everything that needs your attention, newest first."],crm:["CRM","Companies","Clients, leads and website leads."]};
+function show(){const v=(location.hash||"#bell").slice(1);["bell","page","crm"].forEach(k=>document.getElementById("v-"+k).hidden=k!==v);
+  document.querySelectorAll(".mtab").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
+  document.querySelectorAll(".nav a").forEach(a=>a.classList.toggle("on",a.dataset.n===(v==="bell"?"home":v)));
+  const [e,t,s]=T[v];document.getElementById("ey").textContent=e;document.getElementById("ttl").textContent=t;document.getElementById("sb").textContent=s;
+  document.getElementById("drop").hidden=v!=="bell";document.getElementById("bellbtn").setAttribute("aria-expanded",v==="bell");}
+document.getElementById("bellbtn").addEventListener("click",()=>{const d=document.getElementById("drop");d.hidden=!d.hidden;});
+window.addEventListener("hashchange",show);show();
+</script>
