@@ -127,7 +127,7 @@ export async function bulkDelete(table: string, ids: string[]): Promise<BulkResu
         const d = byId.get(id);
         if (!d) { failures.push({ id, reason: GONE }); return false; }
         if (PROTECTED_DOC_STATUSES.includes(d.status) || Number(d.amount_paid) > 0 || signed.has(id)) {
-          failures.push({ id, reason: "It's signed, accepted or paid, so it's protected. Open it to delete it on its own." });
+          failures.push({ id, reason: "It's signed, accepted or paid (open it to delete it on its own)." });
           return false;
         }
         return true;
