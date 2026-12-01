@@ -10,7 +10,7 @@ import { ActionMenu, type ActionItem } from "./ActionMenu";
 import { useToast } from "./Toast";
 import type { FormCtx } from "./RecordForm";
 import { bulkDelete, bulkUpdate, type TagMode } from "@/lib/bulkActions";
-import { CONFIRM_WORD, bulkFields, cascadeNote, countOf, isConfirmText, nounOf, previewNames, type BulkFailure, type Noun } from "@/lib/bulk";
+import { CONFIRM_WORD, bulkFields, cascadeNote, countOf, isConfirmText, nounOf, previewNames, requiredFields, type BulkFailure, type Noun } from "@/lib/bulk";
 import type { FieldDef } from "@/lib/forms";
 import { term } from "@/lib/terms";
 
@@ -49,7 +49,7 @@ export function BulkBar({ count, noun, onEdit, onDelete, onClear, items }: {
       {onEdit && <button type="button" className="btn sm" onClick={onEdit}><Icon name="edit" />Edit</button>}
       {onDelete && <button type="button" className="btn sm danger" onClick={onDelete}><Icon name="trash" />Delete</button>}
       <ActionMenu items={items} label="More Bulk Actions" />
-      <button type="button" className="btn sm ghost" onClick={onClear} aria-label={`Clear Selection (${countOf(count, noun)})`}>Clear</button>
+      <button type="button" className="btn sm ghost bulk-clear" onClick={onClear} aria-label={`Clear Selection (${countOf(count, noun)})`} title="Clear Selection"><Icon name="close" /><span>Clear</span></button>
     </div>
   );
 }
@@ -93,10 +93,11 @@ export function BulkEditDrawer<T extends { id?: string }>({ table, rows, noun, n
     : f.type === "select" ? opts.find((o) => o.value === val)?.label ?? String(val ?? "")
     : f.type === "tags" ? tags.join(", ") : String(val ?? "").trim();
   const empty = f?.type === "tags" ? tags.length === 0 : f?.type !== "check" && !shown;
+  const mustFill = !!f && empty && requiredFields(table).includes(f.name);
   const preview = !f ? "" : f.type === "tags" && mode === "add" ? `Add ${f.label} "${shown}" To ${n}`
     : f.type === "tags" && mode === "remove" ? `Remove ${f.label} "${shown}" From ${n}`
-    : empty ? `Clear ${f.label} On ${n}` : `Set ${f.label} To "${shown}" On ${n}`;
-  const blocked = !f || (empty && f.type === "tags" && mode !== "set");
+    : mustFill ? `Pick A New ${f.label}` : empty ? `Clear ${f.label} On ${n}` : `Set ${f.label} To "${shown}" On ${n}`;
+  const blocked = !f || mustFill || (empty && f.type === "tags" && mode !== "set");
 
   async function apply() {
     if (!f || blocked) return;

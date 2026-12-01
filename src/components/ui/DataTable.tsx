@@ -68,7 +68,8 @@ export function DataTable<T extends { id?: string }>({ tableKey, columns, rows, 
   useEffect(() => { if (headBox.current) headBox.current.indeterminate = hs === "some"; }, [hs]);
   const toggleAll = () => setPicked(hs === "all" ? new Set() : new Set(order));
   const toggle = (id: string, shift: boolean, on: boolean) => {
-    setPicked((cur) => selectRange(order, cur, shift ? anchor.current : null, id, on));
+    const from = shift ? anchor.current : null; // read now: the updater below runs after the anchor moves
+    setPicked((cur) => selectRange(order, cur, from, id, on));
     anchor.current = id;
   };
   const chosen = useMemo(() => sorted.filter((r) => r.id && picked.has(r.id)), [sorted, picked]);

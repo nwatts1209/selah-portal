@@ -249,8 +249,9 @@ button.tag.on{border-color:var(--sl-yellow)}
   .tbl td.selcell{justify-content:flex-start;padding-top:6px}
   .tbl td.selcell::before{display:none}
   .selbox{width:22px;height:22px}
-  .bulkbar{padding:8px 10px}
-  .bulkbar .btn.sm{padding:0 10px}
+  .bulkbar{padding:8px 10px;gap:6px}
+  .bulkbar .btn.sm{padding:0 9px}
+  .bulkbar .help-wrap,.bulkbar .bulk-clear span{display:none}
   .modal{left:0;top:0;transform:none;width:100%;max-height:none;height:100dvh;border-radius:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);animation:none}
 }
 
