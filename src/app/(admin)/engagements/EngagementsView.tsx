@@ -8,6 +8,7 @@ import { DataTable } from "@/components/ui/DataTable";
 import { Pipeline } from "@/components/ui/Pipeline";
 import { Icon } from "@/components/ui/Icon";
 import { EngagementForm } from "@/components/crm/EngagementForm";
+import { linkCalculation } from "@/lib/tools/actions";
 import { term } from "@/lib/terms";
 import type { CompanyLite, Contact, Engagement, EngagementType, PickLists } from "@/lib/types";
 import { STAGES, money, fmtDate } from "@/lib/types";
@@ -26,10 +27,12 @@ export function expectedValue(e: Engagement) {
   return e.fee_amount ?? 0;
 }
 
-export function EngagementsView({ engagements, types, companies, contacts, pickLists, findings, tasks, initialStage, openNew, newCompany }: {
+export function EngagementsView({ engagements, types, companies, contacts, pickLists, findings, tasks, initialStage, openNew, newCompany, newType = null, fromCalc = null }: {
   engagements: Engagement[]; types: EngagementType[]; companies: CompanyLite[]; contacts: Contact[]; pickLists: PickLists;
   findings: { engagement_id: string; annual_impact: number | null; status: string }[]; tasks: { engagement_id: string; status: string; due_date: string | null }[];
   initialStage: string | null; openNew: boolean; newCompany: string | null;
+  /** From a Recommended Solution: preselect the engagement type and link the calculation once saved. */
+  newType?: string | null; fromCalc?: string | null;
 }) {
   const [stage, setStage] = useState<string | null>(initialStage);
   const [q, setQ] = useState(""); const [type, setType] = useState(""); const [status, setStatus] = useState("Active");
@@ -83,8 +86,8 @@ export function EngagementsView({ engagements, types, companies, contacts, pickL
           { key: "savings", label: "Savings Found", width: 1.4, numeric: true, text: (e) => money(savings(e.id) || null), sortValue: (e) => savings(e.id) },
           { key: "target_end_date", label: "Target End", width: 1.4, text: (e) => fmtDate(e.target_end_date), sortValue: (e) => e.target_end_date ?? "9", render: (e) => <span className="mono">{fmtDate(e.target_end_date)}</span> },
         ]} />
-      {adding && <EngagementForm engagement={null} defaults={{ company_id: newCompany ?? undefined }} types={types} companies={companies} contacts={contacts} pickLists={pickLists}
-        onClose={() => setAdding(false)} onSaved={(id) => router.push(`/engagements/${id}`)} />}
+      {adding && <EngagementForm engagement={null} defaults={{ company_id: newCompany ?? undefined, engagement_type_id: newType ?? undefined }} types={types} companies={companies} contacts={contacts} pickLists={pickLists}
+        onClose={() => setAdding(false)} onSaved={async (id) => { if (fromCalc) await linkCalculation(fromCalc, id); router.push(`/engagements/${id}`); }} />}
     </>
   );
 }

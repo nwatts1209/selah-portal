@@ -6,6 +6,7 @@ import { EngagementView } from "./EngagementView";
 import type { LoggedComm } from "@/components/crm/EngagementComms";
 import { DocumentsRollup } from "@/components/docs/DocumentsRollup";
 import { SavingsPanel } from "@/components/crm/SavingsPanel";
+import { getSavedCalcs } from "@/lib/tools/data";
 import { getOrgSettings } from "@/lib/docs/data";
 import { cleanTerms, cleanVendor, defaultTerms, type SavingsInvoice } from "@/lib/savings";
 
@@ -17,7 +18,7 @@ export default async function EngagementPage({ params, searchParams }: { params:
   const { data: e } = await sb.from("engagements").select("*").eq("id", id).maybeSingle();
   if (!e) notFound();
   const eng = e as Engagement;
-  const [{ data: company }, types, companies, contacts, pickLists, qs, ans, fnd, tsk, mtg, fls, hist, comms, svT, svV, svI, org] = await Promise.all([
+  const [{ data: company }, types, companies, contacts, pickLists, qs, ans, fnd, tsk, mtg, fls, hist, comms, svT, svV, svI, org, calcs] = await Promise.all([
     sb.from("companies").select("*").eq("id", eng.company_id).maybeSingle(),
     getEngagementTypes(), getCompanyLites(), getContacts(), getPickLists(),
     eng.engagement_type_id ? sb.from("discovery_questions").select("*").eq("engagement_type_id", eng.engagement_type_id).order("sort_order") : Promise.resolve({ data: [] }),
@@ -31,7 +32,7 @@ export default async function EngagementPage({ params, searchParams }: { params:
     sb.from("savings_terms").select("*").eq("engagement_id", id).maybeSingle(),
     sb.from("savings_vendors").select("*").eq("engagement_id", id).order("sort").order("created_at"),
     sb.from("savings_invoices").select("*, documents(number, status)").eq("engagement_id", id),
-    getOrgSettings(),
+    getOrgSettings(), getSavedCalcs({ engagementId: id }),
   ]);
   const typeName = types.find((t) => t.id === eng.engagement_type_id)?.name ?? "";
   const vendors = (svV.data ?? []).map((v) => cleanVendor(v));
@@ -47,6 +48,6 @@ export default async function EngagementPage({ params, searchParams }: { params:
       stageHistory={(hist.data ?? []) as { stage: string; entered_at: string }[]} findings={(fnd.data ?? []) as Finding[]} tasks={(tsk.data ?? []) as Task[]} meetings={(mtg.data ?? []) as Meeting[]} files={(fls.data ?? []) as FileRow[]}
       comms={(comms.data ?? []) as LoggedComm[]} tab={tab ?? "overview"} userName={profile?.full_name || profile?.email || ""}
       docsRollup={tab === "documents" ? <DocumentsRollup engagementId={id} /> : null}
-      savings={showSavings ? { node: savings, count: vendors.length } : undefined} />
+      savings={showSavings ? { node: savings, count: vendors.length } : undefined} calcs={calcs} />
   );
 }

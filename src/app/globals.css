@@ -71,8 +71,16 @@ textarea.inp{min-height:90px;padding:10px 12px;line-height:1.45;resize:vertical}
 .inp:focus,.sel:focus{border-color:var(--sl-yellow);box-shadow:var(--sl-glow);outline:none}
 .fl{display:block;font-size:12.5px;font-weight:600;color:var(--sl-muted);margin-bottom:6px}
 .field-row{display:flex;flex-direction:column;min-width:0}
-.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));column-gap:14px;row-gap:0}
 .form-grid .full{grid-column:1/-1}
+/* Inputs line up (DESIGN.md "Form fields line up"): every field spans three shared rows (label / control / extras).
+   Labels sit on the bottom of the label row, so a label that wraps grows upward and never pushes its input down. */
+.form-grid>*{grid-row:span 3;padding-bottom:14px;min-width:0}
+.form-grid>.field-row{display:grid;grid-template-rows:subgrid;row-gap:0;align-content:start}
+.form-grid>.field-row:not(:has(>:nth-child(4)))>:first-child{align-self:end}
+.form-grid>.field-row>:nth-child(3){margin-top:6px}
+.form-grid>.field-row:has(>:nth-child(4)){display:flex;flex-direction:column;justify-content:flex-end}
+.form-grid>:not(.field-row){align-self:center}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
 .toolbar .grow{flex:1 1 240px;min-width:0}
 .toolbar .sel{width:auto;min-width:160px;max-width:100%}
@@ -1053,3 +1061,14 @@ textarea.mono-ish{font-family:var(--sl-font-mono);font-size:13px;line-height:1.5
   .cm-tools .cm-seg{flex:1 1 100%}
   .cm-tools .cm-seg button{flex:1 1 50%}
 }
+/* ---------- ⓘ Info tips (hover-only; tap + auto-hide on touch) ---------- */
+.infotip{position:relative;display:inline-grid;flex:none;vertical-align:middle}
+.infotip-i{width:18px;height:18px;border-radius:50%;border:1px solid var(--sl-line-strong);background:transparent;color:var(--sl-yellow-ink);font-family:var(--sl-font-display);font-weight:700;font-size:11px;line-height:1;padding:0;display:grid;place-items:center;cursor:help}
+.infotip-t{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:min(260px,70vw);z-index:60;padding:9px 11px;border-radius:10px;background:var(--sl-panel);border:1px solid var(--sl-yellow);box-shadow:var(--sl-shadow);font-size:12.5px;font-weight:400;line-height:1.45;color:var(--sl-text);text-transform:none;letter-spacing:0;text-align:left;display:none;pointer-events:none;overflow-wrap:anywhere;font-family:var(--sl-font)}
+.infotip.bottom .infotip-t{bottom:auto;top:calc(100% + 8px)}
+.infotip-t::after{content:"";position:absolute;top:100%;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--sl-yellow)}
+.infotip.bottom .infotip-t::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--sl-yellow)}
+@media (hover:hover){.infotip:hover .infotip-t{display:block}.infotip:hover .infotip-i{background:var(--sl-yellow);color:var(--sl-on-yellow);border-color:var(--sl-yellow)}}
+.infotip-i:focus-visible+.infotip-t,.infotip.on .infotip-t{display:block}
+.infotip.on .infotip-i{background:var(--sl-yellow);color:var(--sl-on-yellow);border-color:var(--sl-yellow)}
+.kpi.kpi-edge{border-top:4px solid var(--edge)}

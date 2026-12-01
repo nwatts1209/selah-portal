@@ -4,7 +4,7 @@ import { EngagementsView } from "./EngagementsView";
 
 export const dynamic = "force-dynamic";
 
-export default async function EngagementsPage({ searchParams }: { searchParams: Promise<{ stage?: string; new?: string; company?: string }> }) {
+export default async function EngagementsPage({ searchParams }: { searchParams: Promise<{ stage?: string; new?: string; company?: string; type?: string; calc?: string }> }) {
   const sp = await searchParams;
   const sb = await supabaseServer();
   const [engagements, types, companies, contacts, pickLists, findings, tasks] = await Promise.all([
@@ -13,5 +13,5 @@ export default async function EngagementsPage({ searchParams }: { searchParams: 
     sb.from("engagement_tasks").select("engagement_id, status, due_date"),
   ]);
   return <EngagementsView engagements={engagements} types={types} companies={companies} contacts={contacts} pickLists={pickLists}
-    findings={findings.data ?? []} tasks={tasks.data ?? []} initialStage={sp.stage ?? null} openNew={sp.new === "1"} newCompany={sp.company ?? null} />;
+    findings={findings.data ?? []} tasks={tasks.data ?? []} initialStage={sp.stage ?? null} openNew={sp.new === "1"} newCompany={sp.company ?? null} newType={sp.type ?? null} fromCalc={sp.calc ?? null} />;
 }

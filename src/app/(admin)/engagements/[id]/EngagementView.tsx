@@ -17,6 +17,8 @@ import { DiscoveryForm } from "@/components/crm/DiscoveryForm";
 import { MeetingsPanel } from "@/components/crm/MeetingsPanel";
 import { AttachmentList } from "@/components/crm/AttachmentList";
 import { EngagementComms, type LoggedComm } from "@/components/crm/EngagementComms";
+import { RecommendedSolutions } from "@/components/tools/RecommendedSolutions";
+import type { SavedCalc } from "@/lib/tools/data";
 import { feeText, STATUS_PILL_E } from "../EngagementsView";
 import { FORMS } from "@/lib/forms";
 import { term } from "@/lib/terms";
@@ -32,6 +34,8 @@ type Props = {
   stageHistory: { stage: string; entered_at: string }[]; comms: LoggedComm[];
   /** Bill audit Savings tab (only for cost-review engagements or ones already tracking savings). */
   savings?: { node: React.ReactNode; count: number };
+  /** Tools calculations attached to this engagement. */
+  calcs?: SavedCalc[];
 };
 const PRI: Record<string, string> = { High: "p-bad", Medium: "p-att", Low: "p-info" };
 const FST: Record<string, string> = { Identified: "p-info", Recommended: "p-att", Approved: "p-att", Implemented: "p-done", Declined: "p-mute" };
@@ -137,6 +141,9 @@ export function EngagementView(p: Props) {
         <button key={f.id} className="li" onClick={() => add("findings", `Edit ${fnd.singular}`, f as unknown as Record<string, unknown>)}><div className="grow"><div className="t ell">{f.title}</div><div className="s ell">{f.category} · {f.status}</div></div><b className="mono" style={{ color: "var(--sl-lime)" }}>{money(f.annual_impact)}/Yr</b></button>))}</div> : <p className="note">No {fnd.inSentencePlural} yet.</p> },
     { id: "summary", title: `Latest ${mt.singular} Summary`, w: 24, color: "var(--sl-blue-soft)",
       body: lastSummary ? <div><div className="note" style={{ marginBottom: 6 }}>{lastSummary.title} · {fmtDate(lastSummary.scheduled_at)}</div><p style={{ margin: 0, whiteSpace: "pre-wrap", lineHeight: 1.55 }}>{lastSummary.summary}</p></div> : <p className="note">No {mt.inSentence} summaries yet. Upload transcripts under {mt.plural} &amp; Transcripts.</p> },
+    ...((p.calcs?.length ?? 0) > 0 ? [{ id: "calcs", title: "Calculations", w: 12, color: "var(--sl-violet)", meta: `${p.calcs!.length} Saved`,
+      action: <Link className="kebab" href={`/tools?company=${c.id}`} title="Open Tools" aria-label="Open Tools"><Icon name="calc" /></Link>,
+      body: <RecommendedSolutions calcs={p.calcs!} companyId={c.id} types={p.types} mode="engagement" /> }] : []),
   ];
 
   return (

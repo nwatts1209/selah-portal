@@ -3,6 +3,8 @@ import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { RecommendedSolutions } from "@/components/tools/RecommendedSolutions";
+import type { SavedCalc } from "@/lib/tools/data";
 import { Tiles } from "@/components/ui/Tiles";
 import { DataTable } from "@/components/ui/DataTable";
 import { RecordForm } from "@/components/ui/RecordForm";
@@ -35,6 +37,8 @@ type Props = {
   pickLists: PickLists; companies: CompanyLite[]; folders: Folder[]; files: FileRow[]; userName: string;
   locations: Location[]; domains: Domain[]; services: Service[]; notes: Note[];
   engagements: Engagement[]; engTypes: EngagementType[]; docsRollup?: React.ReactNode;
+  /** Calculator results saved to this company (Recommended Solutions = leads). */
+  calcs: SavedCalc[];
 };
 type FormState = { table: string; title: string; initial?: Record<string, unknown> & { id?: string } } | null;
 
@@ -129,6 +133,10 @@ export function CompanyView(p: Props) {
       body: notes.length ? <div className="list">{notes.slice(0, 4).map((n) => (
         <div key={n.id} className="li"><div className="grow"><div className="t ell">{n.label}: {n.value}</div><div className="s ell">{n.category} · {n.source}</div></div><span className="mono note">{fmtDate(n.noted_on)}</span></div>
       ))}</div> : <p className="note">No {note.inSentencePlural} yet.</p> },
+    { id: "recs", title: "Recommended Solutions", w: 12, color: "var(--sl-yellow)",
+      meta: (() => { const open = p.calcs.filter((x) => x.status === "Recommended"); const v = open.reduce((a, x) => a + (x.annual_value ?? 0), 0); return open.length ? `${open.length} Open${v ? ` · ${money(v)}/Yr` : ""}` : undefined; })(),
+      action: <Link className="kebab" href={`/tools?company=${c.id}`} title="Open Tools" aria-label="Open Tools"><Icon name="calc" /></Link>,
+      body: <RecommendedSolutions calcs={p.calcs} companyId={c.id} types={p.engTypes} /> },
     { id: "spend", title: `${svc.plural} Snapshot`, meta: "Discovery", w: 12, color: "var(--sl-blue-soft)", action: <button className="kebab" onClick={() => add("company_services", `Add ${svc.short} Or Service`, { kind: "Vendor / Service" })} title={`Add ${svc.short} Or Service`} aria-label={`Add ${svc.short} Or Service`}><Icon name="plus" /></button>,
       body: services.length ? <div className="statrow">
         <div className="stat"><div className="k">Monthly Spend Found</div><div className="v">{money(monthly)}</div></div>

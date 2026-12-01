@@ -65,6 +65,7 @@ export type OrgSettings = {
   signer_name: string | null; signer_title: string | null;
   default_letterhead?: Letterhead | null;
   default_savings_share?: number | null; default_share_months?: number | null; default_upfront_discount?: number | null; default_review_fee?: number | null;
+  default_card_rate?: number | null;
 };
 export type LibraryClause = { id: string; title: string; category: string | null; body: string; default_included: boolean; sort: number; active: boolean };
 

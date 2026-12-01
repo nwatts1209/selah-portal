@@ -21,6 +21,7 @@ const sections = (): { label?: string; items: Item[] }[] => [
     { href: "/engagements", label: term("engagement").plural, icon: "list" },
     { href: "/services", label: term("catalogService").plural, icon: "layers" },
     { href: "/documents", label: term("document").plural, icon: "doc" },
+    { href: "/tools", label: "Tools", icon: "calc" },
   ] },
   { label: "Marketing", items: [
     { href: "/website", label: "Website", icon: "globe" },
