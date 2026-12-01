@@ -62,6 +62,12 @@ a{color:inherit}
 .sel{appearance:none;padding-right:32px;background-image:linear-gradient(45deg,transparent 50%,var(--sl-muted) 50%),linear-gradient(135deg,var(--sl-muted) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat}
 .sel option{background:var(--sl-panel);color:var(--sl-text)}
 textarea.inp{min-height:90px;padding:10px 12px;line-height:1.45;resize:vertical}
+/* iPhone/iPad (every iOS browser, including Edge and Chrome, uses Safari's engine): date and time boxes ignore width:100%
+   and push past their card unless their built-in styling is turned off. */
+@supports (-webkit-touch-callout:none){
+  input.inp[type="date"],input.inp[type="time"],input.inp[type="datetime-local"],input.inp[type="month"]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;line-height:40px}
+  input.inp::-webkit-date-and-time-value{text-align:left;margin:0}
+}
 .inp:focus,.sel:focus{border-color:var(--sl-yellow);box-shadow:var(--sl-glow);outline:none}
 .fl{display:block;font-size:12.5px;font-weight:600;color:var(--sl-muted);margin-bottom:6px}
 .field-row{display:flex;flex-direction:column;min-width:0}

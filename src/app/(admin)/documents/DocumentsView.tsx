@@ -11,12 +11,12 @@ import type { DocFull, DocLookups, DocRow, LibraryClause, OrgSettings } from "@/
 
 type Props = {
   rows: DocRow[]; lookups: DocLookups; org: OrgSettings; library: LibraryClause[]; today: string;
-  initial: DocFull | null; banner: string | null; sourceNumber: string | null; notFound: boolean; editorKey: string;
+  initial: DocFull | null; banner: string | null; sourceNumber: string | null; notFound: boolean; editorKey: string; startEditing?: boolean;
 };
 
-export function DocumentsView({ rows, lookups, org, library, today, initial, banner, sourceNumber, notFound, editorKey }: Props) {
+export function DocumentsView({ rows, lookups, org, library, today, initial, banner, sourceNumber, notFound, editorKey, startEditing }: Props) {
   if (initial) {
-    return <DocEditor key={editorKey} initial={initial} lookups={lookups} org={org} library={library} rows={rows} banner={banner} sourceNumber={sourceNumber} />;
+    return <DocEditor key={editorKey} initial={initial} lookups={lookups} org={org} library={library} rows={rows} banner={banner} sourceNumber={sourceNumber} startEditing={startEditing} />;
   }
   const r = rollup(rows, today);
   const doc = term("document"), inv = term("invoice"), n = (k: number, t: { inSentence: string; inSentencePlural: string }) => (k === 1 ? t.inSentence : t.inSentencePlural);

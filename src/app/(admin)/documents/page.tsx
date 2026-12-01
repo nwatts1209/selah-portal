@@ -7,7 +7,7 @@ import { term } from "@/lib/terms";
 
 export const dynamic = "force-dynamic";
 
-type SP = { doc?: string; new?: string; company?: string; engagement?: string; from?: string; dup?: string; service?: string };
+type SP = { doc?: string; new?: string; company?: string; engagement?: string; from?: string; dup?: string; service?: string; edit?: string };
 
 export default async function DocumentsPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
@@ -37,5 +37,5 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
   const sourceId = initial?.source_doc_id;
   const sourceNumber = sourceId ? rows.find((r) => r.id === sourceId)?.number ?? null : null;
   return <DocumentsView rows={rows} lookups={lookups} org={org} library={library} today={today}
-    initial={initial} banner={banner} sourceNumber={sourceNumber} notFound={notFound} editorKey={JSON.stringify(sp)} />;
+    initial={initial} banner={banner} sourceNumber={sourceNumber} notFound={notFound} editorKey={JSON.stringify(sp)} startEditing={sp.edit === "1"} />;
 }

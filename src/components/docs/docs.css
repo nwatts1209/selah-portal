@@ -206,3 +206,13 @@ button.dp-opt{cursor:pointer}
 .dedit.narrow .split>.pane{display:none}
 .dedit.narrow .split>.pane.form.show{display:flex}
 .dedit.narrow .split>.pane.prev.show{display:block;position:static;max-height:none}
+/* ---------- Read-only document view ---------- */
+.dview-sub{color:var(--sl-muted);font-size:13.5px;margin-top:3px}
+.dview-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:var(--sl-gap);align-items:start}
+.dview-paper{min-width:0;border-radius:var(--sl-radius);padding:12px;background:color-mix(in srgb,var(--sl-surface-2) 70%,transparent);border:1px solid var(--sl-line)}
+.dview-side{display:flex;flex-direction:column;gap:var(--sl-gap);min-width:0;position:sticky;top:14px}
+.dview-facts{margin:14px 0 0;display:grid;gap:8px}
+.dview-facts div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:baseline}
+.dview-facts dt{font-size:12px;font-weight:600;color:var(--sl-muted)}
+.dview-facts dd{margin:0;font-size:14px}
+@media (max-width:980px){.dview-grid{grid-template-columns:1fr}.dview-side{position:static;order:-1}.dview-paper{padding:6px}}

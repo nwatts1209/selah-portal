@@ -21,13 +21,13 @@ import { m2, pctFmt, todayIso } from "./format";
 
 type Props = {
   initial: DocFull; lookups: DocLookups; org: OrgSettings; library: LibraryClause[]; rows: DocRow[];
-  banner?: string | null; sourceNumber?: string | null; backHref?: string;
+  banner?: string | null; sourceNumber?: string | null; backHref?: string; startEditing?: boolean;
 };
 
 const FEE_TYPES = ["Fixed Fee", "Hourly", "Contingency", "Retainer", "Fixed Fee + Contingency"];
 const SUMMARY_LABEL = { invoice: "Services Provided", proposal: "Overview", contract: "Recitals / Overview", change_order: "Description Of Change" } as const;
 
-export function DocEditor({ initial, lookups, org, library, rows, banner, sourceNumber, backHref = "/documents" }: Props) {
+export function DocEditor({ initial, lookups, org, library, rows, banner, sourceNumber, backHref = "/documents", startEditing = false }: Props) {
   const [doc, setDoc] = useState<DocFull>(initial);
   const [saved, setSaved] = useState(() => (initial.id ? JSON.stringify(initial) : ""));
   const [busy, setBusy] = useState("");
@@ -36,6 +36,8 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
   const [live, setLive] = useState<number | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
   const [payOpen, setPayOpen] = useState(false);
+  // Saved documents open read-only; Edit switches to the form. New or just-converted documents open in Edit.
+  const [mode, setMode] = useState<"view" | "edit">(initial.id && !banner && !startEditing ? "view" : "edit");
   const splitRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const toast = useToast();
@@ -47,7 +49,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
   const dirty = JSON.stringify(doc) !== saved;
   const company = lookups.companies.find((c) => c.id === doc.company_id);
 
-  useEffect(() => { setDoc(initial); setSaved(initial.id ? JSON.stringify(initial) : ""); }, [initial]);
+  useEffect(() => { setDoc(initial); setSaved(initial.id ? JSON.stringify(initial) : ""); setMode(initial.id && !banner && !startEditing ? "view" : "edit"); }, [initial, banner, startEditing]);
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } };
     window.addEventListener("beforeunload", warn);
@@ -71,7 +73,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
     const next = { ...base, id: r.id, number: r.number ?? base.number, status: r.status ?? nextStatus ?? base.status };
     setDoc(next); setSaved(JSON.stringify(next));
     toast(nextStatus && nextStatus !== base.status ? `Saved And Marked ${r.status}` : `${info.label} Saved`);
-    if (!base.id) router.replace(`/documents?doc=${r.id}`);
+    if (!base.id) router.replace(`/documents?doc=${r.id}&edit=1`); // stay in the editor after the first save
     router.refresh();
     return next;
   }
@@ -131,7 +133,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
     const el = rootRef.current; if (!el) return;
     const ro = new ResizeObserver(() => setBoxW(el.clientWidth)); ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [mode]);
   const narrow = boxW > 0 && boxW < 940; // too tight for form + paper side by side → Edit / Preview tabs
   const leftW = Math.round(Math.max(340, Math.min(live ?? split, boxW ? boxW - 400 : 9999)));
 
@@ -176,6 +178,88 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
   const srcNumber = rows.find((r) => r.id === doc.source_doc_id)?.number ?? sourceNumber;
   const previewProps = { doc, totals: t, org, lookups, status, sourceNumber: srcNumber };
 
+  // ---------- Read-only view ----------
+  async function finishEditing() {
+    if (dirty) { const r = await save(); if (!r) return; }
+    setMode("view"); window.scrollTo({ top: 0 });
+  }
+  function cancelEditing() {
+    if (dirty && !confirm("Discard your unsaved changes?")) return;
+    if (saved) setDoc(JSON.parse(saved) as DocFull);
+    setMode("view"); window.scrollTo({ top: 0 });
+  }
+  if (mode === "view" && doc.id) {
+    const party = lookups.contacts.find((c) => c.id === doc.contact_id);
+    const engName = lookups.engagements.find((e) => e.id === doc.engagement_id)?.name;
+    const dateLabel = doc.doc_type === "invoice" ? `${inv.singular} Date` : doc.doc_type === "contract" ? "Effective Date" : "Date";
+    const fmtD = (d: string | null | undefined) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—");
+    const facts: [string, React.ReactNode][] = [
+      [co.singular, company?.name ?? "—"],
+      ...(party ? [[doc.doc_type === "invoice" ? "Bill To" : ct.singular, `${party.first_name} ${party.last_name ?? ""}`.trim()] as [string, React.ReactNode]] : []),
+      ...(engName ? [[eng.singular, engName] as [string, React.ReactNode]] : []),
+      [dateLabel, fmtD(doc.issue_date)],
+      ...(doc.doc_type === "invoice" ? [["Due Date", fmtD(doc.due_date)], ["Terms", doc.terms ?? "—"]] as [string, React.ReactNode][] : []),
+      ...(doc.doc_type === "proposal" ? [["Valid Until", fmtD(doc.valid_until)]] as [string, React.ReactNode][] : []),
+      ...(doc.client_po ? [["Client PO", doc.client_po]] as [string, React.ReactNode][] : []),
+    ];
+    return (
+      <div className="dedit dview" ref={rootRef}>
+        <div className="dbar">
+          <div className="grow">
+            <button className="backlink" onClick={() => router.push(backHref)}>← Back To {doc_.plural}</button>
+            <h1><span className={`typepill ${info.pill}`}>{info.label}</span>{doc.number}<span className={`pill ${STATUS_PILL[status] ?? "p-mute"}`}>{status}</span></h1>
+            {(doc.title || company) && <div className="dview-sub ell">{[company?.name, doc.title].filter(Boolean).join(" · ")}</div>}
+          </div>
+          <div className="acts">
+            <button className="btn" onClick={print}><Icon name="download" />Print / PDF</button>
+            <button className="btn primary" onClick={() => setMode("edit")}><Icon name="edit" />Edit</button>
+            <ThemeToggle />
+          </div>
+        </div>
+        <div className="dview-grid">
+          <div className="dview-paper"><DocPreview {...previewProps} /></div>
+          <aside className="dview-side">
+            <section className="card">
+              <div className="c-h"><span className="dot" /><h3>Summary</h3></div>
+              <div className="statrow">
+                <div className="stat"><div className="k">Total</div><div className="v">{m2(t.total)}</div></div>
+                {doc.doc_type === "invoice" && <>
+                  <div className="stat"><div className="k">Paid</div><div className="v" style={{ color: "var(--sl-lime)" }}>{m2(t.amountPaid)}</div></div>
+                  <div className="stat"><div className="k">Balance Due</div><div className="v" style={t.balanceDue > 0 && status === "Overdue" ? { color: "var(--sl-red)" } : undefined}>{m2(t.balanceDue)}</div></div>
+                </>}
+              </div>
+              <dl className="dview-facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className="ell" title={typeof v === "string" ? v : undefined}>{v}</dd></div>)}</dl>
+            </section>
+            {doc.doc_type === "invoice" && (
+              <section className="card" style={{ "--c": "var(--sl-lime)" } as React.CSSProperties}>
+                <div className="c-h"><span className="dot" /><h3>Payments</h3><span className="meta">{doc.payments.length}</span></div>
+                {doc.payments.length > 0
+                  ? <div className="list">{doc.payments.map((p) => <div key={p.id} className="li"><span className="grow"><span className="t">{m2(p.amount)}</span> <span className="s">{fmtD(p.paid_on)} · {p.method ?? "Payment"}{p.reference ? ` · ${p.reference}` : ""}</span></span></div>)}</div>
+                  : <p className="note" style={{ margin: 0 }}>No payments recorded yet.</p>}
+                <div style={{ marginTop: 10 }}>
+                  {payOpen ? <PaymentForm methods={lookups.methods} balance={t.balanceDue} onCancel={() => setPayOpen(false)}
+                    onSave={async (p) => { const r = await save(undefined, { ...doc, payments: [...doc.payments, { id: newId(), ...p }] }); if (r) setPayOpen(false); }} />
+                    : t.balanceDue > 0 && <button className="btn sm" onClick={() => setPayOpen(true)}><Icon name="plus" />Record Payment</button>}
+                </div>
+              </section>
+            )}
+            <section className="card">
+              <div className="c-h"><span className="dot" /><h3>More</h3></div>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                {doc.doc_type === "proposal" && <>
+                  <button className="btn sm" onClick={() => goConvert("contract")}>Convert To {ctr.singular}</button>
+                  <button className="btn sm" onClick={() => goConvert("invoice")}>Convert To {inv.singular}</button>
+                </>}
+                <button className="btn sm" onClick={goDuplicate}><Icon name="copy" />Duplicate</button>
+              </div>
+            </section>
+          </aside>
+        </div>
+        <PrintCopy {...previewProps} />
+      </div>
+    );
+  }
+
   return (
     <div className={`dedit ${narrow ? "narrow" : ""}`} ref={rootRef}>
       <div className="dbar">
@@ -184,8 +268,10 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
           <h1><span className={`typepill ${info.pill}`}>{info.label}</span>{doc.number ?? `New ${info.label}`}<span className={`pill ${STATUS_PILL[status] ?? "p-mute"}`}>{status}</span>{dirty && <span className="pill p-att">Unsaved</span>}</h1>
         </div>
         <div className="acts">
+          {doc.id && <button className="btn ghost" onClick={cancelEditing} disabled={!!busy}>Cancel</button>}
           <button className="btn" onClick={print}><Icon name="download" />Print / PDF</button>
           <button className="btn" onClick={() => save()} disabled={!!busy}>{busy || "Save"}</button>
+          {doc.id && <button className="btn" onClick={finishEditing} disabled={!!busy}><Icon name="eye" />{dirty ? "Save & View" : "Done Editing"}</button>}
           <button className="btn primary shimmer" onClick={() => save(info.primary.status)} disabled={!!busy}>{info.primary.label}</button>
           <ThemeToggle />
         </div>
