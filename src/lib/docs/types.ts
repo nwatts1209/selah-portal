@@ -1,6 +1,7 @@
 /** Documents data shapes and per-type settings. Shared by server and client code. */
 import { term } from "../terms";
 import type { CatalogService } from "../types";
+import type { SavingsTerms } from "../savings";
 export type DocType = "invoice" | "proposal" | "contract" | "change_order" | "document";
 
 export type DocSection = { id: string; title: string; sort: number };
@@ -63,6 +64,7 @@ export type OrgSettings = {
   invoice_footer: string | null; remit_to: string | null; pay_online_text: string | null;
   signer_name: string | null; signer_title: string | null;
   default_letterhead?: Letterhead | null;
+  default_savings_share?: number | null; default_share_months?: number | null; default_upfront_discount?: number | null; default_review_fee?: number | null;
 };
 export type LibraryClause = { id: string; title: string; category: string | null; body: string; default_included: boolean; sort: number; active: boolean };
 
@@ -74,6 +76,8 @@ export type DocLookups = {
   locations: { company_id: string; address1: string | null; address2: string | null; city: string | null; state: string | null; postal_code: string | null; is_primary: boolean }[];
   services: CatalogService[];
   terms: string[]; units: string[]; methods: string[];
+  /** Bill audit savings terms per engagement (for {{savings_share}} and friends). */
+  savings?: SavingsTerms[];
 };
 
 type TypeInfo = {
@@ -129,4 +133,7 @@ export const FILL_FIELDS: { token: string; label: string }[] = [
   { token: "{{effective_date}}", label: "Document Date" }, { token: "{{today}}", label: "Today" },
   { token: "{{engagement}}", label: "Engagement" }, { token: "{{selah}}", label: "Selah Name" },
   { token: "{{selah_signer}}", label: "Selah Signer" }, { token: "{{selah_signer_title}}", label: "Selah Signer Title" },
+  { token: "{{review_fee}}", label: "Review Fee" }, { token: "{{savings_share}}", label: "Savings Share %" },
+  { token: "{{share_months}}", label: "Share Period" }, { token: "{{billing_plan}}", label: "How Share Is Billed" },
+  { token: "{{upfront_discount}}", label: "Up-Front Discount" },
 ];

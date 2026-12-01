@@ -892,3 +892,25 @@ textarea.mono-ish{font-family:var(--sl-font-mono);font-size:13px;line-height:1.5
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--sl-muted);transition:transform .15s,background .15s}
 .switch.on{background:var(--sl-yellow);border-color:var(--sl-yellow);box-shadow:var(--sl-glow-soft)}
 .switch.on::after{transform:translateX(18px);background:var(--sl-on-yellow)}
+/* ---------- Savings Tracker (engagement → Savings tab) ---------- */
+.sv-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:var(--sl-gap);align-items:start;margin-bottom:var(--sl-gap)}
+.sv-form{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.inp-suffix{position:relative}
+.inp-suffix .inp{padding-right:96px}
+.inp-suffix span{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--sl-faint);font-size:12.5px;pointer-events:none;white-space:nowrap}
+.segbtns{display:inline-flex;flex-wrap:wrap;border:1px solid var(--sl-line-strong);border-radius:var(--sl-radius-sm);overflow:hidden;align-self:flex-start;max-width:100%}
+.segbtns button{border:0;background:var(--sl-surface-2);min-height:38px;padding:0 13px;font-weight:600;font-size:13px;color:var(--sl-muted)}
+.segbtns button.on{background:var(--sl-yellow);color:var(--sl-on-yellow)}
+.sv-terms{margin-top:12px;padding:10px 12px;border-radius:var(--sl-radius-sm);background:color-mix(in srgb,var(--sl-yellow) 9%,transparent);border:1px solid color-mix(in srgb,var(--sl-yellow) 30%,transparent);font-size:13px}
+.sv-terms b{color:var(--sl-yellow-ink)}
+.sv-warn{color:var(--sl-amber);margin:0 0 8px}
+.sv-sched{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:520px;overflow-y:auto}
+.sv-sched li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 10px;border-radius:var(--sl-radius-sm);background:var(--sl-surface-2)}
+.sv-sched li.next{box-shadow:inset 3px 0 0 var(--sl-yellow)}
+.sv-sched .g{min-width:0}.sv-sched .g b{display:block}.sv-sched small{display:block;color:var(--sl-faint);font-size:11.5px}
+.sv-sched .amt{font-family:var(--sl-font-mono);font-weight:600;white-space:nowrap}
+.sv-sched a.pill{text-decoration:none}
+.sv-tot{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-top:10px;padding:9px 12px;border-top:2px solid var(--sl-yellow);font-size:13px;color:var(--sl-muted)}
+.sv-tot>span:first-child{font-weight:700;color:var(--sl-text);margin-right:auto}
+.sv-tot b{color:var(--sl-text)}
+@media (max-width:1000px){.sv-grid{grid-template-columns:1fr}}

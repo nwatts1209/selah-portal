@@ -28,6 +28,8 @@ type Props = {
   questions: Question[]; answers: { question_id: string; value: unknown; updated_at: string }[];
   findings: Finding[]; tasks: Task[]; meetings: Meeting[]; files: FileRow[]; tab: string; userName: string; docsRollup?: React.ReactNode;
   stageHistory: { stage: string; entered_at: string }[]; comms: LoggedComm[];
+  /** Bill audit Savings tab (only for cost-review engagements or ones already tracking savings). */
+  savings?: { node: React.ReactNode; count: number };
 };
 const PRI: Record<string, string> = { High: "p-bad", Medium: "p-att", Low: "p-info" };
 const FST: Record<string, string> = { Identified: "p-info", Recommended: "p-att", Approved: "p-att", Implemented: "p-done", Declined: "p-mute" };
@@ -79,7 +81,8 @@ export function EngagementView(p: Props) {
 
   const TABS: [string, string, number | undefined][] = [
     ["overview", "Overview", undefined], ["discovery", "Discovery", p.questions.length ? answered : undefined], ["meetings", `${mt.plural} & Transcripts`, meetings.length], ["communications", term("communication").plural, p.comms.length],
-    ["findings", fnd.plural, findings.length], ["tasks", tk.plural, tasks.length], ["documents", term("document").plural, undefined], ["files", fl.plural, files.length],
+    ["findings", fnd.plural, findings.length], ...(p.savings ? [["savings", "Savings", p.savings.count] as [string, string, number]] : []),
+    ["tasks", tk.plural, tasks.length], ["documents", term("document").plural, undefined], ["files", fl.plural, files.length],
   ];
   const tab = TABS.some((t) => t[0] === p.tab) ? p.tab : "overview";
   const add = (table: string, title: string, initial?: Record<string, unknown>) => setForm({ table, title, initial });
@@ -211,6 +214,7 @@ export function EngagementView(p: Props) {
         ]} />
       </>}
 
+      {tab === "savings" && p.savings?.node}
       {tab === "documents" && p.docsRollup}
 
       {tab === "files" && <>

@@ -1,3 +1,4 @@
+import { cleanTerms } from "../savings";
 import "server-only";
 import { supabaseServer } from "@/lib/supabase/server";
 import { SERVICE_COLUMNS, toService } from "@/lib/services";
@@ -59,13 +60,14 @@ export async function getDocFull(id: string): Promise<DocFull | null> {
 
 export async function getDocLookups(): Promise<DocLookups> {
   const sb = await supabaseServer();
-  const [co, en, ct, lo, sv, pl] = await Promise.all([
+  const [co, en, ct, lo, sv, pl, st] = await Promise.all([
     sb.from("companies").select("id, name, dba, aliases, website, main_phone, payment_terms, billing_email, legal_name").order("name"),
     sb.from("engagements").select("id, company_id, name, fee_type, fee_amount, scope_summary, engagement_types(name)").order("name"),
     sb.from("contacts").select("id, company_id, first_name, last_name, email, job_title, phone_office, contact_role_assignments(contact_roles(name))").order("first_name").order("last_name"),
     sb.from("company_locations").select("company_id, address1, address2, city, state, postal_code, is_primary"),
     sb.from("services").select(SERVICE_COLUMNS).eq("active", true).order("sort_order"),
     sb.from("pick_list_items").select("list_key, value, sort_order").in("list_key", ["doc_terms", "doc_unit", "payment_method"]).order("sort_order"),
+    sb.from("savings_terms").select("*"),
   ]);
   const list = (k: string, fb: string[]) => { const v = (pl.data ?? []).filter((r) => r.list_key === k).map((r) => r.value); return v.length ? v : fb; };
   type RoleJoin = { contact_roles: { name: string } | { name: string }[] | null };
@@ -83,5 +85,6 @@ export async function getDocLookups(): Promise<DocLookups> {
     terms: list("doc_terms", ["Due On Receipt", "Net 15", "Net 30", "Net 45"]),
     units: list("doc_unit", ["Each", "Hour", "Day", "Month", "Mile", "Project"]),
     methods: list("payment_method", ["Check", "ACH", "Card", "Cash", "Other"]),
+    savings: (st.data ?? []).map((x) => cleanTerms(x as Record<string, unknown>)),
   };
 }

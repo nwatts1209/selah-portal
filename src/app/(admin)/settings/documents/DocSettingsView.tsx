@@ -18,6 +18,8 @@ const FIELDS: { k: keyof OrgSettings; label: string; type?: "number" | "area"; f
   { k: "signer_name", label: "Signer Name" }, { k: "signer_title", label: "Signer Title" },
   { k: "default_tax_rate", label: "Default Tax Rate (%)", type: "number" }, { k: "default_valid_days", label: "Proposals Valid For (Days)", type: "number" },
   { k: "remit_to", label: "Remit-To Text", type: "area", full: true }, { k: "pay_online_text", label: "Pay Online Instructions", type: "area", full: true },
+  { k: "default_review_fee", label: "Bill Audit Review Fee ($)", type: "number" }, { k: "default_savings_share", label: "Bill Audit Savings Share (%)", type: "number" },
+  { k: "default_share_months", label: "Savings Share Period (Months)", type: "number" }, { k: "default_upfront_discount", label: "Up-Front Payment Discount (%)", type: "number" },
   { k: "invoice_footer", label: "Invoice Footer", type: "area", full: true },
 ];
 

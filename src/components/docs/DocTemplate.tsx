@@ -8,6 +8,7 @@ import { isLetterhead, type DocFull, type DocLookups, type Letterhead, type OrgS
 import { d, m2, pctFmt, qtyFmt } from "./format";
 import { term, pluralOf } from "@/lib/terms";
 import { fontFamily, sealTime, signerCode, type ESig } from "@/lib/esignTypes";
+import { OPTIONAL_FIELDS, savingsFieldValues } from "@/lib/savings";
 
 const PAPER_PILL: Record<string, string> = { Paid: "good", Accepted: "good", Signed: "good", Approved: "good", Completed: "good", Active: "good",
   Overdue: "bad", Declined: "bad", Expired: "bad", Void: "bad", "Partially Paid": "att", "Pending Approval": "att", Sent: "att" };
@@ -25,7 +26,10 @@ export const fillTokens = (html: string, client: string, selah: string) => fillF
 /** Fills every {{field}} in template text. Unknown or empty fields become a blank line to write on. */
 export function fillFields(html: string | null | undefined, values: Record<string, string>) {
   const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  return (html ?? "").replace(/\{\{\s*([a-z_]+)\s*\}\}/gi, (_, k: string) => { const v = values[k.toLowerCase()]?.trim(); return v ? esc(v) : "__________"; });
+  return (html ?? "").replace(/\{\{\s*([a-z_]+)\s*\}\}/gi, (_, k: string) => {
+    const key = k.toLowerCase(), v = values[key]?.trim();
+    return v ? esc(v) : OPTIONAL_FIELDS.has(key) ? "" : "__________";
+  });
 }
 const longDate = (iso: string | null | undefined) => (iso ? new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "");
 
@@ -43,6 +47,7 @@ export function fieldValues(doc: DocFull, org: OrgSettings, lookups: DocLookups)
     client_signer: sg.client_name || (ct ? [ct.first_name, ct.last_name].filter(Boolean).join(" ") : ""), client_signer_title: sg.client_title || ct?.job_title || "",
     effective_date: longDate(doc.issue_date), today: longDate(iso), engagement: eng?.name ?? "",
     selah: org.company_name || "Selah Consulting", selah_signer: sg.selah_name || org.signer_name || "", selah_signer_title: sg.selah_title || org.signer_title || "",
+    ...savingsFieldValues(lookups.savings?.find((x) => x.engagement_id === doc.engagement_id)),
   };
 }
 
@@ -146,7 +151,7 @@ export function DocTemplate({ doc, totals: t, org, lookups, status, sourceNumber
           {doc.summary && <section className="dp-sec"><h3>Recitals</h3><RichHtml className="dp-rich" html={doc.summary} /></section>}
           {doc.clauses.some((c) => c.included) && <section className="dp-sec"><h3>Terms Of Agreement</h3>
             <div className="dp-clauses">{doc.clauses.filter((c) => c.included).map((c) => (
-              <div key={c.id} className="dp-clause"><h4>{c.title}</h4><RichHtml className="dp-rich" html={fillTokens(c.body, clientName, org.company_name)} /></div>
+              <div key={c.id} className="dp-clause"><h4>{c.title}</h4><RichHtml className="dp-rich" html={fillFields(c.body, { ...fieldValues(doc, org, lookups), client: clientName || "Client" })} /></div>
             ))}</div></section>}
           <section className="dp-sec"><h3>Fee Schedule</h3></section>
           <LineTable doc={doc} t={t} showQur={showQur} />
