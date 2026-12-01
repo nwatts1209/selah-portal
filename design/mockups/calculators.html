@@ -204,13 +204,30 @@ const pc=(n,d=2)=>(Number.isFinite(n)?+n.toFixed(d):0)+"%";
 const nf=(n,d=1)=>Number.isFinite(n)?(+n.toFixed(d)).toLocaleString("en-US"):"—";
 /* Each calculator: inputs and a compute() that returns KPI tiles + breakdown rows. */
 const CALCS=[
- {id:"bill",cat:"Bill Audits",ic:"🧾",c:"var(--gold)",name:"Bill Audit Savings & Fee",blurb:"What a client saves and what Selah earns under your fee terms.",ex:"$964/mo saved → client keeps $8,676 in year one",
-  inputs:[["was","Current Monthly Bills","$",3296],["now","New Monthly Bills","$",2332],["credits","One-Time Refunds / Credits","$",750],["fee","Review Fee","$",1500],["share","Savings Share","%",25],["months","Share Period","months",12],["plan","How They Pay","select","monthly",["monthly","every 6 months","up front"]],["disc","Up-Front Discount","%",5]],
-  run(v){const mo=v.was-v.now,share=v.share/100,base=mo*share*v.months,cr=v.credits*share,disc=v.plan==="up front"?base*v.disc/100:0,sel=base+cr-disc+v.fee,client=mo*v.months+v.credits;
-   return{k:[["Monthly Savings",m(mo),"var(--lime)",`${pc(mo/v.was*100,1)} lower`,"Current minus new monthly bills."],["Client Keeps (Period)",m(client-(base+cr-disc)),"var(--lime)",`of ${m(client)} saved`,"Total savings over the share period minus Selah's share (before the review fee)."],["Selah Earns",m(sel),"var(--gold-ink)",`incl. ${m(v.fee)} review fee`,"Review fee + savings share for the period + share of credits − up-front discount."],["Client ROI On Fees",nf(client/Math.max(1,sel),1)+"×","var(--blue)","savings ÷ fees","How many dollars the client saves for each dollar paid to Selah over the period."]],
-   r:[["Savings over "+v.months+" months",m2(mo*v.months)],["One-time credits recovered",m2(v.credits)],["Savings share ("+pc(v.share,1)+")",m2(base)],["Share of credits",m2(cr)],...(disc?[["Up-front discount ("+pc(v.disc,1)+")","−"+m2(disc)]]:[]),["Review fee",m2(v.fee)],["Total to Selah",m2(sel),1]],
-   bar:[[client-(base+cr-disc),"var(--lime)","Client keeps"],[base+cr-disc,"var(--gold)","Selah share"]],
-   how:`Paid ${v.plan}. After ${v.months} months the client keeps 100% of the savings: ${m(mo*12)} every year.`};}},
+ {id:"bill",cat:"Bill Audits",ic:"🧾",c:"var(--gold)",name:"Bill Audit Savings & Fee",blurb:"What a client saves and what Selah earns under your fee terms.",ex:"$964/mo saved → client keeps $14,332 over 24 months",
+  inputs:[["was","Current Monthly Bills","$",3296],["now","New Monthly Bills","$",2332],["credits","One-Time Refunds / Credits","$",750],
+   ["bills","Bills Reviewed","#",6],["feePer","Review Fee Per Bill","$",500],["share","Savings Share","%",40],["months","Share Period","months",24],
+   ["plan","How They Pay","select","monthly",["monthly","every 6 months","up front"]],["pays","Number Of Payments","#",24],["disc","Up-Front Discount","%",5]],
+  show:{pays:v=>v.plan!=="up front",disc:v=>v.plan==="up front"},
+  /* Keep Number Of Payments sensible: reset to the full count when the plan or period changes; never above the max. */
+  fix(v,k){const months=Math.max(1,Math.round(v.months));const max=v.plan==="monthly"?months:v.plan==="every 6 months"?Math.ceil(months/6):1;
+   if(k==="plan"||k==="months")v.pays=max;v.pays=Math.min(max,Math.max(1,Math.round(v.pays||max)));
+   const el=document.getElementById("i-pays");if(el){el.max=max;el.min=1;if(+el.value!==v.pays)el.value=v.pays;}
+   const sf=document.querySelector('.fr[data-k="pays"] .suf');if(sf)sf.textContent="of "+max;},
+  run(v){const mo=v.was-v.now,share=v.share/100,months=Math.max(1,Math.round(v.months)),base=mo*share*months,cr=v.credits*share,disc=v.plan==="up front"?base*v.disc/100:0,
+   fee=Math.max(0,Math.round(v.bills))*v.feePer,owed=base+cr-disc,sel=owed+fee,client=mo*months+v.credits;
+   const maxPays=v.plan==="monthly"?months:v.plan==="every 6 months"?Math.ceil(months/6):1;
+   const pays=v.plan==="up front"?1:Math.min(maxPays,Math.max(1,Math.round(v.pays||maxPays))),each=owed/pays;
+   const every=v.plan==="monthly"?"month":v.plan==="every 6 months"?"6 months":"";
+   return{k:[["Monthly Savings",m(mo),"var(--lime)",`${pc(mo/Math.max(1,v.was)*100,1)} lower`,"Current minus new monthly bills."],
+    ["Client Keeps ("+months+" Mo)",m(client-owed),"var(--lime)",`of ${m(client)} saved`,"Total savings over the share period minus Selah's savings share (before review fees)."],
+    ["Selah Earns",m(sel),"var(--gold-ink)",`incl. ${m(fee)} review fees`,"Review fees (bills × fee per bill) + savings share for the period + share of credits − any up-front discount."],
+    [pays===1?"One Payment":"Each Payment",m2(each),"var(--violet)",pays===1?(v.plan==="up front"?"paid up front":"single payment"):`${pays} payments, every ${every}`,`Savings share owed (${m2(owed)}) ÷ number of payments. Fewer payments means bigger payments, finished sooner.`],
+    ["Client ROI On Fees",nf(client/Math.max(1,sel),1)+"×","var(--blue)","savings ÷ fees","For every $1 the client pays Selah, how many dollars they save over the period."]],
+   r:[["Savings over "+months+" months",m2(mo*months)],["One-time credits recovered",m2(v.credits)],["Savings share ("+pc(v.share,1)+" for "+months+" months)",m2(base)],["Share of credits",m2(cr)],...(disc?[["Up-front discount ("+pc(v.disc,1)+")","−"+m2(disc)]]:[]),["Savings share owed",m2(owed)],
+     ["Paid as",pays===1?"1 payment":`${pays} payments of ${m2(each)}`],["Review fees ("+Math.round(v.bills)+" bills × "+m2(v.feePer)+")",m2(fee)],["Total to Selah",m2(sel),1]],
+   bar:[[client-owed,"var(--lime)","Client keeps"],[owed,"var(--gold)","Selah share"]],
+   how:(pays<maxPays&&v.plan!=="up front"?`Paying faster: ${pays} payments instead of ${maxPays}. `:"")+`After ${months} months the client keeps 100% of the savings: ${m(mo*12)} every year.`};}},
  {id:"merchant",cat:"Bill Audits",ic:"💳",c:"var(--blue)",name:"Merchant Processing Check",blurb:"What a business really pays to take cards, compared with the national average or a processor's quote.",ex:"3.41% effective vs 2.75% average → $1,188/yr",
   inputs:[["vol","Monthly Card Sales","$",15000],["tx","Transactions Per Month","#",420],
    ["curMode","Their Current Cost","select","statement total fees",["statement total fees","rate + per-sale fee"]],
@@ -266,8 +283,8 @@ const CALCS=[
 
 /* Plain-English help: what each calculator answers, where the numbers come from, how to read it, and a note per field. */
 const INFO={
- bill:{what:"Shows a prospect what a bill audit is worth to them and what Selah earns, using your fee terms.",where:"Monthly bill totals from their last few statements (before) and the new rates you negotiated or expect (after).",read:"Client Keeps is their savings after paying Selah. Client ROI On Fees means: for every $1 they pay Selah, they save this many dollars.",
-  f:{was:"What they pay per month today for the bills you're reviewing, added together.",now:"What those same bills will cost per month after the changes (or your best estimate).",credits:"One-time money recovered: refunds, billing-error credits, waived fees.",fee:"Your flat fee to do the review.",share:"Your cut of the savings (25% by default).",months:"How many months you collect your share (12 by default).",plan:"How they pay your share. Up front gets the discount below.",disc:"Discount for paying the whole share up front. Only used when How They Pay is up front."}},
+ bill:{f:{was:"What they pay per month today for the bills you're reviewing, added together.",now:"What those same bills will cost per month after the changes (or your best estimate).",credits:"One-time money recovered: refunds, billing-error credits, waived fees.",bills:"How many bills or services you review (phone, internet, merchant processing, waste, etc.). Each one is charged the review fee.",feePer:"Your review fee for each bill or service reviewed. $500 by default.",share:"Your cut of the verified savings. 40% by default (the middle of the 30–50% other firms typically charge).",months:"How many months you collect your share. 24 by default.",plan:"How often they pay your share: monthly, every 6 months, or all up front (gets the discount).",pays:"How many payments to spread your share over. Fewer payments = bigger payments, paid off sooner. Monthly: up to the share period. Every 6 months: up to the number of 6-month periods.",disc:"Discount for paying the whole share up front."},
+  what:"Shows a prospect what a bill audit is worth to them and what Selah earns, using your fee terms.",where:"Monthly bill totals from their last few statements (before) and the new rates you negotiated or expect (after).",read:"Client Keeps is their savings after paying Selah. Client ROI On Fees means: for every $1 they pay Selah, they save this many dollars."},
  merchant:{what:"Shows what a business really pays to accept cards, and how much they'd save at the national average rate or with a specific processor's quote.",where:"One recent monthly merchant statement: total card sales, number of transactions, and either the total fees or their pricing (rate + per-sale fee + monthly fees). For a quote, the new processor's pricing sheet.",read:"Their Effective Rate is what they pay today, all fees included. The second tile is what you're comparing against. The difference, per month and per year, is the overpayment (or the savings from switching).",
   f:{vol:"Total card sales for the month, before fees. On statements it's often 'Total Volume' or 'Amount Submitted'.",tx:"How many card sales they ran that month. Needed for per-sale fees.",curMode:"Pick 'statement total fees' if you have their statement (most accurate). Pick 'rate + per-sale fee' if you only know their pricing, like 2.9% + $0.30.",
    fees:"Every fee on the statement added up: processing, monthly, PCI, gateway, equipment, statement fees.",curPct:"The percentage they pay on each sale (e.g. 2.9%).",curPer:"The flat fee per sale on top of the percentage (e.g. $0.30). Enter 0 if none.",curMo:"Flat monthly fees: statement, PCI, gateway, terminal rental. Enter 0 if none.",
@@ -292,14 +309,14 @@ const G={them:["var(--blue)","What They Pay Now","From the customer: statements,
  task:["var(--blue)","The Task Today","From the customer: who does it and how long it takes."],est:["var(--lime)","Your Estimate","Your judgment on what can improve."],inv:["var(--amber)","The Investment","What it costs."],pay:["var(--lime)","The Payoff","What it saves or earns."],
  job:["var(--blue)","The Work","Your estimate of the job."],rates:["var(--violet)","Your Rates","What you charge and what your time costs."],soft:["var(--blue)","Their Software","From billing pages and admin user lists."],emp:["var(--blue)","Their Employee","From payroll and benefits records."],ret:["var(--violet)","The Offer","Retainer you'd propose and your normal rate."]};
 const GROUPS={
- bill:[["them",["was"]],["after",["now","credits"]],["terms",["fee","share","months","plan","disc"]]],
+ bill:[["them",["was"]],["after",["now","credits"]],["terms",["bills","feePer","share","months","plan","pays","disc"]]],
  merchant:[["them",["vol","tx","curMode","fees","curPct","curPer","curMo"]],["cmp",["cmpMode","nat","qPct","qPer","qMo"]]],
  seats:[["soft",["seats","used","price","tools"]]], loaded:[["emp",["wage","hrs","tax","ben","over","prod"]]],
  waste:[["task",["people","hrs","rate","weeks"]],["est",["cut"]]], roi:[["inv",["one","mcost"]],["pay",["msave","years"]]],
  price:[["job",["hrs","buf","exp"]],["rates",["rate","cost"]]], retainer:[["ret",["ret","rate"]],["est",["hrs"]]],
 };
 /* Which section feeds each result tile (by position). */
-const KG={bill:["after",null,"terms",null],merchant:["them","cmp",null,null,"them"],waste:["task","task","est","est"],roi:[null,null,null],price:["rates","rates",null]};
+const KG={bill:["after",null,"terms","terms",null],merchant:["them","cmp",null,null,"them"],waste:["task","task","est","est"],roi:[null,null,null],price:["rates","rates",null]};
 
 let helpOpen=false;
 let tipTimer=null;
@@ -326,7 +343,9 @@ function openCalc(id){cur=CALCS.find(c=>c.id===id)||CALCS[0];vals=Object.fromEnt
  $("form").innerHTML=grps.map(([g,keys],gi)=>{const [c,label,note]=G[g];const list=cur.inputs.filter(i=>keys.includes(i[0])).concat(gi===grps.length-1?left:[]);
   return `<fieldset class="grp" style="--g:${c}"><legend><span class="gdot"></span>${label}</legend><p class="gnote">${note}</p><div class="form">${list.map(field).join("")}</div></fieldset>`;}).join("");
  document.querySelectorAll(".ib").forEach(b=>b.onclick=e=>{e.preventDefault();tapTip(b.closest(".iwrap"));});
- cur.inputs.forEach(([k,,u])=>$("i-"+k).addEventListener("input",e=>{vals[k]=u==="select"?e.target.value:(+e.target.value||0);calc();}));
+ cur.inputs.forEach(([k,,u])=>$("i-"+k).addEventListener(u==="select"?"change":"change",()=>{if(cur.fix){cur.fix(vals,k);calc();}}));
+ cur.inputs.forEach(([k,,u])=>$("i-"+k).addEventListener("input",e=>{vals[k]=u==="select"?e.target.value:(+e.target.value||0);if(cur.fix&&u==="select")cur.fix(vals,k);calc();}));
+ if(cur.fix)cur.fix(vals,"init");
  calc();}
 function calc(){if(cur.show)document.querySelectorAll("#form [data-k]").forEach(el=>{const f=cur.show[el.dataset.k];el.hidden=f?!f(vals):false;});const r=cur.run(vals);
  $("kpis").innerHTML=r.k.map(([k,v,c,d,b],i)=>{const g=(KG[cur.id]||[])[i];const gc=g?G[g]:null;return `<button class="kpi" aria-label="${k}, flip for how it's calculated"><div class="kpi-in"><div class="kpi-f ${gc?"kg":""}" style="--kc:${c};${gc?`--g:${gc[0]}`:""}"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div><div class="kpi-b"><b>${k}</b><br>${b}</div></div></button>`;}).join("");
