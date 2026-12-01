@@ -1,0 +1,323 @@
+<title>Savings Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: Engagement page → new "Savings" tab (terms, KPI flip tiles, vendor savings table, billing schedule),
+   the invoice line it creates, and the client's view. Colors/fonts from design/DESIGN.md; dark default + light. */
+:root{
+  --bg:#0B1222;--panel:#111A2E;--surface:rgba(17,26,46,.94);--surface2:rgba(25,36,60,.9);--line:rgba(160,178,214,.16);--line2:rgba(160,178,214,.3);
+  --text:#F1EEE6;--muted:#B4BAC6;--faint:#98A1B3;--gold:#C5A059;--gold-ink:#E3C88E;--lime:#6CC191;--blue:#8FB3EA;--red:#E37064;--amber:#E09A50;
+  --side:#0A1120;--side-muted:#A9B1C1;--side-line:rgba(160,178,214,.14);
+  --glow:0 0 0 1px rgba(197,160,89,.5),0 0 18px rgba(197,160,89,.24);--shadow:0 10px 30px rgba(0,0,0,.35);
+  --paper:#fff;--ink:#2C2C2C;--navy:#111A2E;--pl:#E4E2DC;--pm:#62666F;--psoft:#F7F6F2;--pgold:#8C6A2C;--pgreen:#2F7D52;
+  --serif:'Cinzel',Georgia,serif;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',Menlo,monospace;color-scheme:dark;
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#F4F4F4;--panel:#FFFFFF;--surface:rgba(255,255,255,.96);--surface2:#F7F6F2;--line:rgba(17,26,46,.12);--line2:rgba(17,26,46,.24);--text:#1F2433;--muted:#50555F;--faint:#696E78;--gold-ink:#8C6A2C;--lime:#2F7D52;--blue:#2F5FB0;--red:#B4443A;--amber:#A3600F;--side:#111A2E;--shadow:0 8px 24px rgba(17,26,46,.08);color-scheme:light}}
+:root[data-theme="light"]{--bg:#F4F4F4;--panel:#FFFFFF;--surface:rgba(255,255,255,.96);--surface2:#F7F6F2;--line:rgba(17,26,46,.12);--line2:rgba(17,26,46,.24);--text:#1F2433;--muted:#50555F;--faint:#696E78;--gold-ink:#8C6A2C;--lime:#2F7D52;--blue:#2F5FB0;--red:#B4443A;--amber:#A3600F;--side:#111A2E;--shadow:0 8px 24px rgba(17,26,46,.08);color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.mock{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px dashed var(--line2);background:color-mix(in srgb,var(--gold) 6%,transparent)}
+.mock b{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink);margin-right:6px}
+.mtab{min-height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-weight:600;font-size:13px;text-decoration:none;display:inline-flex;align-items:center}
+.mtab.on{color:var(--text);border-color:var(--gold);box-shadow:var(--glow)}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100vh - 56px)}
+.side{background:var(--side);color:#F1EEE6;padding:18px 12px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--side-line)}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 16px}
+.brand i{width:34px;height:34px;border-radius:10px;border:1px solid var(--gold);display:grid;place-items:center;font-family:var(--serif);font-style:normal;color:var(--gold);font-weight:700}
+.brand b{font-family:var(--serif);display:block;font-size:15px}.brand small{font-family:var(--mono);font-size:10.5px;color:var(--side-muted);text-transform:uppercase;letter-spacing:.06em}
+.navlab{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--side-muted);padding:12px 10px 4px}
+.nav a{display:flex;gap:10px;padding:9px 10px;border-radius:10px;color:var(--side-muted);text-decoration:none;font-weight:500}
+.nav a.on{background:color-mix(in srgb,var(--gold) 18%,transparent);color:#E3C88E;font-weight:600;box-shadow:inset 3px 0 0 var(--gold)}
+.main{min-width:0;padding-block:20px 48px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.crumb{font-size:12.5px;color:var(--muted)}.crumb a{color:var(--gold-ink);text-decoration:none}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:4px 0 14px}
+.head h1{margin:0;font-family:var(--serif);font-size:26px;font-weight:600}
+.sub{color:var(--muted);font-size:13.5px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tab{min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.tab.on{color:var(--text);border-color:var(--gold);box-shadow:var(--glow)}
+.tab small{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 13px;border-radius:10px;border:1px solid var(--line2);background:var(--surface2);font-weight:600;white-space:nowrap}
+.btn.sm{min-height:32px;padding:0 10px;font-size:12.5px}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#111A2E}
+.btn.ghost{background:transparent}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px 16px;box-shadow:var(--shadow);min-width:0;--c:var(--gold)}
+.c-h{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.c-h .dot{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.c-h h3{margin:0;font-family:var(--serif);font-size:15.5px;flex:1;min-width:0}
+.c-h .meta{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kpi{perspective:800px;min-height:104px;cursor:pointer}
+.kpi-in{position:relative;height:100%;min-height:104px;transition:transform .45s;transform-style:preserve-3d}
+.kpi.flip .kpi-in{transform:rotateY(180deg)}
+.kpi-f,.kpi-b{position:absolute;inset:0;backface-visibility:hidden;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}
+.kpi-b{transform:rotateY(180deg);font-size:12.5px;color:var(--muted);display:flex;align-items:center}
+.kpi-f .k{font-size:12px;font-weight:600;color:var(--muted)}
+.kpi-f .v{font-family:var(--serif);font-size:25px;font-weight:600;margin-top:4px;color:var(--kc,var(--text))}
+.kpi-f .d{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.fr{display:flex;flex-direction:column;gap:4px;min-width:0}.fr.full{grid-column:1/-1}
+.fl{font-size:12px;font-weight:600;color:var(--muted)}
+.inp,.sel{min-height:40px;border-radius:10px;border:1px solid var(--line2);background:var(--surface2);padding:0 10px;width:100%;min-width:0}
+.inp:focus,.sel:focus{border-color:var(--gold);box-shadow:var(--glow);outline:none}
+.suffix{position:relative}.suffix span{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--faint);font-size:12.5px;pointer-events:none}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:var(--surface2);min-height:38px;padding:0 12px;font-weight:600;font-size:12.5px;color:var(--muted)}
+.seg button.on{background:var(--gold);color:#111A2E}
+.check{display:flex;gap:8px;align-items:center;font-size:13px}
+.form .check{flex-direction:row;align-items:center}
+.check input{flex:none;accent-color:var(--gold);width:16px;height:16px}
+.note{color:var(--muted);font-size:12.5px;margin:0}
+.terms-line{margin-top:12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--gold) 9%,transparent);border:1px solid color-mix(in srgb,var(--gold) 30%,transparent);font-size:13px}
+.terms-line b{color:var(--gold-ink)}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.tbl th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:9px 10px;background:linear-gradient(180deg,#19243C,#111A2E);color:#F1EEE6;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbl th:first-child{border-radius:10px 0 0 10px}.tbl th:last-child{border-radius:0 10px 10px 0}
+.tbl th.r,.tbl td.r{text-align:right}
+.tbl th::after{content:"";position:absolute;right:0;top:25%;bottom:25%;width:2px;background:rgba(197,160,89,.45);border-radius:2px}
+.tbl th:last-child::after{display:none}
+.tbl td{padding:10px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbl td.mono,.mono{font-family:var(--mono);font-size:12.5px}
+.tbl tfoot td{font-weight:700;border-bottom:0;border-top:2px solid var(--gold)}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.p-done{color:var(--lime);background:color-mix(in srgb,var(--lime) 14%,transparent)}
+.p-att{color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,transparent)}
+.p-info{color:var(--blue);background:color-mix(in srgb,var(--blue) 16%,transparent)}
+.p-mute{color:var(--muted);background:color-mix(in srgb,var(--muted) 14%,transparent)}
+.good{color:var(--lime)}
+.sched{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.sched li{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--surface2)}
+.sched .amt{font-family:var(--mono);font-weight:600;text-align:right}
+.sched small{display:block;color:var(--faint);font-size:11.5px}
+/* paper */
+.paper{background:var(--paper);color:var(--ink);border-radius:6px;box-shadow:var(--shadow);overflow:hidden;color-scheme:light;max-width:820px}
+.band{background:var(--navy);padding:18px 30px;display:flex;justify-content:space-between;gap:14px;align-items:center;position:relative;margin-bottom:4px;flex-wrap:wrap}
+.band::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:4px;background:var(--gold)}
+.band b{font-family:var(--serif);letter-spacing:.14em;color:#fff;font-size:18px}.band i{display:block;font-style:normal;color:#E3C88E;font-size:11px;font-weight:600}
+.band small{color:#C9CFDB;font-size:10.5px;text-align:right;line-height:1.6}
+.pin{padding:18px 30px 24px}
+.pdm{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px}
+.pdm .ty{font-family:var(--serif);font-size:22px;letter-spacing:.2em;color:var(--navy)}
+.pdm .no{font-family:var(--mono);font-size:11.5px;text-align:right}
+.ptbl{width:100%;border-collapse:collapse;font-size:12px}
+.ptbl th{background:var(--navy);color:#fff;text-align:left;font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:7px 8px}
+.ptbl td{padding:8px;border-bottom:1px solid var(--pl);vertical-align:top}
+.ptbl td small{display:block;color:var(--pm);font-size:11px}
+.ptbl .r{text-align:right;font-family:var(--mono)}
+.ptot{display:flex;justify-content:flex-end;margin-top:10px}
+.ptot div{min-width:240px;font-size:12.5px}.ptot p{display:flex;justify-content:space-between;margin:3px 0}
+.ptot .due{border-top:2px solid var(--navy);padding-top:6px;font-weight:700;color:var(--navy)}
+.psec{margin-top:14px;font-size:12px}
+.psec h4{margin:0 0 4px;font-family:var(--serif);font-size:12.5px;color:var(--navy);text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid var(--gold);display:inline-block}
+.hl{background:#FFF3D6;border-radius:3px;padding:0 2px;outline:1px dashed #C5A059}
+/* client */
+.client-hero{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:18px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--lime) 18%,var(--surface)),var(--surface));border:1px solid var(--line);margin-bottom:14px}
+.client-hero .big{font-family:var(--serif);font-size:36px;font-weight:600;color:var(--lime)}
+.bar{height:10px;border-radius:999px;background:var(--surface2);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--lime))}
+.callout{border-left:3px solid var(--gold);padding:8px 12px;background:var(--surface2);border-radius:0 10px 10px 0;font-size:13px;color:var(--muted);margin-top:12px}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
+@media (max-width:900px){.app{grid-template-columns:1fr}.side{display:none}}
+@media (max-width:620px){
+  .form{grid-template-columns:1fr}
+  .tbl thead{display:none}.tbl,.tbl tbody,.tbl tfoot,.tbl tr,.tbl td{display:block;width:100%}
+  .tbl tr{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:4px}
+  .tbl td{border:0;padding:3px 10px;white-space:normal;text-align:left!important}
+  .tbl td::before{content:attr(data-l);display:block;font-size:11px;color:var(--muted);font-weight:600}
+  .tbl tfoot td{border-top:0}
+  .sched li{grid-template-columns:1fr auto}
+  .pin,.band{padding-left:16px;padding-right:16px}
+}
+</style>
+
+<nav class="mock" aria-label="Mockup Screens"><b>Mockup</b>
+  <a class="mtab on" href="#tracker" data-v="tracker">1 · Savings Tab (You)</a>
+  <a class="mtab" href="#invoice" data-v="invoice">2 · The Invoice It Makes</a>
+  <a class="mtab" href="#agreement" data-v="agreement">3 · In The Agreement</a>
+  <a class="mtab" href="#client" data-v="client">4 · Client View</a>
+</nav>
+
+<div class="app">
+  <aside class="side" aria-label="Main Menu">
+    <div class="brand"><i>S</i><div><b>Selah Portal</b><small>Admin</small></div></div>
+    <nav class="nav"><a>⌂ Home</a><a>🔔 Notifications</a></nav>
+    <nav class="nav"><div class="navlab">CRM</div><a>▦ Companies</a><a>👥 Contacts</a></nav>
+    <nav class="nav"><div class="navlab">Work</div><a class="on">☰ Engagements</a><a>◫ Services</a><a>🗎 Documents</a></nav>
+  </aside>
+  <main class="main">
+
+  <!-- ============ 1 · SAVINGS TAB ============ -->
+  <section id="v-tracker">
+    <div class="crumb"><a href="#">Engagements</a> / <a href="#">Rivera Plumbing</a></div>
+    <div class="head"><div><h1>Bill &amp; Vendor Cost Audit</h1><div class="sub">Rivera Plumbing · Started Oct 6, 2026</div></div></div>
+    <div class="tabs" role="tablist">
+      <button class="tab">Overview</button><button class="tab">Discovery</button><button class="tab">Findings <small>6</small></button>
+      <button class="tab on">Savings <small>5</small></button><button class="tab">Documents <small>3</small></button><button class="tab">Files</button>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="c-h"><span class="dot"></span><h3>Savings Terms</h3><span class="meta">Editable · This Engagement</span></div>
+        <div class="form">
+          <div class="fr"><label class="fl" for="fee">Review Fee</label><div class="suffix"><input id="fee" class="inp" type="number" value="1500"><span>$ flat</span></div></div>
+          <div class="fr"><label class="fl" for="share">Savings Share</label><div class="suffix"><input id="share" class="inp" type="number" step="0.5" value="25"><span>% of savings</span></div></div>
+          <div class="fr"><label class="fl" for="months">Share Period</label><div class="suffix"><input id="months" class="inp" type="number" value="12"><span>months</span></div></div>
+          <div class="fr"><label class="fl" for="start">Savings Start</label><input id="start" class="inp" type="month" value="2026-12"></div>
+          <div class="fr full"><span class="fl">How They Pay Your Share</span>
+            <div class="seg" role="radiogroup" aria-label="Billing Plan">
+              <button data-plan="monthly" class="on" role="radio" aria-checked="true">Monthly</button>
+              <button data-plan="six" role="radio" aria-checked="false">Every 6 Months</button>
+              <button data-plan="upfront" role="radio" aria-checked="false">All Up Front</button>
+            </div></div>
+          <div class="fr"><label class="fl" for="disc">Up-Front Discount</label><div class="suffix"><input id="disc" class="inp" type="number" step="0.5" value="5"><span>%</span></div></div>
+          <div class="fr"><label class="fl" for="cadence">Every … Months</label><div class="suffix"><input id="cadence" class="inp" type="number" value="6"><span>months</span></div></div>
+          <label class="check fr full"><input type="checkbox" id="recov" checked>Charge the share on one-time refunds and credits we recover</label>
+          <label class="check fr full"><input type="checkbox" id="credit">Credit the review fee toward their savings share</label>
+        </div>
+        <div class="terms-line" id="termsLine"></div>
+        <p class="note" style="margin-top:8px">Defaults (25% · 12 months · 5%) come from Settings. Change them here for any one client; the agreement and invoices use what's here.</p>
+      </div>
+
+      <div class="card" style="--c:var(--blue)">
+        <div class="c-h"><span class="dot"></span><h3>Billing Schedule</h3><span class="meta" id="schedMeta"></span><button class="btn sm primary">Create Next Invoice</button></div>
+        <ul class="sched" id="sched"></ul>
+        <p class="note" style="margin-top:10px">Each row becomes an invoice in Documents with one click. Amounts follow the verified savings; if a vendor's savings change, upcoming rows update and past invoices stay as sent.</p>
+      </div>
+    </div>
+
+    <div class="card" style="--c:var(--lime)">
+      <div class="c-h"><span class="dot"></span><h3>Vendor Savings</h3><span class="meta">Drag column edges to resize</span><button class="btn sm">+ Add Vendor</button></div>
+      <table class="tbl" aria-label="Vendor Savings">
+        <colgroup><col style="width:20%"><col style="width:14%"><col style="width:12%"><col style="width:12%"><col style="width:13%"><col style="width:13%"><col style="width:16%"></colgroup>
+        <thead><tr><th>Vendor</th><th>Category</th><th class="r">Was / Mo</th><th class="r">Now / Mo</th><th class="r">Saved / Mo</th><th class="r">One-Time Credit</th><th>Status</th></tr></thead>
+        <tbody id="vrows"></tbody>
+        <tfoot id="vfoot"></tfoot>
+      </table>
+      <p class="note" style="margin-top:8px">Only <b>Verified</b> rows (confirmed on an actual bill) count toward invoices. Estimated rows show in the totals as "projected".</p>
+    </div>
+  </section>
+
+  <!-- ============ 2 · INVOICE ============ -->
+  <section id="v-invoice" hidden>
+    <div class="head"><div><h1>The Invoice It Makes</h1><div class="sub">Created from the Billing Schedule. Uses your letterhead. Change the share or period and these lines change with it.</div></div></div>
+    <div class="paper">
+      <div class="band"><div><b>SELAH CONSULTING</b><i>Turn insight into action.</i></div><small>selahimpact.com<br>nathan@selahimpact.com · (423) 555-0100<br>100 Market Street, Suite 200, Chattanooga, TN 37402</small></div>
+      <div class="pin">
+        <div class="pdm"><div class="ty">INVOICE</div><div class="no">INV-1014<br>Due Jan 15, 2027</div></div>
+        <table class="ptbl"><thead><tr><th>Description</th><th class="r" style="width:22%">Amount</th></tr></thead><tbody id="invLines"></tbody></table>
+        <div class="ptot"><div id="invTot"></div></div>
+        <div class="psec"><h4>Savings Summary</h4><div id="invSum"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3 · AGREEMENT ============ -->
+  <section id="v-agreement" hidden>
+    <div class="head"><div><h1>In The Agreement</h1><div class="sub">Proposals and contracts for a bill audit fill in these terms automatically from the Savings Terms (highlighted). Edit the terms and the document updates.</div></div></div>
+    <div class="paper">
+      <div class="band"><div><b>SELAH CONSULTING</b><i>Turn insight into action.</i></div><small>selahimpact.com<br>nathan@selahimpact.com · (423) 555-0100</small></div>
+      <div class="pin">
+        <div class="pdm"><div class="ty">CONTRACT</div><div class="no">CTR-1006</div></div>
+        <div class="psec"><h4>4. Fees</h4><p id="agFees"></p><p id="agPlan"></p><p>Savings are counted only once confirmed on an actual bill or statement. Selah will provide a savings summary with each invoice.</p></div>
+      </div>
+    </div>
+    <div class="callout">New fill-in fields you can use in any template: <span class="mono">{{review_fee}}</span> · <span class="mono">{{savings_share}}</span> · <span class="mono">{{share_months}}</span> · <span class="mono">{{billing_plan}}</span> · <span class="mono">{{upfront_discount}}</span></div>
+  </section>
+
+  <!-- ============ 4 · CLIENT VIEW ============ -->
+  <section id="v-client" hidden>
+    <div class="head"><div><h1>Your Savings</h1><div class="sub">What Rivera Plumbing sees in their client portal (later). No internal notes, hours or margin.</div></div></div>
+    <div class="client-hero">
+      <div><div class="fl">Saved So Far</div><div class="big" id="cSaved"></div></div>
+      <div style="flex:1;min-width:220px"><div class="fl" id="cYear"></div><div class="bar"><i id="cBar"></i></div><p class="note" style="margin-top:6px" id="cKeep"></p></div>
+    </div>
+    <div class="card" style="--c:var(--lime)">
+      <div class="c-h"><span class="dot"></span><h3>Where You're Saving</h3></div>
+      <table class="tbl"><colgroup><col style="width:34%"><col style="width:22%"><col style="width:22%"><col style="width:22%"></colgroup>
+        <thead><tr><th>Vendor</th><th class="r">Was / Mo</th><th class="r">Now / Mo</th><th class="r">You Save / Mo</th></tr></thead><tbody id="crows"></tbody></table>
+    </div>
+  </section>
+
+  </main>
+</div>
+
+<script>
+const V=[
+  {v:"Heartland Payments",c:"Merchant Processing",was:1840,now:1215,cr:0,st:"Verified"},
+  {v:"AT&T Business",c:"Telecom",was:612,now:398,cr:340,st:"Verified"},
+  {v:"Republic Services",c:"Waste",was:455,now:330,cr:0,st:"Verified"},
+  {v:"Xerox Lease",c:"Equipment Lease",was:389,now:389,cr:410,st:"Verified"},
+  {v:"ServiceTitan Add-Ons",c:"Software",was:520,now:360,cr:0,st:"Estimated"},
+];
+const $=(id)=>document.getElementById(id);
+const m=(n)=>"$"+Math.round(n).toLocaleString("en-US");
+const m2=(n)=>"$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+let plan="monthly";
+function terms(){return{fee:+$("fee").value||0,share:(+$("share").value||0)/100,months:Math.max(1,Math.round(+$("months").value||1)),disc:(+$("disc").value||0)/100,cad:Math.max(1,Math.round(+$("cadence").value||6)),start:$("start").value,recov:$("recov").checked,credit:$("credit").checked}}
+function monthName(start,i){const [y,mo]=start.split("-").map(Number);const d=new Date(y,mo-1+i,1);return d.toLocaleDateString("en-US",{month:"short",year:"numeric"})}
+const planText=(t)=>plan==="monthly"?"monthly as the savings show up":plan==="six"?`every ${t.cad} months`:`all ${t.months} months up front, with a ${+(t.disc*100).toFixed(2)}% discount`;
+function render(){
+  const t=terms();
+  const ver=V.filter(x=>x.st==="Verified"), est=V.filter(x=>x.st!=="Verified");
+  const mo=ver.reduce((a,x)=>a+x.was-x.now,0), moEst=est.reduce((a,x)=>a+x.was-x.now,0);
+  const cr=ver.reduce((a,x)=>a+x.cr,0);
+  const shareMo=mo*t.share, crShare=t.recov?cr*t.share:0;
+  const periodShare=shareMo*t.months+crShare;
+  const clientPeriod=mo*t.months+cr;
+  // schedule
+  let rows=[];
+  if(plan==="monthly"){for(let i=0;i<t.months;i++)rows.push({l:`Month ${i+1} of ${t.months}`,d:monthName(t.start,i),a:shareMo+(i===0?crShare:0),x:i===0&&crShare?"+ share of one-time credits":""});}
+  else if(plan==="six"){for(let i=0;i<t.months;i+=t.cad){const n=Math.min(t.cad,t.months-i);rows.push({l:`Months ${i+1}–${i+n} of ${t.months}`,d:monthName(t.start,i),a:shareMo*n+(i===0?crShare:0),x:i===0&&crShare?"+ share of one-time credits":""});}}
+  else rows.push({l:`All ${t.months} months`,d:monthName(t.start,0),a:(shareMo*t.months)*(1-t.disc)+crShare,x:`${+(t.disc*100).toFixed(2)}% up-front discount saves them ${m2(shareMo*t.months*t.disc)}`});
+  if(t.credit&&t.fee>0){let left=t.fee;rows.forEach(r=>{const c=Math.min(left,r.a);if(c>0){r.a-=c;left-=c;r.x=(r.x?r.x+" · ":"")+`− ${m(c)} review fee credit`;}});}
+  const total=rows.reduce((a,r)=>a+r.a,0);
+  $("sched").innerHTML=rows.slice(0,8).map((r,i)=>`<li><span><b>${r.l}</b><small>${r.d}${r.x?` · ${r.x}`:""}</small></span><span class="note">${i===0?"Invoice on":"Planned"} ${r.d.split(" ")[0]}</span><span class="amt">${m2(r.a)}</span><span>${i===0?'<span class="pill p-done">INV-1014</span>':'<span class="pill p-mute">Planned</span>'}</span></li>`).join("")+(rows.length>8?`<li><span class="note">+ ${rows.length-8} more</span><span></span><span></span><span></span></li>`:"");
+  $("schedMeta").textContent=`${rows.length} ${rows.length===1?"Invoice":"Invoices"} · ${m(total)}`;
+  // terms line
+  $("termsLine").innerHTML=`On documents: <b>${m(t.fee)} review fee</b>, plus <b>${+(t.share*100).toFixed(2)}% of verified savings for ${t.months} months</b>, paid ${planText(t)}.`;
+  // kpis
+  const K=[
+    {k:"Verified Savings / Mo",v:m(mo),d:moEst?`+ ${m(moEst)} projected`:"",c:"var(--lime)",b:"Monthly savings confirmed on actual bills. Projected = estimated rows not yet seen on a bill."},
+    {k:`Client Saves (${t.months} Mo)`,v:m(clientPeriod),d:`incl. ${m(cr)} one-time credits`,c:"var(--lime)",b:`Verified monthly savings × ${t.months} months, plus one-time refunds and credits recovered.`},
+    {k:"Your Share",v:m(total+(t.credit?0:0)),d:`${+(t.share*100).toFixed(2)}% · ${t.months} mo${plan==="upfront"?` · −${+(t.disc*100).toFixed(2)}%`:""}`,c:"var(--gold-ink)",b:"What the billing schedule will invoice, after any up-front discount or review fee credit. Plus the review fee: "+m(t.fee)+"."},
+    {k:"Billed So Far",v:m(rows[0]?rows[0].a:0),d:`of ${m(total)} · ${m(total-(rows[0]?rows[0].a:0))} to go`,c:"var(--blue)",b:"Share invoices created so far vs. the full schedule."},
+  ];
+  $("kpis").innerHTML=K.map(x=>`<div class="kpi" tabindex="0" role="button" aria-label="${x.k}, flip for details"><div class="kpi-in"><div class="kpi-f" style="--kc:${x.c}"><div class="k">${x.k}</div><div class="v">${x.v}</div><div class="d">${x.d}</div></div><div class="kpi-b">${x.b}</div></div></div>`).join("");
+  document.querySelectorAll(".kpi").forEach(e=>{e.onclick=()=>e.classList.toggle("flip");e.onkeydown=(ev)=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();e.classList.toggle("flip")}}});
+  // vendor table
+  $("vrows").innerHTML=V.map(x=>`<tr><td data-l="Vendor"><b>${x.v}</b></td><td data-l="Category">${x.c}</td><td class="r mono" data-l="Was / Mo">${m2(x.was)}</td><td class="r mono" data-l="Now / Mo">${m2(x.now)}</td><td class="r mono good" data-l="Saved / Mo">${m2(x.was-x.now)}</td><td class="r mono" data-l="One-Time Credit">${x.cr?m2(x.cr):"—"}</td><td data-l="Status"><span class="pill ${x.st==="Verified"?"p-done":"p-att"}">${x.st}</span></td></tr>`).join("");
+  $("vfoot").innerHTML=`<tr><td data-l="">Verified Total</td><td></td><td class="r mono" data-l="Was / Mo">${m2(ver.reduce((a,x)=>a+x.was,0))}</td><td class="r mono" data-l="Now / Mo">${m2(ver.reduce((a,x)=>a+x.now,0))}</td><td class="r mono good" data-l="Saved / Mo">${m2(mo)}</td><td class="r mono" data-l="One-Time Credit">${m2(cr)}</td><td></td></tr>`;
+  // invoice
+  const r0=rows[0]||{a:0,l:""};
+  const base=plan==="monthly"?shareMo:plan==="six"?shareMo*Math.min(t.cad,t.months):shareMo*t.months;
+  const H=(x)=>`<span class="hl">${x}</span>`, P=+(t.share*100).toFixed(2)+"%";
+  const nMo=plan==="monthly"?1:plan==="six"?Math.min(t.cad,t.months):t.months;
+  let lines=[[`Savings Share: ${H(r0.l)}<small>${H(P)} of ${m2(mo)} verified monthly savings${nMo>1?` × ${nMo} months`:""}</small>`,base]];
+  if(plan==="upfront")lines.push([`Up-Front Payment Discount (${H(+(t.disc*100).toFixed(2)+"%")})`,-base*t.disc]);
+  if(crShare)lines.push([`Savings Share: One-Time Credits Recovered<small>${H(P)} of ${m2(cr)} in refunds and credits</small>`,crShare]);
+  if(t.credit&&t.fee>0){const c=Math.min(t.fee,lines.reduce((a,l)=>a+l[1],0));lines.push([`Review Fee Credit<small>Applied toward the savings share</small>`,-c]);}
+  const invT=lines.reduce((a,l)=>a+l[1],0);
+  $("invLines").innerHTML=lines.map(l=>`<tr><td>${l[0]}</td><td class="r">${l[1]<0?"−":""}${m2(Math.abs(l[1]))}</td></tr>`).join("");
+  $("invTot").innerHTML=`<p><span>Subtotal</span><span>${m2(invT)}</span></p><p class="due"><span>Balance Due</span><span>${m2(invT)}</span></p>`;
+  $("invSum").innerHTML=ver.map(x=>`${x.v}: ${m2(x.was)} → ${m2(x.now)} (${m2(x.was-x.now)}/mo)`).join("<br>");
+  // agreement
+  const S=`<span class="hl">${+(t.share*100).toFixed(2)}%</span>`, M=`<span class="hl">${t.months} months</span>`;
+  $("agFees").innerHTML=`Client will pay Selah a flat review fee of <span class="hl">${m2(t.fee)}</span>, due at signing${t.credit?", which will be credited toward the savings share below":""}. In addition, Client will pay Selah ${S} of the verified savings Selah achieves, for ${M} beginning with the first bill that shows the new rate${t.recov?`, plus ${S} of any one-time refunds or credits Selah recovers`:""}.`;
+  $("agPlan").innerHTML=`The savings share will be invoiced <span class="hl">${planText(t)}</span>.`;
+  // client
+  $("cSaved").textContent=m(mo*1+cr);
+  $("cYear").textContent=`${m(clientPeriod)} projected over the first ${t.months} months`;
+  $("cBar").style.width=Math.min(100,(mo+cr)/clientPeriod*100)+"%";
+  $("cKeep").textContent=`You keep ${+(100-t.share*100).toFixed(2)}% of every dollar saved for the first ${t.months} months, and 100% after that.`;
+  $("crows").innerHTML=ver.filter(x=>x.was>x.now).map(x=>`<tr><td data-l="Vendor"><b>${x.c}</b> <span class="note">${x.v}</span></td><td class="r mono" data-l="Was / Mo">${m2(x.was)}</td><td class="r mono" data-l="Now / Mo">${m2(x.now)}</td><td class="r mono good" data-l="You Save / Mo">${m2(x.was-x.now)}</td></tr>`).join("");
+}
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{plan=b.dataset.plan;document.querySelectorAll(".seg button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-checked",x===b)});render();});
+["fee","share","months","disc","cadence","start","recov","credit"].forEach(id=>$(id).addEventListener("input",render));
+function show(){const v=(location.hash||"#tracker").slice(1);["tracker","invoice","agreement","client"].forEach(k=>$("v-"+k).hidden=k!==v);document.querySelectorAll(".mtab").forEach(a=>a.classList.toggle("on",a.dataset.v===v));}
+window.addEventListener("hashchange",show);render();show();
+</script>
