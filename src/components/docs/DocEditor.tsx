@@ -13,7 +13,8 @@ import { computeTotals, contractSummary, dueDateFromTerms, effectiveStatus, line
 import { applyCompany, applyEngagement, blankLine, fileName, lineFromService, withServiceScope } from "@/lib/docs/convert";
 import { priceShort } from "@/lib/services";
 import { contractedValue } from "@/lib/docs/rollup";
-import { deleteDocument, saveDocument, templateFromDoc } from "@/lib/docs/actions";
+import { saveDocument, templateFromDoc } from "@/lib/docs/actions";
+import { DeleteConfirm } from "@/components/ui/DeleteConfirm";
 import { CO_REASONS, DOC_TYPES, FILL_FIELDS, LETTERHEADS, STATUS_PILL, newId, type Letterhead } from "@/lib/docs/types";
 import { letterheadOf } from "./DocTemplate";
 import type { DocClause, DocFull, DocLine, DocLookups, DocRow, LibraryClause, OrgSettings } from "@/lib/docs/types";
@@ -104,13 +105,12 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
     setTimeout(() => { document.title = old; }, 500);
   }
 
-  async function del() {
+  function del() {
     if (!doc.id) { router.push(backHref); return; }
-    setBusy("Deleting…");
-    const r = await deleteDocument(doc.id);
-    setBusy("");
-    if (!r.ok) return toast(r.error ?? "Could not delete.", true);
-    setSaved(JSON.stringify(doc));
+    setConfirmDel(true);
+  }
+  function deleted() {
+    setConfirmDel(false); setSaved(JSON.stringify(doc));
     toast(`${info.label} Deleted`); router.push(backHref); router.refresh();
   }
 
@@ -605,11 +605,9 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
               {doc.doc_type === "invoice" && <button className="btn sm ghost" onClick={() => toast("Online Pay Links Are Coming In A Later Phase")}>Pay Link <span className="mono" style={{ fontSize: 11, color: "var(--sl-faint)" }}>Later</span></button>}
             </div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-              {!confirmDel ? <button className="btn sm danger" onClick={() => setConfirmDel(true)}><Icon name="trash" />Delete {info.label}</button> : <>
-                <span className="note">Delete {doc.number ?? "this draft"} for good?</span>
-                <button className="btn sm danger" onClick={del} disabled={!!busy}>Yes, Delete</button>
-                <button className="btn sm ghost" onClick={() => setConfirmDel(false)}>Cancel</button>
-              </>}
+              <button className="btn sm danger" onClick={del} disabled={!!busy}><Icon name="trash" />Delete {info.label}</button>
+              {confirmDel && doc.id && <DeleteConfirm table="documents" id={doc.id} name={[doc.number, info.label].filter(Boolean).join(" · ")}
+                onClose={() => setConfirmDel(false)} onDeleted={deleted} />}
             </div>
           </Card>
         </div>

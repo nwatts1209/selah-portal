@@ -241,7 +241,18 @@ button.tag.on{border-color:var(--sl-yellow)}
 .bulk-fails li span{color:var(--sl-muted);font-size:13px}
 .btn.danger.solid{background:var(--sl-red);border-color:transparent;color:var(--sl-on-red)}
 .btn.danger.solid:disabled{background:var(--sl-surface-2);border-color:var(--sl-line-strong);color:var(--sl-muted);opacity:1}
-.modal{position:fixed;z-index:81;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 32px));max-height:calc(100dvh - 48px);display:flex;flex-direction:column;background:var(--sl-panel);border:1px solid var(--sl-line-strong);border-radius:16px;box-shadow:var(--sl-shadow);animation:modalin .18s ease}
+.del-warn{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.del-note{flex-basis:100%;color:var(--sl-text)}
+.del-form{gap:12px}
+.del-code{display:flex;gap:8px;min-width:0}
+.del-code .inp{flex:1;min-width:0;letter-spacing:.2em;font-variant-numeric:tabular-nums}
+.del-code .btn{flex:none}
+@media (max-width:420px){.del-code{flex-wrap:wrap}.del-code .btn{flex:1 1 100%}}
+.deleted-pill{margin-left:6px;vertical-align:middle}
+.co-deleted{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%}
+.co-deleted .ell{min-width:0}
+.scrim.modal-scrim{z-index:82}
+.modal{position:fixed;z-index:83;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 32px));max-height:calc(100dvh - 48px);display:flex;flex-direction:column;background:var(--sl-panel);border:1px solid var(--sl-line-strong);border-radius:16px;box-shadow:var(--sl-shadow);animation:modalin .18s ease}
 .modal.danger{border-color:color-mix(in srgb,var(--sl-red) 60%,transparent)}
 .modal .db{overflow-y:auto;overflow-x:hidden}
 @keyframes modalin{from{opacity:0;transform:translate(-50%,-46%)}to{opacity:1;transform:translate(-50%,-50%)}}

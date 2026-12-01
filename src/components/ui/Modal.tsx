@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useId, useRef } from "react";
+import { createPortal } from "react-dom";
 import { Icon } from "./Icon";
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
@@ -38,7 +39,8 @@ export function Modal({ title, onClose, children, footer, tone, initialFocus }: 
     return () => { document.removeEventListener("keydown", onKey, true); opener?.focus?.(); };
   }, [initialFocus]);
 
-  return (
+  // Rendered at the end of <body> so it sits above (and isn't clipped by) a drawer that opened it.
+  const ui = (
     <>
       <div className="scrim modal-scrim" onClick={onClose} />
       <div ref={box} className={`modal ${tone === "danger" ? "danger" : ""}`} role="dialog" aria-modal="true" aria-labelledby={`${id}-t`}>
@@ -48,4 +50,5 @@ export function Modal({ title, onClose, children, footer, tone, initialFocus }: 
       </div>
     </>
   );
+  return typeof document === "undefined" ? ui : createPortal(ui, document.body);
 }

@@ -71,13 +71,6 @@ export async function saveTemplate(t: TemplateInput): Promise<Result> {
   return { ok: true, id: data.id };
 }
 
-export async function deleteTemplate(id: string): Promise<{ ok: boolean; error?: string }> {
-  const sb = await supabaseServer();
-  const { error } = await sb.from("document_templates").delete().eq("id", id);
-  if (error) return { ok: false, error: friendly(error.message) };
-  revalidatePath("/", "layout");
-  return { ok: true };
-}
 
 /** "Save As Template": keeps the document's title, body, sections and signature setting (not the client). */
 export async function templateFromDoc(doc: DocFull, name: string, category: string): Promise<Result> {
@@ -87,13 +80,7 @@ export async function templateFromDoc(doc: DocFull, name: string, category: stri
   });
 }
 
-export async function deleteDocument(id: string): Promise<{ ok: boolean; error?: string }> {
-  const sb = await supabaseServer();
-  const { error } = await sb.from("documents").delete().eq("id", id);
-  if (error) return { ok: false, error: friendly(error.message) };
-  revalidatePath("/", "layout");
-  return { ok: true };
-}
+// Deleting a document goes through lib/deleteActions.ts protectedDelete (tiered protections + deletion log).
 
 const ORG_FIELDS = ["company_name", "tagline", "website", "email", "phone", "address1", "city", "state", "postal_code", "default_terms", "default_tax_rate", "default_valid_days", "invoice_footer", "remit_to", "pay_online_text", "signer_name", "signer_title", "default_letterhead", "default_savings_share", "default_share_months", "default_upfront_discount", "default_review_fee"];
 export async function saveOrgSettings(values: Record<string, unknown>): Promise<{ ok: boolean; error?: string }> {
@@ -123,13 +110,6 @@ export async function saveClause(c: { id?: string | null; title: string; categor
   return { ok: true };
 }
 
-export async function deleteClause(id: string): Promise<{ ok: boolean; error?: string }> {
-  const sb = await supabaseServer();
-  const { error } = await sb.from("contract_clauses").delete().eq("id", id);
-  if (error) return { ok: false, error: friendly(error.message) };
-  revalidatePath("/", "layout");
-  return { ok: true };
-}
 
 // LATER (not built yet — placeholders so the buttons have somewhere to go):
 // TODO(AI Polish): send the Services Provided summary to Claude and return a cleaner client-facing version.

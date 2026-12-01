@@ -193,7 +193,7 @@ export function BulkDeleteDialog<T extends { id?: string }>({ table, rows, noun,
         {shown.map((x, i) => <li key={i} className="ell" title={x}>{x}</li>)}
         {more > 0 && <li className="note">And {more} More</li>}
       </ul>
-      <div className="bulk-warn" role="note"><b>This Can&apos;t Be Undone.</b>{note && <span> {note}</span>}</div>
+      <div className="bulk-warn" role="note"><b>{table === "companies" ? "Nothing Else Is Removed." : "This Can't Be Undone."}</b>{note && <span> {note}</span>}</div>
       <form onSubmit={(e) => { e.preventDefault(); go(); }} className="field-row">
         <label className="fl" htmlFor={inputId}>Type {CONFIRM_WORD} To Confirm</label>
         <input id={inputId} className="inp" value={text} onChange={(e) => setText(e.target.value)} autoComplete="off" autoCorrect="off" autoCapitalize="characters" spellCheck={false}

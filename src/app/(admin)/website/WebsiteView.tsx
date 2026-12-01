@@ -7,6 +7,7 @@ import { DataTable } from "@/components/ui/DataTable";
 import { Drawer } from "@/components/ui/Drawer";
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
+import { DeleteConfirm } from "@/components/ui/DeleteConfirm";
 import { ContentForm, MarkdownField } from "@/components/website/Fields";
 import { deleteBlogPost, deleteInquiry, inquiryToCrm, saveBlogPost, saveSiteContent, updateInquiry } from "@/lib/websiteActions";
 import { INQUIRY_PILL, INQUIRY_STATUSES, PAGES, SERVICE_SECTIONS, readMinutes, slugify, type BlogPost, type ContentData, type ContentKey, type Inquiry, type WebService } from "@/lib/website";
@@ -254,12 +255,8 @@ function PostEditor({ post, siteUrl, setDirty, onDone }: { post?: BlogPost; site
     const v = { ...d, slug: d.slug || slugify(d.title), read_minutes: readMinutes(d.content_md), published: publish ?? d.published };
     if (await run(() => saveBlogPost(post?.id ?? null, v), publish === false ? "Moved To Drafts" : v.published ? "Post Published" : "Draft Saved")) onDone();
   };
-  const remove = async () => {
-    if (!post || !confirm(`Delete “${post.title}”? This can't be undone.`)) return;
-    const r = await deleteBlogPost(post.id);
-    if (!r.ok) return toast(r.error, true);
-    toast("Post Deleted"); router.refresh(); onDone();
-  };
+  const [confirmDel, setConfirmDel] = useState(false);
+  const removed = () => { setConfirmDel(false); toast("Post Deleted"); router.refresh(); onDone(); };
   const [statusLabel] = postStatus(d);
   const localDate = d.published_at ? new Date(new Date(d.published_at).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) : "";
   return (
@@ -268,7 +265,9 @@ function PostEditor({ post, siteUrl, setDirty, onDone }: { post?: BlogPost; site
         <div><button className="linkbtn" onClick={() => { if (!dirty || confirm("Leave without saving?")) onDone(); }}>← All Posts</button><h2>{post ? "Edit Post" : "New Post"}</h2><p>Status: {statusLabel}{d.content_md ? ` · About ${readMinutes(d.content_md)} min read` : ""}</p></div>
         <div className="set-acts">
           {post?.published && <a className="btn" href={`${siteUrl}/blog/${post.slug}`} target="_blank" rel="noopener"><Icon name="eye" />View Post</a>}
-          {post && <button className="btn danger" onClick={remove}><Icon name="trash" />Delete</button>}
+          {post && <button className="btn danger" onClick={() => setConfirmDel(true)}><Icon name="trash" />Delete</button>}
+          {post && confirmDel && <DeleteConfirm table="blog_posts" id={post.id} name={post.title || "Post"} note="It comes off the website too."
+            onConfirm={() => deleteBlogPost(post.id)} onClose={() => setConfirmDel(false)} onDeleted={removed} />}
           {d.published
             ? <><button className="btn" disabled={saving} onClick={() => save(false)}>Unpublish</button><button className="btn primary" disabled={saving || !dirty} onClick={() => save()}>{saving ? "Saving…" : "Save Changes"}</button></>
             : <><button className="btn" disabled={saving} onClick={() => save(false)}>Save Draft</button><button className="btn primary shimmer" disabled={saving} onClick={() => save(true)}>{saving ? "Saving…" : "Publish"}</button></>}
@@ -362,16 +361,14 @@ function RequestDrawer({ q, onClose }: { q: Inquiry; onClose: () => void }) {
     setLinked({ company: r.companyId ?? null, contact: r.contactId ?? null });
     toast(`Added To ${term("contact").plural}`); router.refresh();
   }
-  async function remove() {
-    if (!confirm(`Delete the request from ${q.name}? This can't be undone.`)) return;
-    const r = await deleteInquiry(q.id);
-    if (!r.ok) return toast(r.error, true);
-    toast("Request Deleted"); router.refresh(); onClose();
-  }
+  const [confirmDel, setConfirmDel] = useState(false);
+  const removed = () => { setConfirmDel(false); toast("Request Deleted"); router.refresh(); onClose(); };
   const row = (k: string, v: React.ReactNode) => v ? <div className="field"><div className="k">{k}</div><div className="v" style={{ whiteSpace: "normal" }}>{v}</div></div> : null;
   return (
     <Drawer title={q.name} onClose={onClose} footer={<>
-      <button className="btn ghost danger" onClick={remove} disabled={busy}><Icon name="trash" />Delete</button>
+      <button className="btn ghost danger" onClick={() => setConfirmDel(true)} disabled={busy}><Icon name="trash" />Delete</button>
+      {confirmDel && <DeleteConfirm table="website_inquiries" id={q.id} name={`Request From ${q.name}`} onConfirm={() => deleteInquiry(q.id)}
+        onClose={() => setConfirmDel(false)} onDeleted={removed} />}
       <span style={{ flex: 1 }} />
       <button className="btn" onClick={onClose}>Close</button>
       <button className="btn primary" onClick={save} disabled={busy || !dirty}>Save</button>

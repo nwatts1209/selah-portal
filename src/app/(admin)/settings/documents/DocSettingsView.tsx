@@ -7,7 +7,9 @@ import { Icon } from "@/components/ui/Icon";
 import { RichText, RichHtml } from "@/components/ui/RichText";
 import { Drawer } from "@/components/ui/Drawer";
 import { useToast } from "@/components/ui/Toast";
-import { deleteClause, saveClause, saveOrgSettings } from "@/lib/docs/actions";
+import { saveClause, saveOrgSettings } from "@/lib/docs/actions";
+import { DeleteConfirm } from "@/components/ui/DeleteConfirm";
+import { term } from "@/lib/terms";
 import { LETTERHEADS, type Letterhead, type LibraryClause, type OrgSettings } from "@/lib/docs/types";
 import { ContactFooter, LetterheadDocLine, LetterheadMinimalHead, LetterheadTop, letterheadOf } from "@/components/docs/DocTemplate";
 
@@ -46,12 +48,7 @@ export function DocSettingsView({ org, library, terms, part }: { org: OrgSetting
     if (!r.ok) return toast(r.error ?? "Could not save.", true);
     toast("Clause Saved"); setEdit(null); router.refresh();
   }
-  async function delC() {
-    if (!edit?.id) return;
-    const r = await deleteClause(edit.id);
-    if (!r.ok) return toast(r.error ?? "Could not delete.", true);
-    toast("Clause Deleted"); setEdit(null); setConfirmDel(false); router.refresh();
-  }
+  function deletedC() { toast("Clause Deleted"); setEdit(null); setConfirmDel(false); router.refresh(); }
 
   const fields = FIELDS.filter((f) => (part === "company") === COMPANY_KEYS.has(String(f.k)));
   const dirty = JSON.stringify(v) !== JSON.stringify(org);
@@ -133,8 +130,7 @@ export function DocSettingsView({ org, library, terms, part }: { org: OrgSetting
       {edit && (
         <Drawer title={edit.id ? "Edit Clause" : "New Clause"} onClose={() => { setEdit(null); setConfirmDel(false); }}
           footer={<>
-            {edit.id && (!confirmDel ? <button className="btn danger" onClick={() => setConfirmDel(true)}><Icon name="trash" />Delete</button>
-              : <button className="btn danger" onClick={delC}>Yes, Delete</button>)}
+            {edit.id && <button className="btn danger" onClick={() => setConfirmDel(true)}><Icon name="trash" />Delete</button>}
             <button className="btn ghost" onClick={() => setEdit(null)}>Cancel</button>
             <button className="btn primary" onClick={saveC}>Save Clause</button></>}>
           <div className="form-grid">
@@ -145,6 +141,8 @@ export function DocSettingsView({ org, library, terms, part }: { org: OrgSetting
             <div className="field-row full"><label className="fl" id="cl-body-label" htmlFor="cl-body">Clause Text</label><RichText id="cl-body" value={edit.body} onChange={(b) => setEdit({ ...edit, body: b })} minHeight={160} /></div>
           </div>
           {edit.body && <div className="sect"><h4>Preview</h4><div className="paper" style={{ padding: 14 }}><RichHtml className="dp-rich" html={edit.body} /></div></div>}
+          {confirmDel && edit.id && <DeleteConfirm table="contract_clauses" id={edit.id} name={edit.title || "Clause"} note={`${term("document").plural} that already use it keep their copy.`}
+            onClose={() => setConfirmDel(false)} onDeleted={deletedC} />}
         </Drawer>
       )}
     </>

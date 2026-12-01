@@ -8,7 +8,9 @@ import { PhasesEditor } from "./PhasesEditor";
 import { cleanPhases } from "@/lib/services";
 import { formatPhone, formatEin, formatZip, formatState, formatDomain, formatUrl, formatEmail, tidyCase } from "@/lib/format";
 import { useToast } from "./Toast";
-import { saveRecord, deleteRecord } from "@/lib/actions";
+import { saveRecord } from "@/lib/actions";
+import { DeleteConfirm } from "./DeleteConfirm";
+import { cascadeNote } from "@/lib/bulk";
 import type { FieldDef } from "@/lib/forms";
 import type { CompanyLite, ContactLite, PickLists } from "@/lib/types";
 import { fullName } from "@/lib/types";
@@ -70,22 +72,14 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
     toast(initial?.id ? "Saved" : `${title.replace(/^(Add|New) /, "")} Added`);
     setBusy(false); router.refresh(); onClose();
   }
-  async function del() {
-    if (!initial?.id) return;
-    setBusy(true);
-    const r = await deleteRecord(table, initial.id);
-    if (!r.ok) { setErr(r.error); setBusy(false); return; }
-    toast("Deleted"); router.refresh(); onClose();
-  }
+  const delName = String(initial?.name ?? initial?.title ?? initial?.full_name ?? title.replace(/^Edit /, ""));
 
   const opts = (f: FieldDef) => f.options ?? (f.pickList ? ctx.pickLists[f.pickList] ?? [] : []);
 
   return (
     <Drawer title={title} onClose={onClose} headerExtra={headerExtra} footer={
       <>
-        {deletable && initial?.id && (confirmDel
-          ? <button type="button" className="btn danger" onClick={del} disabled={busy}>Yes, Delete It</button>
-          : <button type="button" className="btn ghost danger" onClick={() => setConfirmDel(true)} style={{ marginRight: "auto" }}>Delete</button>)}
+        {deletable && initial?.id && <button type="button" className="btn ghost danger" onClick={() => setConfirmDel(true)} style={{ marginRight: "auto" }}>Delete</button>}
         <button type="button" className="btn" onClick={onClose}>Cancel</button>
         <button type="button" className="btn primary shimmer" onClick={() => submit()} disabled={busy}>{busy ? "Saving…" : initial?.id ? "Save Changes" : "Save"}</button>
       </>
@@ -153,6 +147,8 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
         <button type="submit" hidden />
       </form>
       {err && <p className="err">{err}</p>}
+      {confirmDel && initial?.id && <DeleteConfirm table={table} id={initial.id} name={delName} note={cascadeNote(table, true) ?? undefined}
+        onClose={() => setConfirmDel(false)} onDeleted={() => { setConfirmDel(false); toast("Deleted"); router.refresh(); onClose(); }} />}
     </Drawer>
   );
 }

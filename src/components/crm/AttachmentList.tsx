@@ -5,7 +5,9 @@ import { Drawer } from "@/components/ui/Drawer";
 import { FilePreview, fileKind } from "@/components/ui/FilePreview";
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
-import { saveRecord, deleteRecord } from "@/lib/actions";
+import { saveRecord } from "@/lib/actions";
+import { DeleteConfirm } from "@/components/ui/DeleteConfirm";
+import { cascadeNote } from "@/lib/bulk";
 import type { FileRow } from "@/lib/types";
 import { fmtDate } from "@/lib/types";
 import { term } from "@/lib/terms";
@@ -44,16 +46,17 @@ function AttachmentDrawer({ file, onClose }: { file: FileRow; onClose: () => voi
     if (!r.ok) return toast(r.error, true);
     toast("Saved"); router.refresh(); onClose();
   }
-  async function del() { const r = await deleteRecord("files", file.id); if (!r.ok) return toast(r.error, true); toast("Deleted"); router.refresh(); onClose(); }
   return (
     <Drawer title={file.name} onClose={onClose} footer={<>
-      {confirm ? <button className="btn danger" onClick={del}>Yes, Delete It</button> : <button className="btn ghost danger" style={{ marginRight: "auto" }} onClick={() => setConfirm(true)}>Delete</button>}
+      <button className="btn ghost danger" style={{ marginRight: "auto" }} onClick={() => setConfirm(true)}>Delete</button>
       <button className="btn" onClick={onClose}>Close</button><button className="btn primary" onClick={save}>Save Changes</button></>}>
       <FilePreview file={file} />
       <div className="form-grid">
         <div className="field-row"><label className="fl" htmlFor="ar">{term("file").singular} Type</label><select id="ar" className="sel" value={role} onChange={(e) => setRole(e.target.value)}><option value="">— Choose —</option>{FILE_ROLES.map((r) => <option key={r}>{r}</option>)}</select></div>
         <div className="field-row"><label className="fl" htmlFor="at">Tags</label><input id="at" className="inp" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="Comma separated" /></div>
       </div>
+      {confirm && <DeleteConfirm table="files" id={file.id} name={file.name} note={cascadeNote("files", true) ?? undefined} onClose={() => setConfirm(false)}
+        onDeleted={() => { setConfirm(false); toast("Deleted"); router.refresh(); onClose(); }} />}
     </Drawer>
   );
 }

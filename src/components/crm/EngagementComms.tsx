@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Drawer } from "@/components/ui/Drawer";
 import { useToast } from "@/components/ui/Toast";
+import { DeleteConfirm } from "@/components/ui/DeleteConfirm";
 import { EmailFrame } from "@/components/crm/CommunicationsPanel";
 import { term } from "@/lib/terms";
 import { groupItems, textToHtml } from "@/lib/comms";
@@ -19,18 +20,12 @@ const fmtWhen = (iso: string | null) => (iso ? new Date(iso).toLocaleString("en-
 /** Engagement → Communications tab: the emails and meetings logged here, with the saved copy. */
 export function EngagementComms({ rows, engagementId }: { rows: LoggedComm[]; engagementId: string }) {
   const [open, setOpen] = useState<LoggedComm | null>(null);
-  const [busy, setBusy] = useState(false);
   const router = useRouter(); const toast = useToast();
   const eng = term("engagement"), comm = term("communication"), mt = term("meeting"), ct = term("contact");
   const list = rows.map((r) => ({ ...r, at: r.occurred_at ?? r.created_at }));
 
-  async function remove(r: LoggedComm) {
-    setBusy(true);
-    const j = await fetch(`/api/microsoft/log?id=${encodeURIComponent(r.id)}`, { method: "DELETE" }).then((x) => x.json()).catch(() => ({ ok: false, error: "Network error." }));
-    setBusy(false);
-    if (!j.ok) return toast(j.error ?? "Couldn't remove it.", true);
-    toast(`Removed From ${eng.singular}`); setOpen(null); router.refresh();
-  }
+  const [confirm, setConfirm] = useState(false);
+  const remove = (r: LoggedComm) => fetch(`/api/microsoft/log?id=${encodeURIComponent(r.id)}`, { method: "DELETE" }).then((x) => x.json() as Promise<{ ok: boolean; error?: string }>).catch(() => ({ ok: false, error: "Network error." }));
 
   return (
     <>
@@ -66,7 +61,7 @@ export function EngagementComms({ rows, engagementId }: { rows: LoggedComm[]; en
           footer={<div className="cm-foot"><div className="cm-acts">
             {open.kind === "meeting" && open.meeting_id && <Link className="btn sm" href={`/engagements/${engagementId}?tab=meetings`}>Open In {mt.plural} &amp; Transcripts</Link>}
             {open.web_link && <a className="btn sm" href={open.web_link} target="_blank" rel="noreferrer">Open In Outlook ↗</a>}
-            <button className="btn sm" onClick={() => remove(open)} disabled={busy}>{busy ? "Removing…" : `Remove From ${eng.singular}`}</button>
+            <button className="btn sm" onClick={() => setConfirm(true)}>Remove From {eng.singular}</button>
           </div></div>}>
           <div className="cm-meta">
             <span>{open.kind === "meeting" ? "Organizer" : "From"}</span><b>{[open.from_name, open.from_email && `<${open.from_email}>`].filter(Boolean).join(" ") || "—"}</b>
@@ -77,6 +72,10 @@ export function EngagementComms({ rows, engagementId }: { rows: LoggedComm[]; en
             : open.preview ? <><div className="paper cm-paper"><iframe title="Preview" sandbox="" srcDoc={`<body style="font:14px/1.55 Arial,sans-serif;padding:16px;margin:0">${textToHtml(open.preview)}</body>`} /></div>
               <p className="note">Only a short preview was kept{open.kind === "email" ? " (\"Keep a copy of the text\" was off)" : ""}.</p></>
             : <p className="note">No text was kept.</p>}
+          {confirm && <DeleteConfirm table="logged_communications" id={open.id} name={open.subject || "(No Subject)"} verb="Remove"
+            note={`It stays in Outlook. Only the copy kept on this ${eng.inSentence}${open.kind === "meeting" ? ` (and its ${mt.inSentence} record)` : ""} is removed.`}
+            onConfirm={() => remove(open)} onClose={() => setConfirm(false)}
+            onDeleted={() => { setConfirm(false); toast(`Removed From ${eng.singular}`); setOpen(null); router.refresh(); }} />}
         </Drawer>
       )}
     </>

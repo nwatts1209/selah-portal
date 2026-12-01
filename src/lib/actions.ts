@@ -34,18 +34,7 @@ export async function saveRecord(table: string, id: string | null, values: Recor
   }
 }
 
-export async function deleteRecord(table: string, id: string): Promise<Result> {
-  if (!WRITABLE[table]) return { ok: false, error: "This kind of record can't be deleted here." };
-  const sb = await supabaseServer();
-  if (table === "files") {
-    const { data } = await sb.from("files").select("storage_path").eq("id", id).maybeSingle();
-    if (data?.storage_path) await sb.storage.from("company-files").remove([data.storage_path]);
-  }
-  const { error } = await sb.from(table).delete().eq("id", id);
-  if (error) return { ok: false, error: friendly(error.message) };
-  revalidatePath("/", "layout");
-  return { ok: true };
-}
+// Single deletes go through lib/deleteActions.ts protectedDelete (typed confirmation re-checked on the server).
 
 export async function setContactRoles(contactId: string, roleIds: string[]): Promise<Result> {
   const sb = await supabaseServer();

@@ -8,7 +8,9 @@ import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
 import { useLayoutStore } from "@/lib/useLayout";
 import { supabaseBrowser } from "@/lib/supabase/client";
-import { saveRecord, deleteRecord } from "@/lib/actions";
+import { saveRecord } from "@/lib/actions";
+import { DeleteConfirm } from "@/components/ui/DeleteConfirm";
+import { cascadeNote } from "@/lib/bulk";
 import { FilePreview } from "@/components/ui/FilePreview";
 import { FORMS, VISIBILITY } from "@/lib/forms";
 import type { FileRow, Folder, PickLists, CompanyLite } from "@/lib/types";
@@ -154,11 +156,10 @@ function FileDrawer({ file, folders, onClose }: { file: FileRow; folders: Folder
     if (!r.ok) return toast(r.error, true);
     toast("Saved"); router.refresh(); onClose();
   }
-  async function del() { const r = await deleteRecord("files", file.id); if (!r.ok) return toast(r.error, true); toast("Deleted"); router.refresh(); onClose(); }
   const path = (f: Folder | undefined): string => !f ? "" : (f.parent_id ? path(folders.find((x) => x.id === f.parent_id)) + " / " : "") + f.name;
   return (
     <Drawer title={file.name} onClose={onClose} footer={<>
-      {confirm ? <button className="btn danger" onClick={del}>Yes, Delete It</button> : <button className="btn ghost danger" style={{ marginRight: "auto" }} onClick={() => setConfirm(true)}>Delete</button>}
+      <button className="btn ghost danger" style={{ marginRight: "auto" }} onClick={() => setConfirm(true)}>Delete</button>
       <button className="btn" onClick={onClose}>Cancel</button><button className="btn primary" onClick={save}>Save Changes</button></>}>
       <div className="sect"><h4>Preview</h4><FilePreview file={file} /></div>
       <div className="form-grid">
@@ -166,6 +167,8 @@ function FileDrawer({ file, folders, onClose }: { file: FileRow; folders: Folder
         <div className="field-row"><label className="fl" htmlFor="fv">Visibility</label><select id="fv" className="sel" value={vis} onChange={(e) => setVis(e.target.value)}>{VISIBILITY.map((v) => <option key={v}>{v}</option>)}</select></div>
         <div className="field-row"><label className="fl" htmlFor="ff">{term("folder").singular}</label><select id="ff" className="sel" value={fid} onChange={(e) => setFid(e.target.value)}><option value="">— No {term("folder").singular} —</option>{folders.map((f) => <option key={f.id} value={f.id}>{path(f)}</option>)}</select></div>
       </div>
+      {confirm && <DeleteConfirm table="files" id={file.id} name={file.name} note={cascadeNote("files", true) ?? undefined} onClose={() => setConfirm(false)}
+        onDeleted={() => { setConfirm(false); toast("Deleted"); router.refresh(); onClose(); }} />}
       <div className="fields"><div className="field"><div className="k">Added By</div><div className="v">{file.uploaded_by_name ?? "—"}</div></div><div className="field"><div className="k">Added</div><div className="v">{fmtDate(file.created_at)}</div></div><div className="field"><div className="k">Size</div><div className="v">{size(file.size_bytes)}</div></div></div>
     </Drawer>
   );
