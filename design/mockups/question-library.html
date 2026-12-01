@@ -1,0 +1,246 @@
+<title>Selah Question Library</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: admin shell (navy sidebar). Three views: Question Library (Glow Rail table + editor pane with drag bar), Question Sets (per service), Engagement > Questions tab (per client). */
+:root{--bg:#F4F4F4;--panel:#FFFFFF;--panel2:#F7F6F2;--line:rgba(17,26,46,.12);--line2:rgba(17,26,46,.24);--text:#1F2433;--muted:#50555F;--faint:#696E78;--gold:#C5A059;--gold-ink:#8C6A2C;--champ:#E3C88E;--on-gold:#111A2E;--ok:#2F7D52;--info:#2F5FB0;--bad:#B4443A;--amber:#A3600F;--violet:#6B4FA0;--navy:#111A2E;--side:#111A2E;--side-text:#F1EEE6;--side-muted:#A9B1C1;--side-line:rgba(160,178,214,.14);--rail-a:#ECEAE4;--rail-b:#E3E0D8;--shadow:0 8px 24px rgba(17,26,46,.08);--serif:'Cinzel',Georgia,serif;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1222;--panel:#111A2E;--panel2:#19243C;--line:rgba(160,178,214,.16);--line2:rgba(160,178,214,.30);--text:#F1EEE6;--muted:#B4BAC6;--faint:#98A1B3;--gold-ink:#E3C88E;--ok:#6CC191;--info:#8FB3EA;--bad:#E37064;--amber:#E09A50;--violet:#B79CE6;--side:#0A1120;--rail-a:#19243C;--rail-b:#111A2E;--shadow:0 10px 30px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1222;--panel:#111A2E;--panel2:#19243C;--line:rgba(160,178,214,.16);--line2:rgba(160,178,214,.30);--text:#F1EEE6;--muted:#B4BAC6;--faint:#98A1B3;--gold-ink:#E3C88E;--ok:#6CC191;--info:#8FB3EA;--bad:#E37064;--amber:#E09A50;--violet:#B79CE6;--side:#0A1120;--rail-a:#19243C;--rail-b:#111A2E;--shadow:0 10px 30px rgba(0,0,0,.35);color-scheme:dark}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);color:var(--side-text);padding:18px 12px;display:flex;flex-direction:column;gap:3px}
+.brand{display:flex;align-items:center;gap:10px;margin:0 6px 18px;font-family:var(--serif);font-weight:600;font-size:15px;letter-spacing:.04em}
+.lion{width:30px;height:31px;border:1px solid var(--gold);border-radius:8px;display:grid;place-items:center;color:var(--gold);font-family:var(--serif);font-weight:700}
+.navlab{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--side-muted);padding:12px 10px 4px;text-transform:uppercase}
+.nav{padding:8px 10px;border-radius:10px;color:var(--side-muted);font-weight:500}
+.nav.on{background:rgba(197,160,89,.18);color:#E3C88E;box-shadow:inset 3px 0 0 var(--gold);font-weight:600}
+@media (max-width:860px){.app{grid-template-columns:1fr}.side{display:none}}
+main{padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));min-width:0;display:flex;flex-direction:column;gap:14px}
+@media (min-width:900px){main{padding-left:26px;padding-right:26px}}
+.mock-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:8px;background:var(--panel);border:1px dashed var(--line2);border-radius:12px;align-items:center}
+.mock-tabs span{font-family:var(--mono);font-size:11px;color:var(--faint);margin-right:4px}
+.mt{border:1px solid var(--line);background:var(--panel2);padding:6px 12px;border-radius:99px;font-weight:600;font-size:13px}
+.mt.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.crumb{color:var(--faint);font-size:13px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(22px,3vw,28px);margin:0;letter-spacing:.03em;line-height:1.15}
+h2{font-family:var(--serif);font-weight:600;font-size:16px;letter-spacing:.04em;margin:0}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{min-height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn.p{background:var(--gold);border-color:var(--gold);color:var(--on-gold);box-shadow:0 0 14px rgba(197,160,89,.28)}
+.btn.sm{min-height:30px;padding:0 10px;font-size:13px}.btn.ghost{border-color:transparent;background:none}
+.btn.danger{color:var(--bad)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.t-num{color:var(--gold-ink);background:color-mix(in srgb,var(--gold) 18%,transparent)}.t-one,.t-many{color:var(--info);background:color-mix(in srgb,var(--info) 13%,transparent)}.t-text{color:var(--muted);background:color-mix(in srgb,var(--muted) 13%,transparent)}.t-money,.t-yes{color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,transparent)}.t-file,.t-date{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.s-ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,transparent)}.s-wait{color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,transparent)}.s-draft{color:var(--muted);background:color-mix(in srgb,var(--muted) 13%,transparent)}
+.help{position:relative;display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1.5px solid var(--faint);color:var(--faint);font:700 10.5px/1 var(--serif);cursor:help;background:none;padding:0;vertical-align:middle}
+.tip{position:absolute;z-index:30;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(260px,70vw);background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font:500 12.5px/1.45 var(--sans);box-shadow:var(--shadow);display:none;text-align:left;text-transform:none;letter-spacing:0}
+.help:hover .tip,.help:focus-visible .tip{display:block}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--panel);padding:5px 12px;border-radius:99px;font-weight:600;font-size:13px;white-space:nowrap}
+.chip.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--panel));color:var(--gold-ink)}
+.search{min-height:36px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);padding:0 12px;width:min(260px,100%)}
+/* split */
+.split{display:grid;grid-template-columns:minmax(0,var(--l,1.6fr)) 10px minmax(0,1fr);gap:0;align-items:start}
+.drag{align-self:stretch;cursor:col-resize;display:grid;place-items:center;min-height:200px}
+.drag::before{content:"";width:4px;height:48px;border-radius:9px;background:var(--line2);box-shadow:0 0 8px rgba(197,160,89,.0);transition:.15s}
+.drag:hover::before{background:var(--gold);box-shadow:0 0 10px rgba(197,160,89,.6)}
+@media (max-width:1100px){.split{grid-template-columns:1fr;gap:14px}.drag{display:none}}
+/* table */
+.tbl{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:visible;box-shadow:var(--shadow);min-width:0}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+thead th{background:linear-gradient(var(--rail-a),var(--rail-b));text-align:left;font-size:12px;font-weight:700;color:var(--muted);padding:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;box-shadow:inset 0 -2px 0 rgba(197,160,89,.35)}
+thead th:first-child{border-top-left-radius:15px}thead th:last-child{border-top-right-radius:15px}td.act{overflow:visible}
+thead th.sorted{box-shadow:inset 0 -2px 0 var(--gold),0 6px 10px -8px var(--gold)}
+thead th:not(:last-child)::after{content:"";position:absolute;right:0;top:25%;bottom:25%;width:3px;border-radius:3px;background:color-mix(in srgb,var(--gold) 45%,transparent);cursor:col-resize}
+td{padding:10px;border-top:1px solid var(--line);vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--panel2)}tbody tr.sel{background:color-mix(in srgb,var(--gold) 9%,var(--panel))}
+tbody tr.cur{box-shadow:inset 3px 0 0 var(--gold)}
+td.q{white-space:normal}td.q b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600}
+td small{color:var(--faint)}
+.cb{width:18px;height:18px;accent-color:var(--gold)}
+.c-cb{width:40px}.c-type{width:142px}.c-saves{width:24%}.c-used{width:90px}
+@media (max-width:620px){thead{display:none}table,tbody,tr,td{display:block;width:100%}tbody tr{border-top:1px solid var(--line);padding:8px 4px;display:grid;grid-template-columns:30px minmax(0,1fr);gap:2px 8px}td{border:0;padding:2px 6px;white-space:normal}td[data-l]::before{content:attr(data-l) ": ";color:var(--faint);font-size:12px}td.cbc{grid-row:span 4}}
+.bulk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--panel));border-radius:12px}
+.bulk b{margin-right:auto}
+/* editor */
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.f{display:flex;flex-direction:column;gap:5px}.f>label{font-size:12.5px;font-weight:700;color:var(--muted)}
+.f input,.f select,.f textarea{min-height:38px;border:1px solid var(--line2);border-radius:10px;background:var(--panel2);padding:7px 10px;width:100%}
+.f textarea{min-height:64px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media (max-width:520px){.row2{grid-template-columns:1fr}}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}
+.types button{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:8px;text-align:left;font-weight:600;font-size:13px;display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.types button.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--panel))}
+.types i{font-style:normal;width:20px;text-align:center;flex:none}
+.opts{display:flex;flex-wrap:wrap;gap:6px}.opt{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line2);border-radius:99px;padding:3px 6px 3px 10px;font-size:13px;font-weight:600;white-space:nowrap}.opt button{border:0;background:none;padding:0 4px;color:var(--faint)}
+.checks{display:flex;flex-wrap:wrap;gap:6px}
+.checks label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
+.checks label:has(input:checked){border-color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--panel))}
+.preview{border:1px dashed var(--line2);border-radius:14px;padding:12px;background:var(--panel2)}
+.preview .lab{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--faint);text-transform:uppercase;margin-bottom:8px}
+.pq{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.pq b{font-size:15px}
+.num{display:flex;align-items:center;gap:6px}.num span.k{width:40px;height:40px;border-radius:10px;border:1px solid var(--line2);display:grid;place-items:center;font-weight:700;font-size:18px}.num span.v{width:70px;height:40px;border-radius:10px;border:1px solid var(--line2);display:grid;place-items:center;font-weight:700;background:var(--panel2)}.num em{font-style:normal;color:var(--muted);font-weight:600}
+.pch{display:flex;flex-wrap:wrap;gap:6px}.pch span{border:1px solid var(--line2);border-radius:10px;padding:6px 12px;font-weight:600;font-size:13px}
+.savesto{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--info) 9%,var(--panel));border:1px solid color-mix(in srgb,var(--info) 30%,transparent);font-size:13px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:6px;background:color-mix(in srgb,var(--violet) 14%,transparent);color:var(--violet);white-space:nowrap}
+/* sets */
+.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:14px}
+.set{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);min-width:0;overflow:hidden}
+.set header{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:12px 14px;background:linear-gradient(var(--rail-a),var(--rail-b));box-shadow:inset 0 -2px 0 rgba(197,160,89,.35)}
+.set header b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sq{display:grid;grid-template-columns:18px 22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 14px;border-top:1px solid var(--line)}
+.sq:first-of-type{border-top:0}.sq .grip{color:var(--faint);cursor:grab;letter-spacing:-2px}.sq .n{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.sq span.q{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.set footer{padding:10px 14px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.set footer small{color:var(--faint)}
+/* engagement */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow:hidden;flex-wrap:wrap}
+.tabs button{border:0;background:none;padding:9px 12px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--gold-ink);border-color:var(--gold)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:12px}
+.kpi{perspective:900px;height:86px;background:none;border:0;padding:0;text-align:left}
+.kpi .in{position:relative;height:100%;transition:transform .5s;transform-style:preserve-3d}.kpi.flip .in{transform:rotateY(180deg)}
+.kpi .fr,.kpi .bk{position:absolute;inset:0;backface-visibility:hidden;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow)}
+.kpi .bk{transform:rotateY(180deg);color:var(--muted);font-size:12.5px;overflow:hidden}
+.kpi .fr span{font-size:12.5px;font-weight:600;color:var(--muted)}.kpi .fr b{display:block;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--c,var(--gold-ink))}
+@media (prefers-reduced-motion:reduce){.kpi .in{transition:none}}
+.ans{font-weight:700;font-variant-numeric:tabular-nums}
+.flag{color:var(--amber);font-size:12px;font-weight:600}
+.menu{position:relative;display:inline-block}.menu>button{border:1px solid var(--line);background:var(--panel);border-radius:8px;width:30px;height:30px;font-weight:700}
+.menu .dd{position:absolute;right:0;top:calc(100% + 4px);background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:var(--shadow);padding:6px;display:none;z-index:25;min-width:210px}
+.menu.open .dd{display:block}.dd button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 10px;border-radius:8px;font-weight:500;white-space:nowrap}.dd button:hover{background:var(--panel2)}
+.scrim{position:fixed;inset:0;background:rgba(11,18,34,.5);z-index:50;display:grid;place-items:center;padding:16px}
+.modal{background:var(--panel);border:1px solid var(--line2);border-radius:18px;box-shadow:var(--shadow);width:min(560px,100%);max-height:86vh;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.pick{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pick label{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 12px;border-top:1px solid var(--line);cursor:pointer}.pick label:first-child{border-top:0}
+.pick label span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translate(-50%,20px);opacity:0;background:var(--panel);border:1px solid var(--gold);border-radius:12px;padding:10px 16px;font-weight:600;transition:all .25s;z-index:60;box-shadow:var(--shadow)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+
+<div class="app">
+<aside class="side"><div class="brand"><span class="lion">S</span>Selah</div>
+ <div class="nav">Home</div><div class="navlab">CRM</div><div class="nav">Companies</div><div class="nav">Contacts</div>
+ <div class="navlab">Work</div><div class="nav" id="nav-eng">Engagements</div><div class="nav">Documents</div><div class="nav" id="nav-svc">Services</div><div class="nav" id="nav-lib">Question Library</div>
+ <div class="navlab">Admin</div><div class="nav">Settings</div></aside>
+<main id="main"></main></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const TYPES={num:['#','Exact Number','t-num'],money:['$','Money','t-money'],one:['◉','Pick One','t-one'],many:['☑','Pick Many','t-many'],yes:['✓','Yes / No','t-yes'],date:['▦','Date','t-date'],text:['¶','Typed Answer','t-text'],file:['⇪','File Upload','t-file']};
+const SERVICES=['Vendor & Telecom Cost Review','Operational Efficiency Audit','Process Consulting','Software & Subscription Audit'];
+let Q=[
+ {id:1,q:'How many phone lines do you pay for?',type:'num',unit:'lines',help:'Count every cell phone, desk phone, hotspot and tablet line on the bill.',saves:'Vendor › Verizon › Lines Billed',topic:'Telecom',sets:[0]},
+ {id:2,q:'How many of those lines get used every week?',type:'num',unit:'lines',help:'Lines nobody uses are often the quickest savings.',saves:'Vendor › Verizon › Lines In Use',topic:'Telecom',sets:[0]},
+ {id:3,q:'How many people log in to Microsoft 365 or Google Workspace?',type:'num',unit:'users',help:'People, not licenses. We check it against the licenses you pay for.',saves:'Software › Microsoft 365 › Active Users',topic:'Software',sets:[0,3]},
+ {id:4,q:'Which internet provider are you with?',type:'one',opts:['Comcast','AT&T','EPB','Spectrum','Other'],saves:'Vendor › Internet › Provider',topic:'Telecom',sets:[0]},
+ {id:5,q:'Who handles your card payments?',type:'one',opts:['Square','Clover','Stripe','Your Bank','Other','Not Sure'],saves:'Vendor › Card Processing › Provider',topic:'Payments',sets:[0]},
+ {id:6,q:'Anything about your bills that has surprised you lately?',type:'text',saves:'Discovery Notes',topic:'General',sets:[0,1]},
+ {id:7,q:'About how much do you spend on card processing each month?',type:'money',unit:'/ month',saves:'Vendor › Card Processing › Monthly Cost',topic:'Payments',sets:[]},
+ {id:8,q:'Which software does your team use every day?',type:'many',opts:['QuickBooks','ServiceTitan','Jobber','Microsoft 365','Google Workspace','Other'],saves:'Software List',topic:'Software',sets:[1,3]},
+ {id:9,q:'When does your phone contract renew?',type:'date',saves:'Contract › Verizon › Renewal Date',topic:'Contracts',sets:[0]},
+ {id:10,q:'Do you have a written process for scheduling jobs?',type:'yes',saves:'Process › Scheduling › Documented',topic:'Operations',sets:[1,2]},
+ {id:11,q:'Upload your last 3 merchant statements',type:'file',saves:'Files › Bills',topic:'Payments',sets:[]},
+ {id:12,q:'How many field technicians do you have?',type:'num',unit:'people',saves:'Company › Field Staff',topic:'Operations',sets:[1,2]},
+];
+let view=(location.hash||'#library').slice(1);if(!['library','sets','engagement'].includes(view))view='library';
+let cur=1,sel=new Set(),topic='All',search='',split=1.6;
+let eng=[ // Ridgeline engagement questions
+ {qid:1,st:'ok',a:'14'},{qid:2,st:'ok',a:'8',flag:'6 lines unused'},{qid:3,st:'ok',a:'18',flag:'Paying for 22 licenses'},{qid:4,st:'ok',a:'Comcast'},{qid:5,st:'wait'},{qid:6,st:'wait'},
+ {custom:true,q:'Is the second Comcast account at your Hixson shop still open?',type:'yes',st:'draft'},{qid:9,st:'draft'}];
+const byId=id=>Q.find(x=>x.id===id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1900)}
+const tpill=t=>`<span class="pill ${TYPES[t][2]}">${TYPES[t][0]} ${TYPES[t][1]}</span>`;
+const mock=()=>`<div class="mock-tabs"><span>MOCKUP ›</span>${[['library','Question Library'],['sets','Question Sets By Service'],['engagement','A Client\'s Questions']].map(([k,l])=>`<button class="mt ${k===view?'on':''}" data-view="${k}">${l}</button>`).join('')}</div>`;
+
+function preview(x){let body='';
+ if(x.type==='num')body=`<div class="num"><span class="k">−</span><span class="v">0</span><span class="k">+</span><em>${esc(x.unit||'')}</em></div>`;
+ else if(x.type==='money')body=`<div class="num"><span class="v" style="width:120px">$ 0.00</span><em>${esc(x.unit||'')}</em></div>`;
+ else if(x.type==='one'||x.type==='many')body=`<div class="pch">${(x.opts||[]).map(o=>`<span>${x.type==='many'?'☐ ':''}${esc(o)}</span>`).join('')}</div>`;
+ else if(x.type==='yes')body=`<div class="pch"><span>Yes</span><span>No</span><span>Not Sure</span></div>`;
+ else if(x.type==='date')body=`<div class="pch"><span>▦ Pick A Date</span><span>Not Sure</span></div>`;
+ else if(x.type==='file')body=`<div class="pch"><span>⇪ Upload</span></div>`;
+ else body=`<div style="border:1px solid var(--line2);border-radius:10px;height:56px;background:var(--panel2)"></div>`;
+ return `<div class="preview"><div class="lab">What The Client Sees</div><div class="pq"><b>${esc(x.q)}${x.help?' <span class="help" tabindex="0">i<span class="tip">'+esc(x.help)+'</span></span>':''}</b>${body}</div></div>`}
+
+function editor(){const x=byId(cur);if(!x)return'';
+ return `<section class="pane" aria-label="Edit question"><div class="bar"><h2>Edit Question</h2><div class="btns"><span class="menu"><button aria-label="More actions" data-menu>⋯</button><div class="dd"><button data-dup>Duplicate</button><button data-toast="Shows every engagement that used it">See Where It's Used</button><button class="danger" data-toast="Asks you to type DELETE first">Delete</button></div></span></div></div>
+ <div class="f"><label for="e-q">Question</label><textarea id="e-q" data-e="q">${esc(x.q)}</textarea></div>
+ <div class="f"><label>Answer Type <span class="help" tabindex="0">i<span class="tip">Lines, users, seats and licenses should always be Exact Number.</span></span></label><div class="types">${Object.entries(TYPES).map(([k,[i,l]])=>`<button type="button" data-type="${k}" class="${x.type===k?'on':''}"><i>${i}</i>${l}</button>`).join('')}</div></div>
+ ${x.type==='num'||x.type==='money'?`<div class="row2"><div class="f"><label for="e-u">Unit</label><input id="e-u" data-e="unit" value="${esc(x.unit||'')}" placeholder="lines, users, locations…"></div><div class="f"><label for="e-min">Must Be At Least</label><input id="e-min" type="number" value="0"></div></div>`:''}
+ ${x.type==='one'||x.type==='many'?`<div class="f"><label>Choices</label><div class="opts">${(x.opts||[]).map((o,i)=>`<span class="opt">${esc(o)}<button data-rmopt="${i}" aria-label="Remove ${esc(o)}">×</button></span>`).join('')}<input id="e-addopt" placeholder="+ Add Choice" style="width:130px;min-height:30px;border:1px dashed var(--line2);border-radius:99px;padding:0 10px;background:none"></div></div>`:''}
+ <div class="f"><label for="e-h">Help Text (the ⓘ) </label><input id="e-h" data-e="help" value="${esc(x.help||'')}" placeholder="Why you're asking, in one sentence"></div>
+ <div class="row2"><div class="f"><label for="e-s">Answer Saves To <span class="help" tabindex="0">i<span class="tip">Where the answer lands on the client's record, so you never type it twice.</span></span></label><select id="e-s" data-e="saves">${[...new Set(Q.map(z=>z.saves))].map(s=>`<option ${s===x.saves?'selected':''}>${esc(s)}</option>`).join('')}<option>+ New Field…</option></select></div>
+ <div class="f"><label for="e-t">Topic</label><select id="e-t" data-e="topic">${[...new Set(Q.map(z=>z.topic))].map(s=>`<option ${s===x.topic?'selected':''}>${s}</option>`).join('')}</select></div></div>
+ <div class="savesto"><span class="tag">DISCOVERY</span>Answers save to <b>${esc(x.saves)}</b> on the client's company record.</div>
+ <div class="f"><label>Included Automatically In</label><div class="checks">${SERVICES.map((s,i)=>`<label><input type="checkbox" class="cb" data-set="${i}" ${x.sets.includes(i)?'checked':''}>${s}</label>`).join('')}</div></div>
+ ${preview(x)}
+ <div class="btns" style="justify-content:flex-end"><button class="btn p" data-toast="Saved">Save</button></div></section>`}
+
+const V={
+library:()=>{const topics=['All',...new Set(Q.map(x=>x.topic))];const rows=Q.filter(x=>(topic==='All'||x.topic===topic)&&x.q.toLowerCase().includes(search.toLowerCase()));
+ return `${mock()}<div class="head"><div><div class="crumb">Services › Question Library</div><h1>Question Library</h1></div><div class="btns"><button class="btn" data-toast="Exports the list to a spreadsheet">Export</button><button class="btn p" data-new>+ New Question</button></div></div>
+ <div class="bar"><div class="chips">${topics.map(t=>`<button class="chip ${t===topic?'on':''}" data-topic="${t}">${t}</button>`).join('')}</div><input class="search" id="search" placeholder="Search Questions" value="${esc(search)}"></div>
+ <div class="split" style="--l:${split}fr"><div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+ ${sel.size?`<div class="bulk"><b>${sel.size} Selected</b><button class="btn sm" data-toast="Set one field (Topic, Answer Type, Saves To or a service) on all selected">Edit</button><button class="btn sm" data-bulkset>Add To A Service</button><button class="btn sm" data-toast="Exported ${sel.size} questions">Export</button><button class="btn sm danger" data-toast="Asks you to type DELETE first">Delete</button><button class="btn sm ghost" data-clear>Clear</button></div>`:''}
+ <div class="tbl"><table><colgroup><col class="c-cb"><col><col class="c-type"><col class="c-saves"><col class="c-used"></colgroup>
+ <thead><tr><th><input type="checkbox" class="cb" aria-label="Select all" data-all ${sel.size===rows.length&&rows.length?'checked':''}></th><th class="sorted">❓ Question ▲</th><th>◈ Answer Type</th><th>⇢ Saves To</th><th>▤ Services</th></tr></thead>
+ <tbody>${rows.map(x=>`<tr data-row="${x.id}" class="${sel.has(x.id)?'sel':''} ${x.id===cur?'cur':''}"><td class="cbc"><input type="checkbox" class="cb" data-sel="${x.id}" ${sel.has(x.id)?'checked':''} aria-label="Select"></td><td class="q"><b>${esc(x.q)}</b><small>${x.topic}</small></td><td data-l="Type">${tpill(x.type)}</td><td data-l="Saves To" title="${esc(x.saves)}">${esc(x.saves)}</td><td data-l="Services" title="${x.sets.map(i=>SERVICES[i]).join(', ')}">${x.sets.length||'<small>None</small>'}</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="drag" data-drag title="Drag to resize"></div>${editor()}</div>`},
+sets:()=>`${mock()}<div class="head"><div><div class="crumb">Services › Question Sets</div><h1>Question Sets By Service</h1></div><span class="help" tabindex="0">i<span class="tip">Each service's starting questions. Starting an engagement for that service copies them in, and you can change them for that one client.</span></span></div>
+ <div class="sets">${SERVICES.map((s,i)=>{const qs=Q.filter(x=>x.sets.includes(i));return `<section class="set"><header><b>${s}</b><span class="pill s-draft">${qs.length} Questions</span></header>
+ ${qs.map((x,n)=>`<div class="sq"><span class="grip" title="Drag to reorder">⋮⋮</span><span class="n">${n+1}</span><span class="q" title="${esc(x.q)}">${esc(x.q)}</span>${tpill(x.type)}</div>`).join('')||'<div class="sq"><span></span><span></span><span class="q" style="color:var(--faint)">No questions yet</span></div>'}
+ <footer><small>About ${Math.max(1,Math.round(qs.length*0.8))} min for the client</small><button class="btn sm" data-addlib="${i}">+ Add From Library</button></footer></section>`}).join('')}</div>`,
+engagement:()=>{const ok=eng.filter(e=>e.st==='ok').length,wait=eng.filter(e=>e.st==='wait').length,dr=eng.filter(e=>e.st==='draft').length;
+ return `${mock()}<div><div class="crumb">Engagements › Ridgeline HVAC Services</div><div class="head"><h1>Vendor &amp; Telecom Cost Review</h1><div class="btns"><span class="pill s-wait">Audit</span></div></div></div>
+ <div class="tabs">${['Overview','Tracker','Documents','Files','Questions','Savings','Communications','Notes'].map(t=>`<button class="${t==='Questions'?'on':''}">${t}${t==='Questions'&&wait?` (${wait})`:''}</button>`).join('')}</div>
+ <div class="kpis">${[['Answered',`${ok} of ${eng.length-dr}`,'var(--ok)','Answers came in Dec 1–2. Each one is already saved to Ridgeline\'s company record.'],['Waiting On Client',wait,'var(--amber)','Last reminder: none sent yet. Reminders go to Marcus Reyes by email and show on his To-Do.'],['Not Sent Yet',dr,'var(--muted)','Added for this client only. They appear on the client\'s To-Do once you press Send.'],['Things To Look At',eng.filter(e=>e.flag).length,'var(--gold-ink)','Answers that don\'t match the bills, like more licenses paid for than people using them.']].map(([l,v,c,b])=>`<button class="kpi" data-flip><div class="in"><div class="fr" style="--c:${c}"><span>${l}</span><b>${v}</b></div><div class="bk">${b}</div></div></button>`).join('')}</div>
+ <div class="bar"><div class="btns"><button class="btn" data-add>+ Add Question</button><button class="btn" data-remind ${wait?'':'disabled'}>Send Reminder</button></div>${dr?`<button class="btn p" data-send>Send ${dr} New Question${dr>1?'s':''} To Client</button>`:''}</div>
+ ${sel.size?`<div class="bulk"><b>${sel.size} Selected</b><button class="btn sm" data-toast="Remind about just these">Remind</button><button class="btn sm" data-toast="Marked Not Needed">Not Needed</button><button class="btn sm" data-toast="Exported answers">Export</button><button class="btn sm danger" data-toast="Asks you to type DELETE first">Remove</button><button class="btn sm ghost" data-clear>Clear</button></div>`:''}
+ <div class="tbl"><table><colgroup><col class="c-cb"><col><col style="width:142px"><col style="width:22%"><col style="width:110px"><col style="width:58px"></colgroup>
+ <thead><tr><th><input type="checkbox" class="cb" data-all aria-label="Select all"></th><th>❓ Question</th><th>◈ Type</th><th class="sorted">✎ Answer</th><th>● Status</th><th></th></tr></thead>
+ <tbody>${eng.map((e,i)=>{const x=e.custom?e:byId(e.qid);return `<tr class="${sel.has(100+i)?'sel':''}"><td class="cbc"><input type="checkbox" class="cb" data-sel="${100+i}" ${sel.has(100+i)?'checked':''} aria-label="Select"></td><td class="q"><b>${esc(x.q)}</b><small>${e.custom?'Just for this client':esc(x.saves)}</small></td><td data-l="Type">${tpill(x.type)}</td>
+ <td data-l="Answer" style="white-space:normal">${e.a?`<span class="ans">${esc(e.a)} ${x.unit&&/^\d+$/.test(e.a)?esc(x.unit):''}</span>${e.flag?`<div class="flag">⚠ ${e.flag}</div>`:''}`:'<small>—</small>'}</td>
+ <td data-l="Status"><span class="pill ${e.st==='ok'?'s-ok':e.st==='wait'?'s-wait':'s-draft'}">${e.st==='ok'?'Answered':e.st==='wait'?'Waiting':'Not Sent'}</span></td>
+ <td class="act"><span class="menu"><button aria-label="More actions" data-menu>⋯</button><div class="dd"><button data-toast="Change the wording for this client only">Edit For This Client</button>${e.st==='ok'?'<button data-toast="Client can update their answer">Ask Again</button>':''}<button data-toast="Marked Not Needed">Mark Not Needed</button>${e.custom?'<button data-toast="Added to the Question Library">Save To Library</button>':''}<button class="danger" data-toast="Removed from this engagement">Remove</button></div></span></td></tr>`}).join('')}</tbody></table></div>`},
+};
+function render(){document.getElementById('main').innerHTML=V[view]();for(const[id,k]of[['nav-lib','library'],['nav-svc','sets'],['nav-eng','engagement']])document.getElementById(id).classList.toggle('on',k===view)}
+function modal(html,onClick){const s=document.createElement('div');s.className='scrim';s.innerHTML=`<div class="modal" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(s);s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-x]')){s.remove();return}onClick&&onClick(e,s)})}
+document.addEventListener('click',e=>{const t=e.target;
+ const m=t.closest('[data-menu]');document.querySelectorAll('.menu.open').forEach(x=>{if(!m||x!==m.parentElement)x.classList.remove('open')});if(m){m.parentElement.classList.toggle('open');return}
+ const v=t.closest('[data-view]');if(v){view=v.dataset.view;sel.clear();history.replaceState(null,'','#'+view);render();return}
+ if(t.closest('[data-flip]')){t.closest('[data-flip]').classList.toggle('flip');return}
+ const ts=t.closest('[data-toast]');if(ts){toast(ts.dataset.toast);document.querySelectorAll('.menu.open').forEach(x=>x.classList.remove('open'));return}
+ const tp=t.closest('[data-topic]');if(tp){topic=tp.dataset.topic;render();return}
+ const sl=t.closest('[data-sel]');if(sl){const id=+sl.dataset.sel;sel.has(id)?sel.delete(id):sel.add(id);render();return}
+ if(t.closest('[data-all]')){const ids=view==='library'?[...document.querySelectorAll('[data-sel]')].map(x=>+x.dataset.sel):eng.map((_,i)=>100+i);const all=ids.every(i=>sel.has(i));ids.forEach(i=>all?sel.delete(i):sel.add(i));render();return}
+ if(t.closest('[data-clear]')){sel.clear();render();return}
+ const r=t.closest('[data-row]');if(r){cur=+r.dataset.row;render();return}
+ const ty=t.closest('[data-type]');if(ty){const x=byId(cur);x.type=ty.dataset.type;if((x.type==='one'||x.type==='many')&&!x.opts)x.opts=['Option 1','Option 2'];render();return}
+ const ro=t.closest('[data-rmopt]');if(ro){byId(cur).opts.splice(+ro.dataset.rmopt,1);render();return}
+ const st=t.closest('[data-set]');if(st){const x=byId(cur),i=+st.dataset.set;x.sets=st.checked?[...x.sets,i]:x.sets.filter(z=>z!==i);return}
+ if(t.closest('[data-new]')){const id=Math.max(...Q.map(x=>x.id))+1;Q.unshift({id,q:'New question',type:'num',unit:'',saves:'Discovery Notes',topic:'General',sets:[]});cur=id;topic='All';render();document.getElementById('e-q').select();return}
+ if(t.closest('[data-dup]')){const x=byId(cur),id=Math.max(...Q.map(x=>x.id))+1;Q.splice(Q.indexOf(x)+1,0,{...x,id,q:x.q+' (Copy)',sets:[...x.sets]});cur=id;render();return}
+ if(t.closest('[data-bulkset]')){modal(`<h2>Add ${sel.size} Questions To A Service</h2><div class="pick">${SERVICES.map((s,i)=>`<label><input type="radio" name="svc" value="${i}" class="cb"><span>${s}</span></label>`).join('')}</div><div class="btns" style="justify-content:flex-end"><button class="btn" data-x>Cancel</button><button class="btn p" data-ok>Add</button></div>`,(ev,s)=>{if(ev.target.closest('[data-ok]')){const c=s.querySelector('input:checked');if(!c)return;const i=+c.value;sel.forEach(id=>{const x=byId(id);if(!x.sets.includes(i))x.sets.push(i)});s.remove();sel.clear();toast('Added to '+SERVICES[i]);render()}});return}
+ const al=t.closest('[data-addlib]');if(al){const i=+al.dataset.addlib;const rest=Q.filter(x=>!x.sets.includes(i));modal(`<h2>Add To ${SERVICES[i]}</h2><input class="search" placeholder="Search Questions" style="width:100%"><div class="pick">${rest.map(x=>`<label><input type="checkbox" class="cb" value="${x.id}"><span title="${esc(x.q)}">${esc(x.q)}</span>${tpill(x.type)}</label>`).join('')}</div><div class="btns" style="justify-content:flex-end"><button class="btn" data-x>Cancel</button><button class="btn p" data-ok>Add Selected</button></div>`,(ev,s)=>{if(ev.target.closest('[data-ok]')){s.querySelectorAll('.pick input:checked').forEach(c=>byId(+c.value).sets.push(i));s.remove();render();toast('Added')}});return}
+ if(t.closest('[data-add]')){const have=eng.filter(e=>!e.custom).map(e=>e.qid);const rest=Q.filter(x=>!have.includes(x.id));
+  modal(`<h2>Add Questions For Ridgeline</h2><div class="tabs" style="border:0"><button class="on" data-mt="lib">From Library</button><button data-mt="one">Write A New One</button></div>
+  <div data-p="lib"><div class="pick">${rest.map(x=>`<label><input type="checkbox" class="cb" value="${x.id}"><span title="${esc(x.q)}">${esc(x.q)}</span>${tpill(x.type)}</label>`).join('')}</div></div>
+  <div data-p="one" hidden><div class="f"><label for="n-q">Question</label><input id="n-q" placeholder="Ask anything, just for this client"></div><div class="f" style="margin-top:10px"><label for="n-t">Answer Type</label><select id="n-t">${Object.entries(TYPES).map(([k,[,l]])=>`<option value="${k}">${l}</option>`).join('')}</select></div><label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" class="cb">Also save it to the Question Library</label></div>
+  <div class="btns" style="justify-content:flex-end"><button class="btn" data-x>Cancel</button><button class="btn p" data-ok>Add</button></div>`,(ev,s)=>{const mt=ev.target.closest('[data-mt]');if(mt){s.querySelectorAll('[data-mt]').forEach(b=>b.classList.toggle('on',b===mt));s.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==mt.dataset.mt);return}
+   if(ev.target.closest('[data-ok]')){s.querySelectorAll('.pick input:checked').forEach(c=>eng.push({qid:+c.value,st:'draft'}));const nq=s.querySelector('#n-q').value.trim();if(nq)eng.push({custom:true,q:nq,type:s.querySelector('#n-t').value,st:'draft'});s.remove();render();toast('Added. Press Send when ready.')}});return}
+ if(t.closest('[data-send]')){eng.forEach(e=>{if(e.st==='draft')e.st='wait'});render();toast('Sent. Marcus sees them on his To-Do and gets an email.');return}
+ if(t.closest('[data-remind]')){toast('Reminder sent to Marcus Reyes');return}
+});
+document.addEventListener('input',e=>{const k=e.target.dataset.e;if(k){byId(cur)[k]=e.target.value;if(k==='q'||k==='help'){const p=document.querySelector('.preview');if(p)p.outerHTML=preview(byId(cur));const r=document.querySelector(`tr[data-row="${cur}"] td.q b`);if(r&&k==='q')r.textContent=e.target.value}}
+ if(e.target.id==='search'){search=e.target.value;render();const s=document.getElementById('search');s.focus();s.setSelectionRange(search.length,search.length)}});
+document.addEventListener('change',e=>{if(e.target.dataset.e==='saves'||e.target.dataset.e==='topic'||e.target.dataset.e==='unit')render()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='e-addopt'&&e.target.value.trim()){byId(cur).opts.push(e.target.value.trim());render();document.getElementById('e-addopt').focus()}if(e.key==='Escape')document.querySelector('.scrim')?.remove()});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('[data-drag]'))return;const sp=e.target.closest('.split'),r=sp.getBoundingClientRect();const mv=ev=>{const x=(ev.clientX-r.left)/r.width;split=Math.min(3,Math.max(.8,x/(1-x)));sp.style.setProperty('--l',split+'fr')};const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+render();
+</script>
