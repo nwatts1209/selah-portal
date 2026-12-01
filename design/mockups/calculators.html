@@ -124,7 +124,13 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .about dl{margin:10px 0 8px;display:grid;gap:8px}
 .about dt{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-ink)}
 .about dd{margin:2px 0 0;font-size:13.5px}
-.ctile .q{font-size:12.5px;color:var(--muted)}.ctile .q b{color:var(--text);font-weight:600}
+.ctile{position:relative}
+.tinfo{position:absolute;top:14px;right:14px;width:22px;height:22px;border-radius:50%;border:1px solid var(--line2);background:var(--surface2);color:var(--gold-ink);font-family:var(--serif);font-weight:700;font-size:12px;padding:0;display:grid;place-items:center;z-index:2}
+.tinfo:hover,.tinfo:focus-visible,.ctile.tipon .tinfo{background:var(--gold);color:#111A2E;border-color:var(--gold)}
+.tip{position:absolute;top:42px;right:10px;left:10px;z-index:3;padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--gold);box-shadow:var(--shadow);font-size:12.5px;line-height:1.45;color:var(--text);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .15s,transform .15s,visibility .15s;pointer-events:none}
+.tip b{color:var(--gold-ink)}
+@media (hover:hover){.tinfo:hover+.tip{opacity:1;visibility:visible;transform:none}}
+.tinfo:focus-visible+.tip,.ctile.tipon .tip{opacity:1;visibility:visible;transform:none}
 @media (max-width:1000px){.split{grid-template-columns:1fr}.drag{display:none}.split>.res{margin-top:14px}}
 @media (max-width:900px){.app{grid-template-columns:1fr}.side{display:none}}
 @media (max-width:560px){.form{grid-template-columns:1fr}}
@@ -291,7 +297,10 @@ const KG={bill:["after",null,"terms",null],merchant:["them","cmp",null,null,"the
 
 let helpOpen=false; // explanations start collapsed
 let cur=null,vals={};
-function renderHub(){$("hub").innerHTML=CALCS.map(c=>`<button class="card ctile" style="--c:${c.c}" onclick="location.hash='#calc/${c.id}'"><span class="ic">${c.ic}</span><b>${c.name}</b><p>${c.blurb}</p><p class="q"><b>Use when:</b> ${(INFO[c.id]||{}).what||""}</p><span class="ex">${c.ex}</span></button>`).join("");}
+function renderHub(){$("hub").innerHTML=CALCS.map(c=>`<div class="card ctile" style="--c:${c.c}" role="link" tabindex="0" data-go="${c.id}" aria-label="Open ${c.name}"><span class="ic">${c.ic}</span><button type="button" class="tinfo" aria-label="When to use ${c.name}" aria-describedby="tip-${c.id}">i</button><span class="tip" role="tooltip" id="tip-${c.id}"><b>Use when:</b> ${(INFO[c.id]||{}).what||""}</span><b>${c.name}</b><p>${c.blurb}</p><span class="ex">${c.ex}</span></div>`).join("");
+ document.querySelectorAll(".ctile").forEach(t=>{const go=()=>location.hash="#calc/"+t.dataset.go;t.onclick=e=>{if(!e.target.closest(".tinfo"))go();};t.onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&!e.target.closest(".tinfo")){e.preventDefault();go();}};});
+ document.querySelectorAll(".tinfo").forEach(b=>b.onclick=e=>{e.stopPropagation();const t=b.closest(".ctile");const open=!t.classList.contains("tipon");document.querySelectorAll(".ctile.tipon").forEach(x=>x.classList.remove("tipon"));t.classList.toggle("tipon",open);});
+ document.addEventListener("click",e=>{if(!e.target.closest(".tinfo"))document.querySelectorAll(".ctile.tipon").forEach(x=>x.classList.remove("tipon"));});}
 function openCalc(id){cur=CALCS.find(c=>c.id===id)||CALCS[0];vals=Object.fromEntries(cur.inputs.map(i=>[i[0],i[3]]));const I=INFO[cur.id]||{f:{}};
  $("cCrumb").textContent=cur.name;$("cTitle").textContent=cur.name;$("cSub").textContent=cur.blurb;
  $("about").innerHTML=`<details ${helpOpen?"open":""} id="aboutD"><summary><span class="ic-i">i</span>How This Calculator Works</summary><dl><dt>What it answers</dt><dd>${I.what}</dd><dt>Where to get the numbers</dt><dd>${I.where}</dd><dt>How to read the results</dt><dd>${I.read}</dd></dl><p class="note">Tip: tap any result tile to flip it and see how that number is calculated. Tap ⓘ next to a field for what to enter.</p></details>`;
