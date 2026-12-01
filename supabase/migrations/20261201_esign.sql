@@ -231,3 +231,6 @@ revoke execute on function public.notify_new_inquiry() from public, anon, authen
 drop trigger if exists website_inquiries_notify on public.website_inquiries;
 create trigger website_inquiries_notify after insert on public.website_inquiries for each row execute function public.notify_new_inquiry();
 alter table public.website_inquiries add column if not exists alert_sent_at timestamptz;
+
+-- Applied 2026-12-01 (esign_token_enc): encrypted copy of each signer's link token (server-only key), so reminders resend the same link.
+alter table public.signature_signers add column if not exists token_enc text;

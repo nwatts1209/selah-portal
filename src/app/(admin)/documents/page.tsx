@@ -4,6 +4,10 @@ import { isDocType, type DocFull } from "@/lib/docs/types";
 import { todayIso } from "@/components/docs/format";
 import { DocumentsView } from "./DocumentsView";
 import { term } from "@/lib/terms";
+import { getSessionProfile } from "@/lib/supabase/server";
+import { tokensAllowSend, unseal } from "@/lib/microsoft";
+import type { SigRequest } from "@/components/esign/SigningPanel";
+import type { SavedSignature } from "@/lib/esignTypes";
 
 export const dynamic = "force-dynamic";
 
@@ -35,8 +39,20 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
       if (sp.service) initial = applyService(initial, sp.service, lookups);
     }
   }
+  // E-signature + email history for an opened document, the admin's saved signature, and whether Outlook can send.
+  let esign: { requests: SigRequest[]; saved: SavedSignature | null; sendReady: boolean } | undefined;
+  if (initial?.id) {
+    const { sb, user } = await getSessionProfile();
+    const [reqs, sig, integ] = await Promise.all([
+      sb.from("signature_requests").select("id, code, kind, status, subject, created_at, completed_at, signed_pdf_path, expires_at, to_emails, signature_signers(id, party, name, email, status, signed_at, sort), signature_events(at, action, detail)")
+        .eq("document_id", initial.id).order("created_at", { ascending: false }).order("at", { referencedTable: "signature_events", ascending: true }),
+      sb.from("user_signatures").select("name, title, sig_type, sig_font, sig_image").eq("user_id", user?.id ?? "").maybeSingle(),
+      sb.from("integrations").select("token_enc").eq("provider", "microsoft").eq("user_id", user?.id ?? "").maybeSingle(),
+    ]);
+    esign = { requests: (reqs.data ?? []) as SigRequest[], saved: (sig.data as SavedSignature | null) ?? null, sendReady: tokensAllowSend(unseal(integ.data?.token_enc ?? null)) };
+  }
   const sourceId = initial?.source_doc_id;
   const sourceNumber = sourceId ? rows.find((r) => r.id === sourceId)?.number ?? null : null;
   return <DocumentsView rows={rows} lookups={lookups} org={org} library={library} today={today}
-    initial={initial} banner={banner} sourceNumber={sourceNumber} notFound={notFound} editorKey={JSON.stringify(sp)} startEditing={sp.edit === "1"} />;
+    initial={initial} banner={banner} sourceNumber={sourceNumber} notFound={notFound} editorKey={JSON.stringify(sp)} startEditing={sp.edit === "1"} esign={esign} />;
 }

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { ensureSubscription, runSync } from "@/lib/microsoft";
 import { hasSyncSecret, systemClient } from "@/lib/microsoftAuth";
+import { processReminders } from "@/lib/esign";
 
 export const maxDuration = 60;
 /** Public address of the portal; Microsoft sends contact-change notifications here. */
@@ -24,5 +25,6 @@ export async function POST(req: NextRequest) {
       out.push({ ok: false, error: msg });
     }
   }
-  return NextResponse.json({ ok: true, mailboxes: out.length, results: out });
+  const reminders = await processReminders(sb).catch((e) => ({ error: (e as Error).message })); // e-signature reminders + expiry
+  return NextResponse.json({ ok: true, mailboxes: out.length, results: out, reminders });
 }

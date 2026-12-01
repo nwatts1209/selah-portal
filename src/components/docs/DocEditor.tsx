@@ -17,17 +17,22 @@ import { deleteDocument, saveDocument, templateFromDoc } from "@/lib/docs/action
 import { CO_REASONS, DOC_TYPES, FILL_FIELDS, STATUS_PILL, newId } from "@/lib/docs/types";
 import type { DocClause, DocFull, DocLine, DocLookups, DocRow, LibraryClause, OrgSettings } from "@/lib/docs/types";
 import { DocPreview, PrintCopy } from "./DocPreview";
+import { SendDialog } from "@/components/esign/SendDialog";
+import { SigningPanel, type SigRequest } from "@/components/esign/SigningPanel";
+import type { SavedSignature } from "@/lib/esignTypes";
+
+export type EsignData = { requests: SigRequest[]; saved: SavedSignature | null; sendReady: boolean };
 import { m2, pctFmt, todayIso } from "./format";
 
 type Props = {
   initial: DocFull; lookups: DocLookups; org: OrgSettings; library: LibraryClause[]; rows: DocRow[];
-  banner?: string | null; sourceNumber?: string | null; backHref?: string; startEditing?: boolean;
+  banner?: string | null; sourceNumber?: string | null; backHref?: string; startEditing?: boolean; esign?: EsignData;
 };
 
 const FEE_TYPES = ["Fixed Fee", "Hourly", "Contingency", "Retainer", "Fixed Fee + Contingency"];
 const SUMMARY_LABEL = { invoice: "Services Provided", proposal: "Overview", contract: "Recitals / Overview", change_order: "Description Of Change", document: "Body" } as const;
 
-export function DocEditor({ initial, lookups, org, library, rows, banner, sourceNumber, backHref = "/documents", startEditing = false }: Props) {
+export function DocEditor({ initial, lookups, org, library, rows, banner, sourceNumber, backHref = "/documents", startEditing = false, esign }: Props) {
   const [doc, setDoc] = useState<DocFull>(initial);
   const [saved, setSaved] = useState(() => (initial.id ? JSON.stringify(initial) : ""));
   const [busy, setBusy] = useState("");
@@ -50,6 +55,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
   const company = lookups.companies.find((c) => c.id === doc.company_id);
   const gen = doc.doc_type === "document"; // general document: letterhead, letters, NDAs — no pricing
   const [tplName, setTplName] = useState<string | null>(null);
+  const [sending, setSending] = useState<"sign" | "email" | null>(null);
 
   useEffect(() => { setDoc(initial); setSaved(initial.id ? JSON.stringify(initial) : ""); setMode(initial.id && !banner && !startEditing ? "view" : "edit"); }, [initial, banner, startEditing]);
   useEffect(() => {
@@ -202,6 +208,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
     const dateLabel = doc.doc_type === "invoice" ? `${inv.singular} Date` : doc.doc_type === "contract" ? "Effective Date" : "Date";
     const sg = doc.extras.signatures ?? {};
     const isSigned = doc.status === "Signed";
+    const canSign = ["proposal", "contract", "change_order"].includes(doc.doc_type) || (gen && !!doc.settings.show_signatures);
     const fmtD = (d: string | null | undefined) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—");
     const facts: [string, React.ReactNode][] = [
       [co.singular, company?.name ?? "—"],
@@ -223,6 +230,8 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
           </div>
           <div className="acts">
             <button className="btn" onClick={print}><Icon name="download" />Print / PDF</button>
+            <button className="btn" onClick={() => setSending("email")}><Icon name="mail" />Email</button>
+            {canSign && <button className="btn" onClick={() => setSending("sign")}><Icon name="edit" />Send For Signature</button>}
             <button className="btn primary" onClick={() => setMode("edit")}><Icon name="edit" />Edit</button>
             <ThemeToggle />
           </div>
@@ -266,6 +275,12 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
                 <p className="note" style={{ margin: 0 }}>Print, sign, then mark it signed here. E-signature comes in a later phase.</p>
               </section>
             )}
+            {esign && !esign.sendReady && <section className="card" style={{ "--c": "var(--sl-amber)" } as React.CSSProperties}>
+              <div className="c-h"><span className="dot" /><h3>Email &amp; E-Sign Setup</h3></div>
+              <p className="note" style={{ margin: 0 }}>To email documents and signing links from your address, allow the portal to send email as you (one time).</p>
+              <div><a className="btn sm" href="/api/microsoft/connect"><Icon name="mail" />Allow Sending</a></div>
+            </section>}
+            {esign && <SigningPanel requests={esign.requests} />}
             <section className="card">
               <div className="c-h"><span className="dot" /><h3>More</h3></div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -281,6 +296,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
           </aside>
         </div>
         <PrintCopy {...previewProps} />
+        {sending && <SendDialog kind={sending} doc={doc} totals={t} lookups={lookups} saved={esign?.saved ?? null} canSign={canSign} onClose={() => setSending(null)} />}
       </div>
     );
   }

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { KpiTile } from "@/components/ui/KpiTile";
-import { DocEditor } from "@/components/docs/DocEditor";
+import { DocEditor, type EsignData } from "@/components/docs/DocEditor";
 import { DocumentsList, NewDocMenu } from "@/components/docs/DocumentsList";
 import { m0 } from "@/components/docs/format";
 import { rollup } from "@/lib/docs/rollup";
@@ -11,12 +11,12 @@ import type { DocFull, DocLookups, DocRow, LibraryClause, OrgSettings } from "@/
 
 type Props = {
   rows: DocRow[]; lookups: DocLookups; org: OrgSettings; library: LibraryClause[]; today: string;
-  initial: DocFull | null; banner: string | null; sourceNumber: string | null; notFound: boolean; editorKey: string; startEditing?: boolean;
+  initial: DocFull | null; banner: string | null; sourceNumber: string | null; notFound: boolean; editorKey: string; startEditing?: boolean; esign?: EsignData;
 };
 
-export function DocumentsView({ rows, lookups, org, library, today, initial, banner, sourceNumber, notFound, editorKey, startEditing }: Props) {
+export function DocumentsView({ rows, lookups, org, library, today, initial, banner, sourceNumber, notFound, editorKey, startEditing, esign }: Props) {
   if (initial) {
-    return <DocEditor key={editorKey} initial={initial} lookups={lookups} org={org} library={library} rows={rows} banner={banner} sourceNumber={sourceNumber} startEditing={startEditing} />;
+    return <DocEditor key={editorKey} initial={initial} lookups={lookups} org={org} library={library} rows={rows} banner={banner} sourceNumber={sourceNumber} startEditing={startEditing} esign={esign} />;
   }
   const r = rollup(rows, today);
   const doc = term("document"), inv = term("invoice"), n = (k: number, t: { inSentence: string; inSentencePlural: string }) => (k === 1 ? t.inSentence : t.inSentencePlural);

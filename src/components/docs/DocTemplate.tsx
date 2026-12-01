@@ -7,6 +7,7 @@ import { CO_REASONS, DOC_TYPES } from "@/lib/docs/types";
 import type { DocFull, DocLookups, OrgSettings } from "@/lib/docs/types";
 import { d, m2, pctFmt, qtyFmt } from "./format";
 import { term, pluralOf } from "@/lib/terms";
+import { fontFamily, type ESig } from "@/lib/esignTypes";
 
 const PAPER_PILL: Record<string, string> = { Paid: "good", Accepted: "good", Signed: "good", Approved: "good", Completed: "good", Active: "good",
   Overdue: "bad", Declined: "bad", Expired: "bad", Void: "bad", "Partially Paid": "att", "Pending Approval": "att", Sent: "att" };
@@ -14,6 +15,8 @@ const PAPER_PILL: Record<string, string> = { Paid: "good", Accepted: "good", Sig
 export type TemplateProps = {
   doc: DocFull; totals: Totals; org: OrgSettings; lookups: DocLookups; status: string;
   sourceNumber?: string | null; onToggleOption?: (id: string) => void;
+  /** E-signatures to draw on the signature lines (signed copies and the signing page). */
+  esign?: ESig[];
 };
 
 /** Fills {{client}} / {{selah}} in clause text. */
@@ -43,7 +46,7 @@ export function fieldValues(doc: DocFull, org: OrgSettings, lookups: DocLookups)
   };
 }
 
-export function DocTemplate({ doc, totals: t, org, lookups, status, sourceNumber, onToggleOption }: TemplateProps) {
+export function DocTemplate({ doc, totals: t, org, lookups, status, sourceNumber, onToggleOption, esign }: TemplateProps) {
   const info = DOC_TYPES[doc.doc_type];
   const tCo = term("company"), tEng = term("engagement"), tInv = term("invoice"), tPro = term("proposal"), tCtr = term("contract");
   const co = lookups.companies.find((c) => c.id === doc.company_id);
@@ -90,7 +93,7 @@ export function DocTemplate({ doc, totals: t, org, lookups, status, sourceNumber
             <span className={`dp-pill ${PAPER_PILL[status] ?? ""}`}>{status}</span>
           </div>
         </header>
-        {doc.doc_type === "document" ? <GeneralBody doc={doc} org={org} lookups={lookups} clientName={co?.name ?? ""} /> : <>
+        {doc.doc_type === "document" ? <GeneralBody doc={doc} org={org} lookups={lookups} clientName={co?.name ?? ""} esign={esign} /> : <>
         {doc.title && <h2 className="dp-title">{doc.title}</h2>}
         <div className="dp-meta">{meta.map(([k, v, key]) => <div key={k} className={key ? "key" : ""}><span>{k}</span><b title={v}>{v}</b></div>)}</div>
         <div className="dp-parties">{parties.map(([k, v]) => <div key={k}><h4>{k}</h4>{v}</div>)}</div>
@@ -145,7 +148,7 @@ export function DocTemplate({ doc, totals: t, org, lookups, status, sourceNumber
             </div>{t.savings > 0 && <div className="dp-saved">You Saved {m2(t.savings)}</div>}</div>
           </div>
           <Schedule doc={doc} total={t.total} />
-          <Signatures doc={doc} org={org} clientName={co?.name ?? ""} lead={`By signing, the client accepts this ${tPro.inSentence}, including the add-ons checked above.`} />
+          <Signatures esign={esign} doc={doc} org={org} clientName={co?.name ?? ""} lead={`By signing, the client accepts this ${tPro.inSentence}, including the add-ons checked above.`} />
         </>}
 
         {doc.doc_type === "contract" && <>
@@ -165,7 +168,7 @@ export function DocTemplate({ doc, totals: t, org, lookups, status, sourceNumber
             </div>
           </div>
           <Schedule doc={doc} total={t.total} />
-          <Signatures doc={doc} org={org} clientName={co?.name ?? ""} lead="Agreed and accepted by the parties below as of the Effective Date." />
+          <Signatures esign={esign} doc={doc} org={org} clientName={co?.name ?? ""} lead="Agreed and accepted by the parties below as of the Effective Date." />
         </>}
 
         {doc.doc_type === "change_order" && <>
@@ -191,7 +194,7 @@ export function DocTemplate({ doc, totals: t, org, lookups, status, sourceNumber
             <div className="dp-box"><div className="dp-h">Billing Impact</div>{x.billing_impact || `The net change will be added to the next ${tInv.inSentence}.`}</div>
           </div>
           {doc.notes && <section className="dp-sec"><h3>Terms</h3><RichHtml className="dp-rich" html={doc.notes} /></section>}
-          <Signatures doc={doc} org={org} clientName={co?.name ?? ""} lead="All other terms of the original agreement stay the same. Work on this change begins once both parties sign." />
+          <Signatures esign={esign} doc={doc} org={org} clientName={co?.name ?? ""} lead="All other terms of the original agreement stay the same. Work on this change begins once both parties sign." />
         </>}
 
         {doc.doc_type === "invoice" && doc.notes && <section className="dp-sec"><h3>Notes</h3><RichHtml className="dp-rich" html={doc.notes} /></section>}
@@ -205,7 +208,7 @@ export function DocTemplate({ doc, totals: t, org, lookups, status, sourceNumber
 }
 
 /** Letterhead body for general documents (letters, NDAs, memos): title, body, numbered sections, optional signatures. */
-function GeneralBody({ doc, org, lookups, clientName }: { doc: DocFull; org: OrgSettings; lookups: DocLookups; clientName: string }) {
+function GeneralBody({ doc, org, lookups, clientName, esign }: { doc: DocFull; org: OrgSettings; lookups: DocLookups; clientName: string; esign?: ESig[] }) {
   const v = fieldValues(doc, org, lookups);
   const shown = doc.clauses.filter((c) => c.included);
   return (
@@ -215,7 +218,7 @@ function GeneralBody({ doc, org, lookups, clientName }: { doc: DocFull; org: Org
       {shown.length > 0 && <div className="dp-clauses">{shown.map((c) => (
         <div key={c.id} className="dp-clause"><h4>{c.title}</h4><RichHtml className="dp-rich" html={fillFields(c.body, v)} /></div>
       ))}</div>}
-      {doc.settings?.show_signatures && <Signatures doc={doc} org={org} clientName={clientName || v.client} lead="Agreed and accepted by the parties below." />}
+      {doc.settings?.show_signatures && <Signatures esign={esign} doc={doc} org={org} clientName={clientName || v.client} lead="Agreed and accepted by the parties below." />}
     </div>
   );
 }
@@ -306,8 +309,28 @@ function Schedule({ doc, total }: { doc: DocFull; total: number }) {
   );
 }
 
-function Signatures({ doc, org, clientName, lead }: { doc: DocFull; org: OrgSettings; clientName: string; lead: string }) {
+/** The signature drawn on a line: a typed name in a handwriting font, or the drawn image. */
+function ESigMark({ s }: { s?: ESig }) {
+  if (!s?.signed_at) return null;
+  if (s.sig_type === "drawn" && s.sig_image) return <img className="dp-esig-img" src={s.sig_image} alt={`Signature of ${s.name}`} />;
+  return <span className="dp-esig" style={{ fontFamily: fontFamily(s.sig_font) }}>{s.sig_text || s.name}</span>;
+}
+
+function Signatures({ doc, org, clientName, lead, esign }: { doc: DocFull; org: OrgSettings; clientName: string; lead: string; esign?: ESig[] }) {
   const sg = doc.extras.signatures ?? {};
+  const ec = esign?.find((x) => x.party === "client"), es = esign?.find((x) => x.party === "selah");
+  if (esign) return (
+    <section className="dp-sec">
+      <h3>Signatures</h3>
+      <p style={{ margin: "0 0 4px", color: "var(--sl-doc-muted)" }}>{lead}</p>
+      <div className="dp-sigs">
+        <div className="dp-sig"><div className="line esig"><ESigMark s={ec} /></div>
+          <b>{ec?.name || sg.client_name || "Client Signer"}</b><small>{[ec?.title ?? sg.client_title, clientName].filter(Boolean).join(", ")}</small><small>Date: {ec?.signed_at ? d(ec.signed_at.slice(0, 10)) : "________________"}</small></div>
+        <div className="dp-sig"><div className="line esig"><ESigMark s={es} /></div>
+          <b>{es?.name || sg.selah_name || org.signer_name || "Selah Consulting"}</b><small>{es?.title ?? sg.selah_title ?? org.signer_title}</small><small>Date: {es?.signed_at ? d(es.signed_at.slice(0, 10)) : "________________"}</small></div>
+      </div>
+    </section>
+  );
   const signed = ["Signed", "Active", "Completed", "Accepted", "Approved"].includes(doc.status);
   return (
     <section className="dp-sec">

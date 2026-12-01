@@ -255,3 +255,26 @@ button.dp-opt{cursor:pointer}
 @media (max-width:1100px){.tpl-prev{position:static;max-height:none}}
 .tpl-two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:var(--sl-gap);align-items:start}
 @media (max-width:1100px){.tpl-two{grid-template-columns:1fr}}
+/* E-signatures on the signature line */
+.dp-sig .line.esig{height:52px;position:relative}
+.dp-esig{font-size:30px;line-height:1;color:var(--sl-doc-navy);white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%;padding-bottom:2px}
+.dp-esig-img{max-height:50px;max-width:100%;display:block}
+/* Certificate of Completion (last page of signed PDFs) */
+.cert-break{break-before:page}
+.cert-page .dp-in{padding-top:24px}
+.cert-h{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;border-bottom:2px solid var(--sl-doc-navy);padding-bottom:10px;margin-bottom:12px}
+.cert-h h2{margin:2px 0 0;font-family:var(--sl-font-display);font-size:22px;letter-spacing:.06em;color:var(--sl-doc-navy)}
+.cert-eyebrow{font-family:var(--sl-font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--sl-doc-yellow-ink)}
+.cert-code{text-align:right;font-size:10px;color:var(--sl-doc-muted);text-transform:uppercase;letter-spacing:.1em}
+.cert-code b{display:block;font-family:var(--sl-font-mono);font-size:15px;color:var(--sl-doc-navy);letter-spacing:.04em}
+.cert-sub{font-family:var(--sl-font-display);font-size:13px;color:var(--sl-doc-navy);margin:16px 0 6px;letter-spacing:.05em}
+.cert-tbl{width:100%;border-collapse:collapse;font-size:11px;color:var(--sl-doc-ink)}
+.cert-tbl th{text-align:left;font-weight:600;color:var(--sl-doc-muted);padding:4px 10px 4px 0;width:34%;vertical-align:top}
+.cert-tbl td{padding:4px 0;border-bottom:1px solid var(--sl-doc-line);word-break:break-word}
+.cert-hash{font-family:var(--sl-font-mono);font-size:10px}
+.cert-signer{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:start;padding:10px 0;border-bottom:1px solid var(--sl-doc-line);break-inside:avoid}
+.cert-mark{height:54px;border:1px solid var(--sl-doc-line);border-radius:6px;display:flex;align-items:center;justify-content:center;padding:4px;overflow:hidden;font-size:24px;color:var(--sl-doc-navy)}
+.cert-mark img{max-height:46px;max-width:100%}
+.cert-mark i{font-size:11px;color:var(--sl-doc-muted)}
+.cert-hist th{width:38%}
+.cert-fine{font-size:10px;color:var(--sl-doc-muted);margin:14px 0 0;line-height:1.5}
