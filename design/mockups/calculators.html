@@ -1,0 +1,238 @@
+<title>Tools And Calculators</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: new "Tools" page in the sidebar. Hub of calculator tiles (rearrangeable), and a calculator view with
+   inputs | drag bar | results (KPI flip tiles + breakdown), Save To A Company / Engagement, Copy Results.
+   Colors/fonts from design/DESIGN.md; dark default + light. */
+:root{
+  --bg:#0B1222;--panel:#111A2E;--surface:rgba(17,26,46,.94);--surface2:rgba(25,36,60,.9);--line:rgba(160,178,214,.16);--line2:rgba(160,178,214,.3);
+  --text:#F1EEE6;--muted:#B4BAC6;--faint:#98A1B3;--gold:#C5A059;--gold-ink:#E3C88E;--lime:#6CC191;--blue:#8FB3EA;--red:#E37064;--amber:#E09A50;--violet:#B79CE6;
+  --side:#0A1120;--side-muted:#A9B1C1;--side-line:rgba(160,178,214,.14);
+  --glow:0 0 0 1px rgba(197,160,89,.5),0 0 18px rgba(197,160,89,.24);--shadow:0 10px 30px rgba(0,0,0,.35);
+  --serif:'Cinzel',Georgia,serif;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',Menlo,monospace;color-scheme:dark;
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#F4F4F4;--panel:#FFFFFF;--surface:rgba(255,255,255,.96);--surface2:#F7F6F2;--line:rgba(17,26,46,.12);--line2:rgba(17,26,46,.24);--text:#1F2433;--muted:#50555F;--faint:#696E78;--gold-ink:#8C6A2C;--lime:#2F7D52;--blue:#2F5FB0;--red:#B4443A;--amber:#A3600F;--violet:#6B4FA0;--side:#111A2E;--shadow:0 8px 24px rgba(17,26,46,.08);color-scheme:light}}
+:root[data-theme="light"]{--bg:#F4F4F4;--panel:#FFFFFF;--surface:rgba(255,255,255,.96);--surface2:#F7F6F2;--line:rgba(17,26,46,.12);--line2:rgba(17,26,46,.24);--text:#1F2433;--muted:#50555F;--faint:#696E78;--gold-ink:#8C6A2C;--lime:#2F7D52;--blue:#2F5FB0;--red:#B4443A;--amber:#A3600F;--violet:#6B4FA0;--side:#111A2E;--shadow:0 8px 24px rgba(17,26,46,.08);color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.mock{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px dashed var(--line2);background:color-mix(in srgb,var(--gold) 6%,transparent)}
+.mock b{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink);margin-right:6px}
+.mtab{min-height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-weight:600;font-size:13px;text-decoration:none;display:inline-flex;align-items:center}
+.mtab.on{color:var(--text);border-color:var(--gold);box-shadow:var(--glow)}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100vh - 56px)}
+.side{background:var(--side);color:#F1EEE6;padding:18px 12px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--side-line)}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 16px}
+.brand i{width:34px;height:34px;border-radius:10px;border:1px solid var(--gold);display:grid;place-items:center;font-family:var(--serif);font-style:normal;color:var(--gold);font-weight:700}
+.brand b{font-family:var(--serif);display:block;font-size:15px}.brand small{font-family:var(--mono);font-size:10.5px;color:var(--side-muted);text-transform:uppercase;letter-spacing:.06em}
+.navlab{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--side-muted);padding:12px 10px 4px}
+.nav a{display:flex;gap:10px;padding:9px 10px;border-radius:10px;color:var(--side-muted);text-decoration:none;font-weight:500}
+.nav a.on{background:color-mix(in srgb,var(--gold) 18%,transparent);color:#E3C88E;font-weight:600;box-shadow:inset 3px 0 0 var(--gold)}
+.new{margin-left:auto;font-family:var(--mono);font-size:10px;padding:1px 6px;border-radius:999px;background:var(--gold);color:#111A2E;font-weight:700}
+.main{min-width:0;padding-block:20px 48px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.eyebrow{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-ink)}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.head h1{margin:0;font-family:var(--serif);font-size:27px;font-weight:600}
+.sub{color:var(--muted);font-size:13.5px}
+.crumb{font-size:12.5px;color:var(--muted)}.crumb a{color:var(--gold-ink);text-decoration:none;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 13px;border-radius:10px;border:1px solid var(--line2);background:var(--surface2);font-weight:600;white-space:nowrap}
+.btn.sm{min-height:32px;padding:0 10px;font-size:12.5px}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#111A2E}
+.btn.ghost{background:transparent}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tab{min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.tab.on{color:var(--text);border-color:var(--gold);box-shadow:var(--glow)}
+.tab small{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px 16px;box-shadow:var(--shadow);min-width:0;--c:var(--gold)}
+.c-h{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.c-h .dot{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.c-h h3{margin:0;font-family:var(--serif);font-size:15.5px;flex:1;min-width:0}
+.c-h .meta{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+/* hub */
+.hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.ctile{cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:8px;transition:border-color .15s,box-shadow .15s}
+.ctile:hover{border-color:var(--gold);box-shadow:var(--glow)}
+.ctile .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
+.ctile b{font-family:var(--serif);font-size:15.5px;font-weight:600}
+.ctile p{margin:0;color:var(--muted);font-size:13px}
+.ctile .ex{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-top:auto;padding-top:6px;border-top:1px dashed var(--line)}
+.rearr{font-size:12.5px;color:var(--muted)}
+/* calc view */
+.split{display:grid;grid-template-columns:minmax(300px,var(--lw,40%)) 12px minmax(0,1fr);align-items:start}
+.drag{align-self:stretch;cursor:col-resize;display:grid;place-items:center}
+.drag::before{content:"";width:4px;height:60px;border-radius:999px;background:var(--line2)}
+.drag:hover::before{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.fr{display:flex;flex-direction:column;gap:4px;min-width:0}.fr.full{grid-column:1/-1}
+.fl{font-size:12px;font-weight:600;color:var(--muted)}
+.fh{font-size:11.5px;color:var(--faint)}
+.inp,.sel{min-height:40px;border-radius:10px;border:1px solid var(--line2);background:var(--surface2);padding:0 10px;width:100%;min-width:0}
+.inp:focus,.sel:focus{border-color:var(--gold);box-shadow:var(--glow);outline:none}
+.aff{position:relative}.aff .pre,.aff .suf{position:absolute;top:50%;transform:translateY(-50%);color:var(--faint);font-size:12.5px;pointer-events:none}
+.aff .pre{left:10px}.aff .suf{right:10px}.aff.hp .inp{padding-left:22px}.aff.hs .inp{padding-right:70px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.kpi{perspective:800px;min-height:100px;cursor:pointer;border:0;background:none;padding:0;text-align:left}
+.kpi-in{position:relative;min-height:100px;transition:transform .45s;transform-style:preserve-3d}
+.kpi.flip .kpi-in{transform:rotateY(180deg)}
+.kpi-f,.kpi-b{position:absolute;inset:0;backface-visibility:hidden;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}
+.kpi-b{transform:rotateY(180deg);font-size:12px;color:var(--muted);overflow:auto}
+.kpi-f .k{font-size:12px;font-weight:600;color:var(--muted)}
+.kpi-f .v{font-family:var(--serif);font-size:24px;font-weight:600;margin-top:4px;color:var(--kc,var(--text));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-f .d{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.rows{display:grid;gap:0}
+.rows div{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid var(--line)}
+.rows div span:last-child{font-family:var(--mono);font-weight:600;text-align:right}
+.rows div.tot{border-bottom:0;border-top:2px solid var(--gold);font-weight:700}
+.bar{display:flex;height:16px;border-radius:999px;overflow:hidden;background:var(--surface2);margin:4px 0 6px}
+.bar i{display:block;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--lc);margin-right:6px}
+.note{color:var(--muted);font-size:12.5px;margin:0}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.saved{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.saved li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--surface2)}
+.saved small{display:block;color:var(--faint);font-size:11.5px}
+.saved .v{font-family:var(--mono);font-weight:600}
+.scrim{position:fixed;inset:0;background:rgba(5,8,15,.55);z-index:40}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(420px,100vw);background:var(--panel);border-left:1px solid var(--line2);z-index:41;padding:18px;display:flex;flex-direction:column;gap:12px}
+.drawer h2{margin:0;font-family:var(--serif);font-size:18px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--gold);color:#111A2E;font-weight:700;padding:10px 16px;border-radius:999px;z-index:60;box-shadow:var(--shadow)}
+@media (max-width:1000px){.split{grid-template-columns:1fr}.drag{display:none}.split>.res{margin-top:14px}}
+@media (max-width:900px){.app{grid-template-columns:1fr}.side{display:none}}
+@media (max-width:560px){.form{grid-template-columns:1fr}}
+</style>
+
+<nav class="mock" aria-label="Mockup Screens"><b>Mockup</b>
+  <a class="mtab on" href="#hub" data-v="hub">1 · Tools Page</a>
+  <a class="mtab" href="#calc/bill" data-v="calc">2 · A Calculator (Try Any)</a>
+  <a class="mtab" href="#saved" data-v="saved">3 · Saved To A Company</a>
+</nav>
+
+<div class="app">
+  <aside class="side" aria-label="Main Menu">
+    <div class="brand"><i>S</i><div><b>Selah Portal</b><small>Admin</small></div></div>
+    <nav class="nav"><a>⌂ Home</a><a>🔔 Notifications</a></nav>
+    <nav class="nav"><div class="navlab">CRM</div><a>▦ Companies</a><a>👥 Contacts</a></nav>
+    <nav class="nav"><div class="navlab">Work</div><a>☰ Engagements</a><a>◫ Services</a><a>🗎 Documents</a><a class="on" href="#hub">⌗ Tools <span class="new">New</span></a></nav>
+    <nav class="nav"><div class="navlab">Marketing</div><a>◍ Website</a></nav>
+  </aside>
+  <main class="main">
+
+  <section id="v-hub">
+    <div class="head"><div><div class="eyebrow">Work</div><h1>Tools</h1><div class="sub">Quick calculators for sales calls and engagements. Type numbers, see results instantly, save them to a client.</div></div>
+      <span class="rearr">Tiles can be rearranged and resized like everywhere else · <button class="btn sm">Rearrange Tiles</button></span></div>
+    <div class="tabs"><button class="tab on">All <small>8</small></button><button class="tab">Bill Audits <small>3</small></button><button class="tab">Operations <small>3</small></button><button class="tab">Pricing <small>2</small></button></div>
+    <div class="hub" id="hub"></div>
+  </section>
+
+  <section id="v-calc" hidden>
+    <div class="crumb"><a href="#hub">Tools</a> / <span id="cCrumb"></span></div>
+    <div class="head"><div><h1 id="cTitle"></h1><div class="sub" id="cSub"></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="resetBtn">Reset</button><button class="btn" id="copyBtn">Copy Results</button><button class="btn primary" id="saveBtn">Save To A Company</button></div></div>
+    <div class="split" id="split">
+      <div class="card" style="--c:var(--blue)"><div class="c-h"><span class="dot"></span><h3>Your Numbers</h3><span class="meta">Type to update</span></div><div class="form" id="form"></div></div>
+      <div class="drag" id="dragbar" title="Drag To Resize Panes" role="separator" aria-orientation="vertical"></div>
+      <div class="res">
+        <div class="kpis" id="kpis"></div>
+        <div class="card" style="--c:var(--lime)"><div class="c-h"><span class="dot"></span><h3>Breakdown</h3></div><div id="extra"></div><div class="rows" id="rows"></div><p class="note" id="how" style="margin-top:10px"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-saved" hidden>
+    <div class="crumb"><a>Companies</a> / <a>Rivera Plumbing</a></div>
+    <div class="head"><div><h1>Rivera Plumbing</h1><div class="sub">Company → Files &amp; Notes tab (or Engagement → Overview) shows saved calculations</div></div></div>
+    <div class="card" style="max-width:720px;--c:var(--violet)"><div class="c-h"><span class="dot"></span><h3>Saved Calculations</h3><span class="meta">3 Saved</span></div>
+      <ul class="saved">
+        <li><span><b>Merchant Processing Check</b><small>Dec 2, 2026 · Effective rate 3.41% vs 2.65% benchmark</small></span><span class="v">$1,368 / yr</span></li>
+        <li><span><b>Time Lost To Double Entry</b><small>Dec 2, 2026 · 6 people × 3 hrs/wk</small></span><span class="v">$32,994 / yr</span></li>
+        <li><span><b>Bill Audit Estimate</b><small>Nov 30, 2026 · 25% share, 12 months, up front</small></span><span class="v">$3,522 fee</span></li>
+      </ul>
+      <p class="note" style="margin-top:10px">Click one to reopen it in the calculator with the same numbers, change them, and save again. Internal only; never shown to the client.</p>
+    </div>
+  </section>
+
+  </main>
+</div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+const $=(id)=>document.getElementById(id);
+const m=(n)=>(n<0?"−":"")+"$"+Math.abs(Math.round(n)).toLocaleString("en-US");
+const m2=(n)=>(n<0?"−":"")+"$"+Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const pc=(n,d=2)=>(Number.isFinite(n)?+n.toFixed(d):0)+"%";
+const nf=(n,d=1)=>Number.isFinite(n)?(+n.toFixed(d)).toLocaleString("en-US"):"—";
+/* Each calculator: inputs and a compute() that returns KPI tiles + breakdown rows. */
+const CALCS=[
+ {id:"bill",cat:"Bill Audits",ic:"🧾",c:"var(--gold)",name:"Bill Audit Savings & Fee",blurb:"What a client saves and what Selah earns under your fee terms.",ex:"$964/mo saved → client keeps $8,676 in year one",
+  inputs:[["was","Current Monthly Bills","$",3296],["now","New Monthly Bills","$",2332],["credits","One-Time Refunds / Credits","$",750],["fee","Review Fee","$",1500],["share","Savings Share","%",25],["months","Share Period","months",12],["plan","How They Pay","select","monthly",["monthly","every 6 months","up front"]],["disc","Up-Front Discount","%",5]],
+  run(v){const mo=v.was-v.now,share=v.share/100,base=mo*share*v.months,cr=v.credits*share,disc=v.plan==="up front"?base*v.disc/100:0,sel=base+cr-disc+v.fee,client=mo*v.months+v.credits;
+   return{k:[["Monthly Savings",m(mo),"var(--lime)",`${pc(mo/v.was*100,1)} lower`,"Current minus new monthly bills."],["Client Keeps (Period)",m(client-(base+cr-disc)),"var(--lime)",`of ${m(client)} saved`,"Total savings over the share period minus Selah's share (before the review fee)."],["Selah Earns",m(sel),"var(--gold-ink)",`incl. ${m(v.fee)} review fee`,"Review fee + savings share for the period + share of credits − up-front discount."],["Client ROI On Fees",nf(client/Math.max(1,sel),1)+"×","var(--blue)","savings ÷ fees","How many dollars the client saves for each dollar paid to Selah over the period."]],
+   r:[["Savings over "+v.months+" months",m2(mo*v.months)],["One-time credits recovered",m2(v.credits)],["Savings share ("+pc(v.share,1)+")",m2(base)],["Share of credits",m2(cr)],...(disc?[["Up-front discount ("+pc(v.disc,1)+")","−"+m2(disc)]]:[]),["Review fee",m2(v.fee)],["Total to Selah",m2(sel),1]],
+   bar:[[client-(base+cr-disc),"var(--lime)","Client keeps"],[base+cr-disc,"var(--gold)","Selah share"]],
+   how:`Paid ${v.plan}. After ${v.months} months the client keeps 100% of the savings: ${m(mo*12)} every year.`};}},
+ {id:"merchant",cat:"Bill Audits",ic:"💳",c:"var(--blue)",name:"Merchant Processing Check",blurb:"Effective rate from a statement, compared with a fair benchmark.",ex:"3.41% effective vs 2.65% → $1,368/yr",
+  inputs:[["vol","Monthly Card Volume","$",15000],["fees","Total Monthly Fees","$",511],["tx","Transactions Per Month","#",420],["bench","Benchmark Effective Rate","%",2.65]],
+  run(v){const eff=v.fees/v.vol*100,fair=v.vol*v.bench/100,over=v.fees-fair;
+   return{k:[["Effective Rate",pc(eff),eff>v.bench?"var(--red)":"var(--lime)",`benchmark ${pc(v.bench)}`,"Total fees ÷ card volume. Compare this, not the advertised rate."],["Overpaying / Mo",m(Math.max(0,over)),"var(--amber)","vs benchmark","Fees minus what the benchmark rate would cost."],["Overpaying / Yr",m(Math.max(0,over)*12),"var(--gold-ink)","","Monthly overpayment × 12."],["Cost Per Transaction",m2(v.fees/Math.max(1,v.tx)),"var(--blue)",`avg ticket ${m2(v.vol/Math.max(1,v.tx))}`,"Total fees ÷ number of transactions."]],
+   r:[["Card volume",m2(v.vol)],["Fees paid",m2(v.fees)],["Fees at benchmark",m2(fair)],["Difference per month",m2(over)],["Difference per year",m2(over*12),1]],
+   how:"Use the statement's total fees (processing + monthly + PCI + gateway). Benchmark is editable; 2.5–2.9% is typical for small retail/service."};}},
+ {id:"seats",cat:"Bill Audits",ic:"🧩",c:"var(--violet)",name:"Software Seat Waste",blurb:"Licenses paid for but not used.",ex:"25 seats, 18 used → $2,016/yr",
+  inputs:[["seats","Seats Paid For","#",25],["used","Seats Actually Used","#",18],["price","Price Per Seat / Month","$",24],["tools","Number Of Tools Like This","#",1]],
+  run(v){const idle=Math.max(0,v.seats-v.used),mo=idle*v.price*v.tools;
+   return{k:[["Idle Seats",nf(idle*v.tools,0),"var(--amber)",`${pc(idle/Math.max(1,v.seats)*100,0)} unused`,"Seats paid minus seats used, across tools."],["Waste / Mo",m(mo),"var(--red)","","Idle seats × price."],["Waste / Yr",m(mo*12),"var(--gold-ink)","","Monthly waste × 12."]],
+   r:[["Seats paid",nf(v.seats*v.tools,0)],["Seats used",nf(v.used*v.tools,0)],["Monthly cost now",m2(v.seats*v.price*v.tools)],["Monthly cost right-sized",m2(v.used*v.price*v.tools)],["Yearly savings",m2(mo*12),1]],how:"Check admin consoles for last-login dates; anyone inactive 60+ days is usually safe to remove."};}},
+ {id:"loaded",cat:"Operations",ic:"👷",c:"var(--lime)",name:"True Cost Of An Employee",blurb:"Fully loaded hourly cost: wages plus taxes, benefits and overhead.",ex:"$22/hr wage → $31.82/hr true cost",
+  inputs:[["wage","Hourly Wage","$",22],["hrs","Paid Hours Per Year","hrs",2080],["tax","Payroll Taxes","%",10],["ben","Benefits Per Month","$",450],["over","Other Overhead Per Year","$",2500],["prod","Productive Hours Share","%",85]],
+  run(v){const base=v.wage*v.hrs,tax=base*v.tax/100,ben=v.ben*12,tot=base+tax+ben+v.over,hr=tot/v.hrs,phr=tot/(v.hrs*v.prod/100);
+   return{k:[["Loaded Cost / Hour",m2(hr),"var(--gold-ink)",`${nf(hr/v.wage,2)}× wage`,"Total yearly cost ÷ paid hours."],["Cost / Productive Hour",m2(phr),"var(--amber)",`at ${pc(v.prod,0)} productive`,"Total cost ÷ hours actually spent working (minus PTO, breaks, meetings)."],["Total Yearly Cost",m(tot),"var(--blue)","","Wages + taxes + benefits + overhead."]],
+   r:[["Wages",m2(base)],["Payroll taxes",m2(tax)],["Benefits",m2(ben)],["Other overhead",m2(v.over)],["Total",m2(tot),1]],
+   bar:[[base,"var(--blue)","Wages"],[tax,"var(--violet)","Taxes"],[ben,"var(--lime)","Benefits"],[v.over,"var(--amber)","Overhead"]],how:"Use the loaded cost (not the wage) in the time-waste and ROI calculators."};}},
+ {id:"waste",cat:"Operations",ic:"⏱",c:"var(--amber)",name:"Time Lost To A Process",blurb:"What a slow or manual task really costs per year.",ex:"6 people × 3 hrs/wk → $32,994/yr",
+  inputs:[["people","People Doing It","#",6],["hrs","Hours Per Person Per Week","hrs",3],["rate","Loaded Cost Per Hour","$",36],["weeks","Working Weeks Per Year","wks",48],["cut","Time We Can Cut","%",60]],
+  run(v){const hrs=v.people*v.hrs*v.weeks,cost=hrs*v.rate,sv=cost*v.cut/100;
+   return{k:[["Hours Lost / Yr",nf(hrs,0),"var(--amber)",`${nf(hrs/2080,1)} full-time people`,"People × hours/week × weeks."],["Cost / Yr",m(cost),"var(--red)","","Hours × loaded cost per hour."],["Savings If Fixed",m(sv),"var(--lime)",`cut ${pc(v.cut,0)}`,"Cost × share of time a better process removes."],["Hours Freed / Wk",nf(v.people*v.hrs*v.cut/100,1),"var(--blue)","across the team","Weekly hours given back."]],
+   r:[["Weekly hours",nf(v.people*v.hrs,1)],["Yearly hours",nf(hrs,0)],["Yearly cost",m2(cost)],["Savings at "+pc(v.cut,0)+" reduction",m2(sv),1]],how:"Great for discovery calls: ask how long a task takes, how often, and who does it."};}},
+ {id:"roi",cat:"Operations",ic:"📈",c:"var(--blue)",name:"ROI & Payback",blurb:"Is a new tool, hire or project worth it? Payback and 3-year return.",ex:"$8k + $300/mo vs $1,400/mo saved → 7.3 mo",
+  inputs:[["one","One-Time Cost","$",8000],["mcost","Ongoing Cost Per Month","$",300],["msave","Savings / New Profit Per Month","$",1400],["years","Years To Measure","yrs",3]],
+  run(v){const net=v.msave-v.mcost,pay=net>0?v.one/net:Infinity,tot=net*12*v.years-v.one,roi=tot/Math.max(1,v.one+v.mcost*12*v.years)*100;
+   return{k:[["Payback",Number.isFinite(pay)?nf(pay,1)+" mo":"Never","var(--gold-ink)","to earn back the cost","One-time cost ÷ net monthly gain."],["Net Gain / Mo",m(net),net>0?"var(--lime)":"var(--red)","","Savings minus ongoing cost."],[v.years+"-Year Return",m(tot),tot>0?"var(--lime)":"var(--red)",`ROI ${pc(roi,0)}`,"Net gain over the period minus the one-time cost."]],
+   r:[["Gain over "+v.years+" yrs",m2(v.msave*12*v.years)],["Ongoing cost over "+v.years+" yrs",m2(v.mcost*12*v.years)],["One-time cost",m2(v.one)],["Net return",m2(tot),1]],how:"Simple payback, no interest. Good enough for most small-business decisions."};}},
+ {id:"price",cat:"Pricing",ic:"🏷",c:"var(--gold)",name:"Engagement Pricing",blurb:"Price a fixed-fee engagement from hours and your target rate. Internal only.",ex:"40 hrs × $150 + 15% buffer → $6,900",
+  inputs:[["hrs","Estimated Hours","hrs",40],["rate","Target Hourly Rate","$",150],["buf","Scope Buffer","%",15],["exp","Expenses","$",0],["cost","Your Cost Per Hour","$",45]],
+  run(v){const fee=v.hrs*v.rate*(1+v.buf/100)+v.exp,c=v.hrs*v.cost+v.exp,mg=(fee-c)/Math.max(1,fee)*100;
+   return{k:[["Suggested Fee",m(Math.round(fee/50)*50),"var(--gold-ink)","rounded to $50","Hours × rate × (1 + buffer) + expenses."],["Margin",pc(mg,0),"var(--lime)",m(fee-c)+" profit","(Fee − cost) ÷ fee. Internal only."],["Effective Rate",m2(fee/Math.max(1,v.hrs*(1+v.buf/100))),"var(--blue)","if buffer is used","Fee ÷ hours including the buffer."]],
+   r:[["Base (hours × rate)",m2(v.hrs*v.rate)],["Buffer",m2(v.hrs*v.rate*v.buf/100)],["Expenses",m2(v.exp)],["Fee",m2(fee),1]],how:"Never shown to clients. Use it to set the fee on a proposal."};}},
+ {id:"retainer",cat:"Pricing",ic:"🔁",c:"var(--violet)",name:"Retainer Vs Hourly",blurb:"Compare a monthly retainer to billing by the hour.",ex:"$2,000/mo for ~15 hrs = $133/hr",
+  inputs:[["ret","Monthly Retainer","$",2000],["hrs","Expected Hours Per Month","hrs",15],["rate","Normal Hourly Rate","$",150]],
+  run(v){const eff=v.ret/Math.max(1,v.hrs),hourly=v.hrs*v.rate,diff=v.ret-hourly;
+   return{k:[["Effective Rate",m2(eff),eff>=v.rate?"var(--lime)":"var(--amber)",`vs ${m2(v.rate)} normal`,"Retainer ÷ expected hours."],["Hourly Equivalent",m(hourly),"var(--blue)","per month","Expected hours × normal rate."],["Difference",m(diff),diff>=0?"var(--lime)":"var(--red)",diff>=0?"retainer earns more":"client saves","Retainer minus hourly equivalent."]],
+   r:[["Retainer",m2(v.ret)],["Hourly equivalent",m2(hourly)],["Break-even hours",nf(v.ret/Math.max(1,v.rate),1),1]],how:"Above break-even hours, the retainer is a discount for the client."};}},
+];
+let cur=null,vals={};
+function renderHub(){$("hub").innerHTML=CALCS.map(c=>`<button class="card ctile" style="--c:${c.c}" onclick="location.hash='#calc/${c.id}'"><span class="ic">${c.ic}</span><b>${c.name}</b><p>${c.blurb}</p><span class="ex">${c.ex}</span></button>`).join("");}
+function openCalc(id){cur=CALCS.find(c=>c.id===id)||CALCS[0];vals=Object.fromEntries(cur.inputs.map(i=>[i[0],i[3]]));
+ $("cCrumb").textContent=cur.name;$("cTitle").textContent=cur.name;$("cSub").textContent=cur.blurb;
+ $("form").innerHTML=cur.inputs.map(([k,l,u,d,opts])=>u==="select"?`<div class="fr"><label class="fl" for="i-${k}">${l}</label><select id="i-${k}" class="sel">${opts.map(o=>`<option ${o===d?"selected":""}>${o}</option>`).join("")}</select></div>`
+  :`<div class="fr"><label class="fl" for="i-${k}">${l}</label><div class="aff ${u==="$"?"hp":"hs"}">${u==="$"?'<span class="pre">$</span>':`<span class="suf">${u}</span>`}<input id="i-${k}" class="inp" type="number" step="any" value="${d}"></div></div>`).join("");
+ cur.inputs.forEach(([k,,u])=>$("i-"+k).addEventListener("input",e=>{vals[k]=u==="select"?e.target.value:(+e.target.value||0);calc();}));
+ calc();}
+function calc(){const r=cur.run(vals);
+ $("kpis").innerHTML=r.k.map(([k,v,c,d,b])=>`<button class="kpi" aria-label="${k}, flip for how it's calculated"><div class="kpi-in"><div class="kpi-f" style="--kc:${c}"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div><div class="kpi-b"><b>${k}</b><br>${b}</div></div></button>`).join("");
+ document.querySelectorAll(".kpi").forEach(e=>e.onclick=()=>e.classList.toggle("flip"));
+ $("rows").innerHTML=r.r.map(([a,b,t])=>`<div class="${t?"tot":""}"><span>${a}</span><span>${b}</span></div>`).join("");
+ const tot=(r.bar||[]).reduce((a,x)=>a+Math.max(0,x[0]),0);
+ $("extra").innerHTML=r.bar&&tot>0?`<div class="bar">${r.bar.map(x=>`<i style="width:${Math.max(0,x[0])/tot*100}%;background:${x[1]}"></i>`).join("")}</div><div class="legend" style="margin-bottom:8px">${r.bar.map(x=>`<span style="--lc:${x[1]}">${x[2]} ${m(x[0])}</span>`).join("")}</div>`:"";
+ $("how").textContent=r.how||"";}
+function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;setTimeout(()=>e.hidden=true,1800);}
+$("resetBtn").onclick=()=>openCalc(cur.id);
+$("copyBtn").onclick=()=>toast("Results Copied");
+$("saveBtn").onclick=()=>{const s=document.createElement("div");s.innerHTML=`<div class="scrim"></div><aside class="drawer" role="dialog" aria-label="Save Calculation"><h2>Save Calculation</h2><div class="fr"><label class="fl">Name</label><input class="inp" value="${cur.name}"></div><div class="fr"><label class="fl">Company</label><select class="sel"><option>Rivera Plumbing</option><option>Lookout Dental Group</option></select></div><div class="fr"><label class="fl">Engagement (Optional)</label><select class="sel"><option>Bill & Vendor Cost Audit</option><option>None</option></select></div><p class="note">Saves the numbers and results. Reopen any time from the company or engagement.</p><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:auto"><button class="btn" data-x>Cancel</button><button class="btn primary" data-x>Save</button></div></aside>`;document.body.appendChild(s);s.querySelectorAll("[data-x],.scrim").forEach(b=>b.onclick=()=>{s.remove();if(b.classList.contains("primary"))toast("Saved To Rivera Plumbing");});};
+// drag bar between panes
+(()=>{const bar=$("dragbar"),sp=$("split");bar.addEventListener("pointerdown",e=>{bar.setPointerCapture(e.pointerId);const r=sp.getBoundingClientRect();const mv=ev=>{const p=Math.min(65,Math.max(28,(ev.clientX-r.left)/r.width*100));sp.style.setProperty("--lw",p+"%");};bar.addEventListener("pointermove",mv);bar.addEventListener("pointerup",()=>bar.removeEventListener("pointermove",mv),{once:true});});})();
+function show(){const h=(location.hash||"#hub").slice(1);const v=h.split("/")[0];["hub","calc","saved"].forEach(k=>$("v-"+k).hidden=k!==v);document.querySelectorAll(".mtab").forEach(a=>a.classList.toggle("on",a.dataset.v===v));if(v==="calc")openCalc(h.split("/")[1]);}
+renderHub();window.addEventListener("hashchange",show);show();
+</script>
