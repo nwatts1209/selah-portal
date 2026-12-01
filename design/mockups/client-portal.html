@@ -54,6 +54,18 @@ h2{font-family:var(--serif);font-weight:600;font-size:18px;letter-spacing:.04em;
 .nextline div{flex:1 1 180px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2);min-width:0}
 .nextline span{display:block;font-size:11.5px;color:var(--faint);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
 .nextline b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nowbar{display:none;width:100%;margin-top:14px;border:1px solid var(--gold);border-radius:14px;background:color-mix(in srgb,var(--gold) 10%,var(--panel2));padding:12px 14px;text-align:left;cursor:pointer;align-items:center;gap:10px;min-height:56px}
+.nowbar .t{flex:1;min-width:0}.nowbar span{display:block;font-size:11px;color:var(--gold-ink);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.nowbar b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nowbar em{font-style:normal;font-weight:700;color:var(--gold-ink);white-space:nowrap}
+@media (max-width:560px){.nextline{display:none}.nowbar{display:flex}}
+.scrim{position:fixed;inset:0;background:rgba(11,18,34,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--panel);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-height:85vh;overflow-y:auto;box-shadow:var(--shadow);animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}@media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--line2);margin:0 auto 12px}
+.step{display:grid;grid-template-columns:14px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.step:last-of-type{border-bottom:0}
+.step .dot{width:12px;height:12px;border-radius:50%;margin-top:5px;border:2px solid var(--gold)}.step.now .dot{background:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 25%,transparent)}
+.step span{display:block;font-size:11px;color:var(--faint);font-weight:700;text-transform:uppercase;letter-spacing:.06em}.step.now span{color:var(--gold-ink)}
+.step b{display:block;font-size:16px}.step p{margin:4px 0 0;color:var(--muted);font-size:14px}
 /* todo */
 .todo{display:flex;flex-direction:column;gap:10px}
 .td{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
@@ -120,7 +132,8 @@ const todoList=(all)=>`<div class="todo">${(all?todos:todos.filter(t=>!t.done)).
 const V={
 home:()=>`<div><h1>Good Morning, Marcus</h1><p class="sub">Here's where your project stands.</p></div>
  <section class="card"><div class="rowhead"><h2>Vendor &amp; Telecom Cost Review</h2><span class="pill p-gold">In Progress</span></div>${tracker()}
-  <div class="nextline"><div><span>Now</span><b>We're reviewing your bills</b></div><div><span>Next</span><b>Findings meeting · Dec 14</b></div><div><span>Expected Finish</span><b>Jan 15, 2027</b></div></div></section>
+  <div class="nextline"><div><span>Now</span><b>We're reviewing your bills</b></div><div><span>Next</span><b>Findings meeting · Dec 14</b></div><div><span>Expected Finish</span><b>Jan 15, 2027</b></div></div>
+  <button class="nowbar" data-sheet><span class="t"><span>Now</span><b>We're reviewing your bills</b></span><em>Details ›</em></button></section>
  <div class="grid2">
   <section class="card"><div class="rowhead"><h2>Your To-Do</h2>${open()?`<span class="badge">${open()}</span>`:''}</div>${todoList(false)}</section>
   <div style="display:flex;flex-direction:column;gap:16px">
@@ -147,7 +160,13 @@ questions:()=>{const Q=[['How many phone lines does your team use?','choice',['1
  <button class="btn p" data-go="home" style="align-self:flex-start">Done For Now</button>`},
 };
 function render(){nav();document.getElementById('main').innerHTML='<div class="mock"><b>Mockup</b> · what a client sees (sample: Marcus at Ridgeline). Click around; try the To-Do buttons and Approve.</div>'+V[view]();scrollTo({top:0})}
-document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){view=g.dataset.go;history.replaceState(null,'','#'+view);render();return}
+function sheet(){const s=document.createElement('div');s.className='scrim';s.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Project details"><div class="grab"></div><h2 style="margin-bottom:4px">Where Things Stand</h2>
+ <div class="step now"><i class="dot"></i><div><span>Now · Audit</span><b>We're reviewing your bills</b><p>Nathan is going line by line through your phone, internet and card processing bills. Nothing needed from you except the 2 Verizon bills still on your To-Do.</p></div></div>
+ <div class="step"><i class="dot"></i><div><span>Next · Findings</span><b>Findings meeting · Dec 14</b><p>A 45-minute Teams call to walk through what we found and the savings for each change. You decide what moves forward.</p></div></div>
+ <div class="step"><i class="dot"></i><div><span>Expected Finish</span><b>Jan 15, 2027</b><p>After you approve changes, we handle the calls to your vendors and confirm the savings show up on your next bills.</p></div></div>
+ <button class="btn p" data-close style="width:100%;margin-top:8px">Got It</button></div>`;document.body.appendChild(s);s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-close]'))s.remove()})}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('.scrim')?.remove()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-sheet]')){sheet();return}const g=e.target.closest('[data-go]');if(g){view=g.dataset.go;history.replaceState(null,'','#'+view);render();return}
  const t=e.target.closest('[data-todo]');if(t){const x=todos.find(y=>y.id===t.dataset.todo);if(x.go){view=x.go;render();return}x.done=true;toast('Signed. Thank you!');render();return}
  const q=e.target.closest('[data-q]');if(q){qAns[q.dataset.q]=q.dataset.v;if(Object.keys(qAns).length>=3)todos.find(x=>x.id==='q').done=true;render();return}
  if(e.target.closest('[data-upload]')){todos.find(x=>x.id==='up').done=true;toast('Uploaded. Nathan will be notified.');render();return}
