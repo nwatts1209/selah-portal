@@ -73,6 +73,13 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(22px,3vw,28px);margi
 .seal b{display:block;font-family:var(--serif);font-size:13px;color:#111A2E;letter-spacing:0}
 .sealid{font-family:var(--mono);font-size:8.5px;color:#8A8F99;margin-top:2px}
 
+/* Option D — Frame + Seal (A and B combined) */
+.frame .line.seal-end{justify-content:space-between;gap:8px;height:46px}
+.seal.mini{width:42px;height:42px;margin-bottom:3px}
+.seal.mini::after{inset:3px}
+.seal.mini span{font-size:4.8px;letter-spacing:.06em}
+.seal.mini b{font-size:10px}
+
 /* Option C — Small badge */
 .cline{border-bottom:1.5px solid #2C2C2C;height:40px;display:flex;align-items:flex-end;margin-bottom:6px}
 .badge{display:inline-flex;align-items:center;gap:5px;margin-top:4px;padding:2px 8px;border-radius:999px;background:#EAF6EA;color:#2F7D52;font-size:9.5px;font-weight:700}
@@ -86,7 +93,8 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(22px,3vw,28px);margi
   <div><div class="eyebrow">Mockup · Signed PDF</div><h1>E-Signature Stamp</h1>
     <p class="sub">How a signature shows it was signed electronically. Pick a style; the page header, footer and Certificate of Completion stay the same either way.</p></div>
   <div class="tabs" role="tablist" aria-label="Stamp Style">
-    <button class="tab on" role="tab" aria-selected="true" data-o="a">A · Signature Frame <small>Recommended</small></button>
+    <button class="tab on" role="tab" aria-selected="true" data-o="d">D · Frame + Seal <small>New</small></button>
+    <button class="tab" role="tab" aria-selected="false" data-o="a">A · Signature Frame</button>
     <button class="tab" role="tab" aria-selected="false" data-o="b">B · Gold Seal</button>
     <button class="tab" role="tab" aria-selected="false" data-o="c">C · Small Badge</button>
   </div>
@@ -123,9 +131,11 @@ const S=[
 const render={
   a:s=>`<div class="sig"><div class="frame"><span class="tag"><i>✓</i>E-Signed by Selah Sign</span><div class="line"><span class="hand ${s.font}">${s.name}</span></div><div class="id">${s.id} · ${s.when}</div></div><b>${s.name}</b><small>${s.title}, ${s.who}</small></div>`,
   b:s=>`<div class="sig"><div class="sealrow"><span class="hand ${s.font}" style="flex:1">${s.name}</span><div class="seal"><span>E-SIGNED<b>S</b>SELAH</span></div></div><b>${s.name}</b><small>${s.title}, ${s.who}</small><div class="sealid">ID ${s.id} · ${s.when}</div></div>`,
+  d:s=>`<div class="sig"><div class="frame"><span class="tag"><i>✓</i>E-Signed by Selah Sign</span><div class="line seal-end"><span class="hand ${s.font}">${s.name}</span><div class="seal mini"><span>E-SIGNED<b>S</b>SELAH</span></div></div><div class="id">${s.id} · ${s.when}</div></div><b>${s.name}</b><small>${s.title}, ${s.who}</small></div>`,
   c:s=>`<div class="sig"><div class="cline"><span class="hand ${s.font}">${s.name}</span></div><b>${s.name}</b><small>${s.title}, ${s.who} · ${s.when.split(" · ")[0]}</small><span class="badge"><i>✓</i>E-Signed · ${s.id}</span></div>`,
 };
 const notes={
+  d:`<h3>D · Frame + Seal</h3><p>The gold bracket and <b>E-Signed by Selah Sign</b> label from A, with a small version of your lion seal at the end of the signature line. The signer's unique ID and time sit underneath.</p><ul><li>Recognizable as an e-signature (the frame)</li><li>On-brand and distinctive (the seal)</li><li>The seal is scaled down so it doesn't crowd the signature</li><li>Signer ID matches the Certificate of Completion</li></ul>`,
   a:`<h3>A · Signature Frame</h3><p>A thin gold bracket hugs each signature, labeled <b>E-Signed by Selah Sign</b>, with the signer's unique ID and exact time underneath.</p><ul><li>Instantly reads as "electronically signed," like DocuSign's bracket, but in your colors</li><li>Signer ID matches the Certificate of Completion</li><li>Stays clean and professional when printed</li></ul><p><b>Why I recommend it:</b> it's the most recognizable to clients and lawyers without looking busy.</p>`,
   b:`<h3>B · Gold Seal</h3><p>A small round gold seal with your lion "S" sits beside each signature, with the ID and time below.</p><ul><li>Most distinctive and on-brand</li><li>Feels like an embossed notary-style seal</li><li>Slightly busier; takes more room on the line</li></ul>`,
   c:`<h3>C · Small Badge</h3><p>The signature stays plain; a small green <b>✓ E-Signed</b> badge with the ID sits under the name.</p><ul><li>Most minimal</li><li>Easy to miss when printed in black and white</li></ul>`,
@@ -133,5 +143,5 @@ const notes={
 const common=`<hr style="border:0;border-top:1px solid var(--line);margin:4px 0"><h3>On Every Signed PDF (All Options)</h3><ul><li><b>Top line:</b> Envelope ID · Electronically signed</li><li><b>Footer on every page:</b> ✓ Electronically signed via Selah Consulting, envelope code and the Verify link</li><li><b>Status:</b> green SIGNED pill by the document number</li><li><b>Last page:</b> the Certificate of Completion (already built)</li></ul>`;
 function show(o){document.querySelectorAll(".tab").forEach(t=>{const on=t.dataset.o===o;t.classList.toggle("on",on);t.setAttribute("aria-selected",on)});document.getElementById("sigs").innerHTML=S.map(render[o]).join("");document.getElementById("notes").innerHTML=notes[o]+common;}
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>show(t.dataset.o)));
-show("a");
+show("d");
 </script>
