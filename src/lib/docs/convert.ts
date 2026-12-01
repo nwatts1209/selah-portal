@@ -1,10 +1,10 @@
 /** Build new documents: blank drafts, conversions, duplicates, and company/engagement auto-fill. Pure functions. */
 import { addDays, computeTotals, dueDateFromTerms } from "./pricing";
 import { DOC_TYPES, newId } from "./types";
-import type { DocFull, DocLookups, DocType, LibraryClause, OrgSettings } from "./types";
+import type { DocFull, DocLookups, DocTemplateRow, DocType, LibraryClause, OrgSettings } from "./types";
 import { scopeHtml } from "../services";
 
-const FIRST_SECTION: Record<DocType, string> = { invoice: "Services Provided", proposal: "Scope & Fees", contract: "Fee Schedule", change_order: "Changes" };
+const FIRST_SECTION: Record<DocType, string> = { invoice: "Services Provided", proposal: "Scope & Fees", contract: "Fee Schedule", change_order: "Changes", document: "Items" };
 
 export function blankLine(sectionId: string, sort = 0) {
   return { id: newId(), section_id: sectionId, item_no: null, service_id: null, code: null, description: "", detail: null, qty: 1, unit: "Each", rate: 0, is_reimbursable: false, sort };
@@ -25,16 +25,17 @@ export function blankDoc(type: DocType, org: OrgSettings, library: LibraryClause
     issue_date: today, due_date: type === "invoice" ? dueDateFromTerms(today, terms) : null,
     valid_until: type === "proposal" ? addDays(today, org.default_valid_days || 30) : null,
     terms, client_po: null, tax_rate: Number(org.default_tax_rate) || 0, retainage_pct: 0, summary: null, notes: null,
-    settings: { show_qur: true, show_pay_box: type === "invoice", show_contract_summary: false },
+    settings: type === "document" ? { show_qur: false, show_pay_box: false, show_signatures: false } : { show_qur: true, show_pay_box: type === "invoice", show_contract_summary: false },
     extras: type === "proposal" ? { duration: "4–6 Weeks", inclusions: [], exclusions: [], signatures: sig,
         schedule: [{ id: newId(), label: "At Signing", pct: 50 }, { id: newId(), label: "At Final Report", pct: 50 }] }
       : type === "contract" ? { term: "Until The Services Are Complete", fee_type: "Fixed Fee", signatures: sig,
         schedule: [{ id: newId(), label: "At Signing", pct: 50 }, { id: newId(), label: "At Final Report", pct: 50 }] }
       : type === "change_order" ? { reasons: [], reason_text: "", respond_by: addDays(today, 7), schedule_days: 0, schedule_text: "", billing_impact: "", signatures: sig,
         contract: { original: 0, prior_cos: 0, previously_billed: 0 } }
+      : type === "document" ? { signatures: sig }
       : { billing_period: "", contract: { original: 0, prior_cos: 0, previously_billed: 0 } },
     source_doc_id: null, sent_at: null,
-    sections: [{ id: sid, title: FIRST_SECTION[type], sort: 0 }], lines: [blankLine(sid)],
+    sections: type === "document" ? [] : [{ id: sid, title: FIRST_SECTION[type], sort: 0 }], lines: type === "document" ? [] : [blankLine(sid)],
     discounts: [], options: [], payments: [], clauses: type === "contract" ? defaultClauses(library) : [],
   };
 }
@@ -159,3 +160,16 @@ export function convertProposal(src: DocFull, target: "invoice" | "contract", or
 
 export const fileName = (companyName: string, doc: Pick<DocFull, "doc_type" | "number">) =>
   `${companyName || "Selah"}_${DOC_TYPES[doc.doc_type].fileTag} - ${doc.number ?? "Draft"}`;
+
+/** A new general document from a template: its title, body, sections and signature setting. */
+export function docFromTemplate(tpl: DocTemplateRow, org: OrgSettings, today: string): DocFull {
+  const d = blankDoc("document", org, [], today);
+  return {
+    ...d,
+    title: tpl.title,
+    summary: tpl.body,
+    clauses: tpl.sections.map((s, i) => ({ id: newId(), clause_id: null, title: s.title, body: s.body, included: s.included !== false, sort: i })),
+    settings: { ...d.settings, show_signatures: tpl.show_signatures },
+    extras: { ...d.extras, template_name: tpl.name },
+  };
+}

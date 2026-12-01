@@ -1,7 +1,7 @@
 import "server-only";
 import { supabaseServer } from "@/lib/supabase/server";
 import { SERVICE_COLUMNS, toService } from "@/lib/services";
-import type { DocFull, DocLookups, DocRow, LibraryClause, OrgSettings } from "./types";
+import type { DocFull, DocLookups, DocRow, DocTemplateRow, LibraryClause, OrgSettings } from "./types";
 
 const n = (v: unknown) => Number(v ?? 0);
 
@@ -15,6 +15,14 @@ export async function getClauseLibrary(): Promise<LibraryClause[]> {
   const sb = await supabaseServer();
   const { data } = await sb.from("contract_clauses").select("*").order("sort");
   return (data ?? []) as LibraryClause[];
+}
+
+export async function getDocTemplates(includeInactive = false): Promise<DocTemplateRow[]> {
+  const sb = await supabaseServer();
+  let q = sb.from("document_templates").select("*").order("sort").order("name");
+  if (!includeInactive) q = q.eq("active", true);
+  const { data } = await q;
+  return ((data ?? []) as DocTemplateRow[]).map((t) => ({ ...t, sections: Array.isArray(t.sections) ? t.sections : [] }));
 }
 
 export async function getDocRows(scope: { companyId?: string; engagementId?: string } = {}): Promise<DocRow[]> {

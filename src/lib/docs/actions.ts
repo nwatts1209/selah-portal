@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
 import { computeTotals, paymentStatus } from "./pricing";
 import { sanitizeHtml } from "./sanitize";
-import type { DocFull } from "./types";
+import type { DocFull, TemplateSection } from "./types";
 import { term, withArticle } from "@/lib/terms";
 
 type Result = { ok: true; id: string; number?: string; status?: string } | { ok: false; error: string };
@@ -19,7 +19,7 @@ function friendly(msg: string) {
 
 /** Saves the whole document. Totals are recomputed here so stored numbers always match the pricing rules. */
 export async function saveDocument(doc: DocFull): Promise<Result> {
-  if (!doc.company_id) return { ok: false, error: `Pick ${withArticle(term("company").inSentence)} first.` };
+  if (!doc.company_id && doc.doc_type !== "document") return { ok: false, error: `Pick ${withArticle(term("company").inSentence)} first.` };
   const t = computeTotals(doc);
   const status = paymentStatus(doc.doc_type, doc.status, t);
   const sentAt = doc.sent_at ?? (["Sent", "Pending Approval", "Signed"].includes(status) ? new Date().toISOString() : null);
@@ -47,6 +47,44 @@ export async function saveDocument(doc: DocFull): Promise<Result> {
   const { data: row } = await sb.from("documents").select("number, status").eq("id", id).single();
   revalidatePath("/", "layout");
   return { ok: true, id: id as string, number: row?.number, status: row?.status };
+}
+
+export type TemplateInput = {
+  id?: string | null; name: string; category: string; description: string | null; title: string | null; body: string | null;
+  sections: TemplateSection[]; show_signatures: boolean; sort: number; active?: boolean;
+};
+const templateRow = (t: TemplateInput) => ({
+  name: t.name.trim(), category: t.category?.trim() || "General", description: nul(t.description?.trim()), title: nul(t.title?.trim()),
+  body: nul(sanitizeHtml(t.body)), show_signatures: !!t.show_signatures, sort: Number(t.sort) || 100, active: t.active ?? true,
+  sections: (t.sections ?? []).map((s) => ({ title: s.title ?? "", body: sanitizeHtml(s.body), included: s.included !== false, ...(s.optional ? { optional: true } : {}) })),
+});
+
+/** Add or update a document template (Settings → Document Templates). */
+export async function saveTemplate(t: TemplateInput): Promise<Result> {
+  if (!t.name?.trim()) return { ok: false, error: "Give the template a name." };
+  const sb = await supabaseServer();
+  const row = templateRow(t);
+  const q = t.id ? sb.from("document_templates").update(row).eq("id", t.id).select("id").single() : sb.from("document_templates").insert(row).select("id").single();
+  const { data, error } = await q;
+  if (error) return { ok: false, error: friendly(error.message) };
+  revalidatePath("/", "layout");
+  return { ok: true, id: data.id };
+}
+
+export async function deleteTemplate(id: string): Promise<{ ok: boolean; error?: string }> {
+  const sb = await supabaseServer();
+  const { error } = await sb.from("document_templates").delete().eq("id", id);
+  if (error) return { ok: false, error: friendly(error.message) };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** "Save As Template": keeps the document's title, body, sections and signature setting (not the client). */
+export async function templateFromDoc(doc: DocFull, name: string, category: string): Promise<Result> {
+  return saveTemplate({
+    name, category, description: null, title: doc.title, body: doc.summary, show_signatures: doc.settings?.show_signatures ?? false, sort: 500,
+    sections: doc.clauses.map((c) => ({ title: c.title, body: c.body, included: c.included })),
+  });
 }
 
 export async function deleteDocument(id: string): Promise<{ ok: boolean; error?: string }> {

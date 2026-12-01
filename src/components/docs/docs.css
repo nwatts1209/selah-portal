@@ -216,3 +216,42 @@ button.dp-opt{cursor:pointer}
 .dview-facts dt{font-size:12px;font-weight:600;color:var(--sl-muted)}
 .dview-facts dd{margin:0;font-size:14px}
 @media (max-width:980px){.dview-grid{grid-template-columns:1fr}.dview-side{position:static;order:-1}.dview-paper{padding:6px}}
+/* ---------- General documents (letterhead, letters, NDAs) ---------- */
+.dp-general{margin-top:18px}
+.dp-gtitle{margin:6px 0 16px;text-align:center;font-family:var(--sl-font-display);font-size:19px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--sl-doc-navy)}
+.dp-gbody{margin-bottom:14px;font-size:13px;line-height:1.65}
+.dp-gbody h3{font-family:var(--sl-font-display);font-size:14px;color:var(--sl-doc-navy);margin:14px 0 4px}
+.dp-general .dp-clause h4{font-family:var(--sl-font-display);font-size:13px;letter-spacing:.03em}
+.fieldchips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.fchip{border:1px dashed var(--sl-yellow);background:color-mix(in srgb,var(--sl-yellow) 10%,transparent);color:var(--sl-yellow-ink);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600}
+.fchip:hover{background:color-mix(in srgb,var(--sl-yellow) 20%,transparent)}
+/* ---------- Start A New Document ---------- */
+.nd{display:grid;grid-template-columns:220px minmax(0,1fr);gap:var(--sl-gap);align-items:start}
+.nd-cats{position:sticky;top:14px;padding:8px;gap:2px}
+.nd-cats button{display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;background:none;text-align:left;padding:9px 10px;border-radius:10px;color:var(--sl-muted);font-weight:600;min-width:0}
+.nd-cats button:hover{background:var(--sl-surface-2);color:var(--sl-text)}
+.nd-cats button.on{background:color-mix(in srgb,var(--sl-yellow) 16%,transparent);color:var(--sl-text);box-shadow:inset 3px 0 0 var(--sl-yellow)}
+.nd-cats small{font-family:var(--sl-font-mono);font-size:10.5px;color:var(--sl-faint);font-weight:500}
+.nd-main{min-width:0}
+.nd-search{max-width:360px;margin-bottom:14px}
+.nd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:var(--sl-gap)}
+.nd-card{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:var(--sl-radius);border:1px solid var(--sl-line);background:var(--sl-surface);box-shadow:var(--sl-shadow);text-decoration:none;color:var(--sl-text);transition:border-color .15s,transform .15s;min-width:0}
+.nd-card:hover{border-color:var(--sl-yellow);transform:translateY(-1px)}
+.nd-card b{font-family:var(--sl-font-display);font-size:14.5px;font-weight:600;letter-spacing:.02em}
+.nd-card p{margin:0;color:var(--sl-muted);font-size:12.5px;line-height:1.45;flex:1}
+.nd-tags{display:flex;gap:6px;flex-wrap:wrap}
+.nd-thumb{aspect-ratio:8.5/9;max-width:100%;border-radius:8px;background:var(--sl-paper);border:1px solid var(--sl-paper-line);padding:10% 11%;display:flex;flex-direction:column;gap:6%;overflow:hidden}
+.nd-thumb>i{display:block;height:4px;border-radius:2px;background:#D9D6CE;flex:none}
+.nd-thumb>i.h{height:6px;background:#B9AE95}
+.nd-lh{display:flex;align-items:center;gap:6px;flex:none}
+.nd-lh em{width:14px;height:14px;border-radius:50%;background:var(--sl-yellow);display:block}
+.nd-lh span{height:5px;width:45%;background:var(--sl-doc-navy);border-radius:2px;display:block}
+.nd-sig{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:12%;flex:none}
+.nd-sig span{height:2px;background:var(--sl-paper-ink);display:block}
+@media (max-width:980px){.nd{grid-template-columns:1fr}.nd-cats{position:static;flex-direction:row;flex-wrap:wrap}.nd-search{max-width:none}}
+@media (max-width:420px){.nd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nd-card p{display:none}}
+/* Template editor preview (Settings → Document Templates) */
+.tpl-prev{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow-y:auto;overflow-x:hidden;min-width:0;border-radius:var(--sl-radius);padding:12px;background:color-mix(in srgb,var(--sl-surface-2) 70%,transparent);border:1px solid var(--sl-line)}
+@media (max-width:1100px){.tpl-prev{position:static;max-height:none}}
+.tpl-two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:var(--sl-gap);align-items:start}
+@media (max-width:1100px){.tpl-two{grid-template-columns:1fr}}

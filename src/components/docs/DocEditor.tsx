@@ -13,8 +13,8 @@ import { computeTotals, contractSummary, dueDateFromTerms, effectiveStatus, line
 import { applyCompany, applyEngagement, blankLine, fileName, lineFromService, withServiceScope } from "@/lib/docs/convert";
 import { priceShort } from "@/lib/services";
 import { contractedValue } from "@/lib/docs/rollup";
-import { deleteDocument, saveDocument } from "@/lib/docs/actions";
-import { CO_REASONS, DOC_TYPES, STATUS_PILL, newId } from "@/lib/docs/types";
+import { deleteDocument, saveDocument, templateFromDoc } from "@/lib/docs/actions";
+import { CO_REASONS, DOC_TYPES, FILL_FIELDS, STATUS_PILL, newId } from "@/lib/docs/types";
 import type { DocClause, DocFull, DocLine, DocLookups, DocRow, LibraryClause, OrgSettings } from "@/lib/docs/types";
 import { DocPreview, PrintCopy } from "./DocPreview";
 import { m2, pctFmt, todayIso } from "./format";
@@ -25,7 +25,7 @@ type Props = {
 };
 
 const FEE_TYPES = ["Fixed Fee", "Hourly", "Contingency", "Retainer", "Fixed Fee + Contingency"];
-const SUMMARY_LABEL = { invoice: "Services Provided", proposal: "Overview", contract: "Recitals / Overview", change_order: "Description Of Change" } as const;
+const SUMMARY_LABEL = { invoice: "Services Provided", proposal: "Overview", contract: "Recitals / Overview", change_order: "Description Of Change", document: "Body" } as const;
 
 export function DocEditor({ initial, lookups, org, library, rows, banner, sourceNumber, backHref = "/documents", startEditing = false }: Props) {
   const [doc, setDoc] = useState<DocFull>(initial);
@@ -48,6 +48,8 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
   const status = effectiveStatus({ ...doc, balance_due: t.balanceDue }, today);
   const dirty = JSON.stringify(doc) !== saved;
   const company = lookups.companies.find((c) => c.id === doc.company_id);
+  const gen = doc.doc_type === "document"; // general document: letterhead, letters, NDAs — no pricing
+  const [tplName, setTplName] = useState<string | null>(null);
 
   useEffect(() => { setDoc(initial); setSaved(initial.id ? JSON.stringify(initial) : ""); setMode(initial.id && !banner && !startEditing ? "view" : "edit"); }, [initial, banner, startEditing]);
   useEffect(() => {
@@ -65,7 +67,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
   // ---------- Saving ----------
   async function save(nextStatus?: string, override?: DocFull) {
     const base = override ?? doc;
-    if (!base.company_id) { toast(`Pick ${withArticle(term("company").inSentence)} first.`, true); return null; }
+    if (!base.company_id && base.doc_type !== "document") { toast(`Pick ${withArticle(term("company").inSentence)} first.`, true); return null; }
     setBusy("Saving…");
     const r = await saveDocument({ ...base, status: nextStatus ?? base.status });
     setBusy("");
@@ -76,6 +78,12 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
     if (!base.id) router.replace(`/documents?doc=${r.id}&edit=1`); // stay in the editor after the first save
     router.refresh();
     return next;
+  }
+  async function saveAsTemplate(name: string) {
+    if (!name.trim()) return toast("Give the template a name.", true);
+    const r = await templateFromDoc(doc, name.trim(), "General");
+    if (!r.ok) return toast(r.error, true);
+    toast("Saved As A Template. Find It Under New Document."); setTplName(null);
   }
   async function ensureSaved() { return dirty || !doc.id ? save() : doc; }
 
@@ -192,9 +200,12 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
     const party = lookups.contacts.find((c) => c.id === doc.contact_id);
     const engName = lookups.engagements.find((e) => e.id === doc.engagement_id)?.name;
     const dateLabel = doc.doc_type === "invoice" ? `${inv.singular} Date` : doc.doc_type === "contract" ? "Effective Date" : "Date";
+    const sg = doc.extras.signatures ?? {};
+    const isSigned = doc.status === "Signed";
     const fmtD = (d: string | null | undefined) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—");
     const facts: [string, React.ReactNode][] = [
       [co.singular, company?.name ?? "—"],
+      ...(gen && doc.extras.template_name ? [["Template", doc.extras.template_name]] as [string, React.ReactNode][] : []),
       ...(party ? [[doc.doc_type === "invoice" ? "Bill To" : ct.singular, `${party.first_name} ${party.last_name ?? ""}`.trim()] as [string, React.ReactNode]] : []),
       ...(engName ? [[eng.singular, engName] as [string, React.ReactNode]] : []),
       [dateLabel, fmtD(doc.issue_date)],
@@ -221,13 +232,13 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
           <aside className="dview-side">
             <section className="card">
               <div className="c-h"><span className="dot" /><h3>Summary</h3></div>
-              <div className="statrow">
+              {!gen && <div className="statrow">
                 <div className="stat"><div className="k">Total</div><div className="v">{m2(t.total)}</div></div>
                 {doc.doc_type === "invoice" && <>
                   <div className="stat"><div className="k">Paid</div><div className="v" style={{ color: "var(--sl-lime)" }}>{m2(t.amountPaid)}</div></div>
                   <div className="stat"><div className="k">Balance Due</div><div className="v" style={t.balanceDue > 0 && status === "Overdue" ? { color: "var(--sl-red)" } : undefined}>{m2(t.balanceDue)}</div></div>
                 </>}
-              </div>
+              </div>}
               <dl className="dview-facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className="ell" title={typeof v === "string" ? v : undefined}>{v}</dd></div>)}</dl>
             </section>
             {doc.doc_type === "invoice" && (
@@ -243,6 +254,18 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
                 </div>
               </section>
             )}
+            {gen && doc.settings.show_signatures && (
+              <section className="card" style={{ "--c": "var(--sl-lime)" } as React.CSSProperties}>
+                <div className="c-h"><span className="dot" /><h3>Signatures</h3><span className="meta">{isSigned ? "Signed" : "Not Signed Yet"}</span></div>
+                <dl className="dview-facts" style={{ marginTop: 0 }}>
+                  <div><dt>{org.company_name}</dt><dd className="ell">{sg.selah_name || org.signer_name || "—"}</dd></div>
+                  <div><dt>{company?.name ?? "Client"}</dt><dd className="ell">{sg.client_name || "—"}</dd></div>
+                  {isSigned && sg.signed_on && <div><dt>Signed On</dt><dd>{fmtD(sg.signed_on)}</dd></div>}
+                </dl>
+                {!isSigned && <div><button className="btn sm" disabled={!!busy} onClick={() => save("Signed", { ...doc, extras: { ...doc.extras, signatures: { ...sg, signed_on: sg.signed_on || today } } })}><Icon name="check" />Mark Signed</button></div>}
+                <p className="note" style={{ margin: 0 }}>Print, sign, then mark it signed here. E-signature comes in a later phase.</p>
+              </section>
+            )}
             <section className="card">
               <div className="c-h"><span className="dot" /><h3>More</h3></div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -251,7 +274,9 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
                   <button className="btn sm" onClick={() => goConvert("invoice")}>Convert To {inv.singular}</button>
                 </>}
                 <button className="btn sm" onClick={goDuplicate}><Icon name="copy" />Duplicate</button>
+                {gen && <button className="btn sm" onClick={() => setTplName(doc.title ?? "")}><Icon name="layers" />Save As Template</button>}
               </div>
+              {tplName !== null && <TemplateNameForm initial={tplName} onCancel={() => setTplName(null)} onSave={saveAsTemplate} />}
             </section>
           </aside>
         </div>
@@ -284,12 +309,12 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
           {/* ---------- Details ---------- */}
           <Card title="Details">
             <div className="form-grid">
-              <F id="d-company" label={co.singular}><Picker id="d-company" value={doc.company_id} options={coOptions} allowEmpty={false} placeholder={`Search ${co.plural}…`} onChange={(v) => setDoc((d) => applyCompany(d, v, lookups))} /></F>
+              <F id="d-company" label={co.singular}><Picker id="d-company" value={doc.company_id} options={coOptions} allowEmpty={gen} emptyLabel={`— No ${co.singular} —`} placeholder={`Search ${co.plural}…`} onChange={(v) => setDoc((d) => applyCompany(d, v, lookups))} /></F>
               <F id="d-eng" label={eng.singular}><Picker id="d-eng" value={doc.engagement_id} options={engOptions} emptyLabel={`— ${co.singular} Account (No ${eng.singular}) —`} placeholder={`${co.singular} Account`} onChange={(v) => setDoc((d) => applyEngagement({ ...d, engagement_id: v }, v, lookups))} /></F>
               <F id="d-contact" label={doc.doc_type === "invoice" ? "Bill To / Attention" : `Client ${ct.singular}`}><Picker id="d-contact" value={doc.contact_id} options={ctOptions} placeholder={doc.company_id ? `Search ${ct.plural}…` : `Pick A ${co.singular} First`} onChange={(v) => set({ contact_id: v })} /></F>
               <F id="d-status" label="Status"><select id="d-status" className="sel" value={doc.status} onChange={(e) => set({ status: e.target.value })}>{statuses.map((s) => <option key={s}>{s}</option>)}</select></F>
               <F id="d-title" label="Title" full><input id="d-title" className="inp" value={val(doc.title)} placeholder="e.g. Dispatch & Operations Audit" onChange={(e) => set({ title: nul(e.target.value) })} /></F>
-              <F id="d-issue" label={doc.doc_type === "invoice" ? `${inv.singular} Date` : doc.doc_type === "contract" ? "Effective Date" : doc.doc_type === "proposal" ? `${term("proposal").singular} Date` : "Issued"}>
+              <F id="d-issue" label={gen ? "Date" : doc.doc_type === "invoice" ? `${inv.singular} Date` : doc.doc_type === "contract" ? "Effective Date" : doc.doc_type === "proposal" ? `${term("proposal").singular} Date` : "Issued"}>
                 <input id="d-issue" type="date" className="inp" value={doc.issue_date} onChange={(e) => { const v = e.target.value; setDoc((d) => ({ ...d, issue_date: v, due_date: d.doc_type === "invoice" ? dueDateFromTerms(v, d.terms) ?? d.due_date : d.due_date })); }} /></F>
               {doc.doc_type === "invoice" && <>
                 <F id="d-terms" label="Terms"><select id="d-terms" className="sel" value={val(doc.terms)} onChange={(e) => { const v = e.target.value; setDoc((d) => ({ ...d, terms: v, due_date: dueDateFromTerms(d.issue_date, v) ?? d.due_date })); }}>{[...new Set([...lookups.terms, ...(doc.terms ? [doc.terms] : [])])].map((x) => <option key={x}>{x}</option>)}</select></F>
@@ -309,14 +334,15 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
                 <F id="d-respond" label="Respond By"><input id="d-respond" type="date" className="inp" value={val(doc.extras.respond_by)} onChange={(e) => setX({ respond_by: e.target.value })} /></F>
                 <F id="d-po" label="Client PO"><input id="d-po" className="inp" value={val(doc.client_po)} onChange={(e) => set({ client_po: nul(e.target.value) })} /></F>
               </>}
-              <F id="d-addr" label="Billing Address" full><textarea id="d-addr" className="inp" style={{ minHeight: 70 }} value={val(doc.bill_to_address)} onChange={(e) => set({ bill_to_address: nul(e.target.value) })} /></F>
+              <F id="d-addr" label={gen ? "Recipient Address (Optional)" : "Billing Address"} full><textarea id="d-addr" className="inp" style={{ minHeight: 70 }} value={val(doc.bill_to_address)} onChange={(e) => set({ bill_to_address: nul(e.target.value) })} /></F>
             </div>
           </Card>
 
           {/* ---------- Summary ---------- */}
           <Card title={SUMMARY_LABEL[doc.doc_type]}>
             <div className="field-row"><label className="fl" id="d-summary-label" htmlFor="d-summary">{SUMMARY_LABEL[doc.doc_type]}</label>
-              <RichText id="d-summary" value={doc.summary} onChange={(v) => set({ summary: v || null })} placeholder="Describe the work in plain language…" /></div>
+              <RichText id="d-summary" value={doc.summary} onChange={(v) => set({ summary: v || null })} placeholder={gen ? "Write your document…" : "Describe the work in plain language…"} minHeight={gen ? 260 : undefined} /></div>
+            {gen && <FieldChips target="d-summary" />}
             {doc.doc_type === "proposal" && scopeOptions.length > 0 && (
               <div className="field-row"><label className="fl" htmlFor="d-scope">Insert Scope From {svc.singular}</label>
                 <Picker id="d-scope" value={null} options={scopeOptions} allowEmpty={false} placeholder={`Pick a ${svc.inSentence} to add its phases, deliverables and timeline…`} onChange={insertScope} />
@@ -329,6 +355,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
           </Card>
 
           {/* ---------- Line items ---------- */}
+          {!gen && <>
           <Card title={doc.doc_type === "contract" ? "Fee Schedule" : "Line Items"} meta={m2(t.subtotal)}>
             {doc.sections.map((s, si) => {
               const lines = doc.lines.filter((l) => l.section_id === s.id);
@@ -371,6 +398,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
             <p className="note">Use a negative quantity or rate for a credit; it shows as a green Credit row.</p>
           </Card>
 
+          </>}
           {/* ---------- Options ---------- */}
           {doc.doc_type === "proposal" && (
             <Card title="Optional Add-Ons" meta={`${m2(t.optionsTotal)} Selected`} color="var(--sl-blue-soft)">
@@ -389,6 +417,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
           )}
 
           {/* ---------- Discounts ---------- */}
+          {!gen && <>
           <Card title="Discounts & Credits" meta={t.discountTotal ? `−${m2(t.discountTotal)}` : undefined} color="var(--sl-lime)">
             {doc.discounts.length === 0 && <p className="note">No discounts yet.</p>}
             {doc.discounts.map((x) => {
@@ -412,6 +441,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
             </div>
           </Card>
 
+          </>}
           {/* ---------- Proposal inclusions + schedule ---------- */}
           {doc.doc_type === "proposal" && (
             <Card title="Included / Not Included" color="var(--sl-blue-soft)">
@@ -437,7 +467,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
           )}
 
           {/* ---------- Contract clauses ---------- */}
-          {doc.doc_type === "contract" && <ClausesCard clauses={doc.clauses} library={library} onChange={(clauses) => set({ clauses })} Switch={Switch} />}
+          {(doc.doc_type === "contract" || gen) && <ClausesCard clauses={doc.clauses} library={library} onChange={(clauses) => set({ clauses })} Switch={Switch} general={gen} />}
 
           {/* ---------- Change order impact ---------- */}
           {doc.doc_type === "change_order" && (
@@ -483,18 +513,20 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
           {/* ---------- Signatures ---------- */}
           {doc.doc_type !== "invoice" && (
             <Card title="Signatures">
-              <div className="form-grid">
+              {gen && <div className="swrow"><Switch on={!!doc.settings.show_signatures} label="Show Signature Block" onClick={() => setS({ show_signatures: !doc.settings.show_signatures })} /><span>Show Signature Block</span></div>}
+              {(!gen || doc.settings.show_signatures) && <div className="form-grid">
                 <F id="sg-cn" label="Client Signer"><input id="sg-cn" className="inp" value={val(doc.extras.signatures?.client_name)} onChange={(e) => setX({ signatures: { ...doc.extras.signatures, client_name: e.target.value } })} /></F>
                 <F id="sg-ct" label="Client Signer Title"><input id="sg-ct" className="inp" value={val(doc.extras.signatures?.client_title)} onChange={(e) => setX({ signatures: { ...doc.extras.signatures, client_title: e.target.value } })} /></F>
                 <F id="sg-sn" label="Selah Signer"><input id="sg-sn" className="inp" value={val(doc.extras.signatures?.selah_name)} onChange={(e) => setX({ signatures: { ...doc.extras.signatures, selah_name: e.target.value } })} /></F>
                 <F id="sg-st" label="Selah Signer Title"><input id="sg-st" className="inp" value={val(doc.extras.signatures?.selah_title)} onChange={(e) => setX({ signatures: { ...doc.extras.signatures, selah_title: e.target.value } })} /></F>
                 <F id="sg-on" label="Signed On"><input id="sg-on" type="date" className="inp" value={val(doc.extras.signatures?.signed_on)} onChange={(e) => setX({ signatures: { ...doc.extras.signatures, signed_on: e.target.value || undefined } })} /></F>
-              </div>
+              </div>}
               {/* TODO(E-Sign): send for electronic signature. Not built yet. */}
             </Card>
           )}
 
           {/* ---------- Settings ---------- */}
+          {!gen && <>
           <Card title="Settings" color="var(--sl-faint)">
             <div className="form-grid">
               <F id="st-tax" label="Tax Rate (%)"><input id="st-tax" className="inp" type="number" step="any" min={0} value={doc.tax_rate} onChange={(e) => set({ tax_rate: Number(e.target.value) || 0 })} /></F>
@@ -511,6 +543,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
               <RichText id="d-notes" value={doc.notes} onChange={(v) => set({ notes: v || null })} placeholder={`Shown on the ${doc_.inSentence}`} /></div>
           </Card>
 
+          </>}
           {/* ---------- Actions ---------- */}
           <Card title="Actions" color="var(--sl-yellow)">
             {doc.doc_type === "invoice" && <>
@@ -533,6 +566,8 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
                 <button className="btn sm" onClick={() => goConvert("invoice")}>Convert To {inv.singular}</button>
               </>}
               <button className="btn sm" onClick={goDuplicate}><Icon name="copy" />Duplicate</button>
+              {gen && <button className="btn sm" onClick={() => setTplName(doc.title ?? "")}><Icon name="layers" />Save As Template</button>}
+              {tplName !== null && <TemplateNameForm initial={tplName} onCancel={() => setTplName(null)} onSave={saveAsTemplate} />}
               <button className="btn sm" onClick={print}><Icon name="download" />Print / PDF</button>
               {/* TODO(Email Send / Stripe / QuickBooks): later phases. */}
               <button className="btn sm ghost" onClick={() => toast("Email Sending Is Coming In A Later Phase")}>Email To Client <span className="mono" style={{ fontSize: 11, color: "var(--sl-faint)" }}>Later</span></button>
@@ -599,7 +634,7 @@ function PaymentForm({ methods, balance, onSave, onCancel }: { methods: string[]
   );
 }
 
-function ClausesCard({ clauses, library, onChange, Switch }: { clauses: DocClause[]; library: LibraryClause[]; onChange: (c: DocClause[]) => void; Switch: (p: { on: boolean; onClick: () => void; label: string }) => React.ReactElement }) {
+function ClausesCard({ clauses, library, onChange, Switch, general = false }: { clauses: DocClause[]; library: LibraryClause[]; onChange: (c: DocClause[]) => void; Switch: (p: { on: boolean; onClick: () => void; label: string }) => React.ReactElement; general?: boolean }) {
   const [open, setOpen] = useState<string | null>(null);
   const [pick, setPick] = useState("");
   const unused = library.filter((l) => l.active && !clauses.some((c) => c.clause_id === l.id));
@@ -607,9 +642,9 @@ function ClausesCard({ clauses, library, onChange, Switch }: { clauses: DocClaus
   const mv = (i: number, dir: number) => { const j = i + dir; if (j < 0 || j >= clauses.length) return; const a = [...clauses]; [a[i], a[j]] = [a[j], a[i]]; onChange(a); };
   return (
     <section className="card" style={{ "--c": "var(--sl-blue-soft)" } as React.CSSProperties}>
-      <div className="c-h"><span className="dot" /><h3>{term("contract").singular} Clauses</h3><span className="meta">{clauses.filter((c) => c.included).length} On</span></div>
+      <div className="c-h"><span className="dot" /><h3>{general ? "Sections" : `${term("contract").singular} Clauses`}</h3><span className="meta">{clauses.filter((c) => c.included).length} On</span></div>
       <div className="c-b" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        <p className="note">Each {term("contract").inSentence} gets its own copy, so edits here don&apos;t change the library. <span className="mono">{"{{client}}"}</span> and <span className="mono">{"{{selah}}"}</span> fill in automatically.</p>
+        <p className="note">{general ? <>Numbered sections printed after the body. Turn them on or off, reorder, or reword them for just this document. Edits here don&apos;t change the template.</> : <>Each {term("contract").inSentence} gets its own copy, so edits here don&apos;t change the library. <span className="mono">{"{{client}}"}</span> and <span className="mono">{"{{selah}}"}</span> fill in automatically.</>}</p>
         {clauses.map((c, i) => (
           <div key={c.id} className="trow" style={{ flexDirection: "column", alignItems: "stretch", flexWrap: "nowrap" }}>
             <div style={{ display: "flex", gap: 8, alignItems: "center", minWidth: 0 }}>
@@ -622,7 +657,7 @@ function ClausesCard({ clauses, library, onChange, Switch }: { clauses: DocClaus
             </div>
             {open === c.id && <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 8 }}>
               <div className="field-row"><label className="fl" htmlFor={`cl-t-${c.id}`}>Clause Title</label><input id={`cl-t-${c.id}`} className="inp" value={c.title} onChange={(e) => up(c.id, { title: e.target.value })} /></div>
-              <div className="field-row"><label className="fl" id={`cl-b-${c.id}-label`} htmlFor={`cl-b-${c.id}`}>Clause Text</label><RichText id={`cl-b-${c.id}`} value={c.body} onChange={(v) => up(c.id, { body: v })} /></div>
+              <div className="field-row"><label className="fl" id={`cl-b-${c.id}-label`} htmlFor={`cl-b-${c.id}`}>Clause Text</label><RichText id={`cl-b-${c.id}`} value={c.body} onChange={(v) => up(c.id, { body: v })} />{general && <FieldChips target={`cl-b-${c.id}`} />}</div>
               <div><button className="btn sm danger" onClick={() => onChange(clauses.filter((x) => x.id !== c.id))}><Icon name="trash" />Remove Clause</button></div>
             </div>}
           </div>
@@ -631,9 +666,39 @@ function ClausesCard({ clauses, library, onChange, Switch }: { clauses: DocClaus
           {unused.length > 0 && <div className="field-row" style={{ flex: "1 1 220px" }}><label className="fl" htmlFor="cl-add">Add From Clause Library</label>
             <select id="cl-add" className="sel" value={pick} onChange={(e) => { const l = library.find((x) => x.id === e.target.value); if (l) onChange([...clauses, { id: newId(), clause_id: l.id, title: l.title, body: l.body, included: true, sort: clauses.length }]); setPick(""); }}>
               <option value="">Choose A Clause…</option>{unused.map((l) => <option key={l.id} value={l.id}>{l.title}</option>)}</select></div>}
-          <button className="btn sm" onClick={() => { const id = newId(); onChange([...clauses, { id, clause_id: null, title: "New Clause", body: "", included: true, sort: clauses.length }]); setOpen(id); }}><Icon name="plus" />Blank Clause</button>
+          <button className="btn sm" onClick={() => { const id = newId(); onChange([...clauses, { id, clause_id: null, title: general ? "New Section" : "New Clause", body: "", included: true, sort: clauses.length }]); setOpen(id); }}><Icon name="plus" />Blank Clause</button>
         </div>
       </div>
     </section>
+  );
+}
+
+/** Buttons that type a fill-in field (like {{client}}) into a rich text box at the cursor. */
+export function FieldChips({ target }: { target: string }) {
+  const insert = (token: string) => {
+    const el = document.getElementById(target);
+    if (!el) return;
+    if (!el.contains(document.activeElement) && document.activeElement !== el) {
+      el.focus();
+      const sel = window.getSelection(); const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); sel?.removeAllRanges(); sel?.addRange(r);
+    }
+    document.execCommand("insertText", false, token);
+  };
+  return (
+    <div className="fieldchips" role="group" aria-label="Insert A Fill-In Field">
+      <span className="note">Insert:</span>
+      {FILL_FIELDS.map((f) => <button key={f.token} type="button" className="fchip" title={`Inserts ${f.token}`} onMouseDown={(e) => e.preventDefault()} onClick={() => insert(f.token)}>{f.label}</button>)}
+    </div>
+  );
+}
+
+function TemplateNameForm({ initial, onSave, onCancel }: { initial: string; onSave: (name: string) => void; onCancel: () => void }) {
+  const [name, setName] = useState(initial);
+  return (
+    <form className="toolbar" style={{ margin: "8px 0 0", width: "100%" }} onSubmit={(e) => { e.preventDefault(); onSave(name); }}>
+      <div className="grow field-row"><label className="fl" htmlFor="tpl-name">Template Name</label><input id="tpl-name" className="inp" autoFocus value={name} onChange={(e) => setName(e.target.value)} /></div>
+      <button className="btn sm primary" type="submit">Save Template</button>
+      <button className="btn sm ghost" type="button" onClick={onCancel}>Cancel</button>
+    </form>
   );
 }

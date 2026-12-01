@@ -17,7 +17,31 @@ export type TemplateProps = {
 };
 
 /** Fills {{client}} / {{selah}} in clause text. */
-export const fillTokens = (html: string, client: string, selah: string) => html.replace(/\{\{\s*client\s*\}\}/gi, client || "Client").replace(/\{\{\s*selah\s*\}\}/gi, selah || "Selah Consulting");
+export const fillTokens = (html: string, client: string, selah: string) => fillFields(html, { client: client || "Client", selah: selah || "Selah Consulting" });
+
+/** Fills every {{field}} in template text. Unknown or empty fields become a blank line to write on. */
+export function fillFields(html: string | null | undefined, values: Record<string, string>) {
+  const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return (html ?? "").replace(/\{\{\s*([a-z_]+)\s*\}\}/gi, (_, k: string) => { const v = values[k.toLowerCase()]?.trim(); return v ? esc(v) : "__________"; });
+}
+const longDate = (iso: string | null | undefined) => (iso ? new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "");
+
+/** Values for fill-in fields, from the document's company, contact, engagement and dates. */
+export function fieldValues(doc: DocFull, org: OrgSettings, lookups: DocLookups): Record<string, string> {
+  const co = lookups.companies.find((c) => c.id === doc.company_id);
+  const ct = lookups.contacts.find((c) => c.id === doc.contact_id);
+  const eng = lookups.engagements.find((e) => e.id === doc.engagement_id);
+  const loc = lookups.locations.find((l) => l.company_id === doc.company_id && l.is_primary) ?? lookups.locations.find((l) => l.company_id === doc.company_id);
+  const locText = loc ? [loc.address1, loc.address2, [loc.city, [loc.state, loc.postal_code].filter(Boolean).join(" ")].filter(Boolean).join(", ")].filter(Boolean).join(", ") : "";
+  const sg = doc.extras?.signatures ?? {};
+  const today = new Date(); const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  return {
+    client: co?.legal_name || co?.name || "", client_address: (doc.bill_to_address || locText).replace(/\n/g, ", "),
+    client_signer: sg.client_name || (ct ? [ct.first_name, ct.last_name].filter(Boolean).join(" ") : ""), client_signer_title: sg.client_title || ct?.job_title || "",
+    effective_date: longDate(doc.issue_date), today: longDate(iso), engagement: eng?.name ?? "",
+    selah: org.company_name || "Selah Consulting", selah_signer: sg.selah_name || org.signer_name || "", selah_signer_title: sg.selah_title || org.signer_title || "",
+  };
+}
 
 export function DocTemplate({ doc, totals: t, org, lookups, status, sourceNumber, onToggleOption }: TemplateProps) {
   const info = DOC_TYPES[doc.doc_type];
@@ -61,14 +85,16 @@ export function DocTemplate({ doc, totals: t, org, lookups, status, sourceNumber
               <small>{[displayUrl(org.website), org.email, org.phone ? formatPhone(org.phone) : null].filter(Boolean).join("  ·  ")}<br />{orgAddr}</small></div>
           </div>
           <div className="dp-type">
-            <h1>{info.label}</h1>
+            {doc.doc_type !== "document" && <h1>{info.label}</h1>}
             <div className="no">{doc.number ?? "Draft — Number On Save"}</div>
             <span className={`dp-pill ${PAPER_PILL[status] ?? ""}`}>{status}</span>
           </div>
         </header>
+        {doc.doc_type === "document" ? <GeneralBody doc={doc} org={org} lookups={lookups} clientName={co?.name ?? ""} /> : <>
         {doc.title && <h2 className="dp-title">{doc.title}</h2>}
         <div className="dp-meta">{meta.map(([k, v, key]) => <div key={k} className={key ? "key" : ""}><span>{k}</span><b title={v}>{v}</b></div>)}</div>
         <div className="dp-parties">{parties.map(([k, v]) => <div key={k}><h4>{k}</h4>{v}</div>)}</div>
+        </>}
 
         {doc.doc_type === "invoice" && <>
           {doc.summary && <section className="dp-sec"><h3>Services Provided</h3><RichHtml className="dp-rich" html={doc.summary} /></section>}
@@ -174,6 +200,22 @@ export function DocTemplate({ doc, totals: t, org, lookups, status, sourceNumber
           <span className="pgno" style={{ whiteSpace: "nowrap" }}>{doc.number ?? "Draft"} · Page 1</span>
         </footer>
       </div>
+    </div>
+  );
+}
+
+/** Letterhead body for general documents (letters, NDAs, memos): title, body, numbered sections, optional signatures. */
+function GeneralBody({ doc, org, lookups, clientName }: { doc: DocFull; org: OrgSettings; lookups: DocLookups; clientName: string }) {
+  const v = fieldValues(doc, org, lookups);
+  const shown = doc.clauses.filter((c) => c.included);
+  return (
+    <div className="dp-general">
+      {doc.title && <h2 className="dp-gtitle">{doc.title}</h2>}
+      {doc.summary && <RichHtml className="dp-rich dp-gbody" html={fillFields(doc.summary, v)} />}
+      {shown.length > 0 && <div className="dp-clauses">{shown.map((c) => (
+        <div key={c.id} className="dp-clause"><h4>{c.title}</h4><RichHtml className="dp-rich" html={fillFields(c.body, v)} /></div>
+      ))}</div>}
+      {doc.settings?.show_signatures && <Signatures doc={doc} org={org} clientName={clientName || v.client} lead="Agreed and accepted by the parties below." />}
     </div>
   );
 }

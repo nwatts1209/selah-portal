@@ -1,5 +1,5 @@
-import { getClauseLibrary, getDocFull, getDocLookups, getDocRows, getOrgSettings } from "@/lib/docs/data";
-import { applyCompany, applyEngagement, applyService, blankDoc, convertProposal, duplicateDoc } from "@/lib/docs/convert";
+import { getClauseLibrary, getDocFull, getDocLookups, getDocRows, getDocTemplates, getOrgSettings } from "@/lib/docs/data";
+import { applyCompany, applyEngagement, applyService, blankDoc, convertProposal, docFromTemplate, duplicateDoc } from "@/lib/docs/convert";
 import { isDocType, type DocFull } from "@/lib/docs/types";
 import { todayIso } from "@/components/docs/format";
 import { DocumentsView } from "./DocumentsView";
@@ -7,7 +7,7 @@ import { term } from "@/lib/terms";
 
 export const dynamic = "force-dynamic";
 
-type SP = { doc?: string; new?: string; company?: string; engagement?: string; from?: string; dup?: string; service?: string; edit?: string };
+type SP = { doc?: string; new?: string; company?: string; engagement?: string; from?: string; dup?: string; service?: string; edit?: string; template?: string };
 
 export default async function DocumentsPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
@@ -28,7 +28,8 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
       initial = convertProposal(src, sp.new, org, library, today);
       banner = `Made from ${term("proposal").inSentence} ${src.number}. Review it, then save to keep it.`;
     } else {
-      initial = blankDoc(sp.new, org, library, today);
+      const tpl = sp.new === "document" && sp.template ? (await getDocTemplates(true)).find((t) => t.id === sp.template) : undefined;
+      initial = tpl ? docFromTemplate(tpl, org, today) : blankDoc(sp.new, org, library, today);
       if (sp.company) initial = applyCompany(initial, sp.company, lookups);
       if (sp.engagement) initial = applyEngagement(initial, sp.engagement, lookups);
       if (sp.service) initial = applyService(initial, sp.service, lookups);

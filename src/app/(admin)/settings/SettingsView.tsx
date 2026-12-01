@@ -15,10 +15,11 @@ import { term } from "@/lib/terms";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { TermsEditor } from "@/components/settings/TermsEditor";
+import { TemplatesEditor } from "@/components/settings/TemplatesEditor";
 import { DocSettingsView } from "./documents/DocSettingsView";
 import { removePickListItem } from "@/lib/settingsActions";
 import type { TermOverride } from "@/lib/terms";
-import type { LibraryClause, OrgSettings } from "@/lib/docs/types";
+import type { DocLookups, DocTemplateRow, LibraryClause, OrgSettings } from "@/lib/docs/types";
 
 /** Friendly names for pick lists. Lists not named here show their key in Title Case. Built at render time so App Terms renames apply. */
 const listLabel = (k: string): string => ({
@@ -28,18 +29,19 @@ const listLabel = (k: string): string => ({
   doc_terms: "Invoice Terms", doc_unit: "Line Item Units", payment_method: "Payment Methods",
 } as Record<string, string>)[k] ?? k.split("_").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
 
-type SectionKey = "company" | "terms" | "lists" | "roles" | "types" | "questions" | "services" | "docs" | "clauses" | "integrations";
+type SectionKey = "company" | "terms" | "lists" | "roles" | "types" | "questions" | "services" | "docs" | "templates" | "clauses" | "integrations";
 
-export function SettingsView({ roles, pickLists, types, questions, outlook, outlookConfigured, syncLog, termOverrides, org, library, docTerms, serviceCount }: {
+export function SettingsView({ roles, pickLists, types, questions, outlook, outlookConfigured, syncLog, termOverrides, org, library, docTerms, serviceCount, templates, docLookups }: {
   roles: Role[]; pickLists: PickLists; types: EngagementType[]; questions: Question[]; outlook: OutlookStatus; outlookConfigured: boolean; syncLog: SyncLogRow[];
   termOverrides: Record<string, TermOverride>; org: OrgSettings; library: LibraryClause[]; docTerms: string[]; serviceCount: number;
+  templates: DocTemplateRow[]; docLookups: DocLookups;
 }) {
   const params = useSearchParams();
   const GROUPS: [string, [SectionKey, string, number | null][]][] = [
     ["General", [["company", `${term("company").singular} Profile`.replace(/^Company Profile$/, "Company Profile"), null], ["terms", "App Terms", null]]],
     ["Lists & Options", [["lists", "Pick Lists", Object.keys(pickLists).length], ["roles", term("role").plural, roles.length]]],
     ["Work", [["types", `${term("engagement").singular} Types`, types.length], ["questions", "Discovery Questions", questions.length], ["services", term("catalogService").plural, serviceCount]]],
-    [term("document").plural, [["docs", `${term("document").singular} Defaults`, null], ["clauses", "Clause Library", library.length]]],
+    [term("document").plural, [["docs", `${term("document").singular} Defaults`, null], ["templates", `${term("document").singular} Templates`, templates.length], ["clauses", "Clause Library", library.length]]],
     ["Connections", [["integrations", "Integrations", null]]],
   ];
   const all = GROUPS.flatMap((g) => g[1]);
@@ -127,6 +129,7 @@ export function SettingsView({ roles, pickLists, types, questions, outlook, outl
       <section className="card size-xl"><div className="c-h"><span className="dot" /><h3>Summary</h3></div>
         <p className="note" style={{ margin: 0 }}>{serviceCount} {term("catalogService").inSentencePlural}, used on {term("proposal").inSentencePlural}, {term("invoice").inSentencePlural} and new {term("engagement").inSentencePlural}.</p></section></>,
     docs: <DocSettingsView part="docs" org={org} library={library} terms={docTerms} />,
+    templates: <TemplatesEditor templates={templates} org={org} lookups={docLookups} />,
     clauses: <DocSettingsView part="clauses" org={org} library={library} terms={docTerms} />,
     integrations: <>{head("Integrations", "Outside services the portal connects to.")}<div className="grid">
       <OutlookCard status={outlook} configured={outlookConfigured} log={syncLog} />

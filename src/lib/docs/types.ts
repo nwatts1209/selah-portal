@@ -1,7 +1,7 @@
 /** Document Studio data shapes and per-type settings. Shared by server and client code. */
 import { term } from "../terms";
 import type { CatalogService } from "../types";
-export type DocType = "invoice" | "proposal" | "contract" | "change_order";
+export type DocType = "invoice" | "proposal" | "contract" | "change_order" | "document";
 
 export type DocSection = { id: string; title: string; sort: number };
 export type DocLine = {
@@ -14,7 +14,7 @@ export type DocPayment = { id: string; paid_on: string; amount: number; method: 
 export type DocClause = { id: string; clause_id: string | null; title: string; body: string; included: boolean; sort: number };
 export type Milestone = { id: string; label: string; pct: number; due?: string };
 
-export type DocSettings = { show_qur?: boolean; show_pay_box?: boolean; show_contract_summary?: boolean };
+export type DocSettings = { show_qur?: boolean; show_pay_box?: boolean; show_contract_summary?: boolean; show_signatures?: boolean };
 export type ContractNumbers = { original: number; prior_cos: number; previously_billed: number };
 export type Signatures = { client_name?: string; client_title?: string; selah_name?: string; selah_title?: string; signed_on?: string };
 export type DocExtras = {
@@ -27,6 +27,7 @@ export type DocExtras = {
   reasons?: string[]; reason_text?: string; // change order
   respond_by?: string; schedule_days?: number; schedule_text?: string; billing_impact?: string;
   contract?: ContractNumbers;              // invoice contract summary + change order contract impact
+  template_name?: string;                  // general document: the template it started from
 };
 
 export type DocHeader = {
@@ -43,7 +44,7 @@ export type DocFull = DocHeader & {
 /** A row in the documents list / rollups (stored totals, no child rows). */
 export type DocRow = {
   id: string; number: string; doc_type: DocType; status: string; title: string | null;
-  company_id: string; engagement_id: string | null; issue_date: string; due_date: string | null; valid_until: string | null;
+  company_id: string | null; engagement_id: string | null; issue_date: string; due_date: string | null; valid_until: string | null;
   total: number; amount_paid: number; balance_due: number; retainage_amount: number; source_doc_id: string | null;
   is_example: boolean; payments: { paid_on: string; amount: number }[];
 };
@@ -82,10 +83,12 @@ const docTypes = (): Record<DocType, TypeInfo> => ({
     statuses: ["Draft", "Sent", "Accepted", "Declined", "Void"], auto: ["Expired"], primary: { label: "Save & Mark Sent", status: "Sent" }, pill: "p-info" },
   contract: { label: term("contract").singular, short: term("contract").short, prefix: "CTR", fileTag: "ctr", blurb: `${term("engagement").singular} agreement or statement of work with clauses and signatures.`,
     statuses: ["Draft", "Sent", "Signed", "Active", "Completed", "Void"], auto: [], primary: { label: "Save & Mark Signed", status: "Signed" }, pill: "p-done" },
+  document: { label: term("document").singular, short: "Doc", prefix: "DOC", fileTag: "doc", blurb: "Letters, NDAs, memos and anything else on your letterhead, from a template or a blank page.",
+    statuses: ["Draft", "Sent", "Signed", "Final", "Void"], auto: [], primary: { label: "Save & Mark Sent", status: "Sent" }, pill: "p-vio" },
   change_order: { label: term("changeOrder").singular, short: term("changeOrder").short, prefix: "CO", fileTag: "co", blurb: `Change the scope, fee or timeline of a signed ${term("engagement").inSentence}.`,
     statuses: ["Draft", "Pending Approval", "Approved", "Declined", "Void"], auto: [], primary: { label: "Save & Send For Approval", status: "Pending Approval" }, pill: "p-mute" },
 });
-export const DOC_TYPE_KEYS: DocType[] = ["invoice", "proposal", "contract", "change_order"];
+export const DOC_TYPE_KEYS: DocType[] = ["invoice", "proposal", "contract", "change_order", "document"];
 /** Each lookup returns labels with the current terms applied. */
 export const DOC_TYPES = {} as Record<DocType, TypeInfo>;
 for (const k of DOC_TYPE_KEYS) Object.defineProperty(DOC_TYPES, k, { enumerable: true, get: () => docTypes()[k] });
@@ -103,3 +106,19 @@ export const newId = (): string => {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
   return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => { const r = (Math.random() * 16) | 0; return (c === "x" ? r : (r & 0x3) | 0x8).toString(16); });
 };
+
+/** A reusable starting point for general documents (Settings → Document Templates). */
+export type TemplateSection = { title: string; body: string; included: boolean; optional?: boolean };
+export type DocTemplateRow = {
+  id: string; name: string; category: string; description: string | null; title: string | null; body: string | null;
+  sections: TemplateSection[]; show_signatures: boolean; sort: number; active: boolean; updated_at: string;
+};
+export const TEMPLATE_CATEGORIES = ["General", "Agreements", "Letters", "Client Forms"];
+/** Fill-in fields a template or document can use; they fill in from the document's company, contact and dates. */
+export const FILL_FIELDS: { token: string; label: string }[] = [
+  { token: "{{client}}", label: "Client Name" }, { token: "{{client_address}}", label: "Client Address" },
+  { token: "{{client_signer}}", label: "Client Signer" }, { token: "{{client_signer_title}}", label: "Client Signer Title" },
+  { token: "{{effective_date}}", label: "Document Date" }, { token: "{{today}}", label: "Today" },
+  { token: "{{engagement}}", label: "Engagement" }, { token: "{{selah}}", label: "Selah Name" },
+  { token: "{{selah_signer}}", label: "Selah Signer" }, { token: "{{selah_signer_title}}", label: "Selah Signer Title" },
+];
