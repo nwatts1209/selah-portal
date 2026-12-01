@@ -33,3 +33,4 @@ Later migrations:
 | (applied) | app_terms | Renames of the app's words, edited in Settings → App Terms |
 | (applied) | logged_communications | Outlook emails and calendar meetings logged to an engagement (kept copy, link to the Meeting it created); admin-only (SQL saved in this folder) |
 | (applied) | contacts_sync_stamp | Fixes a sync loop: sync time and edit time now use the same database clock |
+| 20261201135212 | multi_email_accounts | Many Microsoft email accounts per user: unique per (provider, user, email); `contacts_sync` (one per user, existing account backfilled) picks the contact-sync account; `comms_enabled` (pause), `authority` (tenant / consumers; null = portal tenant), `display_name`, `color`; `set_contacts_account()` moves the contacts flag (SQL saved in this folder) |
