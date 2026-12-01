@@ -5,7 +5,7 @@
 
 /* ---------- Microsoft permissions ---------- */
 /** What the portal asks for when someone connects (or reconnects) Outlook. */
-export const SCOPES = "offline_access User.Read Contacts.ReadWrite Mail.Read Calendars.Read Mail.Send";
+export const SCOPES = "openid profile email offline_access User.Read Contacts.ReadWrite Mail.Read Calendars.Read Mail.Send";
 /** What every connection made before email/calendar existed was granted. */
 export const LEGACY_SCOPES = "offline_access User.Read Contacts.ReadWrite";
 
@@ -31,6 +31,8 @@ export const mailAndCalendarGranted = (granted: string | null | undefined) => ha
 /* ---------- shapes ---------- */
 export type Person = { name: string; email: string };
 export type LoggedRef = { id: string; engagementId: string; engagementName: string; meetingId: string | null };
+/** A connected mailbox an item was found in (itemId is that mailbox's own id for it). */
+export type SeenIn = { accountId: string; accountEmail: string | null; itemId: string };
 export type CommItem = {
   id: string; kind: "email" | "meeting"; direction: "sent" | "received" | "meeting";
   subject: string; preview: string; at: string; end?: string | null;
@@ -38,9 +40,19 @@ export type CommItem = {
   hasAttachments: boolean; webLink: string | null;
   location?: string | null; online?: boolean; cancelled?: boolean;
   logged: LoggedRef[];
+  /** Which connected account this copy came from (used to open it, save attachments and log it). */
+  accountId?: string; accountEmail?: string | null;
+  /** Every connected mailbox it was found in (an email between two of your own accounts shows once). */
+  seenIn?: SeenIn[];
+  /** Same email / meeting across mailboxes: internetMessageId for emails, iCalUId for meetings. */
+  globalId?: string | null;
 };
+/** One connected account's state in a Recent Communications answer. */
+export type CommsAccount = { id: string; email: string | null; ok: boolean; error?: string; needsReconnect?: boolean; paused?: boolean };
 export type CommsResponse = {
   connected: boolean; mailGranted: boolean; mailbox?: string | null; error?: string;
+  /** Every connected account (contacts account first), with per-account problems so one bad account never hides the others. */
+  accounts?: CommsAccount[];
   items: CommItem[]; upcoming: CommItem[];
   loggedByEngagement: { engagementId: string; engagementName: string; count: number }[];
 };
@@ -54,26 +66,30 @@ export const toPerson = (a: GAddr): Person | null => {
 };
 const people = (l: GAddr[] | null | undefined) => (l ?? []).map(toPerson).filter(Boolean) as Person[];
 
-/** Sent when the message is from the connected mailbox, otherwise received. */
-export function emailDirection(fromEmail: string | null | undefined, mailbox: string | null | undefined): "sent" | "received" {
-  return mailbox && lower(fromEmail) === lower(mailbox) ? "sent" : "received";
+/** Sent when the message is from one of your connected mailboxes, otherwise received. */
+export type Mailboxes = string | null | undefined | (string | null | undefined)[];
+export function emailDirection(fromEmail: string | null | undefined, mailbox: Mailboxes): "sent" | "received" {
+  const mine = (Array.isArray(mailbox) ? mailbox : [mailbox]).map(lower).filter(Boolean);
+  return mine.length && mine.includes(lower(fromEmail)) ? "sent" : "received";
 }
 
 export type GMessage = {
   id: string; subject?: string | null; bodyPreview?: string | null; from?: GAddr; toRecipients?: GAddr[]; ccRecipients?: GAddr[];
   receivedDateTime?: string | null; sentDateTime?: string | null; hasAttachments?: boolean; webLink?: string | null; isDraft?: boolean;
+  internetMessageId?: string | null;
 };
-export function messageToItem(m: GMessage, mailbox: string | null | undefined): CommItem {
+export function messageToItem(m: GMessage, mailbox: Mailboxes): CommItem {
   const from = toPerson(m.from);
   const direction = emailDirection(from?.email, mailbox);
   return {
     id: m.id, kind: "email", direction, subject: m.subject?.trim() || "(No Subject)", preview: (m.bodyPreview ?? "").trim(),
     at: (direction === "sent" ? m.sentDateTime ?? m.receivedDateTime : m.receivedDateTime ?? m.sentDateTime) ?? new Date(0).toISOString(),
     from, to: people(m.toRecipients), cc: people(m.ccRecipients), hasAttachments: !!m.hasAttachments, webLink: m.webLink ?? null, logged: [],
+    globalId: m.internetMessageId?.trim() || null,
   };
 }
 /** Merge several searches: skip drafts, one entry per message, newest first. */
-export function mergeMessages(lists: GMessage[][], mailbox: string | null | undefined): CommItem[] {
+export function mergeMessages(lists: GMessage[][], mailbox: Mailboxes): CommItem[] {
   const seen = new Map<string, CommItem>();
   for (const l of lists) for (const m of l) if (!m.isDraft && !seen.has(m.id)) seen.set(m.id, messageToItem(m, mailbox));
   return [...seen.values()].sort((a, b) => b.at.localeCompare(a.at));
@@ -82,6 +98,7 @@ export function mergeMessages(lists: GMessage[][], mailbox: string | null | unde
 export type GEvent = {
   id: string; subject?: string | null; bodyPreview?: string | null; start?: { dateTime?: string; timeZone?: string }; end?: { dateTime?: string; timeZone?: string };
   location?: { displayName?: string | null } | null; attendees?: GAddr[]; organizer?: GAddr; webLink?: string | null; isOnlineMeeting?: boolean; isCancelled?: boolean;
+  iCalUId?: string | null;
 };
 /** Graph returns times without an offset in the zone we ask for; we always ask for UTC. */
 export const utcIso = (d: { dateTime?: string } | undefined) => {
@@ -100,7 +117,7 @@ export function eventToItem(e: GEvent): CommItem {
     id: e.id, kind: "meeting", direction: "meeting", subject: e.subject?.trim() || "(No Title)", preview: (e.bodyPreview ?? "").trim(),
     at: utcIso(e.start) ?? new Date(0).toISOString(), end: utcIso(e.end), from: organizer, to: attendees, cc: [],
     hasAttachments: false, webLink: e.webLink ?? null, location: e.location?.displayName?.trim() || (e.isOnlineMeeting ? "Online Meeting" : null),
-    online: !!e.isOnlineMeeting, cancelled: !!e.isCancelled, logged: [],
+    online: !!e.isOnlineMeeting, cancelled: !!e.isCancelled, logged: [], globalId: e.iCalUId?.trim() || null,
   };
 }
 /** Past meetings join the list; future ones go to Upcoming (soonest first). */
@@ -111,6 +128,36 @@ export function splitEvents(events: GEvent[], emails: Set<string>, now = Date.no
     upcoming: mine.filter((m) => new Date(m.at).getTime() > now).sort((a, b) => a.at.localeCompare(b.at)),
   };
 }
+/** Tag one mailbox's items with the account they came from. */
+export function tagAccount(items: CommItem[], accountId: string, accountEmail: string | null): CommItem[] {
+  return items.map((i) => ({ ...i, accountId, accountEmail, seenIn: [{ accountId, accountEmail, itemId: i.id }] }));
+}
+/**
+ * Combine several mailboxes' items. The same email (internetMessageId) or meeting (iCalUId) found in two mailboxes shows once:
+ * the copy from the first list wins (lists come contacts account first) and seenIn lists every account it was found in.
+ * Sorted newest first, or soonest first with ascending = true.
+ */
+export function mergeAccounts(lists: CommItem[][], ascending = false): CommItem[] {
+  const out: CommItem[] = [], byGlobal = new Map<string, CommItem>();
+  for (const l of lists) for (const it of l) {
+    const g = it.globalId ? `${it.kind}:${it.globalId.toLowerCase()}` : null;
+    const kept = g ? byGlobal.get(g) : undefined;
+    if (kept) {
+      const seen = kept.seenIn ?? [];
+      for (const s of it.seenIn ?? []) if (!seen.some((x) => x.accountId === s.accountId)) seen.push(s);
+      kept.seenIn = seen;
+      if (kept.direction === "received" && it.direction === "sent") kept.direction = "sent";
+      continue;
+    }
+    const copy = { ...it, seenIn: [...(it.seenIn ?? [])] };
+    out.push(copy);
+    if (g) byGlobal.set(g, copy);
+  }
+  return out.sort((a, b) => (ascending ? a.at.localeCompare(b.at) : b.at.localeCompare(a.at)));
+}
+/** Stable React key / selection key for an item across accounts. */
+export const itemKey = (i: Pick<CommItem, "id" | "accountId">) => `${i.accountId ?? ""}:${i.id}`;
+
 /** Clean, de-duplicated, lower-case email list (capped). */
 export function cleanEmails(list: (string | null | undefined)[], cap = 12): string[] {
   return Array.from(new Set(list.map(lower).filter((e) => /^[^\s@"]+@[^\s@"]+\.[^\s@"]+$/.test(e)))).slice(0, cap);

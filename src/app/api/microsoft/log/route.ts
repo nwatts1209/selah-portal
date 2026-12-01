@@ -8,13 +8,13 @@ export const maxDuration = 60;
 const peopleText = (l: { name: string; email: string }[]) => l.map((p) => (p.name && p.name !== p.email ? `${p.name} <${p.email}>` : p.email)).join(", ");
 
 /**
- * POST {kind: "email"|"meeting", outlookId, engagementId, contactId?, keepText, saveAttachments, createMeeting}
+ * POST {kind: "email"|"meeting", outlookId, account, engagementId, contactId?, keepText, saveAttachments, createMeeting}
  * Logs an Outlook email or meeting to an engagement. The details are read from Outlook here (never trusted from the browser).
  */
 export async function POST(req: NextRequest) {
-  const b = await req.json().catch(() => ({})) as { kind?: string; outlookId?: string; engagementId?: string; contactId?: string | null; keepText?: boolean; saveAttachments?: boolean; createMeeting?: boolean };
+  const b = await req.json().catch(() => ({})) as { kind?: string; outlookId?: string; account?: string | null; engagementId?: string; contactId?: string | null; keepText?: boolean; saveAttachments?: boolean; createMeeting?: boolean };
   if ((b.kind !== "email" && b.kind !== "meeting") || !b.outlookId || !b.engagementId) return NextResponse.json({ ok: false, error: "Pick an engagement first." }, { status: 400 });
-  const m = await adminMailbox();
+  const m = await adminMailbox(b.account);
   if (!m.ok) return m.res;
   const sb = m.admin.sb;
   const { data: eng } = await sb.from("engagements").select("id, name, company_id").eq("id", b.engagementId).maybeSingle();
@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
 
   if (b.kind === "email") {
     let msg;
-    try { msg = await getMessage(m.g, b.outlookId, m.mailbox); } catch (e) { return outlookError(e); }
+    try { msg = await getMessage(m.g, b.outlookId, m.mailboxes); } catch (e) { return outlookError(e); }
     const body = b.keepText ? stripDangerousHtml(msg.bodyType === "text" ? textToHtml(msg.bodyHtml) : msg.bodyHtml) : null;
     const { data: row, error } = await sb.from("logged_communications").insert({
       engagement_id: eng.id, company_id: eng.company_id, contact_id: contactId, kind: "email", outlook_id: msg.id,

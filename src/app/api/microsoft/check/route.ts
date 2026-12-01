@@ -23,8 +23,8 @@ export async function GET(req: NextRequest) {
   out.signInPageErrors = codes;
   out.redirectUri = `${req.nextUrl.origin}/api/microsoft/callback`;
   out.ok = r.ok && codes.length === 0;
-  // 3) If a mailbox is connected: how many contacts are in Outlook Contacts? (names/emails are not returned)
-  const { data: integ } = await admin.sb.from("integrations").select("token_enc, folder_id").eq("provider", "microsoft").limit(1).maybeSingle();
+  // 3) If a contacts account is connected: how many contacts are in Outlook Contacts? (names/emails are not returned)
+  const { data: integ } = await admin.sb.from("integrations").select("token_enc, folder_id").eq("provider", "microsoft").eq("user_id", admin.user.id).eq("contacts_sync", true).maybeSingle();
   const tok = unseal(integ?.token_enc ?? null);
   if (tok && Date.now() < tok.expires_at) {
     try {

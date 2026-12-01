@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
   if (genuine) {
     after(async () => {
       const sb = await systemClient(); if (!sb) return;
-      const { data: rows } = await sb.from("integrations").select("user_id").eq("provider", "microsoft");
+      const { data: rows } = await sb.from("integrations").select("user_id").eq("provider", "microsoft").eq("contacts_sync", true);
       for (const r of rows ?? []) await runSync(sb, r.user_id).catch(() => {});
     });
   }

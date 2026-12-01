@@ -47,7 +47,7 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
       sb.from("signature_requests").select("id, code, kind, status, subject, created_at, completed_at, signed_pdf_path, expires_at, to_emails, signature_signers(id, party, name, email, status, signed_at, sort), signature_events(at, action, detail)")
         .eq("document_id", initial.id).order("created_at", { ascending: false }).order("at", { referencedTable: "signature_events", ascending: true }),
       sb.from("user_signatures").select("name, title, sig_type, sig_font, sig_image").eq("user_id", user?.id ?? "").maybeSingle(),
-      sb.from("integrations").select("token_enc").eq("provider", "microsoft").eq("user_id", user?.id ?? "").maybeSingle(),
+      sb.from("integrations").select("token_enc").eq("provider", "microsoft").eq("user_id", user?.id ?? "").eq("contacts_sync", true).maybeSingle(), // the ★ account sends
     ]);
     esign = { requests: (reqs.data ?? []) as SigRequest[], saved: (sig.data as SavedSignature | null) ?? null, sendReady: tokensAllowSend(unseal(integ.data?.token_enc ?? null)) };
   }

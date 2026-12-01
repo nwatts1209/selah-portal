@@ -3,11 +3,11 @@ import { adminMailbox, getAttachment, outlookError, saveToFiles } from "@/lib/ou
 
 export const maxDuration = 60;
 
-/** POST {msg, att, companyId, folderId | newFolderName, engagementId?} → saves an email attachment into that company's Files. */
+/** POST {msg, att, account, companyId, folderId | newFolderName, engagementId?} → saves an email attachment into that company's Files. */
 export async function POST(req: NextRequest) {
-  const b = await req.json().catch(() => ({})) as { msg?: string; att?: string; companyId?: string; folderId?: string | null; newFolderName?: string; engagementId?: string | null };
+  const b = await req.json().catch(() => ({})) as { msg?: string; att?: string; account?: string | null; companyId?: string; folderId?: string | null; newFolderName?: string; engagementId?: string | null };
   if (!b.msg || !b.att || !b.companyId) return NextResponse.json({ ok: false, error: "Missing attachment or company." }, { status: 400 });
-  const m = await adminMailbox();
+  const m = await adminMailbox(b.account);
   if (!m.ok) return m.res;
   const sb = m.admin.sb;
   const { data: company } = await sb.from("companies").select("id").eq("id", b.companyId).maybeSingle();

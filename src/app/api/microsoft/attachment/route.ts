@@ -4,12 +4,12 @@ import { canShowInline, contentDisposition } from "@/lib/comms";
 
 export const maxDuration = 60;
 
-/** GET ?msg=&att=[&download=1] → the attachment's bytes. Only PDFs and pictures open inline; everything else downloads. */
+/** GET ?msg=&att=&account=[&download=1] → the attachment's bytes. Only PDFs and pictures open inline; everything else downloads. */
 export async function GET(req: NextRequest) {
   const p = req.nextUrl.searchParams;
   const msg = p.get("msg"), att = p.get("att");
   if (!msg || !att) return NextResponse.json({ ok: false, error: "Missing attachment id." }, { status: 400 });
-  const m = await adminMailbox();
+  const m = await adminMailbox(p.get("account"));
   if (!m.ok) return m.res;
   try {
     const f = await getAttachment(m.g, msg, att);

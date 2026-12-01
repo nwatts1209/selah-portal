@@ -3,6 +3,7 @@ import crypto from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { formatPhone } from "@/lib/format";
 import { SCOPES, refreshScopes, mailAndCalendarGranted, sendGranted } from "@/lib/comms";
+import { SIGN_IN_AUTHORITY, authorityFromClaims, idTokenClaims, refreshAuthority } from "@/lib/emailAccounts";
 
 /* ------------------------------------------------------------------ *
  * Microsoft 365 (Outlook) two-way contact sync.
@@ -23,11 +24,15 @@ export function msConfig() {
 }
 export const redirectUri = (origin: string) => `${origin}/api/microsoft/callback`;
 
-export function authorizeUrl(origin: string, state: string) {
-  const { clientId, tenant } = msConfig();
+/** Sign-in page. Multi-tenant ("common"): any Microsoft 365 work account or personal Outlook.com account can connect. */
+export function authorizeUrl(origin: string, state: string, opts: { loginHint?: string | null } = {}) {
+  const { clientId } = msConfig();
   const q = new URLSearchParams({ client_id: clientId!, response_type: "code", redirect_uri: redirectUri(origin), response_mode: "query", scope: SCOPES, state, prompt: "select_account" });
-  return `https://login.microsoftonline.com/${tenant}/oauth2/v2.0/authorize?${q}`;
+  if (opts.loginHint) q.set("login_hint", opts.loginHint);
+  return `https://login.microsoftonline.com/${SIGN_IN_AUTHORITY}/oauth2/v2.0/authorize?${q}`;
 }
+/** A stored account's token authority (null = the portal's own tenant, as for connections made before multi-account). */
+export const authorityOf = (stored: string | null | undefined) => refreshAuthority(stored, msConfig().tenant);
 
 /* ---------- token storage (AES-256-GCM, key derived from the client secret) ---------- */
 /** scope = what Microsoft actually granted (missing on connections made before email/calendar were added). */
@@ -47,9 +52,9 @@ export function unseal(s: string | null): Tokens | null {
   } catch { return null; }
 }
 
-async function tokenRequest(body: Record<string, string>, scope: string, prev?: Tokens): Promise<Tokens> {
-  const { clientId, tenant, secret } = msConfig();
-  const r = await fetch(`https://login.microsoftonline.com/${tenant}/oauth2/v2.0/token`, {
+async function tokenRequest(body: Record<string, string>, scope: string, authority: string, prev?: Tokens): Promise<Tokens & { id_token?: string }> {
+  const { clientId, secret } = msConfig();
+  const r = await fetch(`https://login.microsoftonline.com/${encodeURIComponent(authority)}/oauth2/v2.0/token`, {
     method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ client_id: clientId!, client_secret: secret!, scope, ...body }),
   });
@@ -57,12 +62,21 @@ async function tokenRequest(body: Record<string, string>, scope: string, prev?: 
   if (!r.ok) throw new Error(j.error_description?.split("\r\n")[0] || j.error || `Microsoft sign-in failed (${r.status})`);
   return {
     access_token: j.access_token, refresh_token: j.refresh_token || prev?.refresh_token || "",
-    expires_at: Date.now() + (Number(j.expires_in) - 120) * 1000, scope: j.scope || prev?.scope,
+    expires_at: Date.now() + (Number(j.expires_in) - 120) * 1000, scope: j.scope || prev?.scope, id_token: j.id_token,
   };
 }
-export const exchangeCode = (code: string, origin: string) => tokenRequest({ grant_type: "authorization_code", code, redirect_uri: redirectUri(origin) }, SCOPES);
-/** Refresh asks for exactly the scopes that were granted, so older connections (contacts only) keep working. */
-const refreshTokens = (t: Tokens) => tokenRequest({ grant_type: "refresh_token", refresh_token: t.refresh_token }, refreshScopes(t.scope), t);
+/** Redeems a sign-in code at the multi-tenant endpoint; also says which tenant ("authority") the account belongs to. */
+export async function exchangeCode(code: string, origin: string): Promise<{ tokens: Tokens; authority: string; claims: Record<string, unknown> }> {
+  const { id_token: idToken, ...tokens } = await tokenRequest({ grant_type: "authorization_code", code, redirect_uri: redirectUri(origin) }, SCOPES, SIGN_IN_AUTHORITY);
+  const claims = idTokenClaims(idToken);
+  return { tokens, authority: authorityFromClaims(claims), claims };
+}
+/** Refresh asks for exactly the scopes that were granted (so older connections keep working), at the account's own tenant. */
+async function refreshTokens(t: Tokens, authority: string | null | undefined): Promise<Tokens> {
+  const next = await tokenRequest({ grant_type: "refresh_token", refresh_token: t.refresh_token }, refreshScopes(t.scope), authorityOf(authority), t);
+  delete next.id_token;
+  return next;
+}
 /** Can this connection read email and calendar? (False for connections made before those were added; Reconnect fixes it.) */
 export const tokensAllowMail = (t: Tokens | null) => !!t && mailAndCalendarGranted(t.scope);
 export const tokensAllowSend = (t: Tokens | null) => !!t && sendGranted(t.scope);
@@ -141,33 +155,60 @@ export function matchCompany(name: string | null | undefined, companies: Company
 }
 
 /* ---------- the sync ---------- */
+/** Not in this mailbox: deleted, or an id from the previous contacts account (Graph answers 404, or 400 "malformed id"). */
+const goneFromMailbox = (e: unknown) => {
+  const s = (e as { status?: number })?.status;
+  return s === 404 || (s === 400 && /malformed|not found|invalid.*id/i.test((e as Error)?.message ?? ""));
+};
 export type SyncResult = { pulledNew: number; pulledUpdated: number; markedFormer: number; pushedNew: number; pushedUpdated: number; removed: number; review: number; errors: number; message: string; skipped?: boolean };
 const SELECT = "givenName,surname,jobTitle,department,companyName,emailAddresses,businessPhones,mobilePhone,lastModifiedDateTime,changeKey,categories";
 
-export async function freshTokens(sb: SupabaseClient, integ: { id: string; token_enc: string | null }): Promise<Tokens> {
+export async function freshTokens(sb: SupabaseClient, integ: { id: string; token_enc: string | null; authority?: string | null }): Promise<Tokens> {
   let tokens = unseal(integ.token_enc);
   if (!tokens) throw new Error("Outlook connection expired. Click Reconnect.");
   if (Date.now() > tokens.expires_at) {
-    tokens = await refreshTokens(tokens);
+    tokens = await refreshTokens(tokens, integ.authority);
     await sb.from("integrations").update({ token_enc: seal(tokens), updated_at: new Date().toISOString() }).eq("id", integ.id);
   }
   return tokens;
 }
 
-/** The signed-in admin's Outlook connection for Recent Communications. Never exposes tokens to the browser. */
-export type Mailbox = { state: "not-connected" } | { state: "no-permission"; mailbox: string | null } | { state: "ok"; g: Graph; mailbox: string | null };
-export async function openMailbox(sb: SupabaseClient, userId: string): Promise<Mailbox> {
-  const { data: integ } = await sb.from("integrations").select("id, token_enc, account_email").eq("provider", "microsoft").eq("user_id", userId).maybeSingle();
-  if (!integ) return { state: "not-connected" };
-  const mailbox = (integ.account_email as string | null) ?? null;
-  if (!tokensAllowMail(unseal(integ.token_enc))) return { state: "no-permission", mailbox };
-  const tokens = await freshTokens(sb, integ);
-  return { state: "ok", g: new Graph(tokens.access_token), mailbox };
+/* ---------- connected accounts ---------- */
+export type AccountRecord = {
+  id: string; user_id: string; account_email: string | null; account_name: string | null; display_name: string | null; color: string | null;
+  token_enc: string | null; authority: string | null; contacts_sync: boolean; comms_enabled: boolean;
+  last_sync_at: string | null; last_result: string | null; subscription_id: string | null; created_at: string; updated_at: string;
+};
+const ACCOUNT_COLS = "id, user_id, account_email, account_name, display_name, color, token_enc, authority, contacts_sync, comms_enabled, last_sync_at, last_result, subscription_id, created_at, updated_at";
+/** Every Microsoft account this portal user connected: contacts account first, then oldest first. */
+export async function listAccounts(sb: SupabaseClient, userId: string): Promise<AccountRecord[]> {
+  const { data } = await sb.from("integrations").select(ACCOUNT_COLS).eq("provider", "microsoft").eq("user_id", userId)
+    .order("contacts_sync", { ascending: false }).order("created_at", { ascending: true });
+  return (data ?? []) as AccountRecord[];
+}
+/** The one account that keeps contacts in sync for this user (null when nothing is connected). */
+export async function contactsAccountOf(sb: SupabaseClient, userId: string): Promise<{ id: string; last_sync_at: string | null } | null> {
+  const { data } = await sb.from("integrations").select("id, last_sync_at").eq("provider", "microsoft").eq("user_id", userId).eq("contacts_sync", true).maybeSingle();
+  return data ?? null;
 }
 
-/** One sync at a time per mailbox. If a sync is already running, ask it to run once more when it finishes. */
+/** One connected account's mailbox for Recent Communications. Never exposes tokens to the browser. */
+export type Mailbox = { state: "not-connected" } | { state: "no-permission"; mailbox: string | null; accountId: string }
+  | { state: "ok"; g: Graph; mailbox: string | null; accountId: string; mailboxes: string[] };
+/** accountId picks the account; without it, the contacts account (as before multi-account). */
+export async function openMailbox(sb: SupabaseClient, userId: string, accountId?: string | null): Promise<Mailbox> {
+  const all = await listAccounts(sb, userId);
+  const integ = accountId ? all.find((a) => a.id === accountId) : all[0];
+  if (!integ) return { state: "not-connected" };
+  const mailbox = integ.account_email ?? null;
+  if (!tokensAllowMail(unseal(integ.token_enc))) return { state: "no-permission", mailbox, accountId: integ.id };
+  const tokens = await freshTokens(sb, integ);
+  return { state: "ok", g: new Graph(tokens.access_token), mailbox, accountId: integ.id, mailboxes: all.map((a) => a.account_email).filter(Boolean) as string[] };
+}
+
+/** One sync at a time per mailbox. If a sync is already running, ask it to run once more when it finishes. Only the contacts account syncs. */
 export async function runSync(sb: SupabaseClient, userId: string): Promise<SyncResult> {
-  const { data: integ } = await sb.from("integrations").select("id").eq("provider", "microsoft").eq("user_id", userId).maybeSingle();
+  const integ = await contactsAccountOf(sb, userId);
   if (!integ) throw new Error("Outlook isn't connected yet.");
   const lockUntil = new Date(Date.now() + 90_000).toISOString(), nowIso = new Date().toISOString();
   const { data: got } = await sb.from("integrations").update({ sync_lock_until: lockUntil, rerun: false })
@@ -284,7 +325,7 @@ async function syncOnce(sb: SupabaseClient, integId: string): Promise<SyncResult
   const { data: dels } = await sb.from("outlook_pending_deletes").select("outlook_id");
   for (const d of dels ?? []) {
     try { await g.req("DELETE", `/me/contacts/${d.outlook_id}`); res.removed++; log.push({ direction: "CRM → Outlook", action: "Deleted", detail: "Contact deleted in the CRM" }); }
-    catch (e) { if ((e as { status?: number }).status !== 404) { res.errors++; log.push({ direction: "CRM → Outlook", action: "Error", detail: (e as Error).message }); continue; } }
+    catch (e) { if (!goneFromMailbox(e)) { res.errors++; log.push({ direction: "CRM → Outlook", action: "Error", detail: (e as Error).message }); continue; } }
     await sb.from("outlook_pending_deletes").delete().eq("outlook_id", d.outlook_id);
   }
 
@@ -310,8 +351,8 @@ async function syncOnce(sb: SupabaseClient, integId: string): Promise<SyncResult
           await sb.from("contacts").update({ outlook_change_key: upd.changeKey ?? null, outlook_synced_at: new Date().toISOString() }).eq("id", c.id);
           res.pushedUpdated++; log.push({ direction: "CRM → Outlook", action: "Updated", contact_id: c.id, detail: `${c.first_name} ${c.last_name ?? ""}`.trim() });
         } catch (e) {
-          if ((e as { status?: number }).status !== 404) throw e;
-          await create(c, company); res.pushedNew++; // gone from Outlook without a delete event: re-create
+          if (!goneFromMailbox(e)) throw e;
+          await create(c, company); res.pushedNew++; // gone from Outlook without a delete event (or linked to a previous contacts account): re-create
         }
       }
     } catch (e) { res.errors++; log.push({ direction: "CRM → Outlook", action: "Error", contact_id: c.id, detail: (e as Error).message }); }
@@ -331,9 +372,9 @@ async function syncOnce(sb: SupabaseClient, integId: string): Promise<SyncResult
 /* ---------- instant updates from Outlook (Microsoft Graph change notifications) ---------- */
 export async function ensureSubscription(sb: SupabaseClient, integId: string, origin: string) {
   const secret = process.env.SYNC_SECRET; if (!secret) return;
-  const { data: row } = await sb.from("integrations").select("id, token_enc, folder_id, subscription_id, subscription_expires").eq("id", integId).single();
-  if (!row || row.folder_id) return; // still on the old sub-folder; the next sync moves it first
-  const integ = row as { id: string; token_enc: string | null; subscription_id: string | null; subscription_expires: string | null };
+  const { data: row } = await sb.from("integrations").select("id, token_enc, authority, contacts_sync, folder_id, subscription_id, subscription_expires").eq("id", integId).single();
+  if (!row || row.folder_id || !row.contacts_sync) return; // only the contacts account listens for contact changes; old sub-folder moves first
+  const integ = row as { id: string; token_enc: string | null; authority: string | null; subscription_id: string | null; subscription_expires: string | null };
   if (integ.subscription_expires && new Date(integ.subscription_expires).getTime() - Date.now() > 24 * 3600 * 1000) return;
   const g = new Graph((await freshTokens(sb, integ)).access_token);
   const expires = new Date(Date.now() + 4000 * 60 * 1000).toISOString(); // Graph allows up to ~3 days for contacts
@@ -349,6 +390,30 @@ export async function ensureSubscription(sb: SupabaseClient, integId: string, or
     integ.subscription_id = sub.id;
   }
   await sb.from("integrations").update({ subscription_id: integ.subscription_id, subscription_expires: expires }).eq("id", integ.id);
+}
+
+/** Stop listening for contact changes on an account (best effort: Microsoft also expires it within 3 days). */
+export async function dropSubscription(sb: SupabaseClient, integ: { id: string; token_enc: string | null; authority: string | null; subscription_id: string | null }) {
+  if (integ.subscription_id) {
+    try { const g = new Graph((await freshTokens(sb, integ)).access_token); await g.req("DELETE", `/subscriptions/${encodeURIComponent(integ.subscription_id)}`); } catch { /* already gone or token expired */ }
+  }
+  await sb.from("integrations").update({ subscription_id: null, subscription_expires: null, delta_link: null, sync_lock_until: null, rerun: false }).eq("id", integ.id);
+}
+
+/**
+ * "Use For Contacts": move contact sync to another connected account. Nothing is deleted in the CRM or either Outlook;
+ * the new account starts a fresh full sync (matched by email), and the old account stops listening for contact changes.
+ */
+export async function switchContactsAccount(sb: SupabaseClient, userId: string, newId: string): Promise<SyncResult | null> {
+  const all = await listAccounts(sb, userId);
+  const next = all.find((a) => a.id === newId);
+  if (!next) throw new Error("That account isn't connected.");
+  const prev = all.find((a) => a.contacts_sync && a.id !== newId);
+  if (!prev && next.contacts_sync) return null;
+  if (prev) await dropSubscription(sb, prev);
+  const { error } = await sb.rpc("set_contacts_account", { p_integration: newId });
+  if (error) throw new Error(error.message);
+  return runSync(sb, userId);
 }
 
 /* ---------- Sending email (documents, signing links, lead alerts) ---------- */
@@ -370,12 +435,12 @@ export async function sendMail(g: Graph, m: OutMail) {
   });
 }
 
-/** The business mailbox (the admin's Microsoft 365 connection) for sending, from any server context with an admin-level client. */
+/** The business mailbox (the admin's ★ contacts account) for sending, from any server context with an admin-level client. */
 export type SendBox = { ok: true; g: Graph; email: string | null; name: string | null } | { ok: false; error: string; needsReconnect?: boolean };
 export async function sendBox(sb: SupabaseClient, userId?: string): Promise<SendBox> {
-  let q = sb.from("integrations").select("id, token_enc, account_email, account_name").eq("provider", "microsoft");
+  let q = sb.from("integrations").select("id, token_enc, authority, account_email, account_name").eq("provider", "microsoft");
   if (userId) q = q.eq("user_id", userId);
-  const { data: integ } = await q.limit(1).maybeSingle();
+  const { data: integ } = await q.order("contacts_sync", { ascending: false }).order("created_at", { ascending: true }).limit(1).maybeSingle();
   if (!integ) return { ok: false, error: "Outlook isn't connected. Connect it in Settings → Integrations." };
   if (!tokensAllowSend(unseal(integ.token_enc))) return { ok: false, error: "Allow the portal to send email as you first: Settings → Integrations → Reconnect.", needsReconnect: true };
   try {

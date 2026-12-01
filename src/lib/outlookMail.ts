@@ -4,17 +4,20 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { openMailbox, type Graph } from "@/lib/microsoft";
 import { requireAdmin } from "@/lib/microsoftAuth";
-import { MAX_ATTACHMENT_BYTES, messageToItem, safeFileName, sizeText, type CommItem, type GMessage } from "@/lib/comms";
+import { MAX_ATTACHMENT_BYTES, messageToItem, safeFileName, sizeText, type CommItem, type GMessage, type Mailboxes } from "@/lib/comms";
 
-/** Signed-in admin + their Outlook mailbox with email permission, or a ready-made error response. */
-export async function adminMailbox(): Promise<{ ok: true; admin: NonNullable<Awaited<ReturnType<typeof requireAdmin>>>; g: Graph; mailbox: string | null } | { ok: false; res: NextResponse }> {
+/**
+ * Signed-in admin + one of their connected mailboxes (by account id; the contacts account when none is given) with email
+ * permission, or a ready-made error response. mailboxes = every connected address, so mail between your own accounts reads as Sent.
+ */
+export async function adminMailbox(accountId?: string | null): Promise<{ ok: true; admin: NonNullable<Awaited<ReturnType<typeof requireAdmin>>>; g: Graph; mailbox: string | null; mailboxes: string[]; accountId: string } | { ok: false; res: NextResponse }> {
   const admin = await requireAdmin();
   if (!admin) return { ok: false, res: NextResponse.json({ ok: false, error: "Not signed in." }, { status: 401 }) };
   try {
-    const mb = await openMailbox(admin.sb, admin.user.id);
-    if (mb.state === "not-connected") return { ok: false, res: NextResponse.json({ ok: false, error: "Outlook isn't connected. Connect it in Settings." }, { status: 400 }) };
-    if (mb.state === "no-permission") return { ok: false, res: NextResponse.json({ ok: false, error: "Allow the portal to read your Outlook email and calendar first (Reconnect).", needsReconnect: true }, { status: 403 }) };
-    return { ok: true, admin, g: mb.g, mailbox: mb.mailbox };
+    const mb = await openMailbox(admin.sb, admin.user.id, accountId || null);
+    if (mb.state === "not-connected") return { ok: false, res: NextResponse.json({ ok: false, error: accountId ? "That email account isn't connected anymore." : "Outlook isn't connected. Connect it in Settings." }, { status: 400 }) };
+    if (mb.state === "no-permission") return { ok: false, res: NextResponse.json({ ok: false, error: `Allow the portal to read ${mb.mailbox ?? "this account"}'s email and calendar first (Reconnect).`, needsReconnect: true, accountId: mb.accountId }, { status: 403 }) };
+    return { ok: true, admin, g: mb.g, mailbox: mb.mailbox, mailboxes: mb.mailboxes, accountId: mb.accountId };
   } catch (e) {
     return { ok: false, res: NextResponse.json({ ok: false, error: (e as Error).message }, { status: 502 }) };
   }
@@ -37,8 +40,8 @@ export type AttachmentInfo = { id: string; name: string; contentType: string | n
 type GAttachment = { id: string; name?: string; contentType?: string | null; size?: number; isInline?: boolean; "@odata.type"?: string };
 const kindOf = (t?: string): AttachmentInfo["kind"] => (t?.includes("itemAttachment") ? "item" : t?.includes("referenceAttachment") ? "reference" : "file");
 
-export async function getMessage(g: Graph, id: string, mailbox: string | null): Promise<FullMessage> {
-  const m = await g.req<GMessage & { body?: { contentType?: string; content?: string } }>("GET", `/me/messages/${enc(id)}?$select=id,subject,bodyPreview,from,toRecipients,ccRecipients,receivedDateTime,sentDateTime,hasAttachments,webLink,isDraft,body`);
+export async function getMessage(g: Graph, id: string, mailbox: Mailboxes): Promise<FullMessage> {
+  const m = await g.req<GMessage & { body?: { contentType?: string; content?: string } }>("GET", `/me/messages/${enc(id)}?$select=id,subject,bodyPreview,from,toRecipients,ccRecipients,receivedDateTime,sentDateTime,hasAttachments,webLink,isDraft,internetMessageId,body`);
   const item = messageToItem(m, mailbox);
   let attachments: AttachmentInfo[] = [];
   if (m.hasAttachments) {
