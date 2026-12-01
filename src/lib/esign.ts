@@ -71,7 +71,7 @@ export async function emailSigningLink(g: Graph, r: RequestRow, s: SignerRow, to
   const exp = r.expires_at ? ` This private link expires ${longDate(r.expires_at)}.` : "";
   const body = mode === "request" ? textToHtml(r.message || `Hi ${first},\n\nPlease review and sign the document below.`)
     : mode === "reminder" ? textToHtml(`Hi ${first},\n\nA friendly reminder that this document is waiting for your signature. It only takes a couple of minutes.`)
-    : textToHtml(`Hi ${first},\n\nThe client has signed. It's your turn to sign so the document is complete.`);
+    : textToHtml(`Hi ${first},\n\nThe signer before you has signed. It's your turn to sign this document.`);
   await sendMail(g, {
     to: [{ name: s.name, email: s.email! }],
     subject: mode === "reminder" ? `Reminder: ${r.subject}` : mode === "turn" ? `Your turn to sign: ${docLabel(r.snapshot)}` : r.subject,
@@ -108,6 +108,26 @@ export async function issueToken(sb: SupabaseClient, signerId: string) {
   const { error } = await sb.from("signature_signers").update({ token_hash: sha256(token), token_enc: sealText(token), status: "Sent", sent_at: new Date().toISOString() }).eq("id", signerId);
   if (error) throw new Error(error.message);
   return token;
+}
+
+/** Signers whose turn it is now: the unsigned ones with the lowest sort number (several when signing all at once). */
+export async function currentTurn(sb: SupabaseClient, requestId: string): Promise<SignerRow[]> {
+  const { data } = await sb.from("signature_signers").select("*").eq("request_id", requestId).is("signed_at", null).order("sort");
+  const rows = (data ?? []) as SignerRow[];
+  return rows.length ? rows.filter((x) => x.sort === rows[0].sort) : [];
+}
+
+/** After someone signs: email everyone whose turn has just started (they're still "Waiting", so they haven't had a link yet). */
+export async function advance(sb: SupabaseClient, r: RequestRow) {
+  const next = (await currentTurn(sb, r.id)).filter((x) => x.status === "Waiting" && x.email);
+  if (!next.length) return;
+  const box = await sendBox(sb);
+  for (const x of next) {
+    if (!box.ok) { await sb.from("signature_events").insert({ request_id: r.id, signer_id: x.id, action: "Next Signer Not Emailed", detail: box.error }); continue; }
+    const t = await issueToken(sb, x.id);
+    await emailSigningLink(box.g, r, x, t, "turn");
+    await sb.from("signature_events").insert({ request_id: r.id, signer_id: x.id, action: "Sent", detail: `Their turn · to ${x.email}` });
+  }
 }
 
 /** After everyone signs: signed PDF + certificate → storage, fingerprint, document marked signed, copies emailed to everyone. Safe to run again. */
@@ -158,17 +178,21 @@ export async function processReminders(sb: SupabaseClient) {
       continue;
     }
     if (!r.reminder_days) continue;
-    const { data: next } = await sb.from("signature_signers").select("*").eq("request_id", r.id).is("signed_at", null).order("sort").limit(1).maybeSingle<SignerRow>();
-    if (!next?.email || !next.sent_at) continue;
-    const since = Math.max(Date.parse(next.sent_at), r.last_reminder_at ? Date.parse(r.last_reminder_at) : 0);
-    if (now - since < r.reminder_days * 86_400_000) continue;
-    const token = unsealText(next.token_enc);
-    if (!token) continue;
-    const box = await sendBox(sb);
-    if (!box.ok) return { reminded, error: box.error };
-    await emailSigningLink(box.g, r, next, token, "reminder");
+    let sentAny = false;
+    for (const next of await currentTurn(sb, r.id)) {
+      if (!next.email || !next.sent_at) continue;
+      const since = Math.max(Date.parse(next.sent_at), r.last_reminder_at ? Date.parse(r.last_reminder_at) : 0);
+      if (now - since < r.reminder_days * 86_400_000) continue;
+      const token = unsealText(next.token_enc);
+      if (!token) continue;
+      const box = await sendBox(sb);
+      if (!box.ok) return { reminded, error: box.error };
+      await emailSigningLink(box.g, r, next, token, "reminder");
+      await sb.from("signature_events").insert({ request_id: r.id, signer_id: next.id, action: "Reminder Sent", detail: `To ${next.email}` });
+      sentAny = true;
+    }
+    if (!sentAny) continue;
     await sb.from("signature_requests").update({ last_reminder_at: new Date().toISOString() }).eq("id", r.id);
-    await sb.from("signature_events").insert({ request_id: r.id, signer_id: next.id, action: "Reminder Sent", detail: `To ${next.email}` });
     reminded++;
   }
   return { reminded };

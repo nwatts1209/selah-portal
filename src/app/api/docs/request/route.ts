@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/microsoftAuth";
 import { sendBox } from "@/lib/microsoft";
-import { emailSigningLink, finishRequest, issueToken, unsealText, type RequestRow, type SignerRow } from "@/lib/esign";
+import { currentTurn, emailSigningLink, finishRequest, issueToken, unsealText, type RequestRow } from "@/lib/esign";
 
 export const maxDuration = 60;
 
@@ -32,14 +32,16 @@ export async function POST(req: NextRequest) {
   }
   if (action === "remind") {
     if (r.status !== "Sent") return NextResponse.json({ ok: false, error: "This request isn't waiting on anyone." }, { status: 400 });
-    const { data: next } = await admin.sb.from("signature_signers").select("*").eq("request_id", r.id).is("signed_at", null).order("sort").limit(1).maybeSingle<SignerRow>();
-    if (!next?.email) return NextResponse.json({ ok: false, error: "No one left to remind." }, { status: 400 });
+    const group = (await currentTurn(admin.sb, r.id)).filter((x) => x.email);
+    if (!group.length) return NextResponse.json({ ok: false, error: "No one left to remind." }, { status: 400 });
     const box = await sendBox(admin.sb, admin.user.id);
     if (!box.ok) return NextResponse.json({ ok: false, error: box.error }, { status: 400 });
-    const token = unsealText(next.token_enc) ?? (await issueToken(admin.sb, next.id));
-    try { await emailSigningLink(box.g, r, next, token, "reminder"); } catch (e) { return NextResponse.json({ ok: false, error: (e as Error).message }, { status: 502 }); }
+    for (const next of group) {
+      const token = unsealText(next.token_enc) ?? (await issueToken(admin.sb, next.id));
+      try { await emailSigningLink(box.g, r, next, token, "reminder"); } catch (e) { return NextResponse.json({ ok: false, error: (e as Error).message }, { status: 502 }); }
+      await log("Reminder Sent", `To ${next.email}`, next.id);
+    }
     await admin.sb.from("signature_requests").update({ last_reminder_at: new Date().toISOString() }).eq("id", r.id);
-    await log("Reminder Sent", `To ${next.email}`, next.id);
     return NextResponse.json({ ok: true });
   }
   return NextResponse.json({ ok: false, error: "Unknown action." }, { status: 400 });

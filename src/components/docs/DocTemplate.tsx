@@ -318,16 +318,16 @@ function ESigMark({ s }: { s?: ESig }) {
 
 function Signatures({ doc, org, clientName, lead, esign }: { doc: DocFull; org: OrgSettings; clientName: string; lead: string; esign?: ESig[] }) {
   const sg = doc.extras.signatures ?? {};
-  const ec = esign?.find((x) => x.party === "client"), es = esign?.find((x) => x.party === "selah");
-  if (esign) return (
+  if (esign?.length) return (
     <section className="dp-sec">
       <h3>Signatures</h3>
       <p style={{ margin: "0 0 4px", color: "var(--sl-doc-muted)" }}>{lead}</p>
       <div className="dp-sigs">
-        <div className="dp-sig"><div className="line esig"><ESigMark s={ec} /></div>
-          <b>{ec?.name || sg.client_name || "Client Signer"}</b><small>{[ec?.title ?? sg.client_title, clientName].filter(Boolean).join(", ")}</small><small>Date: {ec?.signed_at ? d(ec.signed_at.slice(0, 10)) : "________________"}</small></div>
-        <div className="dp-sig"><div className="line esig"><ESigMark s={es} /></div>
-          <b>{es?.name || sg.selah_name || org.signer_name || "Selah Consulting"}</b><small>{es?.title ?? sg.selah_title ?? org.signer_title}</small><small>Date: {es?.signed_at ? d(es.signed_at.slice(0, 10)) : "________________"}</small></div>
+        {esign.map((x, i) => (
+          <div key={i} className="dp-sig"><div className="line esig"><ESigMark s={x} /></div>
+            <b>{x.name}</b><small>{x.party === "selah" ? (x.title || org.signer_title || "Selah Consulting") : [x.title, clientName].filter(Boolean).join(", ")}</small>
+            <small>Date: {x.signed_at ? d(x.signed_at.slice(0, 10)) : "________________"}</small></div>
+        ))}
       </div>
     </section>
   );

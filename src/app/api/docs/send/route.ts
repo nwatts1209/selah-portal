@@ -7,9 +7,11 @@ import { emailHtml, textToHtml } from "@/lib/emailHtml";
 
 export const maxDuration = 60;
 type Person = { name?: string; email: string };
+type Signer = { name: string; title?: string; email: string };
 type Body = {
   docId: string; kind: "sign" | "email"; to: Person[]; cc?: Person[]; subject: string; message: string;
-  signer?: { name: string; title?: string; email: string }; selahMode?: "first" | "after"; requireCode?: boolean; reminderDays?: number | null; expiresDays?: number;
+  signer?: Signer; signers?: Signer[]; order?: "sequential" | "parallel";
+  selahMode?: "first" | "after"; requireCode?: boolean; reminderDays?: number | null; expiresDays?: number;
 };
 const okEmail = (e?: string) => !!e && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
 const fail = (error: string, status = 400, extra: Record<string, unknown> = {}) => NextResponse.json({ ok: false, error, ...extra }, { status });
@@ -25,7 +27,13 @@ export async function POST(req: NextRequest) {
   const sign = b.kind === "sign";
   const to = (b.to ?? []).filter((p) => okEmail(p.email)), cc = (b.cc ?? []).filter((p) => okEmail(p.email));
   if (!sign && !to.length) return fail("Add at least one email address.");
-  if (sign && (!b.signer?.name?.trim() || !okEmail(b.signer.email))) return fail("Add the signer's name and email.");
+  const clients = (b.signers ?? (b.signer ? [b.signer] : [])).map((x) => ({ name: (x.name ?? "").trim(), title: x.title?.trim() || null, email: (x.email ?? "").trim() })).filter((x) => x.name || x.email);
+  if (sign && !clients.length) return fail("Add at least one signer.");
+  const badSigner = clients.find((x) => !x.name || !okEmail(x.email));
+  if (sign && badSigner) return fail(`Add a name and a valid email for every signer${badSigner.name ? ` (check ${badSigner.name})` : ""}.`);
+  if (sign && new Set(clients.map((x) => x.email.toLowerCase())).size !== clients.length) return fail("Each signer needs their own email address.");
+  if (sign && clients.length > 10) return fail("Up to 10 signers per document.");
+  const parallel = b.order === "parallel";
   const box = await sendBox(admin.sb, admin.user.id);
   if (!box.ok) return fail(box.error, 400, { needsReconnect: box.needsReconnect });
   const mode = sign ? (b.selahMode === "after" ? "after" : "first") : "none";
@@ -38,7 +46,7 @@ export async function POST(req: NextRequest) {
   const expires = sign ? new Date(Date.now() + Math.min(Math.max(Number(b.expiresDays) || 14, 1), 90) * 86_400_000).toISOString() : null;
   const { data: r, error } = await admin.sb.from("signature_requests").insert({
     document_id: doc.id, kind: b.kind, subject: b.subject.trim(), message: b.message ?? "", selah_mode: mode,
-    to_emails: sign ? [b.signer!.email.trim()] : to.map((p) => p.email.trim()), cc_emails: cc.map((p) => p.email.trim()),
+    to_emails: sign ? clients.map((x) => x.email) : to.map((p) => p.email.trim()), cc_emails: cc.map((p) => p.email.trim()),
     require_code: sign ? b.requireCode !== false : false, reminder_days: sign && b.reminderDays ? Math.min(Math.max(Number(b.reminderDays), 1), 30) : null,
     expires_at: expires, snapshot, snapshot_sha256: sha256(JSON.stringify(snapshot)), created_by: admin.user.id,
   }).select("*").single<RequestRow>();
@@ -50,24 +58,30 @@ export async function POST(req: NextRequest) {
   try {
     if (sign) {
       const me = { party: "selah", name: saved?.name || org.signer_name || "Selah Consulting", title: saved?.title ?? org.signer_title, email: box.email };
-      const client = { party: "client", name: b.signer!.name.trim(), title: b.signer!.title?.trim() || null, email: b.signer!.email.trim() };
       const now = new Date().toISOString();
+      // Sort numbers decide who signs when: signers sharing a number sign at the same time.
+      const base = mode === "first" ? 1 : 0;
+      const clientRows = clients.map((c, i) => ({ party: "client", ...c, request_id: r.id, sort: parallel ? base : base + i, status: "Waiting" }));
+      const lastSort = Math.max(...clientRows.map((x) => x.sort));
       const rowsIn = mode === "first"
         ? [{ ...me, request_id: r.id, sort: 0, status: "Signed", sent_at: now, viewed_at: now, verified_at: now, verified_by: "Signed in to Selah Portal", consent_at: now, signed_at: now,
-            sig_type: saved!.sig_type, sig_font: saved!.sig_font, sig_text: saved!.sig_type === "typed" ? saved!.name : null, sig_image: saved!.sig_image, ip, user_agent: ua },
-           { ...client, request_id: r.id, sort: 1, status: "Waiting" }]
-        : [{ ...client, request_id: r.id, sort: 0, status: "Waiting" }, { ...me, request_id: r.id, sort: 1, status: "Waiting" }];
+            sig_type: saved!.sig_type, sig_font: saved!.sig_font, sig_text: saved!.sig_type === "typed" ? saved!.name : null, sig_image: saved!.sig_image, ip, user_agent: ua }, ...clientRows]
+        : [...clientRows, { ...me, request_id: r.id, sort: lastSort + 1, status: "Waiting" }];
       // defaultToNull: false → columns a row leaves out get their database default instead of null.
       const { data: signers, error: se } = await admin.sb.from("signature_signers").insert(rowsIn, { defaultToNull: false }).select("*");
       if (se || !signers) return cancel(se?.message ?? "Couldn't add the signers.");
-      await log("Created", `${doc.number} · ${mode === "first" ? "Selah signs first" : "Client signs first"}`);
-      const selah = signers.find((s) => s.party === "selah")!, cl = signers.find((s) => s.party === "client")! as SignerRow;
+      await log("Created", `${doc.number} · ${clients.length} client ${clients.length === 1 ? "signer" : "signers"}${clients.length > 1 ? (parallel ? ", all at once" : ", in order") : ""} · ${mode === "first" ? "Selah signs first" : "Selah signs last"}`);
+      const selah = signers.find((x) => x.party === "selah")!;
       if (mode === "first") await log("Signed", `${me.name} · ${saved!.sig_type === "typed" ? `Typed signature (${saved!.sig_font})` : "Drawn signature"} · Signed in to Selah Portal`, selah.id);
-      const token = await issueToken(admin.sb, cl.id);
       let pdf: Uint8Array | undefined;
       try { pdf = await pdfFor(r, false); } catch (e) { await log("PDF Not Attached", (e as Error).message); }
-      await emailSigningLink(box.g, r, { ...cl, email: client.email }, token, "request", pdf);
-      await log("Sent", `To ${client.email} from ${box.email ?? "your mailbox"}`, cl.id);
+      // Email everyone whose turn it is now (the first signer, or every client signer when signing all at once).
+      const firstSort = Math.min(...signers.filter((x) => !x.signed_at).map((x) => x.sort));
+      for (const x of signers.filter((y) => !y.signed_at && y.sort === firstSort) as SignerRow[]) {
+        const token = await issueToken(admin.sb, x.id);
+        await emailSigningLink(box.g, r, x, token, "request", pdf);
+        await log("Sent", `To ${x.email} from ${box.email ?? "your mailbox"}`, x.id);
+      }
     } else {
       let pdf: Uint8Array;
       try { pdf = await pdfFor(r, false); } catch (e) { return cancel(`Couldn't make the PDF: ${(e as Error).message}`); }

@@ -48,3 +48,10 @@
 .inp.bad{border-color:var(--sl-red);box-shadow:0 0 0 2px color-mix(in srgb,var(--sl-red) 25%,transparent)}
 .sd-summary{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:var(--sl-surface-2);border:1px solid var(--sl-line);font-size:13.5px;word-break:break-word}
 @media (max-width:520px){.sd-rcpt{grid-template-columns:1fr auto}.sd-rcpt .inp:first-child{grid-column:1 / -1}}
+.sd-signer{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--sl-line);border-radius:12px;background:var(--sl-surface-2)}
+.sd-signer-h{display:flex;align-items:center;gap:6px;min-width:0}
+.sd-signer-h b{flex:1;min-width:0}
+.sd-num{width:22px;height:22px;border-radius:50%;border:1px solid var(--sl-yellow);color:var(--sl-yellow-ink);display:grid;place-items:center;font-size:11.5px;font-weight:700;flex:none}
+.sd-signer-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.sd-signer-f .inp[type="email"]{grid-column:1 / -1}
+@media (max-width:480px){.sd-signer-f{grid-template-columns:1fr}}

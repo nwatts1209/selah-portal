@@ -46,7 +46,11 @@ export function SendDialog({ kind: initialKind, doc, totals, lookups, saved, can
   const setRow = (i: number, p: Partial<Rcpt>) => setTo((l) => l.map((x, j) => (j === i ? { ...x, ...p } : x)));
   const validEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
   const [cc, setCc] = useState("");
-  const [signer, setSigner] = useState({ name: clientName, title: sg.client_title || contact?.job_title || "", email: contact?.email || "" });
+  type SignerIn = { name: string; title: string; email: string };
+  const [signers, setSigners] = useState<SignerIn[]>([{ name: clientName, title: sg.client_title || contact?.job_title || "", email: contact?.email || "" }]);
+  const [signOrder, setSignOrder] = useState<"sequential" | "parallel">("sequential");
+  const setSignerAt = (i: number, p: Partial<SignerIn>) => setSigners((l) => l.map((x, j) => (j === i ? { ...x, ...p } : x)));
+  const moveSigner = (i: number, d: number) => setSigners((l) => { const j = i + d; if (j < 0 || j >= l.length) return l; const a = [...l]; [a[i], a[j]] = [a[j], a[i]]; return a; });
   const [order, setOrder] = useState<"first" | "after">("first");
   const [requireCode, setRequireCode] = useState(true);
   const [reminder, setReminder] = useState("3");
@@ -70,15 +74,20 @@ export function SendDialog({ kind: initialKind, doc, totals, lookups, saved, can
       const bad = to.filter((x) => x.email.trim() && !validEmail(x.email));
       if (bad.length) return setErr({ text: `Check this email address: ${bad[0].email}` });
       if (!to.some((x) => validEmail(x.email))) return setErr({ text: "Add at least one email address to send to." });
-    } else if (!validEmail(signer.email)) return setErr({ text: "Add the signer's email address." });
+    } else {
+      const bad = signers.find((x) => !x.name.trim() || !validEmail(x.email));
+      if (bad) return setErr({ text: `Add a name and a valid email for every signer${bad.name ? ` (check ${bad.name})` : ""}.` });
+      const emails = signers.map((x) => x.email.trim().toLowerCase());
+      if (new Set(emails).size !== emails.length) return setErr({ text: "Each signer needs their own email address." });
+    }
     setBusy(true);
     const body = kind === "sign"
-      ? { docId: doc.id, kind, subject, message, signer, selahMode: order, requireCode, reminderDays: reminder === "off" ? null : Number(reminder), expiresDays: Number(expires) }
+      ? { docId: doc.id, kind, subject, message, signers, order: signOrder, selahMode: order, requireCode, reminderDays: reminder === "off" ? null : Number(reminder), expiresDays: Number(expires) }
       : { docId: doc.id, kind, subject, message, to: to.filter((x) => x.email.trim()).map((x) => ({ name: x.name.trim() || undefined, email: x.email.trim() })), cc: splitEmails(cc) };
     const r = await fetch("/api/docs/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then((x) => x.json()).catch(() => ({ ok: false, error: "The portal didn't answer. Try again." }));
     setBusy(false);
     if (!r.ok) return setErr({ text: r.error, reconnect: r.needsReconnect });
-    toast(kind === "sign" ? `Sent To ${signer.name} For Signature` : "Email Sent");
+    toast(kind === "sign" ? (signers.length === 1 ? `Sent To ${signers[0].name} For Signature` : `Sent To ${signers.length} Signers`) : "Email Sent");
     router.refresh(); onClose();
   }
   return (
@@ -110,26 +119,46 @@ export function SendDialog({ kind: initialKind, doc, totals, lookups, saved, can
           </fieldset>
           <div className="field-row"><label className="fl" htmlFor="sd-cc">Cc (Optional)</label><input id="sd-cc" className="inp" value={cc} onChange={(e) => setCc(e.target.value)} /></div>
         </> : <>
-          {others.length > 0 && <div className="field-row"><label className="fl" htmlFor="sd-pick">Fill From Contact</label>
-            <select id="sd-pick" className="sel" value="" onChange={(e) => { const c = others.find((x) => x.id === e.target.value); if (c) setSigner({ name: nameOf(c), title: c.job_title ?? "", email: c.email ?? "" }); }}>
-              <option value="">Choose A Contact…</option>
-              {others.map((c) => <option key={c.id} value={c.id}>{nameOf(c)}{c.email ? ` · ${c.email}` : " · (no email on file)"}</option>)}
-            </select></div>}
-          <div className="field-row"><label className="fl" htmlFor="sd-sn">Client Signer</label><input id="sd-sn" className="inp" value={signer.name} onChange={(e) => setSigner({ ...signer, name: e.target.value })} /></div>
-          <div className="form-grid">
-            <div className="field-row"><label className="fl" htmlFor="sd-st">Title</label><input id="sd-st" className="inp" value={signer.title} onChange={(e) => setSigner({ ...signer, title: e.target.value })} placeholder="e.g. Owner" /></div>
-            <div className="field-row"><label className="fl" htmlFor="sd-se">Email</label><input id="sd-se" className={`inp ${signer.email && !validEmail(signer.email) ? "bad" : ""}`} type="email" placeholder="name@company.com" value={signer.email} onChange={(e) => setSigner({ ...signer, email: e.target.value })} /></div>
-          </div>
+          <fieldset className="sd-fs"><legend className="fl">Client Signers</legend>
+            {signers.map((x, i) => (
+              <div key={i} className="sd-signer">
+                <div className="sd-signer-h"><span className="sd-num">{signOrder === "sequential" && signers.length > 1 ? i + 1 : "•"}</span><b className="ell">{x.name || `Signer ${i + 1}`}</b>
+                  {signers.length > 1 && signOrder === "sequential" && <>
+                    <button type="button" className="btn icon sm ghost" aria-label="Move Signer Up" title="Move Up" disabled={i === 0} onClick={() => moveSigner(i, -1)}>↑</button>
+                    <button type="button" className="btn icon sm ghost" aria-label="Move Signer Down" title="Move Down" disabled={i === signers.length - 1} onClick={() => moveSigner(i, 1)}>↓</button>
+                  </>}
+                  {signers.length > 1 && <button type="button" className="btn icon sm ghost" aria-label={`Remove ${x.name || `Signer ${i + 1}`}`} title="Remove" onClick={() => setSigners((l) => l.filter((_, j) => j !== i))}><Icon name="close" /></button>}
+                </div>
+                <div className="sd-signer-f">
+                  <input className="inp" aria-label={`Signer ${i + 1} Name`} placeholder="Full name" value={x.name} onChange={(e) => setSignerAt(i, { name: e.target.value })} />
+                  <input className="inp" aria-label={`Signer ${i + 1} Title`} placeholder="Title (e.g. Owner)" value={x.title} onChange={(e) => setSignerAt(i, { title: e.target.value })} />
+                  <input className={`inp ${x.email && !validEmail(x.email) ? "bad" : ""}`} type="email" aria-label={`Signer ${i + 1} Email`} placeholder="name@company.com" value={x.email} onChange={(e) => setSignerAt(i, { email: e.target.value })} />
+                </div>
+              </div>
+            ))}
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <button type="button" className="btn sm" disabled={signers.length >= 10} onClick={() => setSigners((l) => [...l, { name: "", title: "", email: "" }])}><Icon name="plus" />Add Signer</button>
+              {others.length > 0 && <select className="sel" style={{ width: "auto", maxWidth: "100%" }} aria-label="Add Signer From Contacts" value="" onChange={(e) => { const c = others.find((y) => y.id === e.target.value); if (c) setSigners((l) => [...l.filter((y) => y.name || y.email), { name: nameOf(c), title: c.job_title ?? "", email: c.email ?? "" }]); }}>
+                <option value="">Add From Contacts…</option>
+                {others.map((c) => <option key={c.id} value={c.id}>{nameOf(c)}{c.email ? ` · ${c.email}` : " · (no email on file)"}</option>)}
+              </select>}
+            </div>
+            {signers.length > 1 && <div className="yn" role="group" aria-label="Signing Order" style={{ alignSelf: "flex-start" }}>
+              <button type="button" className={signOrder === "sequential" ? "on" : ""} onClick={() => setSignOrder("sequential")}>One After Another</button>
+              <button type="button" className={signOrder === "parallel" ? "on" : ""} onClick={() => setSignOrder("parallel")}>All At Once</button>
+            </div>}
+            {signers.length > 1 && <p className="note" style={{ margin: 0 }}>{signOrder === "sequential" ? "Each person gets their email after the one above them signs." : "Everyone gets their email now and can sign in any order."}</p>}
+          </fieldset>
           <fieldset className="sd-fs"><legend className="fl">Who Signs First</legend>
-            <label className="check"><input type="radio" name="sd-order" checked={order === "first"} onChange={() => setOrder("first")} />I sign now, then the client (recommended: the document is complete the moment they sign)</label>
-            <label className="check"><input type="radio" name="sd-order" checked={order === "after"} onChange={() => setOrder("after")} />The client signs first, then I get an email to sign</label>
+            <label className="check"><input type="radio" name="sd-order" checked={order === "first"} onChange={() => setOrder("first")} />I sign now, then the client{signers.length > 1 ? "s" : ""} (recommended: the document is complete the moment the last client signs)</label>
+            <label className="check"><input type="radio" name="sd-order" checked={order === "after"} onChange={() => setOrder("after")} />The client{signers.length > 1 ? "s sign" : " signs"} first, then I get an email to sign</label>
           </fieldset>
           {order === "first" && <div className="sd-sig">
             <span className="fl" style={{ margin: 0 }}>My Signature</span>
             {mySig ? (mySig.sig_type === "drawn" && mySig.sig_image ? <img src={mySig.sig_image} alt="My signature" /> : <b style={{ fontFamily: fontFamily(mySig.sig_font) }}>{mySig.name}</b>) : <span className="note">Not set up yet</span>}
             <button type="button" className="btn sm" onClick={() => setAdopting(true)}>{mySig ? "Change" : "Set Up"}</button>
           </div>}
-          <label className="check"><input type="checkbox" checked={requireCode} onChange={(e) => setRequireCode(e.target.checked)} /><span><b>Email the signer a 6-digit code</b> before they can sign (recommended)</span></label>
+          <label className="check"><input type="checkbox" checked={requireCode} onChange={(e) => setRequireCode(e.target.checked)} /><span><b>Email each signer a 6-digit code</b> before they can sign (recommended)</span></label>
           <div className="form-grid">
             <div className="field-row"><label className="fl" htmlFor="sd-rem">Reminder</label><select id="sd-rem" className="sel" value={reminder} onChange={(e) => setReminder(e.target.value)}><option value="off">No Reminder</option><option value="2">After 2 Days</option><option value="3">After 3 Days</option><option value="5">After 5 Days</option><option value="7">After 7 Days</option></select></div>
             <div className="field-row"><label className="fl" htmlFor="sd-exp">Link Expires</label><select id="sd-exp" className="sel" value={expires} onChange={(e) => setExpires(e.target.value)}><option value="7">In 7 Days</option><option value="14">In 14 Days</option><option value="30">In 30 Days</option></select></div>
@@ -138,7 +167,7 @@ export function SendDialog({ kind: initialKind, doc, totals, lookups, saved, can
         <div className="field-row"><label className="fl" htmlFor="sd-sub">Subject</label><input id="sd-sub" className="inp" value={subject} onChange={(e) => setSubject(e.target.value)} /></div>
         <div className="field-row"><label className="fl" htmlFor="sd-msg">Message</label><textarea id="sd-msg" className="inp" rows={8} value={message} onChange={(e) => setMessage(e.target.value)} /></div>
         <div className="sd-summary"><span className="fl" style={{ margin: 0 }}>Sending To</span>
-          <span>{kind === "sign" ? (signer.email ? `${signer.name || "Signer"} <${signer.email}>` : "No email yet") : (to.filter((x) => x.email).map((x) => (x.name ? `${x.name} <${x.email}>` : x.email)).join(", ") || "No email yet")}{kind === "email" && cc.trim() ? ` · Cc ${cc}` : ""}</span></div>
+          <span>{kind === "sign" ? (signers.filter((x) => x.email).map((x, i) => `${signOrder === "sequential" && signers.length > 1 ? `${i + 1}. ` : ""}${x.name || "Signer"} <${x.email}>`).join(", ") || "No email yet") : (to.filter((x) => x.email).map((x) => (x.name ? `${x.name} <${x.email}>` : x.email)).join(", ") || "No email yet")}{kind === "email" && cc.trim() ? ` · Cc ${cc}` : ""}</span></div>
         <p className="note" style={{ margin: 0 }}><Icon name="doc" size={14} /> The PDF is attached automatically. Sends from your Microsoft 365 mailbox, so replies come to you.</p>
         {err && <div className="sd-err" role="alert">{err.text}{err.reconnect && <> <a href="/api/microsoft/connect">Reconnect Outlook</a></>}</div>}
       </div>
