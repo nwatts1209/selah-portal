@@ -1,0 +1,137 @@
+<title>E-Signature Stamp</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Great+Vibes&family=Allura&display=swap">
+<style>
+/* Layout: three ways to mark e-signatures on the signed PDF, shown on the same white page; option picker on top, notes on the side. Colors and fonts from design/DESIGN.md. */
+:root{
+  --bg:#F4F4F4;--panel:#FFFFFF;--panel2:#F7F6F2;--line:rgba(17,26,46,.12);--line2:rgba(17,26,46,.24);
+  --text:#1F2433;--muted:#50555F;--gold:#C5A059;--gold-ink:#8C6A2C;--on-gold:#111A2E;--navy:#111A2E;--ok:#2F7D52;
+  --shadow:0 8px 24px rgba(17,26,46,.08);--glow:0 0 0 1px rgba(197,160,89,.55),0 0 14px rgba(197,160,89,.22);
+  --ink:#2C2C2C;--pline:#E4E2DC;--pmuted:#62666F;
+  --serif:'Cinzel',Georgia,serif;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1222;--panel:#111A2E;--panel2:#19243C;--line:rgba(160,178,214,.16);--line2:rgba(160,178,214,.30);--text:#F1EEE6;--muted:#B4BAC6;--gold-ink:#E3C88E;--ok:#6CC191;--shadow:0 10px 30px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1222;--panel:#111A2E;--panel2:#19243C;--line:rgba(160,178,214,.16);--line2:rgba(160,178,214,.30);--text:#F1EEE6;--muted:#B4BAC6;--gold-ink:#E3C88E;--ok:#6CC191;--shadow:0 10px 30px rgba(0,0,0,.35);color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-ink)}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(22px,3vw,28px);margin:2px 0 0;letter-spacing:.03em}
+.sub{color:var(--muted);margin:2px 0 0;max-width:74ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-weight:600}
+.tab.on{color:var(--text);border-color:var(--gold);box-shadow:var(--glow)}
+.tab small{font-family:var(--mono);font-size:10.5px;color:var(--gold-ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card h3{margin:0;font-family:var(--serif);font-size:16px}
+.card p,.card li{color:var(--muted);margin:0}
+.card ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.box{border-radius:16px;padding:12px;background:color-mix(in srgb,var(--panel2) 70%,transparent);border:1px solid var(--line);min-width:0}
+
+/* ---- the paper ---- */
+.paper{background:#fff;color:var(--ink);border-radius:8px;box-shadow:var(--shadow);max-width:816px;margin:0 auto;position:relative;overflow:hidden;font-size:12.5px;line-height:1.55}
+.band{height:6px;background:linear-gradient(90deg,#111A2E 0 50%,#C5A059 50% 82%,#4F7FD6 82%)}
+.pin{padding:22px 40px 18px}
+.envid{font-family:var(--mono);font-size:9.5px;color:#8A8F99;letter-spacing:.04em;margin:-10px 0 10px}
+.lh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.lh .org{display:flex;gap:10px;align-items:center}
+.lion{width:40px;height:40px;border-radius:50%;border:1.5px solid #C5A059;display:grid;place-items:center;font-family:var(--serif);font-weight:700;color:#8C6A2C}
+.lh b{display:block;font-family:var(--serif);letter-spacing:.06em;color:#111A2E;font-size:16px}
+.lh small{display:block;color:#8C6A2C;font-weight:600;font-size:11px}
+.num{font-family:var(--mono);font-size:11px;color:#2C2C2C;text-align:right}
+.num span{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:999px;background:#EAF6EA;color:#2F7D52;font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.08em}
+.paper h2{font-family:var(--serif);color:#111A2E;text-align:center;font-size:16px;letter-spacing:.06em;margin:4px 0 12px}
+.paper h4{font-family:var(--serif);color:#111A2E;font-size:12px;margin:10px 0 2px}
+.paper p{margin:0 0 6px}
+.sech{font-family:var(--serif);color:#111A2E;font-size:12px;letter-spacing:.06em;border-bottom:2px solid #C5A059;display:inline-block;padding-bottom:3px;margin:16px 0 4px}
+.sigs{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:10px}
+.sig b{display:block;font-size:12px}
+.sig small{display:block;color:var(--pmuted);font-size:10.5px}
+.hand{font-size:30px;line-height:1;color:#111A2E;white-space:nowrap}
+.f1{font-family:'Allura',cursive}.f2{font-family:'Great Vibes',cursive}
+.pfoot{border-top:1px solid var(--pline);margin-top:18px;padding-top:8px;display:flex;justify-content:space-between;gap:10px;font-size:9.5px;color:var(--pmuted);flex-wrap:wrap}
+.pfoot .ver{display:flex;align-items:center;gap:6px}
+.pfoot .ver i{width:14px;height:14px;border-radius:50%;background:#2F7D52;color:#fff;font-style:normal;font-size:9px;display:grid;place-items:center}
+
+/* Option A — Signature Frame (recommended) */
+.frame{position:relative;padding:16px 12px 8px 14px;margin-bottom:6px}
+.frame::before{content:"";position:absolute;left:0;top:7px;bottom:0;width:10px;border:1.5px solid #C5A059;border-right:0;border-radius:6px 0 0 6px}
+.frame .tag{position:absolute;left:14px;top:0;background:#fff;padding:0 6px;font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:#8C6A2C;display:flex;align-items:center;gap:5px}
+.frame .tag i{width:10px;height:10px;border-radius:50%;background:#C5A059;color:#fff;font-style:normal;font-size:7px;display:grid;place-items:center}
+.frame .id{font-family:var(--mono);font-size:8.5px;color:#8A8F99;margin-top:4px;letter-spacing:.03em}
+.frame .line{border-bottom:1.5px solid #2C2C2C;height:40px;display:flex;align-items:flex-end}
+
+/* Option B — Seal */
+.sealrow{display:flex;align-items:flex-end;gap:10px;border-bottom:1.5px solid #2C2C2C;height:62px;padding-bottom:2px;margin-bottom:6px}
+.seal{width:58px;height:58px;flex:none;border-radius:50%;border:2px solid #C5A059;display:grid;place-items:center;position:relative;color:#8C6A2C;background:radial-gradient(circle,#fff 55%,#FBF6EA 56%)}
+.seal::after{content:"";position:absolute;inset:4px;border-radius:50%;border:1px dashed rgba(197,160,89,.8)}
+.seal span{font-family:var(--mono);font-size:6.3px;letter-spacing:.08em;text-align:center;line-height:1.25;font-weight:600}
+.seal b{display:block;font-family:var(--serif);font-size:13px;color:#111A2E;letter-spacing:0}
+.sealid{font-family:var(--mono);font-size:8.5px;color:#8A8F99;margin-top:2px}
+
+/* Option C — Small badge */
+.cline{border-bottom:1.5px solid #2C2C2C;height:40px;display:flex;align-items:flex-end;margin-bottom:6px}
+.badge{display:inline-flex;align-items:center;gap:5px;margin-top:4px;padding:2px 8px;border-radius:999px;background:#EAF6EA;color:#2F7D52;font-size:9.5px;font-weight:700}
+.badge i{font-style:normal}
+
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+@media (max-width:560px){.pin{padding:18px 18px 14px}.sigs{grid-template-columns:1fr}.hand{font-size:26px}}
+</style>
+
+<div class="wrap">
+  <div><div class="eyebrow">Mockup · Signed PDF</div><h1>E-Signature Stamp</h1>
+    <p class="sub">How a signature shows it was signed electronically. Pick a style; the page header, footer and Certificate of Completion stay the same either way.</p></div>
+  <div class="tabs" role="tablist" aria-label="Stamp Style">
+    <button class="tab on" role="tab" aria-selected="true" data-o="a">A · Signature Frame <small>Recommended</small></button>
+    <button class="tab" role="tab" aria-selected="false" data-o="b">B · Gold Seal</button>
+    <button class="tab" role="tab" aria-selected="false" data-o="c">C · Small Badge</button>
+  </div>
+  <div class="two">
+    <div class="box">
+      <div class="paper">
+        <div class="band"></div>
+        <div class="pin">
+          <div class="envid">Envelope ID: SE-E448-B722 · Electronically signed</div>
+          <div class="lh"><div class="org"><div class="lion">S</div><div><b>SELAH CONSULTING</b><small>Turn insight into action.</small></div></div><div class="num">DOC-1004<br><span>SIGNED</span></div></div>
+          <h2>CONFIDENTIALITY &amp; NON-DISCLOSURE AGREEMENT</h2>
+          <p>This Agreement is made on <b>December 1, 2026</b> between <b>Selah Consulting</b> of Chattanooga, Tennessee ("Selah") and <b>Sample HVAC Co, LLC</b>, 100 Market Street, Chattanooga, TN 37402 (the "Client").</p>
+          <h4>9. How Long This Lasts</h4>
+          <p>Selah's obligations last during the engagement and for three (3) years after it ends.</p>
+          <div class="sech">SIGNATURES</div>
+          <p style="color:var(--pmuted);margin:0">Agreed and accepted by the parties below.</p>
+          <div class="sigs" id="sigs"></div>
+          <div class="pfoot">
+            <span class="ver"><i>✓</i>Electronically signed via Selah Consulting · Envelope SE-E448-B722 · Verify at portal.selahimpact.com/verify</span>
+            <span>DOC-1004 · Page 1 Of 2</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="card" id="notes"></aside>
+  </div>
+</div>
+
+<script>
+const S=[
+  {who:"Sample HVAC Co, LLC",name:"Jane Sample",title:"Owner",font:"f1",id:"7F3A21C9",when:"Dec 2, 2026 · 9:14 AM ET"},
+  {who:"Selah Consulting",name:"Nathan Watts",title:"Founder",font:"f2",id:"C04B9E12",when:"Dec 1, 2026 · 10:41 AM ET"},
+];
+const render={
+  a:s=>`<div class="sig"><div class="frame"><span class="tag"><i>✓</i>E-Signed by Selah Sign</span><div class="line"><span class="hand ${s.font}">${s.name}</span></div><div class="id">${s.id} · ${s.when}</div></div><b>${s.name}</b><small>${s.title}, ${s.who}</small></div>`,
+  b:s=>`<div class="sig"><div class="sealrow"><span class="hand ${s.font}" style="flex:1">${s.name}</span><div class="seal"><span>E-SIGNED<b>S</b>SELAH</span></div></div><b>${s.name}</b><small>${s.title}, ${s.who}</small><div class="sealid">ID ${s.id} · ${s.when}</div></div>`,
+  c:s=>`<div class="sig"><div class="cline"><span class="hand ${s.font}">${s.name}</span></div><b>${s.name}</b><small>${s.title}, ${s.who} · ${s.when.split(" · ")[0]}</small><span class="badge"><i>✓</i>E-Signed · ${s.id}</span></div>`,
+};
+const notes={
+  a:`<h3>A · Signature Frame</h3><p>A thin gold bracket hugs each signature, labeled <b>E-Signed by Selah Sign</b>, with the signer's unique ID and exact time underneath.</p><ul><li>Instantly reads as "electronically signed," like DocuSign's bracket, but in your colors</li><li>Signer ID matches the Certificate of Completion</li><li>Stays clean and professional when printed</li></ul><p><b>Why I recommend it:</b> it's the most recognizable to clients and lawyers without looking busy.</p>`,
+  b:`<h3>B · Gold Seal</h3><p>A small round gold seal with your lion "S" sits beside each signature, with the ID and time below.</p><ul><li>Most distinctive and on-brand</li><li>Feels like an embossed notary-style seal</li><li>Slightly busier; takes more room on the line</li></ul>`,
+  c:`<h3>C · Small Badge</h3><p>The signature stays plain; a small green <b>✓ E-Signed</b> badge with the ID sits under the name.</p><ul><li>Most minimal</li><li>Easy to miss when printed in black and white</li></ul>`,
+};
+const common=`<hr style="border:0;border-top:1px solid var(--line);margin:4px 0"><h3>On Every Signed PDF (All Options)</h3><ul><li><b>Top line:</b> Envelope ID · Electronically signed</li><li><b>Footer on every page:</b> ✓ Electronically signed via Selah Consulting, envelope code and the Verify link</li><li><b>Status:</b> green SIGNED pill by the document number</li><li><b>Last page:</b> the Certificate of Completion (already built)</li></ul>`;
+function show(o){document.querySelectorAll(".tab").forEach(t=>{const on=t.dataset.o===o;t.classList.toggle("on",on);t.setAttribute("aria-selected",on)});document.getElementById("sigs").innerHTML=S.map(render[o]).join("");document.getElementById("notes").innerHTML=notes[o]+common;}
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>show(t.dataset.o)));
+show("a");
+</script>
