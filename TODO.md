@@ -1,5 +1,13 @@
 # Selah Portal — To Do
 
+## Waiting On Nathan (Claude reminds him; remove items as they're done)
+- [ ] **Reconnect Outlook** (Settings → Integrations → ⋯ → Reconnect) and approve "read mail and calendar" — turns on Recent Communications + Attachments. Then try Payne Plumbing's Recent Communications and report what you see.
+- [ ] **Add your other email accounts** (Settings → Integrations → + Add Account): payneplumbingco.net, watts-homes.com.
+- [ ] **Re-paste the 6 sign-in email templates** (navy/gold + lion version) from the copy page into Supabase → Authentication → Emails.
+- [ ] **Review Document Studio** (invoices, proposals, contracts, change orders) and send feedback.
+- [ ] **Confirm delete rule:** a contract marked "Signed" by hand counts as fully signed (top protection level) — OK?
+- [ ] **When you buy selahconsult.com:** tell Claude to start the domain-change checklist (email, website, portal address, sign-in settings).
+
 ## Next Up
 
 ### Outlook Contacts Two-Way Sync — BUILT Nov 30, 2026 (waiting on Nathan's first Connect)
