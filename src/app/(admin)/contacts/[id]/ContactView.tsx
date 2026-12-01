@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -9,6 +9,7 @@ import { ContactForm, RoleChip } from "@/components/crm/ContactForm";
 import { CompanyLogo } from "@/components/crm/CompanyLogo";
 import { CommunicationsPanel, type CommsEngagement } from "@/components/crm/CommunicationsPanel";
 import { STATUS_PILL } from "@/lib/forms";
+import { toDirectory } from "@/lib/commsMatch";
 import { term, pluralOf } from "@/lib/terms";
 import type { Company, CompanyLite, Contact, Folder, PickLists, Role } from "@/lib/types";
 import { fullName, initials, fmtDate } from "@/lib/types";
@@ -25,6 +26,7 @@ export function ContactView({ contact: c, allContacts, roles, pickLists, compani
   const TABS: [string, string][] = [["overview", "Overview"], ["communications", `Recent ${term("communication").plural}`]];
   const tab = TABS.some((t) => t[0] === tabParam) ? tabParam : "overview";
   const byId = Object.fromEntries(allContacts.map((x) => [x.id, x]));
+  const directory = useMemo(() => toDirectory(allContacts), [allContacts]);
   const myRoles = c.role_ids.map((r) => roles.find((x) => x.id === r)).filter(Boolean).sort((a, b) => a!.sort_order - b!.sort_order) as Role[];
   const boss = c.reports_to_id ? byId[c.reports_to_id] : undefined;
   const directs = allContacts.filter((x) => x.reports_to_id === c.id);
@@ -104,7 +106,7 @@ export function ContactView({ contact: c, allContacts, roles, pickLists, compani
         {TABS.map(([k, l]) => <Link key={k} href={`/contacts/${c.id}?tab=${k}`} scroll={false} role="tab" aria-selected={tab === k} className={`tab ${tab === k ? "on" : ""}`}>{l}</Link>)}
       </div>
       {tab === "overview" && <Tiles pageKey="contact-detail" tiles={tiles} editing={editing} setEditing={setEditing} />}
-      {tab === "communications" && <CommunicationsPanel emails={c.email ? [c.email] : []} companyId={c.company_id} contactId={c.id} engagements={engagements} folders={folders} who="this person" />}
+      {tab === "communications" && <CommunicationsPanel emails={c.email ? [c.email] : []} directory={directory} companyId={c.company_id} contactId={c.id} engagements={engagements} folders={folders} who="this person" />}
       {newFor && <ContactForm contact={null} defaults={newFor} roles={roles} ctx={{ pickLists, companies, contacts: allContacts }} allContacts={allContacts} onClose={() => setNewFor(null)} />}
       {edit && <ContactForm contact={c} roles={roles} ctx={{ pickLists, companies, contacts: allContacts }} allContacts={allContacts} hideOpenLink
         onClose={() => setEdit(false)} onOpen={(id) => router.push(`/contacts/${id}`)} />}

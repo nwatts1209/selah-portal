@@ -159,6 +159,7 @@ export function DataTable<T extends { id?: string }>({ tableKey, columns, rows, 
         <BulkBar count={chosen.length} noun={bulk!.noun} onClear={clear}
           onEdit={canEdit ? () => setDialog({ kind: "edit", rows: chosen }) : undefined}
           onDelete={bulk!.noDelete ? undefined : () => setDialog({ kind: "delete", rows: chosen })}
+          buttons={bulk!.buttons?.(helpers)}
           items={[...(bulk!.actions?.(helpers) ?? []), { label: "Export Selected (CSV)", icon: <Icon name="download" />, onSelect: exportCsv, title: `Download ${countOf(chosen.length, bulk!.noun)} as a spreadsheet` }]} />
       )}
       {sel && dialog?.kind === "edit" && (

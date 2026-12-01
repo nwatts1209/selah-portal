@@ -996,3 +996,31 @@ textarea.mono-ish{font-family:var(--sl-font-mono);font-size:13px;line-height:1.5
 .cm-accts{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
 .cm-recon{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12.5px;color:var(--sl-muted);min-width:0}
 .cm-recon a{color:var(--sl-yellow-ink);font-weight:600}
+
+/* ---------- Recent Communications: who it was with, Attachments view ---------- */
+.cm-seg button{min-height:34px}
+.cm-with{white-space:nowrap}
+.cm-hit{color:var(--sl-yellow-ink);font-weight:600}
+.cm-withbar{font-size:13px;min-width:0;flex:none}
+.cm-withbar .cm-who{font-size:13px}
+.cm-newppl{display:flex;flex-wrap:wrap;gap:6px;min-width:0;flex:none}
+.cm-newp{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-width:0;padding:3px 10px;border:1px dashed var(--sl-line-strong);border-radius:999px;font-size:12.5px;color:var(--sl-muted)}
+.cm-newp .linkbtn{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;flex:none}
+.cm-attcard{min-width:0}
+.cm-attcard .c-h .help-wrap{margin-left:-4px}
+.cm-fcell{display:flex;align-items:center;gap:8px;min-width:0}
+.cm-fcell b{font-weight:600;min-width:0}
+.cm-ftype.sm{width:28px;height:32px;font-size:9px;border-radius:5px}
+.cm-choose{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cm-choice{flex-direction:column;min-height:116px;gap:6px;padding:14px;white-space:normal;min-width:0;text-align:center}
+.cm-choice b{font-size:14px}
+.cm-choice small{font-weight:500;color:var(--sl-muted);font-size:12px;max-width:100%}
+.cm-choice:not(:disabled):hover{border-color:var(--sl-yellow);box-shadow:var(--sl-glow)}
+.cm-choice:disabled{opacity:.55;cursor:not-allowed}
+.cm-nopreview{padding:24px}
+@media (max-width:620px){
+  .cm-choose{grid-template-columns:minmax(0,1fr)}
+  .cm-choice{min-height:84px}
+  .cm-tools .cm-seg{flex:1 1 100%}
+  .cm-tools .cm-seg button{flex:1 1 50%}
+}

@@ -55,6 +55,10 @@ export type CommsResponse = {
   accounts?: CommsAccount[];
   items: CommItem[]; upcoming: CommItem[];
   loggedByEngagement: { engagementId: string; engagementName: string; count: number }[];
+  /** Company domains searched, and ones skipped (your own domain, or a free provider like gmail.com). */
+  searchedDomains?: string[]; skippedDomains?: { domain: string; reason: "own" | "public" }[];
+  /** True when more matched than the list keeps (newest are kept). */
+  truncated?: boolean;
 };
 
 /* ---------- Graph → items ---------- */
@@ -106,9 +110,14 @@ export const utcIso = (d: { dateTime?: string } | undefined) => {
   const s = /[zZ]|[+-]\d\d:\d\d$/.test(d.dateTime) ? d.dateTime : `${d.dateTime}Z`;
   const t = new Date(s); return isNaN(t.getTime()) ? null : t.toISOString();
 };
-/** True when the organizer or any attendee is one of the given addresses. */
-export function eventIncludes(e: GEvent, emails: Set<string>): boolean {
-  return [e.organizer, ...(e.attendees ?? [])].some((a) => emails.has(lower(a?.emailAddress?.address)));
+/** True when the organizer or any attendee is one of the given addresses (or at one of the given domains). */
+export function eventIncludes(e: GEvent, emails: Set<string>, domains: string[] = []): boolean {
+  return [e.organizer, ...(e.attendees ?? [])].some((a) => {
+    const x = lower(a?.emailAddress?.address);
+    if (emails.has(x)) return true;
+    const d = x.includes("@") ? x.slice(x.lastIndexOf("@") + 1) : "";
+    return !!d && domains.some((dom) => d === dom || d.endsWith(`.${dom}`));
+  });
 }
 export function eventToItem(e: GEvent): CommItem {
   const organizer = toPerson(e.organizer);
@@ -121,8 +130,8 @@ export function eventToItem(e: GEvent): CommItem {
   };
 }
 /** Past meetings join the list; future ones go to Upcoming (soonest first). */
-export function splitEvents(events: GEvent[], emails: Set<string>, now = Date.now()): { past: CommItem[]; upcoming: CommItem[] } {
-  const mine = events.filter((e) => !e.isCancelled && eventIncludes(e, emails)).map(eventToItem);
+export function splitEvents(events: GEvent[], emails: Set<string>, now = Date.now(), domains: string[] = []): { past: CommItem[]; upcoming: CommItem[] } {
+  const mine = events.filter((e) => !e.isCancelled && eventIncludes(e, emails, domains)).map(eventToItem);
   return {
     past: mine.filter((m) => new Date(m.at).getTime() <= now).sort((a, b) => b.at.localeCompare(a.at)),
     upcoming: mine.filter((m) => new Date(m.at).getTime() > now).sort((a, b) => a.at.localeCompare(b.at)),

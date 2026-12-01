@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -19,6 +19,7 @@ import { intakePct } from "../CompaniesView";
 import { FORMS, STATUS_PILL } from "@/lib/forms";
 import { term } from "@/lib/terms";
 import { saveRecord } from "@/lib/actions";
+import { companyDomains, splitName, toDirectory } from "@/lib/commsMatch";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import type { Engagement, EngagementType, Company, Contact, Domain, FileRow, Folder, Location, Note, PickLists, Role, Service, CompanyLite } from "@/lib/types";
 import { fullName, initials, money, fmtDate } from "@/lib/types";
@@ -37,6 +38,7 @@ export function CompanyView(p: Props) {
   const [profileCust, setProfileCust] = useState(false);
   const [form, setForm] = useState<FormState>(null);
   const [contactOpen, setContactOpen] = useState<string | "new" | null>(null);
+  const [addFrom, setAddFrom] = useState<{ name: string; email: string } | null>(null);
   const [noteCat, setNoteCat] = useState("");
   const logoInput = useRef<HTMLInputElement>(null);
   const router = useRouter(); const toast = useToast();
@@ -57,7 +59,9 @@ export function CompanyView(p: Props) {
     ["communications", `Recent ${term("communication").plural}`, undefined],
   ];
   const tab = TABS.some((t) => t[0] === p.tab) ? p.tab : "overview";
-  const commEmails = Array.from(new Set([...contacts].sort((a, b) => Number(a.status === "Former") - Number(b.status === "Former")).map((x) => x.email?.trim().toLowerCase()).filter(Boolean) as string[]));
+  const commEmails = useMemo(() => Array.from(new Set([...contacts].sort((a, b) => Number(a.status === "Former") - Number(b.status === "Former")).map((x) => x.email?.trim().toLowerCase()).filter(Boolean) as string[])), [contacts]);
+  const commDomains = useMemo(() => companyDomains(domains.map((d) => d.domain), c.website), [domains, c.website]);
+  const directory = useMemo(() => toDirectory(p.allContacts), [p.allContacts]);
 
   async function uploadLogo(file: File | undefined) {
     if (!file) return;
@@ -229,16 +233,18 @@ export function CompanyView(p: Props) {
         ]} />
       </>}
 
-      {tab === "communications" && <>
-        {commEmails.length > 12 && <p className="note">Showing emails with the first 12 {ct.inSentencePlural} that have an email address.</p>}
-        <CommunicationsPanel emails={commEmails.slice(0, 12)} companyId={c.id} engagements={p.engagements} folders={p.folders.filter((f) => f.company_id === c.id)} who={`anyone at this ${co.inSentence}`} />
-      </>}
+      {tab === "communications" && <CommunicationsPanel emails={commEmails} domains={commDomains} directory={directory} highlightCompany onAddContact={setAddFrom}
+        companyId={c.id} engagements={p.engagements} folders={p.folders.filter((f) => f.company_id === c.id)} who={`anyone at this ${co.inSentence}`} />}
 
       {tab === "files" && <FileBrowser folders={p.folders} files={p.files} pickLists={p.pickLists} companies={p.companies} companyId={c.id} userName={p.userName} />}
 
       {form && (
         <RecordForm table={form.table} title={form.title} fields={FORMS[form.table]} initial={form.initial} ctx={ctx}
           fixed={form.table === "companies" ? undefined : { company_id: c.id }} deletable={form.table !== "companies"} onClose={() => setForm(null)} />
+      )}
+      {addFrom && (
+        <ContactForm key={`add-${addFrom.email}`} contact={null} defaults={{ ...splitName(addFrom.name, addFrom.email), email: addFrom.email, company_id: c.id, status: "Active" }} roles={roles} ctx={ctx}
+          allContacts={p.allContacts} onClose={() => setAddFrom(null)} onOpen={(id) => { setAddFrom(null); setContactOpen(id); }} />
       )}
       {contactOpen && (
         <ContactForm key={contactOpen} contact={openContact} defaults={{ company_id: c.id, status: "Active" }} roles={roles} ctx={ctx}

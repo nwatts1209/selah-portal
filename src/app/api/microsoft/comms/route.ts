@@ -2,31 +2,16 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Graph, freshTokens, listAccounts, tokensAllowMail, unseal, type AccountRecord } from "@/lib/microsoft";
 import { requireAdmin } from "@/lib/microsoftAuth";
-import { cleanEmails, mergeAccounts, mergeMessages, splitEvents, tagAccount, type CommItem, type CommsAccount, type CommsResponse, type GEvent, type GMessage, type LoggedRef } from "@/lib/comms";
+import { cleanEmails, mergeAccounts, mergeMessages, splitEvents, tagAccount, type CommItem, type CommsAccount, type CommsResponse, type LoggedRef } from "@/lib/comms";
+import { domainsToSearch } from "@/lib/commsMatch";
+import { calendar, findMail } from "@/lib/commsSearch";
 
 export const maxDuration = 60;
 
-const MSG_SELECT = "id,subject,bodyPreview,from,toRecipients,ccRecipients,receivedDateTime,sentDateTime,hasAttachments,webLink,isDraft,conversationId,internetMessageId";
-const EVT_SELECT = "id,subject,start,end,location,attendees,organizer,webLink,isOnlineMeeting,bodyPreview,isCancelled,iCalUId";
 const empty = (x: Partial<CommsResponse>): CommsResponse => ({ connected: false, mailGranted: false, items: [], upcoming: [], loggedByEngagement: [], ...x });
 const status = (e: unknown) => (e as { status?: number })?.status;
-
-async function searchMail(g: Graph, address: string): Promise<GMessage[]> {
-  const q = encodeURIComponent(`"participants:${address}"`);
-  const r = await g.req<{ value: GMessage[] }>("GET", `/me/messages?$search=${q}&$top=50&$select=${MSG_SELECT}`, undefined, { ConsistencyLevel: "eventual" });
-  return r.value ?? [];
-}
-async function calendar(g: Graph): Promise<GEvent[]> {
-  const start = new Date(Date.now() - 180 * 86400000).toISOString(), end = new Date(Date.now() + 90 * 86400000).toISOString();
-  // Times come back in UTC; the browser shows them in local time.
-  let next: string | undefined = `/me/calendarView?startDateTime=${start}&endDateTime=${end}&$top=250&$select=${EVT_SELECT}`;
-  const out: GEvent[] = [];
-  for (let page = 0; next && page < 4; page++) {
-    const r: { value: GEvent[]; "@odata.nextLink"?: string } = await g.req("GET", next, undefined, { Prefer: 'outlook.timezone="UTC"' });
-    out.push(...(r.value ?? [])); next = r["@odata.nextLink"];
-  }
-  return out;
-}
+/** Newest emails and meetings kept in the list. */
+const MAX_ITEMS = 100;
 
 /** Attach "logged to engagement" info, and count what's logged for this company / contact. */
 async function withLogged(sb: SupabaseClient, items: CommItem[], companyId: string | null, contactId: string | null) {
@@ -66,14 +51,14 @@ async function withLogged(sb: SupabaseClient, items: CommItem[], companyId: stri
 }
 
 /** One account's emails and meetings with these people (errors are returned per account, never thrown). */
-async function searchAccount(sb: SupabaseClient, a: AccountRecord, emails: string[], mailboxes: string[]):
+async function searchAccount(sb: SupabaseClient, a: AccountRecord, emails: string[], domains: string[], mailboxes: string[]):
   Promise<{ account: CommsAccount; items: CommItem[]; upcoming: CommItem[] }> {
   const base: CommsAccount = { id: a.id, email: a.account_email, ok: false };
   if (!tokensAllowMail(unseal(a.token_enc))) return { account: { ...base, needsReconnect: true, error: "Email and calendar access isn't allowed yet." }, items: [], upcoming: [] };
   try {
     const g = new Graph((await freshTokens(sb, a)).access_token);
-    const [mail, events] = await Promise.all([Promise.all(emails.map((x) => searchMail(g, x))), calendar(g)]);
-    const { past, upcoming } = splitEvents(events, new Set(emails));
+    const [mail, events] = await Promise.all([findMail(g, emails, domains), calendar(g)]);
+    const { past, upcoming } = splitEvents(events, new Set(emails), Date.now(), domains);
     const items = tagAccount([...mergeMessages(mail, mailboxes), ...past], a.id, a.account_email);
     // "Checked N min ago" in Settings for accounts that don't sync contacts.
     if (!a.contacts_sync) await sb.from("integrations").update({ last_sync_at: new Date().toISOString(), last_result: "OK" }).eq("id", a.id);
@@ -87,18 +72,21 @@ async function searchAccount(sb: SupabaseClient, a: AccountRecord, emails: strin
 }
 
 /**
- * GET ?emails=a@x.com,b@y.com&companyId=&contactId= → emails and calendar meetings with those people, live from every connected
- * account that isn't paused (searched in parallel). The same email seen in two mailboxes shows once.
+ * GET ?emails=a@x.com,b@y.com&domains=x.com&companyId=&contactId= → emails and calendar meetings with those people (and anyone at those
+ * company domains), live from every connected account that isn't paused (searched in parallel). The same email seen in two mailboxes
+ * shows once. A domain that's one of your own mailboxes' domains (or gmail.com etc.) is never searched: it would match everything.
  */
 export async function GET(req: NextRequest) {
   const admin = await requireAdmin();
   if (!admin) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
   const p = req.nextUrl.searchParams;
-  const emails = cleanEmails((p.get("emails") ?? "").split(","));
+  const emails = cleanEmails((p.get("emails") ?? "").split(","), 200);
   const companyId = p.get("companyId") || null, contactId = p.get("contactId") || null;
   const all = await listAccounts(admin.sb, admin.user.id);
   if (!all.length) return NextResponse.json(empty({}));
   const mailboxes = all.map((a) => a.account_email).filter(Boolean) as string[];
+  const { search: domains, skipped: skippedDomains } = domainsToSearch((p.get("domains") ?? "").split(","), mailboxes);
+  const domainInfo = { searchedDomains: domains, skippedDomains };
   const active = all.filter((a) => a.comms_enabled);
   const paused: CommsAccount[] = all.filter((a) => !a.comms_enabled).map((a) => ({ id: a.id, email: a.account_email, ok: false, paused: true }));
   const granted = active.filter((a) => tokensAllowMail(unseal(a.token_enc)));
@@ -108,17 +96,19 @@ export async function GET(req: NextRequest) {
   if (active.length && !granted.length) {
     return NextResponse.json(empty({ connected: true, mailbox, accounts: listed(active.map((a) => ({ id: a.id, email: a.account_email, ok: false, needsReconnect: true }))) }));
   }
-  if (!emails.length || !active.length) {
+  if ((!emails.length && !domains.length) || !active.length) {
     const loggedByEngagement = await withLogged(admin.sb, [], companyId, contactId);
-    return NextResponse.json(empty({ connected: true, mailGranted: true, mailbox, loggedByEngagement, accounts: listed(active.map((a) => ({ id: a.id, email: a.account_email, ok: true }))) }));
+    return NextResponse.json(empty({ connected: true, mailGranted: true, mailbox, loggedByEngagement, ...domainInfo, accounts: listed(active.map((a) => ({ id: a.id, email: a.account_email, ok: true }))) }));
   }
-  const results = await Promise.all(active.map((a) => searchAccount(admin.sb, a, emails, mailboxes)));
-  const items = mergeAccounts(results.map((r) => r.items));
+  const results = await Promise.all(active.map((a) => searchAccount(admin.sb, a, emails, domains, mailboxes)));
+  const merged = mergeAccounts(results.map((r) => r.items));
+  const items = merged.slice(0, MAX_ITEMS);
   const upcoming = mergeAccounts(results.map((r) => r.upcoming), true);
   const loggedByEngagement = await withLogged(admin.sb, [...items, ...upcoming], companyId, contactId);
   const anyOk = results.some((r) => r.account.ok);
   const error = anyOk ? undefined : results.find((r) => r.account.error && !r.account.needsReconnect)?.account.error;
   return NextResponse.json({
     connected: true, mailGranted: true, mailbox, items, upcoming, loggedByEngagement, error, accounts: listed(results.map((r) => r.account)),
+    ...domainInfo, truncated: merged.length > MAX_ITEMS,
   } satisfies CommsResponse);
 }

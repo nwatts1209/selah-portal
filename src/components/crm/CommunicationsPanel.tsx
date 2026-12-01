@@ -1,22 +1,23 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { KpiTile } from "@/components/ui/KpiTile";
 import { Tiles } from "@/components/ui/Tiles";
 import { Drawer } from "@/components/ui/Drawer";
 import { Picker, type PickerOption } from "@/components/ui/Picker";
 import { Icon } from "@/components/ui/Icon";
-import { FilePreview, fileKind } from "@/components/ui/FilePreview";
+import { Help } from "@/components/ui/Help";
 import { useToast } from "@/components/ui/Toast";
+import { AttachmentCard, CommsAttachments, acctQ, type Attachment } from "@/components/crm/CommsAttachments";
 import { term } from "@/lib/terms";
 import type { Folder } from "@/lib/types";
 import {
   FILTERS, daysAgoText, emailFrameDoc, groupItems, itemKey, matchesFilter, matchesSearch, textToHtml, within,
   type CommItem, type CommsAccount, type CommsResponse, type Filter, type Person,
 } from "@/lib/comms";
+import { newPeopleAt, withInfo, type AttachmentRow, type DirectoryEntry, type WithInfo } from "@/lib/commsMatch";
 import { domainOf } from "@/lib/emailAccounts";
 
 export type CommsEngagement = { id: string; name: string; stage?: string | null };
-type Attachment = { id: string; name: string; contentType: string | null; size: number; sizeText: string; kind: "file" | "item" | "reference" };
 type FullMessage = CommItem & { bodyHtml: string; bodyType: "html" | "text"; attachments: Attachment[] };
 
 const PAGE = 25;
@@ -25,7 +26,6 @@ const fmtWhen = (iso: string) => new Date(iso).toLocaleString("en-US", { weekday
 const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 const minutes = (i: CommItem) => (i.end ? Math.round((new Date(i.end).getTime() - new Date(i.at).getTime()) / 60000) : null);
 const personText = (p: Person | null | undefined) => (p ? (p.name && p.name !== p.email ? `${p.name} <${p.email}>` : p.email) : "");
-const namesOf = (l: Person[]) => l.map((p) => p.name || p.email).join(", ");
 const KIND_LABEL = { sent: "Sent", received: "Received", meeting: "Meeting" } as const;
 const KIND_PILL = { sent: "p-gold", received: "p-info", meeting: "p-vio" } as const;
 const KIND_ICON = { sent: "↗", received: "↙", meeting: "▦" } as const;
@@ -35,23 +35,37 @@ function accountLabels(accounts: CommsAccount[]): Map<string, string> {
   return new Map(accounts.map((a, i) => [a.id, doms.filter((d) => d === doms[i]).length > 1 ? a.email ?? doms[i] : doms[i] || "Account"]));
 }
 const inAccount = (i: CommItem, id: string) => i.accountId === id || (i.seenIn ?? []).some((s) => s.accountId === id);
-/** Query string piece naming the account an item came from. */
-const acctQ = (i: Pick<CommItem, "accountId">) => (i.accountId ? `&account=${encodeURIComponent(i.accountId)}` : "");
+const accountIds = (i: CommItem) => (i.seenIn?.length ? i.seenIn.map((s) => s.accountId) : [i.accountId ?? ""]).filter(Boolean);
 
-/** One line of "who": "You → Marcus Reyes · cc Dana" for emails, place + attendee count for meetings. */
-function whoLine(i: CommItem): string {
-  if (i.kind === "meeting") return [i.location, `${i.to.length + (i.from ? 1 : 0)} Attendees`].filter(Boolean).join(" · ");
-  const from = i.direction === "sent" ? "You" : i.from?.name || i.from?.email || "Unknown";
-  const to = i.direction === "sent" ? namesOf(i.to) : "You";
-  return `${from} → ${to}${i.cc.length ? ` · cc ${namesOf(i.cc)}` : ""}`;
+/**
+ * One line: who it was with and which of your accounts. "Marcus Reyes ↔ You (selahimpact.com)".
+ * Company contacts are highlighted on the company page. Cut off with "…"; the hover helper lists everyone with their address.
+ */
+function WithLine({ w }: { w: WithInfo }) {
+  const max = 2, shown = w.people.slice(0, max), more = w.people.length - shown.length;
+  const you = w.accounts.length ? `You (${w.accounts.join(", ")})` : "You";
+  const title = [w.people.map((p) => `${p.name}${p.email && p.email !== p.name ? ` <${p.email}>` : ""}`).join(", "), you].filter(Boolean).join(" ↔ ");
+  return (
+    <span className="cm-who cm-with ell" title={title}>
+      {w.people.length ? <>{shown.map((p, k) => <Fragment key={p.email || k}>{k ? ", " : ""}{p.companyContact ? <b className="cm-hit">{p.name}</b> : p.name}</Fragment>)}{more > 0 ? ` +${more}` : ""} ↔ {you}</> : `Only ${you}`}
+    </span>
+  );
 }
 
 /**
  * Recent Communications (contact and company pages): emails and Outlook meetings with these people, live from Outlook.
  * Preview in a drawer, save attachments to Files, and log emails/meetings to an engagement.
  */
-export function CommunicationsPanel({ emails, companyId, contactId, engagements, folders, who }: {
+export function CommunicationsPanel({ emails, domains = NONE, directory = NO_PEOPLE, highlightCompany = false, onAddContact, companyId, contactId, engagements, folders, who }: {
   emails: string[]; companyId: string | null; contactId?: string | null; engagements: CommsEngagement[]; folders: Folder[];
+  /** Company domains (normalized) to search by too, e.g. ["payneplumbingco.net"]. Your own domains are skipped by the server. */
+  domains?: string[];
+  /** Portal contacts, to show their names and spot people who aren't contacts yet. */
+  directory?: DirectoryEntry[];
+  /** Highlight this company's contacts in the "with" line (company page). */
+  highlightCompany?: boolean;
+  /** Offered for people at the company's domains who aren't contacts yet. */
+  onAddContact?: (p: { name: string; email: string }) => void;
   /** "this person" / "anyone at this company" — used in empty-state wording. */
   who: string;
 }) {
@@ -66,14 +80,16 @@ export function CommunicationsPanel({ emails, companyId, contactId, engagements,
   const [open, setOpen] = useState<CommItem | null>(null);
   const [editing, setEditing] = useState(false);
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+  const [view, setView] = useState<"comms" | "attachments">("comms");
+  const [refreshN, setRefreshN] = useState(0);
   const eng = term("engagement"), comm = term("communication"), mt = term("meeting"), ct = term("contact");
-  const key = emails.join(",");
+  const key = emails.join(","), domKey = domains.join(",");
 
   const load = useCallback(async (quiet = false) => {
     if (!quiet) setLoading(true);
     setFailed("");
     try {
-      const qs = new URLSearchParams({ emails: key, ...(companyId ? { companyId } : {}), ...(contactId ? { contactId } : {}) });
+      const qs = new URLSearchParams({ emails: key, ...(domKey ? { domains: domKey } : {}), ...(companyId ? { companyId } : {}), ...(contactId ? { contactId } : {}) });
       const r = await fetch(`/api/microsoft/comms?${qs}`);
       if (!r.ok) throw new Error(r.status === 401 ? "Your session ended. Refresh the page and sign in again." : "Couldn't reach Outlook right now.");
       const j = (await r.json()) as CommsResponse;
@@ -81,7 +97,7 @@ export function CommunicationsPanel({ emails, companyId, contactId, engagements,
       setOpen((o) => (o ? [...j.items, ...j.upcoming].find((x) => itemKey(x) === itemKey(o)) ?? o : o));
     } catch (e) { setFailed((e as Error).message); }
     setLoading(false);
-  }, [key, companyId, contactId]);
+  }, [key, domKey, companyId, contactId]);
   useEffect(() => { load(); }, [load]);
 
   const accounts = useMemo(() => data?.accounts ?? [], [data]);
@@ -90,7 +106,10 @@ export function CommunicationsPanel({ emails, companyId, contactId, engagements,
   const acctOn = multi && acct !== "All" && accounts.some((a) => a.id === acct && !a.paused) ? acct : "All";
   const items = useMemo(() => (data?.items ?? []).filter((i) => acctOn === "All" || inAccount(i, acctOn)), [data, acctOn]);
   const rows = useMemo(() => items.filter((i) => matchesFilter(i, filter) && matchesSearch(i, q)), [items, filter, q]);
-  const via = (i: CommItem) => (multi ? (i.seenIn?.length ? i.seenIn : [{ accountId: i.accountId ?? "", accountEmail: i.accountEmail ?? null, itemId: i.id }]) : []);
+  const mailboxes = useMemo(() => accounts.map((a) => a.email), [accounts]);
+  const withOf = useCallback((i: CommItem) => withInfo(i, {
+    mailboxes, directory, companyId: highlightCompany ? companyId : null, accounts: accountIds(i).map((id) => labels.get(id) ?? "").filter(Boolean),
+  }), [mailboxes, directory, highlightCompany, companyId, labels]);
   const counts = Object.fromEntries(FILTERS.map((f) => [f, items.filter((i) => matchesFilter(i, f)).length])) as Record<Filter, number>;
 
   if (loading && !data) return <CommsSkeleton />;
@@ -111,7 +130,7 @@ export function CommunicationsPanel({ emails, companyId, contactId, engagements,
       <a className="btn primary shimmer" href={`/api/microsoft/connect${accounts[0] ? `?account=${encodeURIComponent(accounts[0].id)}` : ""}`}><Icon name="refresh" />Reconnect</a>
     </div>
   );
-  if (!emails.length) return <div className="empty-state cm-state"><b>No email address yet</b><span>Add an email address to {who} to see their emails and meetings here.</span></div>;
+  if (!emails.length && !domains.length) return <div className="empty-state cm-state"><b>No email address yet</b><span>Add an email address to {who} to see their emails and meetings here.</span></div>;
 
   // KPIs
   const last = items[0];
@@ -121,6 +140,13 @@ export function CommunicationsPanel({ emails, companyId, contactId, engagements,
   const next = upcomingRows[0];
   const troubled = accounts.filter((a) => !a.ok && !a.paused);
   const loggedCount = data.loggedByEngagement.reduce((a, x) => a + x.count, 0);
+  const skipped = data.skippedDomains ?? [];
+  /** Open the email an attachment came from: the list's copy when it's there (it knows what's logged). */
+  const viewEmail = (r: AttachmentRow) => {
+    const all = data.items;
+    const hit = all.find((x) => itemKey(x) === r.itemKey) ?? all.find((x) => (x.seenIn ?? []).some((s) => s.accountId === r.accountId && s.itemId === r.msgId));
+    setOpen(hit ?? { id: r.msgId, kind: "email", direction: "received", subject: r.subject, preview: "", at: r.at, from: r.from, to: [], cc: [], hasAttachments: true, webLink: null, logged: [], accountId: r.accountId, accountEmail: r.accountEmail });
+  };
   const lastSub = last ? `${last.kind === "meeting" ? "Meeting" : last.direction === "sent" ? "You emailed" : "They emailed"} · ${fmtDay(last.at)}` : "Nothing in Outlook yet";
 
   const list = (
@@ -147,18 +173,25 @@ export function CommunicationsPanel({ emails, companyId, contactId, engagements,
           ))}
         </div>
       )}
+      {skipped.length > 0 && (
+        <div className="cm-recon">
+          <span className="ell" title={skipped.map((d) => d.domain).join(", ")}>Not Searched: {skipped.map((d) => d.domain).join(", ")}</span>
+          <Help label="Why Some Domains Aren't Searched">{skipped.some((d) => d.reason === "own") ? "That's your own email domain, so every internal email would match. " : ""}{skipped.some((d) => d.reason === "public") ? "Free email providers (like gmail.com) would match everyone who uses them. " : ""}Emails with this {term("company").inSentence}&apos;s {ct.inSentencePlural} still show.</Help>
+        </div>
+      )}
       {data.error && <p className="err">{data.error}</p>}
       {rows.length === 0 ? <p className="note">{items.length ? "Nothing matches." : `No emails or meetings with ${who} in the last six months.`}</p> : (
         <div className="cm-list">
           {groupItems(rows.slice(0, shown)).map((g) => (
             <div key={g.group} className="cm-list">
               <div className="cm-grp">{g.group}</div>
-              {g.items.map((i) => <ItemRow key={itemKey(i)} i={i} sel={!!open && itemKey(open) === itemKey(i)} onOpen={() => setOpen(i)} via={via(i).map((s) => ({ label: labels.get(s.accountId) ?? domainOf(s.accountEmail), email: s.accountEmail }))} />)}
+              {g.items.map((i) => <ItemRow key={itemKey(i)} i={i} sel={!!open && itemKey(open) === itemKey(i)} onOpen={() => setOpen(i)} w={withOf(i)} />)}
             </div>
           ))}
         </div>
       )}
       {rows.length > shown && <button className="btn sm cm-more" onClick={() => setShown((s) => s + PAGE)}>Show Older</button>}
+      {rows.length <= shown && data.truncated && <p className="note">Showing the newest {items.length}.</p>}
     </div>
   );
   const upcoming = (
@@ -190,35 +223,39 @@ export function CommunicationsPanel({ emails, companyId, contactId, engagements,
         <KpiTile title={`Logged To ${eng.plural}`} value={loggedCount} color="var(--sl-lime)" sub={`Kept on the ${eng.inSentence}`} back={`Emails and ${mt.inSentencePlural} saved to ${eng.inSentencePlural}. They stay even if deleted from Outlook.`} />
       </div>
       <div className="cm-tools">
+        <div className="segbtns cm-seg" role="group" aria-label="Show">
+          {([["comms", "Emails & Meetings"], ["attachments", "Attachments"]] as const).map(([k, l]) => <button key={k} type="button" className={view === k ? "on" : ""} aria-pressed={view === k} onClick={() => setView(k)}>{l}</button>)}
+        </div>
         <span className="cm-sync"><b aria-hidden="true" />Live From Outlook{updatedAt ? ` · Updated ${fmtTime(updatedAt.toISOString())}` : ""}</span>
-        <button className="btn sm" onClick={() => load(true)} disabled={loading}><Icon name="refresh" />{loading ? "Refreshing…" : "Refresh"}</button>
-        {!editing && <span className="tilebtn"><button className="btn sm" onClick={() => setEditing(true)}><Icon name="edit" />Rearrange Tiles</button></span>}
+        <button className="btn sm" onClick={() => { load(true); setRefreshN((n) => n + 1); }} disabled={loading}><Icon name="refresh" />{loading ? "Refreshing…" : "Refresh"}</button>
+        {!editing && view === "comms" && <span className="tilebtn"><button className="btn sm" onClick={() => setEditing(true)}><Icon name="edit" />Rearrange Tiles</button></span>}
       </div>
-      <Tiles pageKey="communications" editing={editing} setEditing={setEditing} tiles={[
+      {view === "comms" ? <Tiles pageKey="communications" editing={editing} setEditing={setEditing} tiles={[
         { id: "list", title: `Recent ${comm.plural}`, w: 16, body: list },
         { id: "upcoming", title: "Upcoming", w: 8, color: "var(--sl-violet)", meta: "Calendar", body: upcoming },
         { id: "logged", title: `Logged To ${eng.plural}`, w: 8, color: "var(--sl-lime)", body: logged },
-      ]} />
-      {open && <CommDrawer key={itemKey(open)} item={open} companyId={companyId} contactId={contactId ?? null} engagements={engagements} folders={folders}
+      ]} /> : <CommsAttachments emails={key} domains={domKey} refresh={refreshN} labels={labels} multi={multi} companyId={companyId} folders={folders} toast={toast} onViewEmail={viewEmail} />}
+      {open && <CommDrawer key={itemKey(open)} item={open} w={withOf(open)} newPeople={onAddContact ? newPeopleAt(withOf(open).people, data.searchedDomains ?? domains) : []} onAddContact={onAddContact}
+        companyId={companyId} contactId={contactId ?? null} engagements={engagements} folders={folders}
         onClose={() => setOpen(null)} onChanged={() => load(true)} toast={toast} />}
     </div>
   );
 }
 
+const NONE: string[] = [], NO_PEOPLE: DirectoryEntry[] = [];
 const withA = (w: string) => (/^[aeiou]/i.test(w) ? `an ${w}` : `a ${w}`);
 
-function ItemRow({ i, sel, onOpen, via }: { i: CommItem; sel: boolean; onOpen: () => void; via: { label: string; email: string | null }[] }) {
+function ItemRow({ i, sel, onOpen, w }: { i: CommItem; sel: boolean; onOpen: () => void; w: WithInfo }) {
   return (
     <button className={`cm-item ${sel ? "sel" : ""}`} onClick={onOpen}>
       <span className={`cm-ico ${i.direction}`} aria-label={KIND_LABEL[i.direction]} title={KIND_LABEL[i.direction]}>{KIND_ICON[i.direction]}</span>
       <span className="cm-it">
         <b className="ell" title={i.subject}>{i.subject}</b>
-        <span className="cm-who ell" title={whoLine(i)}>{whoLine(i)}</span>
+        <WithLine w={w} />
         {i.preview && <span className="cm-prev ell">{i.preview}</span>}
       </span>
       <span className="cm-ir">
         <span>{fmtDay(i.at)}</span>
-        {via.length > 0 && <span className="cm-via" title={via.map((v) => v.email ?? v.label).join(", ")}>via {via[0].label}{via.length > 1 ? ` +${via.length - 1}` : ""}</span>}
         {i.hasAttachments && <span title="Has Attachments"><Icon name="doc" size={13} /></span>}
         {i.logged.length > 0 && <span className="pill p-done" title={`Logged to ${i.logged.map((l) => l.engagementName).join(", ")}`}>Logged</span>}
         {!i.logged.length && i.kind === "meeting" && minutes(i) ? <span>{minutes(i)} Min</span> : null}
@@ -237,8 +274,9 @@ function CommsSkeleton() {
 }
 
 /* ---------- the preview drawer ---------- */
-function CommDrawer({ item, companyId, contactId, engagements, folders, onClose, onChanged, toast }: {
-  item: CommItem; companyId: string | null; contactId: string | null; engagements: CommsEngagement[]; folders: Folder[];
+function CommDrawer({ item, w, newPeople, onAddContact, companyId, contactId, engagements, folders, onClose, onChanged, toast }: {
+  item: CommItem; w: WithInfo; newPeople: { name: string; email: string }[]; onAddContact?: (p: { name: string; email: string }) => void;
+  companyId: string | null; contactId: string | null; engagements: CommsEngagement[]; folders: Folder[];
   onClose: () => void; onChanged: () => void; toast: (t: string, bad?: boolean) => void;
 }) {
   const isMeeting = item.kind === "meeting";
@@ -249,7 +287,7 @@ function CommDrawer({ item, companyId, contactId, engagements, folders, onClose,
   const [saveAtts, setSaveAtts] = useState(true);
   const [busy, setBusy] = useState("");
   const [showLog, setShowLog] = useState(false);
-  const eng = term("engagement"), mt = term("meeting"), fl = term("file");
+  const eng = term("engagement"), mt = term("meeting"), fl = term("file"), ct = term("contact");
   const close = useCallback(() => onClose(), [onClose]);
 
   const accountQ = acctQ(item);
@@ -322,6 +360,17 @@ function CommDrawer({ item, companyId, contactId, engagements, folders, onClose,
 
   return (
     <Drawer title={item.subject} onClose={close} headerExtra={pill} footer={footer}>
+      <div className="cm-withbar"><WithLine w={w} /></div>
+      {newPeople.length > 0 && onAddContact && (
+        <div className="cm-newppl" role="group" aria-label={`Not ${ct.plural} Yet`}>
+          {newPeople.map((p) => (
+            <span key={p.email} className="cm-newp">
+              <span className="ell" title={`${p.name} <${p.email}>`}>{p.name}</span>
+              <button type="button" className="linkbtn" onClick={() => onAddContact(p)}><Icon name="plus" size={13} />Add As {ct.singular}</button>
+            </span>
+          ))}
+        </div>
+      )}
       <div className="cm-meta">
         {isMeeting ? <>
           <span>When</span><b>{fmtWhen(item.at)}{minutes(item) ? ` · ${minutes(item)} Min` : ""}</b>
@@ -352,65 +401,4 @@ function CommDrawer({ item, companyId, contactId, engagements, folders, onClose,
 /** Email HTML in a sandboxed frame: no scripts, no access to the app; links open in a new tab. */
 export function EmailFrame({ html, title }: { html: string; title: string }) {
   return <div className="paper cm-paper"><iframe title={title} sandbox="allow-popups allow-popups-to-escape-sandbox" srcDoc={emailFrameDoc(html)} referrerPolicy="no-referrer" /></div>;
-}
-
-function folderPaths(folders: Folder[]): PickerOption[] {
-  const byId = new Map(folders.map((f) => [f.id, f]));
-  const path = (f: Folder) => { const parts = [f.name]; let p = f.parent_id ? byId.get(f.parent_id) : undefined; const seen = new Set<string>(); while (p && !seen.has(p.id)) { parts.unshift(p.name); seen.add(p.id); p = p.parent_id ? byId.get(p.parent_id) : undefined; } return parts.join(" / "); };
-  return folders.map((f) => ({ value: f.id, label: path(f) })).sort((a, b) => a.label.localeCompare(b.label));
-}
-
-function AttachmentCard({ msgId, accountId, a, companyId, folders, toast }: { msgId: string; accountId: string | null; a: Attachment; companyId: string | null; folders: Folder[]; toast: (t: string, bad?: boolean) => void }) {
-  const [view, setView] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [folder, setFolder] = useState<string | null>(null);
-  const [newName, setNewName] = useState<string | null>(null);
-  const [savedTo, setSavedTo] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const fl = term("file"), fo = term("folder");
-  const url = `/api/microsoft/attachment?msg=${encodeURIComponent(msgId)}&att=${encodeURIComponent(a.id)}${acctQ({ accountId: accountId ?? undefined })}`;
-  const kind = fileKind({ name: a.name, mime_type: a.contentType, storage_path: null });
-  const previewable = a.kind === "file" && ["image", "pdf", "docx", "text", "audio", "video"].includes(kind);
-  const ext = (a.name.split(".").pop() || "").slice(0, 4).toUpperCase() || "FILE";
-  const opts = [...folderPaths(folders), ...(newName ? [{ value: "__new__", label: `${newName} (New ${fo.singular})` }] : [])];
-
-  async function save() {
-    if (!companyId) return toast(`This ${term("contact").inSentence} isn't linked to a ${term("company").inSentence}, so there's nowhere to save it.`, true);
-    setBusy(true);
-    const r = await fetch("/api/microsoft/save-attachment", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-      msg: msgId, att: a.id, account: accountId, companyId, folderId: folder === "__new__" ? null : folder, newFolderName: folder === "__new__" ? newName : undefined,
-    }) }).then((x) => x.json()).catch(() => ({ ok: false, error: "Network error." }));
-    setBusy(false);
-    if (!r.ok) return toast(r.error ?? "Couldn't save it.", true);
-    setSavedTo(r.folderName); setSaving(false); toast(`Saved To ${fl.plural}`);
-  }
-
-  return (
-    <div className="cm-att">
-      <div className="cm-att-h">
-        <span className={`cm-ftype k-${kind}`} aria-hidden="true">{ext}</span>
-        <span className="cm-att-n"><b className="ell" title={a.name}>{a.name}</b><small>{a.sizeText}</small></span>
-        <span className="cm-att-a">
-          {previewable && <button className="btn sm" onClick={() => setView(!view)}><Icon name="eye" size={15} />{view ? "Hide" : "Preview"}</button>}
-          {a.kind === "reference" ? <span className="note">Cloud Link · Open In Outlook</span> : <>
-            <a className="btn sm" href={`${url}&download=1`} download={a.name}><Icon name="download" size={15} />Download</a>
-            <button className="btn sm cm-gold" onClick={() => setSaving(!saving)}><Icon name="folder" size={15} />Save To {fl.plural}</button>
-          </>}
-        </span>
-      </div>
-      {savedTo && <div className="cm-saved">✓ Saved to {fl.plural} › {savedTo}</div>}
-      {saving && (
-        <div className="cm-savebox">
-          <label className="fl" htmlFor={`fo-${a.id}`}>Save To {fo.singular}</label>
-          <Picker id={`fo-${a.id}`} value={folder} options={opts} onChange={setFolder} emptyLabel={`No ${fo.singular} (Top Level)`} placeholder={`Search ${fo.plural} or type a new name…`}
-            onCreate={(label) => { setNewName(label); return "__new__"; }} createHint={`Creates a new ${fo.inSentence} for this ${term("company").inSentence}`} />
-          <div className="cm-acts">
-            <button className="btn primary sm" onClick={save} disabled={busy}>{busy ? "Saving…" : "Save"}</button>
-            <button className="btn sm" onClick={() => setSaving(false)}>Cancel</button>
-          </div>
-        </div>
-      )}
-      {view && previewable && <div className="cm-viewer"><FilePreview file={{ name: a.name, mime_type: a.contentType, storage_path: null, src: url }} /></div>}
-    </div>
-  );
 }

@@ -33,19 +33,22 @@ export type BulkOptions<T> = {
   noEdit?: boolean; noDelete?: boolean;
   /** Page-specific ⋯ items (Export Selected (CSV) is always included). */
   actions?: (h: BulkHelpers<T>) => ActionItem[];
+  /** Page-specific main actions shown as buttons in the bar (e.g. Download for email attachments, which have no Edit or Delete). */
+  buttons?: (h: BulkHelpers<T>) => ActionItem[];
 };
 
 const nameList = <T extends { id?: string }>(rows: T[], nameOf: (r: T) => string) => new Map(rows.map((r) => [r.id ?? "", nameOf(r) || "Untitled"]));
 
 /** Sticky bar shown while rows are selected: count, Edit, Delete, ⋯, Clear. */
-export function BulkBar({ count, noun, onEdit, onDelete, onClear, items }: {
-  count: number; noun: Noun; onEdit?: () => void; onDelete?: () => void; onClear: () => void; items: ActionItem[];
+export function BulkBar({ count, noun, onEdit, onDelete, onClear, items, buttons = [] }: {
+  count: number; noun: Noun; onEdit?: () => void; onDelete?: () => void; onClear: () => void; items: ActionItem[]; buttons?: ActionItem[];
 }) {
   return (
     <div className="bulkbar" role="region" aria-label="Bulk Actions">
       <span className="bulk-n" aria-live="polite"><b>{count}</b> Selected</span>
       <Help label="About Selecting">Tick boxes to pick {nounOf(noun).plural.toLowerCase()}. Shift-click a box to pick everything between it and the last one. The box in the header picks every row shown.</Help>
       <span className="bulk-sp" />
+      {buttons.map((b) => <button key={b.label} type="button" className="btn sm" onClick={b.onSelect} disabled={b.disabled} title={b.title}>{b.icon}{b.label}</button>)}
       {onEdit && <button type="button" className="btn sm" onClick={onEdit}><Icon name="edit" />Edit</button>}
       {onDelete && <button type="button" className="btn sm danger" onClick={onDelete}><Icon name="trash" />Delete</button>}
       <ActionMenu items={items} label="More Bulk Actions" />
