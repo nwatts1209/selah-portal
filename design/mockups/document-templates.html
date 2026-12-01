@@ -1,0 +1,334 @@
+<title>Document Templates</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: Document Studio → "Start A New Document" template picker, a general document (NDA) in read-only view and in the editor, and Settings → Document Templates. Colors and fonts from design/DESIGN.md. */
+:root{
+  --bg:#F4F4F4;--panel:#FFFFFF;--panel2:#F7F6F2;--line:rgba(17,26,46,.12);--line2:rgba(17,26,46,.24);
+  --text:#1F2433;--muted:#50555F;--faint:#696E78;--gold:#C5A059;--gold-ink:#8C6A2C;--on-gold:#111A2E;--navy:#111A2E;--champagne:#E3C88E;
+  --ok:#2F7D52;--info:#2F5FB0;--bad:#B4443A;--amber:#A3600F;--violet:#6B4FA0;--shadow:0 8px 24px rgba(17,26,46,.08);
+  --glow:0 0 0 1px rgba(197,160,89,.55),0 0 14px rgba(197,160,89,.22);
+  --paper:#FFFFFF;--paper-ink:#2C2C2C;--paper-line:#E4E2DC;--paper-soft:#F7F6F2;
+  --serif:'Cinzel','Trajan Pro',Georgia,serif;--sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'JetBrains Mono',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1222;--panel:#111A2E;--panel2:#19243C;--line:rgba(160,178,214,.16);--line2:rgba(160,178,214,.30);--text:#F1EEE6;--muted:#B4BAC6;--faint:#98A1B3;--gold-ink:#E3C88E;--ok:#6CC191;--info:#8FB3EA;--bad:#E37064;--amber:#E09A50;--violet:#B79CE6;--shadow:0 10px 30px rgba(0,0,0,.35);--glow:0 0 0 1px rgba(197,160,89,.5),0 0 18px rgba(197,160,89,.24);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1222;--panel:#111A2E;--panel2:#19243C;--line:rgba(160,178,214,.16);--line2:rgba(160,178,214,.30);--text:#F1EEE6;--muted:#B4BAC6;--faint:#98A1B3;--gold-ink:#E3C88E;--ok:#6CC191;--info:#8FB3EA;--bad:#E37064;--amber:#E09A50;--violet:#B79CE6;--shadow:0 10px 30px rgba(0,0,0,.35);--glow:0 0 0 1px rgba(197,160,89,.5),0 0 18px rgba(197,160,89,.24);color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-ink)}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(22px,3vw,28px);margin:2px 0 0;letter-spacing:.03em;text-wrap:balance}
+h2{font-family:var(--serif);font-weight:600;font-size:20px;margin:0;letter-spacing:.03em}
+.sub{color:var(--muted);margin:2px 0 0;max-width:72ch}
+.note{color:var(--muted);font-size:12.5px;margin:0}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);min-width:0;padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.c-h{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
+.c-h .dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);flex:none}
+.c-h h3{margin:0;font-family:var(--serif);font-size:15.5px;font-weight:600;letter-spacing:.02em;flex:1;min-width:80px}
+.c-h .meta{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);font-weight:600;white-space:nowrap;text-decoration:none}
+.btn:hover{border-color:var(--gold)}
+.btn.sm{min-height:34px;padding:0 11px;font-size:13px}
+.btn.primary{background:var(--gold);border-color:transparent;color:var(--on-gold);box-shadow:var(--glow)}
+.btn.ghost{background:transparent}
+.btn svg{width:17px;height:17px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-done{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.p-info{color:var(--info);background:color-mix(in srgb,var(--info) 16%,transparent)}
+.p-att{color:var(--amber);background:color-mix(in srgb,var(--amber) 15%,transparent)}
+.p-mute{color:var(--muted);background:color-mix(in srgb,var(--muted) 14%,transparent)}
+.p-gold{color:var(--gold-ink);background:color-mix(in srgb,var(--gold) 16%,transparent)}
+.p-vio{color:var(--violet);background:color-mix(in srgb,var(--violet) 15%,transparent)}
+.inp,.sel{width:100%;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2)}
+textarea.inp{min-height:90px;padding:10px 12px;line-height:1.5;resize:vertical}
+.fl{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.form-grid .full{grid-column:1/-1}
+/* mockup chrome */
+.mock-nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 12px;border-radius:14px;border:1px dashed var(--line2);background:color-mix(in srgb,var(--gold) 6%,transparent)}
+.mock-nav b{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink);margin-right:6px}
+.tab{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-weight:600;font-size:13.5px;text-decoration:none}
+.tab.on{color:var(--text);border-color:var(--gold);box-shadow:var(--glow)}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.back{color:var(--muted);font-size:13px;font-weight:600;text-decoration:none;background:none;border:0;padding:0}
+/* ---------- Picker ---------- */
+.pick{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px;align-items:start}
+.cats{display:flex;flex-direction:column;gap:2px;padding:8px;position:sticky;top:12px}
+.cats button{display:flex;justify-content:space-between;align-items:center;border:0;background:none;text-align:left;padding:9px 10px;border-radius:10px;color:var(--muted);font-weight:600}
+.cats button.on{background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--text);box-shadow:inset 3px 0 0 var(--gold)}
+.cats small{font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.tcard{display:flex;flex-direction:column;gap:10px;text-align:left;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow);transition:border-color .15s,transform .15s;min-width:0}
+.tcard:hover{border-color:var(--gold);transform:translateY(-1px)}
+.thumb{aspect-ratio:8.5/11;max-width:100%;border-radius:8px;background:var(--paper);border:1px solid var(--paper-line);padding:12% 11%;display:flex;flex-direction:column;gap:5%;overflow:hidden}
+.thumb .lh{display:flex;align-items:center;gap:6px}
+.thumb .lh i{width:16px;height:16px;border-radius:50%;background:var(--gold);display:block}
+.thumb .lh span{height:6px;width:50%;background:var(--navy);border-radius:2px;display:block}
+.thumb .ln{height:4px;border-radius:2px;background:#D9D6CE;display:block}
+.thumb .ln.h{height:6px;width:55%;background:#B9AE95}
+.thumb .sig{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:10%}
+.thumb .sig span{height:3px;background:#2C2C2C;display:block}
+.thumb.blank{justify-content:flex-start}
+.tcard b{font-family:var(--serif);font-size:14.5px;font-weight:600;letter-spacing:.02em}
+.tcard p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.45}
+.tcard .tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:color-mix(in srgb,var(--info) 14%,transparent);color:var(--info)}
+.tcard.add{align-items:center;justify-content:center;border-style:dashed;background:transparent;box-shadow:none;color:var(--muted);min-height:200px}
+/* ---------- Paper ---------- */
+.paperbox{border-radius:16px;padding:12px;background:color-mix(in srgb,var(--panel2) 70%,transparent);border:1px solid var(--line);min-width:0}
+.paperdoc{background:var(--paper);color:var(--paper-ink);border-radius:8px;box-shadow:var(--shadow);padding:clamp(20px,5vw,56px);font-size:13.5px;line-height:1.6;max-width:816px;margin:0 auto}
+.paperdoc .bar{height:6px;margin:calc(-1*clamp(20px,5vw,56px)) calc(-1*clamp(20px,5vw,56px)) 26px;border-radius:8px 8px 0 0;background:linear-gradient(90deg,#111A2E 0 50%,#C5A059 50% 82%,#4F7FD6 82%)}
+.lhead{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:22px}
+.lhead .org{display:flex;gap:12px;align-items:center}
+.lhead .lion{width:46px;height:46px;border-radius:50%;border:1.5px solid #C5A059;display:grid;place-items:center;font-family:var(--serif);font-weight:700;color:#8C6A2C;font-size:20px}
+.lhead .org b{display:block;font-family:var(--serif);font-size:18px;letter-spacing:.04em;color:#111A2E}
+.lhead .org small{display:block;color:#8C6A2C;font-weight:600;font-size:12px}
+.lhead .org em{display:block;font-style:normal;color:#62666F;font-size:11.5px}
+.lhead .num{text-align:right;font-family:var(--mono);font-size:11.5px;color:#62666F}
+.paperdoc h1{font-family:var(--serif);color:#111A2E;font-size:20px;text-align:center;margin:6px 0 4px;letter-spacing:.05em}
+.paperdoc .dsub{text-align:center;color:#62666F;font-size:12px;margin:0 0 18px}
+.paperdoc h4{font-family:var(--serif);color:#111A2E;font-size:13.5px;margin:16px 0 4px;letter-spacing:.03em}
+.paperdoc p{margin:0 0 8px}
+.paperdoc ul{margin:0 0 8px;padding-left:20px}
+.paperdoc .parties{background:var(--paper-soft);border:1px solid var(--paper-line);border-radius:8px;padding:12px 14px;margin-bottom:6px}
+.mf{background:rgba(197,160,89,.22);border-radius:4px;padding:0 3px;color:#5C4518;font-weight:600}
+.sigs{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:28px}
+.sigs div{min-width:0}
+.sigs .who{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#8C6A2C;margin-bottom:28px}
+.sigs .line{border-top:1px solid #2C2C2C;padding-top:4px;font-size:12px;color:#62666F}
+.sigs .signed{font-family:'Brush Script MT','Segoe Script',cursive;font-size:22px;color:#111A2E;margin:-24px 0 2px}
+.pfoot{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--paper-line);margin-top:28px;padding-top:10px;font-size:11px;color:#62666F;flex-wrap:wrap}
+/* ---------- View / Edit layout ---------- */
+.vgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+.side{display:flex;flex-direction:column;gap:14px;position:sticky;top:12px;min-width:0}
+.facts{display:grid;gap:8px;margin:0}
+.facts div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px}
+.facts dt{font-size:12px;font-weight:600;color:var(--muted)}
+.facts dd{margin:0}
+.sigrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--panel2)}
+.egrid{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:14px;align-items:start}
+.blocks{display:flex;flex-direction:column;gap:8px}
+.block{border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:10px;display:flex;flex-direction:column;gap:8px}
+.block.off{opacity:.55}
+.block-h{display:flex;align-items:center;gap:8px}
+.block-h b{flex:1;font-weight:600;min-width:0}
+.ibtn{width:32px;height:32px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);display:inline-grid;place-items:center;font-size:13px}
+.switch{width:38px;height:22px;border-radius:999px;border:0;background:var(--line2);position:relative;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.switch.on{background:var(--gold)}
+.switch.on::after{left:19px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chipbtn{border:1px dashed var(--gold);background:color-mix(in srgb,var(--gold) 10%,transparent);color:var(--gold-ink);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600}
+.toolbar{display:flex;gap:4px;flex-wrap:wrap;padding:6px;border:1px solid var(--line2);border-bottom:0;border-radius:10px 10px 0 0;background:var(--panel)}
+.toolbar button{border:0;background:none;padding:4px 8px;border-radius:6px;font-weight:700;color:var(--muted)}
+.rt{border-radius:0 0 10px 10px!important}
+.callout{padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--info) 10%,transparent);font-size:13px}
+.callout b{display:block;margin-bottom:2px}
+/* ---------- Templates (settings) ---------- */
+.tbl{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.tbl th{text-align:left;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text);padding:10px 12px;background:linear-gradient(180deg,#19243C,#111A2E);color:#F1EEE6}
+.tbl th:first-child{border-radius:10px 0 0 10px}.tbl th:last-child{border-radius:0 10px 10px 0}
+.tbl td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr.click{cursor:pointer}
+.tbl tr.click:hover td{background:color-mix(in srgb,var(--gold) 6%,transparent)}
+@media (max-width:980px){.pick{grid-template-columns:1fr}.cats{position:static;flex-direction:row;flex-wrap:wrap}.vgrid,.egrid{grid-template-columns:1fr}.side{position:static;order:-1}}
+@media (max-width:620px){
+  .sigs{grid-template-columns:1fr}
+  .tbl thead{display:none}.tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}
+  .tbl tr{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:6px 4px}
+  .tbl td{border:0;padding:5px 10px}.tbl td::before{content:attr(data-l);display:block;font-size:11px;font-weight:600;color:var(--muted)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <nav class="mock-nav" aria-label="Mockup Screens">
+    <b>Mockup</b>
+    <a class="tab" href="#picker" data-v="picker">1 · New Document</a>
+    <a class="tab" href="#view" data-v="view">2 · View NDA</a>
+    <a class="tab" href="#edit" data-v="edit">3 · Edit NDA</a>
+    <a class="tab" href="#templates" data-v="templates">4 · Manage Templates</a>
+  </nav>
+
+  <!-- ================= 1. PICKER ================= -->
+  <section id="v-picker" hidden>
+    <div class="head">
+      <div><button class="back" onclick="go('templates')">← Back To Document Studio</button><div class="eyebrow">Document Studio</div><h1>Start A New Document</h1>
+        <p class="sub">Pick a starting point. Templates fill in your client's name, address and dates for you, and every document prints on your letterhead.</p></div>
+      <div class="acts"><input class="inp" style="width:260px;max-width:100%" placeholder="Search templates…" aria-label="Search Templates" id="tsearch"></div>
+    </div>
+    <div class="pick" style="margin-top:6px">
+      <nav class="card cats" aria-label="Template Categories" id="cats"></nav>
+      <div class="tgrid" id="tgrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= 2. VIEW ================= -->
+  <section id="v-view" hidden>
+    <div class="head">
+      <div style="min-width:0"><button class="back" onclick="go('picker')">← Back To Documents</button>
+        <h1 style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill p-vio">Document</span>DOC-1001<span class="pill p-info">Sent For Signature</span></h1>
+        <p class="sub">Sample HVAC Co · Client Confidentiality Agreement</p></div>
+      <div class="acts"><button class="btn">⤓ Print / PDF</button><button class="btn primary" onclick="go('edit')">✎ Edit</button></div>
+    </div>
+    <div class="vgrid">
+      <div class="paperbox"><div class="paperdoc" id="paper-view"></div></div>
+      <aside class="side">
+        <section class="card"><div class="c-h"><span class="dot"></span><h3>Summary</h3></div>
+          <dl class="facts">
+            <div><dt>Company</dt><dd>Sample HVAC Co</dd></div>
+            <div><dt>Contact</dt><dd>Jane Sample, Owner</dd></div>
+            <div><dt>Template</dt><dd>Client Confidentiality Agreement</dd></div>
+            <div><dt>Effective</dt><dd>Dec 1, 2026</dd></div>
+            <div><dt>Engagement</dt><dd>Bill &amp; Vendor Cost Audit</dd></div>
+          </dl></section>
+        <section class="card"><div class="c-h"><span class="dot" style="background:var(--ok);box-shadow:0 0 10px var(--ok)"></span><h3>Signatures</h3><span class="meta">1 Of 2</span></div>
+          <div class="sigrow"><span>Selah Consulting</span><span class="pill p-done">Signed Dec 1</span></div>
+          <div class="sigrow"><span>Jane Sample</span><span class="pill p-att">Waiting</span></div>
+          <button class="btn sm" onclick="this.closest('.card').querySelectorAll('.sigrow')[1].lastElementChild.outerHTML='<span class=&quot;pill p-done&quot;>Signed Dec 2</span>';this.remove()">Mark Client Signed</button>
+          <p class="note">E-signature sending comes in a later phase. For now, print, sign, and mark it here.</p></section>
+        <section class="card"><div class="c-h"><span class="dot"></span><h3>More</h3></div>
+          <div class="acts"><button class="btn sm">⧉ Duplicate</button><button class="btn sm" onclick="go('templates')">☆ Save As Template</button></div></section>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= 3. EDIT ================= -->
+  <section id="v-edit" hidden>
+    <div class="head">
+      <div style="min-width:0"><button class="back" onclick="go('view')">← Back To Documents</button>
+        <h1 style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill p-vio">Document</span>DOC-1001<span class="pill p-info">Sent For Signature</span></h1></div>
+      <div class="acts"><button class="btn ghost" onclick="go('view')">Cancel</button><button class="btn">⤓ Print / PDF</button><button class="btn">Save</button><button class="btn primary" onclick="go('view')">👁 Done Editing</button></div>
+    </div>
+    <div class="egrid">
+      <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+        <section class="card"><div class="c-h"><span class="dot"></span><h3>Details</h3></div>
+          <div class="form-grid">
+            <div><label class="fl" for="e-co">Company</label><input class="inp" id="e-co" value="Sample HVAC Co"></div>
+            <div><label class="fl" for="e-ct">Contact (Signer)</label><input class="inp" id="e-ct" value="Jane Sample"></div>
+            <div class="full"><label class="fl" for="e-title">Title</label><input class="inp" id="e-title" value="Confidentiality &amp; Non-Disclosure Agreement"></div>
+            <div><label class="fl" for="e-date">Effective Date</label><input class="inp" id="e-date" type="date" value="2026-12-01"></div>
+            <div><label class="fl" for="e-status">Status</label><select class="sel" id="e-status"><option>Draft</option><option selected>Sent For Signature</option><option>Signed</option><option>Final</option><option>Void</option></select></div>
+          </div>
+        </section>
+        <section class="card"><div class="c-h"><span class="dot"></span><h3>Sections</h3><span class="meta" id="secmeta"></span></div>
+          <p class="note">Turn sections on or off, reorder them, or edit the wording for just this client. Gold fields fill in automatically.</p>
+          <div class="blocks" id="blocks"></div>
+          <div class="acts"><button class="btn sm">＋ Add Section</button><button class="btn sm">＋ Add From Clause Library</button></div>
+        </section>
+        <section class="card"><div class="c-h"><span class="dot"></span><h3>Signatures</h3></div>
+          <div style="display:flex;align-items:center;gap:10px"><button class="switch on" aria-label="Show Signature Block" onclick="this.classList.toggle('on')"></button><span>Show Signature Block</span></div>
+          <div class="form-grid"><div><label class="fl" for="e-s1">Selah Signer</label><input class="inp" id="e-s1" value="Nathan Watts, Founder"></div><div><label class="fl" for="e-s2">Client Signer</label><input class="inp" id="e-s2" value="Jane Sample, Owner"></div></div>
+        </section>
+      </div>
+      <div class="paperbox" style="position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto"><div class="eyebrow" style="margin:2px 4px 10px">Live Preview</div><div class="paperdoc" id="paper-edit"></div></div>
+    </div>
+  </section>
+
+  <!-- ================= 4. TEMPLATES ================= -->
+  <section id="v-templates" hidden>
+    <div class="head">
+      <div><div class="eyebrow">Settings · Documents</div><h1>Document Templates</h1><p class="sub">Starting points for new documents. Edit the wording once here; every new document made from a template starts with it. Documents you already made don't change.</p></div>
+      <div class="acts"><button class="btn primary" onclick="go('picker')">＋ New Template</button></div>
+    </div>
+    <section class="card">
+      <div class="c-h"><span class="dot"></span><h3>Templates</h3><span class="meta">9 Templates</span></div>
+      <table class="tbl"><colgroup><col style="width:34%"><col style="width:18%"><col style="width:14%"><col style="width:16%"><col style="width:18%"></colgroup>
+        <thead><tr><th>Template</th><th>Category</th><th>Signatures</th><th>Used</th><th>Last Edited</th></tr></thead>
+        <tbody id="tplrows"></tbody></table>
+    </section>
+    <section class="card" style="margin-top:14px">
+      <div class="c-h"><span class="dot"></span><h3>Fill-In Fields</h3></div>
+      <p class="note">Type these anywhere in a template. They fill in from the document's company, contact and dates.</p>
+      <div class="chips" id="mfields"></div>
+    </section>
+  </section>
+</div>
+
+<script>
+const MF = ["Client Legal Name","Client Address","Client Signer","Client Signer Title","Effective Date","Today","Engagement Name","Selah Signer"];
+const SAMPLE = {"Client Legal Name":"Sample HVAC Co, LLC","Client Address":"100 Market Street, Chattanooga, TN 37402","Client Signer":"Jane Sample","Client Signer Title":"Owner","Effective Date":"December 1, 2026","Today":"December 1, 2026","Engagement Name":"Bill & Vendor Cost Audit","Selah Signer":"Nathan Watts"};
+const f = (k) => `<span class="mf">${SAMPLE[k]}</span>`;
+
+const TEMPLATES = [
+  {id:"blank",cat:"General",name:"Blank Letterhead",blurb:"An empty page on your letterhead. Write anything.",sig:false,used:2,edited:"Nov 30",kind:"blank"},
+  {id:"letter",cat:"General",name:"Business Letter",blurb:"Date, address block, greeting and signature, ready to type.",sig:false,used:4,edited:"Nov 30",kind:"letter"},
+  {id:"memo",cat:"General",name:"Meeting Recap",blurb:"Attendees, what we discussed, decisions and next steps.",sig:false,used:1,edited:"Nov 30",kind:"memo"},
+  {id:"nda",cat:"Agreements",name:"Client Confidentiality Agreement",blurb:"Selah promises to protect everything the client shares. One-way NDA for new clients.",sig:true,used:0,edited:"Dec 1",kind:"nda",star:true},
+  {id:"mnda",cat:"Agreements",name:"Mutual NDA",blurb:"Both sides protect each other's information. For partners and referral relationships.",sig:true,used:0,edited:"Dec 1",kind:"nda"},
+  {id:"loa",cat:"Agreements",name:"Letter Of Authorization",blurb:"Lets Selah talk to the client's vendors about their bills and contracts.",sig:true,used:0,edited:"Dec 1",kind:"letter"},
+  {id:"ctr",cat:"Agreements",name:"Consulting Agreement",blurb:"Your existing contract with clauses, fees and signatures.",sig:true,used:3,edited:"Nov 29",kind:"nda",builtin:"Contract"},
+  {id:"pro",cat:"Sales & Billing",name:"Proposal",blurb:"Scope, price and optional add-ons for a client to accept.",sig:false,used:5,edited:"Nov 29",kind:"memo",builtin:"Proposal"},
+  {id:"inv",cat:"Sales & Billing",name:"Invoice",blurb:"Bill for work done or a milestone reached.",sig:false,used:7,edited:"Nov 29",kind:"memo",builtin:"Invoice"},
+];
+
+const NDA = [
+  {t:"Parties", on:true, html:`<div class="parties">This Confidentiality &amp; Non-Disclosure Agreement is made on ${f("Effective Date")} between <b>Selah Consulting</b> of Chattanooga, Tennessee ("Selah") and ${f("Client Legal Name")}, ${f("Client Address")} (the "Client").</div>`},
+  {t:"1. Purpose", on:true, html:`<p>The Client will share information with Selah so Selah can review the Client's operations, bills, vendor contracts and costs and recommend improvements (the "Purpose"). This Agreement explains how Selah will protect that information.</p>`},
+  {t:"2. What Is Confidential", on:true, html:`<p>"Confidential Information" means all non-public information the Client shares with Selah, in any form, including:</p><ul><li>financial records, bills, invoices, statements and pricing;</li><li>vendor and customer contracts, lists and terms;</li><li>payroll, employee and customer personal information;</li><li>business processes, plans and systems, including any login access;</li><li>any notes, analyses and reports Selah prepares from that information.</li></ul>`},
+  {t:"3. Selah's Promises", on:true, html:`<p>Selah will: (a) use Confidential Information only for the Purpose; (b) not disclose it to anyone outside Selah without the Client's written permission; (c) share it only with Selah staff or contractors who need it for the Purpose and who are bound by confidentiality duties at least as strict as these; (d) protect it with at least the care Selah uses for its own confidential information, and never less than reasonable care; and (e) never sell, rent or share it for marketing.</p><p>Selah will contact the Client's vendors only as the Client authorizes in writing, such as through a signed Letter of Authorization.</p>`},
+  {t:"4. Data Security", on:true, html:`<p>Selah will store Confidential Information only in access-controlled, password-protected systems, will not keep system passwords longer than needed, and will tell the Client promptly if it learns of any unauthorized access to Confidential Information.</p>`},
+  {t:"5. Exceptions", on:true, html:`<p>Confidential Information does not include information that (a) is or becomes public through no fault of Selah; (b) Selah already lawfully knew; (c) Selah lawfully receives from someone else without a duty of confidentiality; or (d) Selah develops independently without using the Client's information.</p>`},
+  {t:"6. Legally Required Disclosure", on:true, html:`<p>If a law, court or government agency requires Selah to disclose Confidential Information, Selah will (where allowed) notify the Client promptly so the Client can seek protection, and will disclose only what is legally required.</p>`},
+  {t:"7. Return Or Destruction", on:true, html:`<p>Within 30 days after the Client asks, or after the engagement ends, Selah will return or securely delete the Client's Confidential Information and confirm this in writing. Selah may keep one archived copy only where the law requires it, and that copy stays protected by this Agreement.</p>`},
+  {t:"8. Anonymous Benchmarks", on:false, opt:true, html:`<p>Selah may use information from this engagement in combined, anonymous form (for example, average telecom costs per employee) to benchmark future work, so long as no one could identify the Client from it.</p>`},
+  {t:"9. How Long This Lasts", on:true, html:`<p>Selah's obligations last during the engagement and for three (3) years after it ends. Obligations for trade secrets and personal information last as long as the information remains a trade secret or personal information.</p>`},
+  {t:"10. General Terms", on:true, html:`<p>All Confidential Information remains the Client's property. Because unauthorized disclosure could cause harm money cannot fix, the Client may seek a court order to stop it, in addition to other remedies. This Agreement is governed by Tennessee law, with courts in Hamilton County, Tennessee. It is the parties' entire agreement on this subject, may be changed only in writing signed by both, and may be signed electronically and in counterparts.</p>`},
+];
+
+function paper(){
+  const body = NDA.filter(b=>b.on).map(b=> b.t==="Parties" ? b.html : `<h4>${b.t}</h4>${b.html}`).join("");
+  return `<div class="bar"></div><div class="lhead"><div class="org"><div class="lion">S</div><div><b>SELAH CONSULTING</b><small>Turn insight into action.</small><em>selahimpact.com · nathan@selahimpact.com · Chattanooga, TN</em></div></div><div class="num">DOC-1001<br>Effective ${SAMPLE["Effective Date"]}</div></div>
+  <h1>CONFIDENTIALITY &amp; NON-DISCLOSURE AGREEMENT</h1><p class="dsub">Selah Consulting and ${SAMPLE["Client Legal Name"]}</p>${body}
+  <div class="sigs"><div><div class="who">Selah Consulting</div><div class="signed">Nathan Watts</div><div class="line">Nathan Watts, Founder · Date: Dec 1, 2026</div></div><div><div class="who">${SAMPLE["Client Legal Name"]}</div><div class="line">${SAMPLE["Client Signer"]}, ${SAMPLE["Client Signer Title"]} · Date: ________</div></div></div>
+  <div class="pfoot"><span>Selah Consulting · selahimpact.com</span><span>DOC-1001 · Page 1</span></div>`;
+}
+function blocks(){
+  document.getElementById("secmeta").textContent = `${NDA.filter(b=>b.on).length} Of ${NDA.length} On`;
+  document.getElementById("blocks").innerHTML = NDA.map((b,i)=>`<div class="block ${b.on?"":"off"}">
+    <div class="block-h"><button class="switch ${b.on?"on":""}" aria-label="Include ${b.t}" onclick="NDA[${i}].on=!NDA[${i}].on;render()"></button><b class="ell">${b.t}${b.opt?' <span class="pill p-gold">Optional</span>':""}</b>
+    <button class="ibtn" aria-label="Move Up" ${i===0?"disabled":""} onclick="mv(${i},-1)">↑</button><button class="ibtn" aria-label="Move Down" ${i===NDA.length-1?"disabled":""} onclick="mv(${i},1)">↓</button>
+    <button class="ibtn" aria-label="Edit Wording" onclick="this.closest('.block').querySelector('.ed').hidden=!this.closest('.block').querySelector('.ed').hidden">✎</button></div>
+    <div class="ed" hidden><div class="toolbar"><button>B</button><button><i>I</i></button><button>• List</button><button>1. List</button><span style="flex:1"></span>${MF.slice(0,4).map(m=>`<button class="chipbtn" style="padding:2px 8px">${m}</button>`).join("")}</div><div class="inp rt" style="min-height:auto;padding:10px 12px;line-height:1.55;font-size:13px" contenteditable="true">${b.html.replace(/<div class="parties">|<\/div>/g,"")}</div></div></div>`).join("");
+}
+function mv(i,d){const j=i+d;[NDA[i],NDA[j]]=[NDA[j],NDA[i]];render();}
+
+function thumb(t){
+  const ln=(w,h)=>`<span class="ln${h?" h":""}" style="width:${w}%"></span>`;
+  const lh=`<div class="lh"><i></i><span></span></div>`;
+  if(t.kind==="blank") return `<div class="thumb blank">${lh}</div>`;
+  if(t.kind==="letter") return `<div class="thumb">${lh}${ln(30)}${ln(45)}${ln(40)}${ln(90)}${ln(95)}${ln(85)}${ln(60)}${ln(25)}</div>`;
+  if(t.kind==="memo") return `<div class="thumb">${lh}${ln(55,1)}${ln(80)}${ln(70)}${ln(55,1)}${ln(90)}${ln(75)}${ln(85)}</div>`;
+  return `<div class="thumb">${lh}${ln(70,1)}${ln(95)}${ln(90)}${ln(40,1)}${ln(95)}${ln(80)}${ln(40,1)}${ln(90)}<div class="sig"><span></span><span></span></div></div>`;
+}
+let cat="All";
+function picker(){
+  const cats=["All","General","Agreements","Sales & Billing","My Templates"];
+  const q=(document.getElementById("tsearch").value||"").toLowerCase();
+  document.getElementById("cats").innerHTML=cats.map(c=>`<button class="${c===cat?"on":""}" onclick="cat='${c}';picker()"><span>${c}</span><small>${c==="All"?TEMPLATES.length:c==="My Templates"?0:TEMPLATES.filter(t=>t.cat===c).length}</small></button>`).join("");
+  const list=TEMPLATES.filter(t=>(cat==="All"||t.cat===cat)&&(!q||(t.name+t.blurb).toLowerCase().includes(q)));
+  document.getElementById("tgrid").innerHTML = (cat==="My Templates"
+    ? `<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted)">No saved templates yet. Open any document and choose <b>Save As Template</b> to reuse it.</div>`
+    : list.map(t=>`<button class="tcard" onclick="${t.kind==="nda"&&!t.builtin?"go('edit')":"void 0"}">${thumb(t)}<b>${t.name}</b><p>${t.blurb}</p><div class="tags"><span class="tag">${t.cat}</span>${t.sig?'<span class="pill p-done">Signatures</span>':""}${t.star?'<span class="pill p-gold">New</span>':""}</div></button>`).join(""));
+}
+function tpls(){
+  document.getElementById("tplrows").innerHTML=TEMPLATES.map(t=>`<tr class="click" onclick="${t.id==='nda'?"go('edit')":"void 0"}"><td data-l="Template"><b>${t.name}</b><div class="note ell">${t.blurb}</div></td><td data-l="Category"><span class="tag">${t.cat}</span></td><td data-l="Signatures">${t.sig?'<span class="pill p-done">Yes</span>':'<span class="pill p-mute">No</span>'}</td><td data-l="Used">${t.used} ${t.used===1?"Time":"Times"}</td><td data-l="Last Edited">${t.builtin?'<span class="pill p-info">Built In</span>':t.edited}</td></tr>`).join("");
+  document.getElementById("mfields").innerHTML=MF.map(m=>`<span class="chipbtn">${m}</span>`).join("");
+}
+function render(){ document.getElementById("paper-view").innerHTML=paper(); document.getElementById("paper-edit").innerHTML=paper(); blocks(); }
+function go(v){ location.hash=v; }
+function show(){
+  const v=(location.hash||"#picker").slice(1);
+  ["picker","view","edit","templates"].forEach(k=>document.getElementById("v-"+k).hidden = k!==v);
+  document.querySelectorAll(".mock-nav .tab").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
+  window.scrollTo({top:0});
+}
+document.getElementById("tsearch").addEventListener("input",picker);
+window.addEventListener("hashchange",show);
+picker(); tpls(); render(); show();
+</script>
