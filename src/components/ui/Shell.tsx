@@ -6,13 +6,14 @@ import { useEffect, useState } from "react";
 import { Icon } from "./Icon";
 import { term } from "@/lib/terms";
 import { useToast } from "./Toast";
+import { useNotifications } from "@/lib/notifications";
 
-type Item = { href: string; label: string; icon: string; soon?: boolean };
+type Item = { href: string; label: string; icon: string; soon?: boolean; badge?: "all" | "leads" };
 /** Built at render time so renamed terms show up in the menu. */
 const sections = (): { label?: string; items: Item[] }[] => [
-  { items: [{ href: "/home", label: "Home", icon: "home" }] },
+  { items: [{ href: "/home", label: "Home", icon: "home" }, { href: "/notifications", label: "Notifications", icon: "bell", badge: "all" }] },
   { label: "CRM", items: [
-    { href: "/companies", label: term("company").plural, icon: "building" },
+    { href: "/companies", label: term("company").plural, icon: "building", badge: "leads" },
     { href: "/contacts", label: term("contact").plural, icon: "users" },
     { href: "/files", label: term("file").plural, icon: "folder" },
   ] },
@@ -30,6 +31,10 @@ export function Shell({ children, userName }: { children: React.ReactNode; userN
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const toast = useToast();
+  const { items, unread } = useNotifications();
+  const newLeads = items.filter((n) => n.kind === "website_lead" && !n.read_at).length;
+  const badge = (it: Item) => it.badge === "all" ? (unread > 0 && <span className="navcnt" aria-label={`${unread} unread`}>{unread > 99 ? "99+" : unread}</span>)
+    : it.badge === "leads" ? (newLeads > 0 && <span className="navcnt soft">{newLeads} New {newLeads === 1 ? "Lead" : "Leads"}</span>) : null;
   useEffect(() => setOpen(false), [path]);
   useEffect(() => { // background Outlook sync, at most once per browser session (the server also limits it to every 10 minutes)
     try { if (sessionStorage.getItem("ms-auto-sync")) return; sessionStorage.setItem("ms-auto-sync", "1"); } catch { /* storage blocked */ }
@@ -46,7 +51,7 @@ export function Shell({ children, userName }: { children: React.ReactNode; userN
               it.soon ? (
                 <button key={it.href} className="navitem soon" onClick={() => toast("Coming In A Later Phase")}><Icon name={it.icon} />{it.label}<span className="soon-t">Later</span></button>
               ) : (
-                <Link key={it.href} href={it.href} className={path.startsWith(it.href) ? "on" : ""}><Icon name={it.icon} />{it.label}</Link>
+                <Link key={it.href} href={it.href} className={path.startsWith(it.href) ? "on" : ""}><Icon name={it.icon} />{it.label}{badge(it)}</Link>
               ),
             )}
           </nav>
@@ -61,6 +66,7 @@ export function Shell({ children, userName }: { children: React.ReactNode; userN
         <button className="btn icon" onClick={() => setOpen(true)} aria-label="Open Menu"><Icon name="menu" /></button>
         <BrandMark size={30} />
         <b style={{ fontFamily: "var(--sl-font-display)", fontWeight: 600 }}>Selah Portal</b>
+        <Link href="/notifications" className="btn icon mbell" aria-label={unread ? `Notifications, ${unread} Unread` : "Notifications"}><Icon name="bell" />{unread > 0 && <span className="bellcount">{unread > 99 ? "99+" : unread}</span>}</Link>
       </div>
       {open && <div className="scrim" onClick={() => setOpen(false)} />}
       <main className="main" data-user={userName}>{children}</main>

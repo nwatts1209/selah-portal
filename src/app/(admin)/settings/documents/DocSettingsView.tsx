@@ -8,7 +8,8 @@ import { RichText, RichHtml } from "@/components/ui/RichText";
 import { Drawer } from "@/components/ui/Drawer";
 import { useToast } from "@/components/ui/Toast";
 import { deleteClause, saveClause, saveOrgSettings } from "@/lib/docs/actions";
-import type { LibraryClause, OrgSettings } from "@/lib/docs/types";
+import { LETTERHEADS, type Letterhead, type LibraryClause, type OrgSettings } from "@/lib/docs/types";
+import { ContactFooter, LetterheadDocLine, LetterheadMinimalHead, LetterheadTop, letterheadOf } from "@/components/docs/DocTemplate";
 
 const FIELDS: { k: keyof OrgSettings; label: string; type?: "number" | "area"; full?: boolean; fmt?: FormatKind }[] = [
   { k: "company_name", label: "Company Name" }, { k: "tagline", label: "Tagline" }, { k: "website", label: "Website", fmt: "url" },
@@ -55,17 +56,17 @@ export function DocSettingsView({ org, library, terms, part }: { org: OrgSetting
   const saveBtns = <div className="set-acts">
     <button className="btn" disabled={!dirty || busy} onClick={() => setV(org)}>Cancel</button>
     <button className="btn primary" onClick={save} disabled={!dirty || busy}>{busy ? "Saving…" : "Save"}</button></div>;
+  const lh = letterheadOf({ settings: {} }, v);
   const preview = (
     <section className="card" style={{ "--c": "var(--sl-blue-soft)", alignSelf: "start" } as React.CSSProperties}>
-      <div className="c-h"><span className="dot" /><h3>How It Looks</h3><span className="meta">On Every Document</span></div>
-      <div className="paper" style={{ padding: 14 }}>
-        <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/lion-bronze.png" alt="" style={{ width: 42, height: "auto" }} />
-          <div style={{ minWidth: 0 }}><b style={{ fontFamily: "var(--sl-font-display)", fontSize: 18, color: "var(--sl-doc-navy)" }}>{v.company_name}</b>
-            <div style={{ color: "var(--sl-doc-yellow-ink)", fontWeight: 600, fontSize: 12 }}>{v.tagline}</div>
-            <div style={{ color: "var(--sl-doc-muted)", fontSize: 11 }}>{[displayUrl(v.website), v.email, formatPhone(v.phone ?? "")].filter(Boolean).join(" · ")}</div></div>
+      <div className="c-h"><span className="dot" /><h3>How It Looks</h3><span className="meta">{LETTERHEADS.find((l) => l.key === lh)?.label}</span></div>
+      <div className={`dpaper lhs-${lh} lh-preview`}>
+        <LetterheadTop style={lh} org={v} typeLabel="Invoice" number="INV-1001" status="Sent" />
+        <div className="dp-in">
+          {lh === "band" ? <LetterheadDocLine typeLabel="Invoice" number="INV-1001" status="Sent" /> : <LetterheadMinimalHead org={v} typeLabel="Invoice" number="INV-1001" status="Sent" />}
+          <div className="lh-lines" aria-hidden="true"><i /><i /><i /></div>
         </div>
+        {lh === "minimal" && <ContactFooter org={v} />}
       </div>
     </section>
   );
@@ -80,6 +81,12 @@ export function DocSettingsView({ org, library, terms, part }: { org: OrgSetting
                 onBlur={(e) => { if (f.fmt) { const nv = formatAs(f.fmt, e.target.value); if (nv !== e.target.value) setV({ ...v, [f.k]: nv }); } }} />}
         </div>
       ))}
+      {part === "docs" && (
+        <div className="field-row">
+          <label className="fl" htmlFor="org-lh">Default Letterhead</label>
+          <select id="org-lh" className="sel" value={lh} onChange={(e) => setV({ ...v, default_letterhead: e.target.value as Letterhead })}>{LETTERHEADS.map((l) => <option key={l.key} value={l.key}>{l.label}</option>)}</select>
+        </div>
+      )}
       {part === "docs" && (
         <div className="field-row">
           <label className="fl" htmlFor="org-terms">Default Invoice Terms</label>

@@ -14,7 +14,14 @@ export type DocPayment = { id: string; paid_on: string; amount: number; method: 
 export type DocClause = { id: string; clause_id: string | null; title: string; body: string; included: boolean; sort: number };
 export type Milestone = { id: string; label: string; pct: number; due?: string };
 
-export type DocSettings = { show_qur?: boolean; show_pay_box?: boolean; show_contract_summary?: boolean; show_signatures?: boolean };
+/** Letterhead styles: a navy band across the top, or a minimal header with contact details in the footer. */
+export type Letterhead = "band" | "minimal";
+export const LETTERHEADS: { key: Letterhead; label: string; blurb: string }[] = [
+  { key: "band", label: "Navy Band", blurb: "Navy band across the top with your logo and contact details." },
+  { key: "minimal", label: "Minimal + Contact Footer", blurb: "Compact header; contact details in a footer on every page." },
+];
+export const isLetterhead = (v: unknown): v is Letterhead => v === "band" || v === "minimal";
+export type DocSettings = { show_qur?: boolean; show_pay_box?: boolean; show_contract_summary?: boolean; show_signatures?: boolean; letterhead?: Letterhead };
 export type ContractNumbers = { original: number; prior_cos: number; previously_billed: number };
 export type Signatures = { client_name?: string; client_title?: string; selah_name?: string; selah_title?: string; signed_on?: string };
 export type DocExtras = {
@@ -55,6 +62,7 @@ export type OrgSettings = {
   default_terms: string | null; default_tax_rate: number; default_valid_days: number;
   invoice_footer: string | null; remit_to: string | null; pay_online_text: string | null;
   signer_name: string | null; signer_title: string | null;
+  default_letterhead?: Letterhead | null;
 };
 export type LibraryClause = { id: string; title: string; category: string | null; body: string; default_included: boolean; sort: number; active: boolean };
 

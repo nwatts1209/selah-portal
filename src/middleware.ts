@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 const PUBLIC_PATHS = ["/login", "/auth", "/api/microsoft/notify", "/api/microsoft/run", // these two check their own secret
-  "/sign/", "/api/sign/", "/verify", "/print/", "/api/leads/notify", "/robots.txt"]; // public e-signature pages (token-checked) and the lead alert hook (secret)
+  "/sign/", "/api/sign/", "/verify", "/print/", "/api/leads/notify", "/api/notifications/email", "/robots.txt"]; // public e-signature pages (token-checked) and the lead alert hook (secret)
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });

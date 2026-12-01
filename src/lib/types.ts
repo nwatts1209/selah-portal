@@ -11,7 +11,7 @@ export type Company = {
 };
 export type Role = { id: string; name: string; description: string | null; is_key: boolean; is_internal: boolean; sort_order: number };
 export type Contact = {
-  id: string; company_id: string | null; first_name: string; last_name: string | null;
+  id: string; company_id: string | null; first_name: string; last_name: string | null; lead_source?: string | null;
   job_title: string | null; department: string | null; email: string | null;
   phone_mobile: string | null; phone_office: string | null; linkedin_url: string | null;
   preferred_contact_method: string | null; reports_to_id: string | null; status: string;
@@ -59,3 +59,6 @@ export type CatalogService = {
 };
 export const fmtDateTime = (d: string | null | undefined) => d ? new Date(d).toLocaleString("en-US", { month: "short", day: "2-digit", hour: "numeric", minute: "2-digit" }) : "—";
 export const fmtTime = (d: string | null | undefined) => d ? new Date(d).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "—";
+
+/** Came in through the website consultation form (marked "Website Lead" in the CRM). */
+export const isWebsiteLead = (r: { lead_source?: string | null; tags?: string[] }) => r.lead_source === "Website Inquiry" || !!r.tags?.includes("Website Lead");

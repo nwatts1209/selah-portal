@@ -14,7 +14,8 @@ import { applyCompany, applyEngagement, blankLine, fileName, lineFromService, wi
 import { priceShort } from "@/lib/services";
 import { contractedValue } from "@/lib/docs/rollup";
 import { deleteDocument, saveDocument, templateFromDoc } from "@/lib/docs/actions";
-import { CO_REASONS, DOC_TYPES, FILL_FIELDS, STATUS_PILL, newId } from "@/lib/docs/types";
+import { CO_REASONS, DOC_TYPES, FILL_FIELDS, LETTERHEADS, STATUS_PILL, newId, type Letterhead } from "@/lib/docs/types";
+import { letterheadOf } from "./DocTemplate";
 import type { DocClause, DocFull, DocLine, DocLookups, DocRow, LibraryClause, OrgSettings } from "@/lib/docs/types";
 import { DocPreview, PrintCopy } from "./DocPreview";
 import { SendDialog } from "@/components/esign/SendDialog";
@@ -562,6 +563,17 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
           </Card>
 
           </>}
+          {/* ---------- Letterhead ---------- */}
+          <Card title="Letterhead" color="var(--sl-yellow)" meta={doc.settings.letterhead ? "This Document" : "Company Default"}>
+            <F id="d-lh" label="Header Style">
+              <select id="d-lh" className="sel" value={doc.settings.letterhead ?? ""} onChange={(e) => setS({ letterhead: (e.target.value || undefined) as Letterhead | undefined })}>
+                <option value="">Company Default ({LETTERHEADS.find((l) => l.key === letterheadOf({ settings: {} }, org))?.label})</option>
+                {LETTERHEADS.map((l) => <option key={l.key} value={l.key}>{l.label}</option>)}
+              </select>
+            </F>
+            <p className="note">Change the default in Settings → Document Defaults.</p>
+          </Card>
+
           {/* ---------- Actions ---------- */}
           <Card title="Actions" color="var(--sl-yellow)">
             {doc.doc_type === "invoice" && <>

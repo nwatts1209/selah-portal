@@ -4,7 +4,7 @@ import "./docs.css";
 import { RichHtml } from "@/components/ui/RichText";
 import { contractImpact, contractSummary, milestoneAmounts, NO_SECTION, lineAmount, type Totals } from "@/lib/docs/pricing";
 import { CO_REASONS, DOC_TYPES } from "@/lib/docs/types";
-import type { DocFull, DocLookups, OrgSettings } from "@/lib/docs/types";
+import { isLetterhead, type DocFull, type DocLookups, type Letterhead, type OrgSettings } from "@/lib/docs/types";
 import { d, m2, pctFmt, qtyFmt } from "./format";
 import { term, pluralOf } from "@/lib/terms";
 import { fontFamily, sealTime, signerCode, type ESig } from "@/lib/esignTypes";
@@ -57,7 +57,7 @@ export function DocTemplate({ doc, totals: t, org, lookups, status, sourceNumber
   const s = doc.settings ?? {};
   const showQur = s.show_qur !== false;
   const clientName = co?.legal_name || co?.name || "";
-  const orgAddr = [org.address1, [org.city, [org.state, org.postal_code].filter(Boolean).join(" ")].filter(Boolean).join(", ")].filter(Boolean).join(", ");
+  const orgAddr = orgAddressLine(org);
 
   const meta: [string, string, boolean?][] =
     doc.doc_type === "invoice" ? [[`${tInv.singular} Date`, d(doc.issue_date)], ["Due Date", d(doc.due_date)], ["Terms", doc.terms || "—"], ["Amount Due", m2(t.balanceDue), true]]
@@ -77,22 +77,13 @@ export function DocTemplate({ doc, totals: t, org, lookups, status, sourceNumber
     : doc.doc_type === "contract" ? [["Client", billTo], ["Consultant", selahBlock], [tEng.singular, engBlock]]
     : [["Client", billTo], [tEng.singular, engBlock], ["Original Agreement", <p key="o"><b>{sourceNumber || `${tEng.singular} Agreement`}</b>{doc.client_po ? `\nClient PO: ${doc.client_po}` : ""}</p>]];
 
+  const lh = letterheadOf(doc, org);
   return (
-    <div className="dpaper">
-      <div className="dp-band" />
+    <div className={`dpaper lhs-${lh}`}>
+      <LetterheadTop style={lh} org={org} typeLabel={doc.doc_type === "document" ? "" : info.label} number={doc.number ?? "Draft — Number On Save"} status={status} />
       <div className="dp-in">
-        <header className="dp-head">
-          <div className="dp-brand">
-            <img className="dp-lion" src="/brand/lion-bronze.png" alt="Selah Consulting" />
-            <div><b>{org.company_name}</b>{org.tagline && <i>{org.tagline}</i>}
-              <small>{[displayUrl(org.website), org.email, org.phone ? formatPhone(org.phone) : null].filter(Boolean).join("  ·  ")}<br />{orgAddr}</small></div>
-          </div>
-          <div className="dp-type">
-            {doc.doc_type !== "document" && <h1>{info.label}</h1>}
-            <div className="no">{doc.number ?? "Draft — Number On Save"}</div>
-            <span className={`dp-pill ${PAPER_PILL[status] ?? ""}`}>{status}</span>
-          </div>
-        </header>
+        {lh === "band" && <LetterheadDocLine typeLabel={doc.doc_type === "document" ? "" : info.label} number={doc.number ?? "Draft — Number On Save"} status={status} />}
+        {lh === "minimal" && <LetterheadMinimalHead org={org} typeLabel={info.label} number={doc.number ?? "Draft — Number On Save"} status={status} />}
         {doc.doc_type === "document" ? <GeneralBody doc={doc} org={org} lookups={lookups} clientName={co?.name ?? ""} esign={esign} /> : <>
         {doc.title && <h2 className="dp-title">{doc.title}</h2>}
         <div className="dp-meta">{meta.map(([k, v, key]) => <div key={k} className={key ? "key" : ""}><span>{k}</span><b title={v}>{v}</b></div>)}</div>
@@ -203,8 +194,58 @@ export function DocTemplate({ doc, totals: t, org, lookups, status, sourceNumber
           <span className="pgno" style={{ whiteSpace: "nowrap" }}>{doc.number ?? "Draft"} · Page 1</span>
         </footer>
       </div>
+      {lh === "minimal" && <ContactFooter org={org} />}
     </div>
   );
+}
+
+/** Which letterhead a document uses: its own choice, else the company default, else the navy band. */
+export function letterheadOf(doc: { settings?: { letterhead?: Letterhead } | null }, org: OrgSettings): Letterhead {
+  const own = doc.settings?.letterhead;
+  if (isLetterhead(own)) return own;
+  return isLetterhead(org.default_letterhead) ? org.default_letterhead : "band";
+}
+export const orgAddressLine = (org: OrgSettings) => [org.address1, [org.city, [org.state, org.postal_code].filter(Boolean).join(" ")].filter(Boolean).join(", ")].filter(Boolean).join(", ");
+/** Contact pieces, in letterhead order. */
+export const orgContact = (org: OrgSettings) => [displayUrl(org.website), org.email, org.phone ? formatPhone(org.phone) : null, orgAddressLine(org)].filter(Boolean) as string[];
+
+type HeadProps = { org: OrgSettings; typeLabel: string; number: string; status: string };
+/** Full-width piece above the page padding: the navy band, or the faint lion watermark for the minimal style. */
+export function LetterheadTop({ style, org }: HeadProps & { style: Letterhead }) {
+  if (style === "minimal") return <img className="lh-wm" src="/brand/lion-bronze.png" alt="" aria-hidden="true" />;
+  const [web, email, phone, addr] = [displayUrl(org.website), org.email, org.phone ? formatPhone(org.phone) : "", orgAddressLine(org)];
+  return (
+    <header className="lh-band">
+      <div className="lh-brand">
+        <img className="lh-lion" src="/brand/lion-champagne.png" alt={org.company_name} />
+        <div><b>{org.company_name}</b>{org.tagline && <i>{org.tagline}</i>}</div>
+      </div>
+      <div className="lh-ct">{web && <b>{web}</b>}{email && <span>{email}</span>}{phone && <span>{phone}</span>}{addr && <span>{addr}</span>}</div>
+    </header>
+  );
+}
+/** Navy band style: document type large on the left, number and status on the right. */
+export function LetterheadDocLine({ typeLabel, number, status }: Omit<HeadProps, "org">) {
+  return (
+    <div className="lh-dm">
+      <div className="ty">{typeLabel}</div>
+      <div className="no">{number}<br /><span className={`dp-pill ${PAPER_PILL[status] ?? ""}`}>{status}</span></div>
+    </div>
+  );
+}
+/** Minimal style: lion, name and tagline; document type and number behind a gold bar. */
+export function LetterheadMinimalHead({ org, typeLabel, number, status }: HeadProps) {
+  return (
+    <header className="lh-min">
+      <img className="lh-lion" src="/brand/lion-bronze.png" alt={org.company_name} />
+      <div className="lh-name"><b>{org.company_name}</b>{org.tagline && <i>{org.tagline}</i>}</div>
+      <div className="lh-doc"><span className="ty">{typeLabel}</span><b className="no">{number}</b><span className={`dp-pill ${PAPER_PILL[status] ?? ""}`}>{status}</span></div>
+    </header>
+  );
+}
+/** Minimal style: contact details along the bottom (on every page when printed). */
+export function ContactFooter({ org }: { org: OrgSettings }) {
+  return <div className="lh-cfoot">{orgContact(org).map((c) => <span key={c}>{c}</span>)}</div>;
 }
 
 /** Letterhead body for general documents (letters, NDAs, memos): title, body, numbered sections, optional signatures. */

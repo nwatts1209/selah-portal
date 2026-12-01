@@ -1,4 +1,6 @@
 "use client";
+import { WebsiteLeadPill } from "./WebsiteLeadPill";
+import { isWebsiteLead } from "@/lib/types";
 import { DataTable } from "@/components/ui/DataTable";
 import { RoleChip } from "./ContactForm";
 import type { CompanyLite, Contact, Role } from "@/lib/types";
@@ -17,7 +19,7 @@ export function ContactsTable({ tableKey, contacts, allContacts, roles, companie
     <DataTable tableKey={tableKey} rows={contacts} onRowClick={(c) => onOpen(c.id)} empty={`No ${ct.inSentencePlural} yet.`}
       columns={[
         { key: "name", label: "Name", width: 2.2, text: fullName, sortValue: (c) => fullName(c).toLowerCase(),
-          render: (c) => <div className="cellrow"><span className="avatar">{initials(c)}</span><span className="ell" style={{ fontWeight: 600 }}>{fullName(c)}</span>{c.status === "Former" && <span className="pill p-mute">Former</span>}</div> },
+          render: (c) => <div className="cellrow"><span className="avatar">{initials(c)}</span><span className="ell" style={{ fontWeight: 600 }}>{fullName(c)}</span>{c.status === "Former" && <span className="pill p-mute">Former</span>}{isWebsiteLead(c) && <WebsiteLeadPill />}</div> },
         { key: "job_title", label: "Title", width: 2, text: (c) => c.job_title ?? "" },
         ...(companies ? [{ key: "company", label: co.singular, width: 2.1, text: (c: Contact) => coName(c.company_id) ?? `No ${co.singular}`,
           render: (c: Contact) => coName(c.company_id) ?? <span className="pill p-mute">No {co.singular}</span> }] : []),
