@@ -114,6 +114,10 @@ export async function bulkDelete(table: string, ids: string[]): Promise<BulkResu
     const failures: BulkFailure[] = [];
     let todo = s.ids;
 
+    // Temporary safety: company delete must never remove engagements, contacts, locations or notes.
+    // Blocked until "soft delete" (keep everything, mark the company Deleted, allow Restore) ships.
+    if (table === "companies") return { ok: false, error: "Deleting companies is paused while it's changed to keep everything linked to them. Try again shortly." };
+
     // Documents: same delete as Document Studio, but signed / accepted / approved / paid ones are protected here.
     if (table === "documents") {
       const [{ data: docs, error }, { data: sigs }] = await Promise.all([
