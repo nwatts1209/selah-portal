@@ -252,15 +252,16 @@ function CommDrawer({ item, companyId, contactId, engagements, folders, onClose,
   const eng = term("engagement"), mt = term("meeting"), fl = term("file");
   const close = useCallback(() => onClose(), [onClose]);
 
+  const accountQ = acctQ(item);
   useEffect(() => {
     if (isMeeting) return;
     let cancel = false;
-    fetch(`/api/microsoft/message?id=${encodeURIComponent(item.id)}${acctQ(item)}`).then((r) => r.json()).then((j) => {
+    fetch(`/api/microsoft/message?id=${encodeURIComponent(item.id)}${accountQ}`).then((r) => r.json()).then((j) => {
       if (cancel) return;
       if (!j.ok) setErr(j.error ?? "Couldn't open this email."); else setMsg(j.message);
     }).catch(() => !cancel && setErr("Couldn't reach Outlook right now."));
     return () => { cancel = true; };
-  }, [item.id, item.accountId, isMeeting]);
+  }, [item.id, accountQ, isMeeting]);
 
   const loggedIds = new Set(item.logged.map((l) => l.engagementId));
   const engOptions: PickerOption[] = engagements.filter((e) => !loggedIds.has(e.id)).map((e) => ({ value: e.id, label: e.name, sub: e.stage ?? undefined }));
