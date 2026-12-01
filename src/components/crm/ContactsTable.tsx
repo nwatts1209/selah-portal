@@ -7,8 +7,10 @@ import type { CompanyLite, Contact, Role } from "@/lib/types";
 import { fullName, initials } from "@/lib/types";
 import { term, pluralOf } from "@/lib/terms";
 
-export function ContactsTable({ tableKey, contacts, allContacts, roles, companies, onOpen }: {
+export function ContactsTable({ tableKey, contacts, allContacts, roles, companies, pickCompanies, onOpen }: {
   tableKey: string; contacts: Contact[]; allContacts: Contact[]; roles: Role[]; companies?: CompanyLite[]; onOpen: (id: string) => void;
+  /** Companies offered in Bulk Edit when the table has no company column (e.g. on a company page). */
+  pickCompanies?: CompanyLite[];
 }) {
   const ct = term("contact"), co = term("company");
   const roleById = Object.fromEntries(roles.map((r) => [r.id, r]));
@@ -17,6 +19,7 @@ export function ContactsTable({ tableKey, contacts, allContacts, roles, companie
   const rolesOf = (c: Contact) => c.role_ids.map((r) => roleById[r]).filter(Boolean).sort((a, b) => a.sort_order - b.sort_order);
   return (
     <DataTable tableKey={tableKey} rows={contacts} onRowClick={(c) => onOpen(c.id)} empty={`No ${ct.inSentencePlural} yet.`}
+      bulk={{ table: "contacts", noun: "contact", nameOf: fullName, ctx: { pickLists: {}, companies: companies ?? pickCompanies ?? [] } }}
       columns={[
         { key: "name", label: "Name", width: 2.2, text: fullName, sortValue: (c) => fullName(c).toLowerCase(),
           render: (c) => <div className="cellrow"><span className="avatar">{initials(c)}</span><span className="ell" style={{ fontWeight: 600 }}>{fullName(c)}</span>{c.status === "Former" && <span className="pill p-mute">Former</span>}{isWebsiteLead(c) && <WebsiteLeadPill />}</div> },

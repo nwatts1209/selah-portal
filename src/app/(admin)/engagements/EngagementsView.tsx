@@ -70,6 +70,7 @@ export function EngagementsView({ engagements, types, companies, contacts, pickL
         <div className="field-row"><label className="fl" htmlFor="es">Status</label><select id="es" className="sel" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All Statuses</option>{["Active", "On Hold", "Complete", "Lost"].map((s) => <option key={s}>{s}</option>)}</select></div>
       </div>
       <DataTable tableKey="engagements" rows={rows} onRowClick={(e) => router.push(`/engagements/${e.id}`)}
+        bulk={{ table: "engagements", noun: "engagement", nameOf: (e) => e.name, ctx: { pickLists, options: { engagement_type_id: types.map((t) => ({ value: t.id, label: t.name })) } } }}
         empty={engagements.length ? `No ${eng.inSentencePlural} match these filters.` : `No ${eng.inSentencePlural} yet. Use New ${eng.singular} to add your first one.`}
         columns={[
           { key: "name", label: eng.singular, width: 3, render: (e) => <span className="ell" style={{ fontWeight: 600 }}>{e.name}</span>, text: (e) => e.name },

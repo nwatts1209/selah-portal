@@ -92,7 +92,7 @@ export function SettingsView({ roles, pickLists, types, questions, emailAccounts
     roles: <>{head(term("role").plural, "Labels for what a contact does in the relationship. Mark roles clients should never see as internal.")}<div className="grid">
         <section className="card size-xl">
           <div className="c-h"><span className="dot" /><h3>{term("role").plural}</h3><span className="meta">{roles.length} Options</span><button className="btn sm" onClick={() => setForm("new")}><Icon name="plus" />Add Role</button></div>
-          <DataTable tableKey="roles" rows={roles} onRowClick={setForm} columns={[
+          <DataTable tableKey="roles" rows={roles} onRowClick={setForm} bulk={{ table: "contact_roles", noun: "role", nameOf: (r) => r.name }} columns={[
             { key: "name", label: "Role", width: 1.8, render: (r) => <RoleChip role={r} /> },
             { key: "description", label: "What It Means", width: 4, text: (r) => r.description ?? "" },
             { key: "is_key", label: "Key Role", width: 1, text: (r) => (r.is_key ? "Yes" : "No"), render: (r) => r.is_key ? <span className="pill p-att">Yes</span> : <span className="note">—</span> },
@@ -104,7 +104,7 @@ export function SettingsView({ roles, pickLists, types, questions, emailAccounts
     types: <>{head(`${term("engagement").singular} Types`, `The kinds of work Selah does. Each type has its own discovery questions and default fee.`)}<div className="grid">
         <section className="card size-xl">
           <div className="c-h"><span className="dot" /><h3>{term("engagement").singular} Types</h3><span className="meta">{types.length} Types</span><button className="btn sm" onClick={() => setRec({ table: "engagement_types", title: "Add Engagement Type", initial: { active: true, sort_order: 100 } })}><Icon name="plus" />Add Type</button></div>
-          <DataTable tableKey="eng-types" rows={types} onRowClick={(t) => setRec({ table: "engagement_types", title: `Type: ${t.name}`, initial: t as unknown as Record<string, unknown> & { id: string } })} columns={[
+          <DataTable tableKey="eng-types" rows={types} bulk={{ table: "engagement_types", noun: { singular: `${term("engagement").singular} Type`, plural: `${term("engagement").singular} Types` }, nameOf: (t) => t.name }} onRowClick={(t) => setRec({ table: "engagement_types", title: `Type: ${t.name}`, initial: t as unknown as Record<string, unknown> & { id: string } })} columns={[
             { key: "name", label: "Type", width: 2.4, render: (t) => <span className="pill" style={{ color: t.color ?? undefined, background: `color-mix(in srgb, ${t.color ?? "var(--sl-blue)"} 15%, transparent)` }}>{t.name}</span>, text: (t) => t.name },
             { key: "description", label: "What It Is", width: 4, text: (t) => t.description ?? "" },
             { key: "default_fee_type", label: "Default Fee", width: 1.3, text: (t) => t.default_fee_type ?? "" },
@@ -117,7 +117,7 @@ export function SettingsView({ roles, pickLists, types, questions, emailAccounts
           <div className="c-h"><span className="dot" /><h3>Discovery Questions</h3>
             <select className="sel" style={{ width: "auto", minWidth: 220, maxWidth: "100%" }} value={qType} onChange={(e) => setQType(e.target.value)} aria-label="Engagement Type">{types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
             <button className="btn sm" onClick={() => setRec({ table: "discovery_questions", title: "Add Question", initial: { field_type: "text", sort_order: 500 }, fixed: { engagement_type_id: qType } })}><Icon name="plus" />Add Question</button></div>
-          <DataTable tableKey="disc-q" rows={questions.filter((q) => q.engagement_type_id === qType)} onRowClick={(q) => setRec({ table: "discovery_questions", title: "Edit Question", initial: q as unknown as Record<string, unknown> & { id: string }, fixed: { engagement_type_id: q.engagement_type_id } })} columns={[
+          <DataTable tableKey="disc-q" rows={questions.filter((q) => q.engagement_type_id === qType)} bulk={{ table: "discovery_questions", noun: { singular: "Discovery Question", plural: "Discovery Questions" }, nameOf: (q) => q.prompt }} onRowClick={(q) => setRec({ table: "discovery_questions", title: "Edit Question", initial: q as unknown as Record<string, unknown> & { id: string }, fixed: { engagement_type_id: q.engagement_type_id } })} columns={[
             { key: "section", label: "Section", width: 1.4 },
             { key: "prompt", label: "Question", width: 4.5 },
             { key: "field_type", label: "Answer Type", width: 1.2, render: (q) => <span className="tag">{q.field_type}</span> },

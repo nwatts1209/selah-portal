@@ -152,14 +152,14 @@ export function CompanyView(p: Props) {
 
       {tab === "overview" && <Tiles pageKey="company-overview" tiles={tiles} editing={editing} setEditing={setEditing} />}
 
-      {tab === "contacts" && <ContactsTable tableKey="company-contacts" contacts={contacts} allContacts={p.allContacts} roles={roles} onOpen={setContactOpen} />}
+      {tab === "contacts" && <ContactsTable tableKey="company-contacts" contacts={contacts} allContacts={p.allContacts} roles={roles} pickCompanies={p.companies} onOpen={setContactOpen} />}
 
       {tab === "org" && <section className="card"><div className="c-h"><span className="dot" /><h3>Org Chart</h3><span className="meta">Built From &quot;Reports To&quot;</span></div>
         <OrgChart contacts={contacts.filter((x) => x.status !== "Former")} roles={roles} onOpen={setContactOpen} /></section>}
 
       {tab === "locations" && <div className="grid">
         <section className="card size-xl"><div className="c-h"><span className="dot" /><h3>{loc.plural}</h3><span className="meta">Intake</span><button className="btn sm" onClick={() => add("company_locations", `Add ${loc.singular}`, { is_primary: locations.length === 0 })}><Icon name="plus" />Add {loc.singular}</button></div>
-          <DataTable tableKey="locations" rows={locations} onRowClick={(l) => add("company_locations", `Edit ${loc.singular}`, l as unknown as Record<string, unknown>)} empty={`No ${loc.inSentencePlural} yet.`} columns={[
+          <DataTable tableKey="locations" rows={locations} bulk={{ table: "company_locations", noun: "location", nameOf: (l) => l.name, ctx }} onRowClick={(l) => add("company_locations", `Edit ${loc.singular}`, l as unknown as Record<string, unknown>)} empty={`No ${loc.inSentencePlural} yet.`} columns={[
             { key: "name", label: "Name", width: 2, text: (l) => l.name, render: (l) => <>{l.name} {l.is_primary && <span className="pill p-att">Primary</span>}</> },
             { key: "location_type", label: "Type", width: 1.2, text: (l) => l.location_type ?? "" },
             { key: "address", label: "Address", width: 3.4, text: (l) => [l.address1, l.address2, l.city, l.state, l.postal_code].filter(Boolean).join(", ") },
@@ -167,7 +167,7 @@ export function CompanyView(p: Props) {
             { key: "employee_count", label: "Staff", width: 0.9, numeric: true, text: (l) => l.employee_count?.toString() ?? "—", sortValue: (l) => l.employee_count ?? 0 },
           ]} /></section>
         <section className="card size-xl" style={{ "--c": "var(--sl-blue-soft)" } as React.CSSProperties}><div className="c-h"><span className="dot" /><h3>{dom.plural}</h3><span className="meta">Intake</span><button className="btn sm" onClick={() => add("company_domains", `Add ${dom.singular}`)}><Icon name="plus" />Add {dom.singular}</button></div>
-          <DataTable tableKey="domains" rows={domains} onRowClick={(d) => add("company_domains", `Edit ${dom.singular}`, d as unknown as Record<string, unknown>)} empty={`No ${dom.inSentencePlural} yet.`} columns={[
+          <DataTable tableKey="domains" rows={domains} bulk={{ table: "company_domains", noun: "domain", nameOf: (d) => d.domain, ctx }} onRowClick={(d) => add("company_domains", `Edit ${dom.singular}`, d as unknown as Record<string, unknown>)} empty={`No ${dom.inSentencePlural} yet.`} columns={[
             { key: "domain", label: dom.singular, width: 2.2, render: (d) => <span className="mono">{d.domain}</span>, text: (d) => d.domain },
             { key: "used_for", label: "Used For", width: 1.6, text: (d) => d.used_for ?? "" },
             { key: "registrar", label: "Registrar", width: 1.5, text: (d) => d.registrar ?? "" },
@@ -183,7 +183,7 @@ export function CompanyView(p: Props) {
           {([["Software", software, "Software Used", "Add Software"], ["Vendor / Service", vendors, `${ven.plural}, ${svc.plural}`, `Add ${ven.singular} Or Service`]] as const).map(([kind, rows, title, btn]) => (
             <section key={kind} className="card size-xl" style={{ "--c": "var(--sl-blue-soft)" } as React.CSSProperties}>
               <div className="c-h"><span className="dot" /><h3>{title}</h3><span className="meta">{money(rows.reduce((a, s) => a + Number(s.monthly_cost ?? 0), 0))}/Mo</span><button className="btn sm" onClick={() => add("company_services", btn, { kind })}><Icon name="plus" />{btn}</button></div>
-              <DataTable tableKey={`services-${kind}`} rows={rows as Service[]} onRowClick={(s) => add("company_services", "Edit Item", s as unknown as Record<string, unknown>)} empty="Nothing collected yet." columns={[
+              <DataTable tableKey={`services-${kind}`} rows={rows as Service[]} bulk={{ table: "company_services", noun: "service", nameOf: (s) => [s.name, s.vendor].filter(Boolean).join(" · "), ctx }} onRowClick={(s) => add("company_services", "Edit Item", s as unknown as Record<string, unknown>)} empty="Nothing collected yet." columns={[
                 { key: "category", label: "Category", width: 1.7, text: (s) => s.category ?? "" },
                 { key: "name", label: kind === "Software" ? "Product" : "Service", width: 2.2, text: (s) => s.name, render: (s) => <b>{s.name}</b> },
                 { key: "vendor", label: ven.singular, width: 1.7, text: (s) => s.vendor ?? "" },
@@ -202,7 +202,7 @@ export function CompanyView(p: Props) {
           <p className="note grow" style={{ margin: 0 }}>Every {term("catalogService").inSentence} this {co.inSentence} has bought or is considering.</p>
           <Link className="btn primary shimmer" href={`/engagements?new=1&company=${c.id}`}><Icon name="plus" />New {eng.singular}</Link>
         </div>
-        <DataTable tableKey="company-engagements" rows={p.engagements} onRowClick={(x) => router.push(`/engagements/${x.id}`)} empty={`No ${eng.inSentencePlural} yet.`} columns={[
+        <DataTable tableKey="company-engagements" rows={p.engagements} bulk={{ table: "engagements", noun: "engagement", nameOf: (x) => x.name, ctx: { ...ctx, options: { engagement_type_id: p.engTypes.map((t) => ({ value: t.id, label: t.name })) } } }} onRowClick={(x) => router.push(`/engagements/${x.id}`)} empty={`No ${eng.inSentencePlural} yet.`} columns={[
           { key: "name", label: eng.singular, width: 3, render: (x) => <b className="ell">{x.name}</b>, text: (x) => x.name },
           { key: "type", label: "Type", width: 1.6, text: (x) => p.engTypes.find((t) => t.id === x.engagement_type_id)?.short_name ?? "" },
           { key: "stage", label: "Stage", width: 1.4, render: (x) => <span className={`pill ${x.stage === "Closed" ? "p-done" : "p-att"}`}>{x.stage}</span> },
@@ -220,7 +220,7 @@ export function CompanyView(p: Props) {
           <div className="field-row"><label className="fl" htmlFor="ncat">Category</label><select id="ncat" className="sel" value={noteCat} onChange={(e) => setNoteCat(e.target.value)}><option value="">All Categories</option>{(p.pickLists.note_category ?? []).map((x) => <option key={x}>{x}</option>)}</select></div>
           <button className="btn primary shimmer" onClick={() => add("research_notes", `Add ${note.singular}`, { noted_on: new Date().toISOString().slice(0, 10) })}><Icon name="plus" />Add {note.singular}</button>
         </div>
-        <DataTable tableKey="notes" rows={notes.filter((n) => !noteCat || n.category === noteCat)} onRowClick={(n) => add("research_notes", `Edit ${note.short}`, n as unknown as Record<string, unknown>)} empty="No research notes yet." columns={[
+        <DataTable tableKey="notes" rows={notes.filter((n) => !noteCat || n.category === noteCat)} bulk={{ table: "research_notes", noun: "note", nameOf: (n) => [n.label, n.value].filter(Boolean).join(": "), ctx }} onRowClick={(n) => add("research_notes", `Edit ${note.short}`, n as unknown as Record<string, unknown>)} empty="No research notes yet." columns={[
           { key: "category", label: "Category", width: 1.3, text: (n) => n.category ?? "", render: (n) => n.category ? <span className="tag">{n.category}</span> : null },
           { key: "label", label: "What", width: 2.4 },
           { key: "value", label: "Value / Finding", width: 2.4, text: (n) => n.value ?? "", render: (n) => <b>{n.value}</b> },

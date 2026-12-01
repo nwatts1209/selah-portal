@@ -88,6 +88,7 @@ export function ServicesView({ services, types, pickLists, usedThisYear, openNew
         ))
       ) : (
         <DataTable tableKey="services" rows={items} onRowClick={open}
+          bulk={{ table: "services", noun: "catalogService", nameOf: (s) => s.name, ctx: { pickLists, options: { engagement_type_id: types.map((t) => ({ value: t.id, label: t.name })) } } }}
           empty={services.length ? `No ${T.inSentencePlural} match these filters.` : `No ${T.inSentencePlural} yet. Use New ${T.singular} to add your first one.`}
           columns={[
             { key: "name", label: T.singular, width: 3, text: (s) => s.name, render: (s) => <span className="cellrow"><b className="ell">{s.name}</b><span className="mono note">{s.code}</span></span> },

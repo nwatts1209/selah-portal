@@ -190,7 +190,7 @@ export function EngagementView(p: Props) {
           <p className="note grow" style={{ margin: 0 }}>Everything you find, with its yearly $ impact. {fnd.plural} marked &quot;Show In Client Portal&quot; will appear for the client later.</p>
           <button className="btn primary shimmer" onClick={() => add("findings", `Add ${fnd.singular}`, { status: "Identified", priority: "Medium" })}><Icon name="plus" />Add {fnd.singular}</button>
         </div>
-        <DataTable tableKey="findings" rows={findings} onRowClick={(f) => add("findings", `Edit ${fnd.singular}`, f as unknown as Record<string, unknown>)} empty={`No ${fnd.inSentencePlural} yet.`} columns={[
+        <DataTable tableKey="findings" rows={findings} bulk={{ table: "findings", noun: "finding", nameOf: (f) => f.title, ctx: { pickLists: p.pickLists } }} onRowClick={(f) => add("findings", `Edit ${fnd.singular}`, f as unknown as Record<string, unknown>)} empty={`No ${fnd.inSentencePlural} yet.`} columns={[
           { key: "title", label: fnd.singular, width: 3, render: (f) => <b className="ell">{f.title}</b>, text: (f) => f.title },
           { key: "category", label: "Category", width: 1.6, text: (f) => f.category ?? "" },
           { key: "priority", label: "Priority", width: 1, sortValue: (f) => ["High", "Medium", "Low"].indexOf(f.priority), render: (f) => <span className={`pill ${PRI[f.priority]}`}>{f.priority}</span> },
@@ -203,7 +203,7 @@ export function EngagementView(p: Props) {
 
       {tab === "tasks" && <>
         <div className="toolbar" style={{ alignItems: "center" }}><span className="grow note">{done} of {tasks.length} done</span><button className="btn primary shimmer" onClick={() => add("engagement_tasks", `Add ${tk.singular}`, { status: "To Do" })}><Icon name="plus" />Add {tk.singular}</button></div>
-        <DataTable tableKey="tasks" rows={tasks} onRowClick={(t) => add("engagement_tasks", `Edit ${tk.singular}`, t as unknown as Record<string, unknown>)} empty={`No ${tk.inSentencePlural} yet.`} columns={[
+        <DataTable tableKey="tasks" rows={tasks} bulk={{ table: "engagement_tasks", noun: "task", nameOf: (t) => t.title, ctx: { pickLists: p.pickLists } }} onRowClick={(t) => add("engagement_tasks", `Edit ${tk.singular}`, t as unknown as Record<string, unknown>)} empty={`No ${tk.inSentencePlural} yet.`} columns={[
           { key: "done", label: "Done", width: 0.7, sortValue: (t) => (t.status === "Done" ? 1 : 0), text: (t) => (t.status === "Done" ? "Yes" : "No"),
             render: (t) => <input type="checkbox" checked={t.status === "Done"} onClick={(ev) => ev.stopPropagation()} onChange={() => toggleTask(t)} aria-label={`Mark ${t.title} ${t.status === "Done" ? "not done" : "done"}`} style={{ width: 18, height: 18, accentColor: "var(--sl-yellow)" }} /> },
           { key: "title", label: tk.singular, width: 3.2, render: (t) => <span className="ell" style={{ fontWeight: 600, textDecoration: t.status === "Done" ? "line-through" : undefined, opacity: t.status === "Done" ? 0.6 : 1 }}>{t.title}</span>, text: (t) => t.title },

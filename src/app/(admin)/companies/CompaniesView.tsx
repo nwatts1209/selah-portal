@@ -61,6 +61,7 @@ export function CompaniesView({ companies, contacts, roles, pickLists, logos, op
         <div className="field-row"><label className="fl" htmlFor="coi">Industry</label><select id="coi" className="sel" value={industry} onChange={(e) => setIndustry(e.target.value)}><option value="">All Industries</option>{[...new Set(companies.map((c) => c.industry).filter(Boolean))].map((s) => <option key={s!}>{s}</option>)}</select></div>
       </div>
       <DataTable tableKey="companies" rows={rows} onRowClick={(c) => router.push(`/companies/${c.id}`)}
+        bulk={{ table: "companies", noun: "company", nameOf: (c) => c.name, ctx: { pickLists } }}
         empty={companies.length ? `No ${co.inSentencePlural} match these filters.` : `No ${co.inSentencePlural} yet. Use New ${co.singular} to add your first one.`}
         columns={[
           { key: "name", label: co.singular, width: 3, text: (c) => c.name, render: (c) => <div className="cellrow"><CompanyLogo company={c} url={logos[c.id]} /><div style={{ minWidth: 0 }}><div className="cellrow" style={{ gap: 6 }}><span className="ell" style={{ fontWeight: 600 }}>{c.name}</span>{isWebsiteLead(c) && <WebsiteLeadPill />}</div>{c.dba && <div className="ell note">DBA {c.dba}</div>}</div></div> },

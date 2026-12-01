@@ -49,6 +49,8 @@ export function FileBrowser({ folders, files, pickLists, companies, companyId, u
   const inFolder = (f: FileRow) => folder === "all" || (f.folder_id != null && descendants(folder).includes(f.folder_id));
   const shown = scopeFiles.filter((f) => inFolder(f) && (!tag || f.tags.includes(tag)));
   const allTags = [...new Set(scopeFiles.flatMap((f) => f.tags))].sort();
+  const folderPath = (f: Folder | undefined): string => !f ? "" : (f.parent_id ? folderPath(folders.find((x) => x.id === f.parent_id)) + " / " : "") + f.name;
+  const folderOpts = folders.filter((f) => visibleFolderIds.has(f.id)).map((f) => ({ value: f.id, label: folderPath(f) }));
   const companyOf = (fid: string | null): string | null => { let f = folders.find((x) => x.id === fid); while (f) { if (f.company_id) return f.company_id; f = folders.find((x) => x.id === f!.parent_id); } return companyId ?? null; };
 
   async function upload(list: FileList | null) {
@@ -112,7 +114,10 @@ export function FileBrowser({ folders, files, pickLists, companies, companyId, u
               <input ref={input} type="file" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
               <button className="btn sm primary shimmer" onClick={() => input.current?.click()} disabled={!!busy}><Icon name="upload" />{busy ? "Uploading…" : `Upload ${fl.plural}`}</button>
             </div>
-            <DataTable tableKey="files" rows={shown} onRowClick={setOpen} empty={`No ${fl.inSentencePlural} here yet. Drop ${fl.inSentencePlural} on this panel or use Upload ${fl.plural}.`}
+            <DataTable tableKey="files" rows={shown} onRowClick={setOpen}
+              bulk={{ table: "files", noun: "file", nameOf: (f) => f.name, ctx: { pickLists, options: { folder_id: folderOpts } },
+                actions: (h) => [{ label: `Move To ${fo.singular}…`, icon: <Icon name="folder" />, onSelect: () => h.edit("folder_id") }, { label: "Add Tag…", icon: <Icon name="plus" />, onSelect: () => h.edit("tags", "add") }] }}
+              empty={`No ${fl.inSentencePlural} here yet. Drop ${fl.inSentencePlural} on this panel or use Upload ${fl.plural}.`}
               columns={[
                 { key: "name", label: "Name", width: 3, text: (f) => f.name, render: (f) => <div className="cellrow"><span className="ficon" style={{ background: EXT_COLOR[ext(f.name)] }}>{ext(f.name)}</span><span className="ell" style={{ fontWeight: 600 }}>{f.name}</span></div> },
                 { key: "tags", label: "Tags", width: 2.2, text: (f) => f.tags.join(", "), render: (f) => <div className="chips">{f.tags.map((t) => <span key={t} className="tag">{t}</span>)}</div> },

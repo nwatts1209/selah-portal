@@ -92,6 +92,12 @@ export async function bulkUpdate(table: string, ids: string[], values: Record<st
         }
       }
     }
+    // Savings vendors keep the date a saving was confirmed on a bill (same rule as the vendor form).
+    if (table === "savings_vendors" && "status" in n.data && done) {
+      const ok = s.ids.filter((id) => !failures.some((f) => f.id === id));
+      if (n.data.status === "Verified") await sb.from(table).update({ verified_on: new Date().toISOString().slice(0, 10) }).in("id", ok).is("verified_on", null);
+      else await sb.from(table).update({ verified_on: null }).in("id", ok);
+    }
     await after(table);
     return { ok: true, done, failures, message: summarize("Updated", done, failures) };
   } catch (e) {

@@ -228,7 +228,7 @@ function Blog({ posts, siteUrl, setDirty }: { posts: BlogPost[]; siteUrl: string
         <button className="btn primary" onClick={() => setEditing("new")}><Icon name="plus" />New Post</button>)}
       <section className="card size-xl">
         <div className="c-h"><span className="dot" /><h3>All Posts</h3><span className="meta">{posts.filter((p) => postStatus(p)[0] === "Published").length} Published · {cats.length} Categories</span></div>
-        <DataTable tableKey="web-posts" rows={posts} onRowClick={setEditing} empty="No posts yet. Click New Post to write your first one." columns={[
+        <DataTable tableKey="web-posts" rows={posts} bulk={{ table: "blog_posts", noun: { singular: "Post", plural: "Posts" }, nameOf: (p) => p.title }} onRowClick={setEditing} empty="No posts yet. Click New Post to write your first one." columns={[
           { key: "title", label: "Title", width: 4, render: (p) => <b>{p.title}</b> },
           { key: "category", label: "Category", width: 1.4, text: (p) => p.category ?? "" },
           { key: "status", label: "Status", width: 1.1, text: (p) => postStatus(p)[0], render: (p) => { const [l, c] = postStatus(p); return <span className={`pill ${c}`}>{l}</span>; } },
@@ -331,7 +331,7 @@ function Requests({ rows }: { rows: Inquiry[] }) {
             <button className={`tab ${filter === "all" ? "on" : ""}`} onClick={() => setFilter("all")}>All <span className="cnt">{rows.length}</span></button>
           </div>
         </div>
-        <DataTable tableKey="web-inquiries" rows={shown} onRowClick={setOpen} empty="No requests yet. They'll show up here as soon as someone fills out the form." columns={[
+        <DataTable tableKey="web-inquiries" rows={shown} bulk={{ table: "website_inquiries", noun: { singular: "Request", plural: "Requests" }, nameOf: (r) => [r.name, r.company].filter(Boolean).join(" · ") }} onRowClick={setOpen} empty="No requests yet. They'll show up here as soon as someone fills out the form." columns={[
           { key: "created_at", label: "Received", width: 1.3, text: (r) => fmtWhen(r.created_at), sortValue: (r) => r.created_at },
           { key: "name", label: "Name", width: 1.6, render: (r) => <b>{r.name}</b>, text: (r) => r.name },
           { key: "company", label: term("company").singular, width: 1.6, text: (r) => r.company ?? "" },

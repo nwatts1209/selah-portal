@@ -136,7 +136,7 @@ export function SavingsPanel({ engagementId, saved, defaults, vendors, invoices 
       <section className="card" style={{ "--c": "var(--sl-lime)" } as React.CSSProperties}>
         <div className="c-h"><span className="dot" /><h3>Vendor Savings</h3><span className="meta">{vendors.length} {vendors.length === 1 ? "Vendor" : "Vendors"}</span>
           <button className="btn sm" onClick={() => setEdit({ vendor: "", status: "Estimated", category: VENDOR_CATEGORIES[0], was_monthly: 0, now_monthly: 0, one_time_credit: 0 })}><Icon name="plus" />Add Vendor</button></div>
-        <DataTable tableKey="savings-vendors" rows={vendors} onRowClick={(v) => setEdit({ ...v })}
+        <DataTable tableKey="savings-vendors" rows={vendors} bulk={{ table: "savings_vendors", noun: "vendor", nameOf: (v) => v.vendor }} onRowClick={(v) => setEdit({ ...v })}
           empty="No vendors yet. Add each bill you review with what it cost before and after."
           columns={[
             { key: "vendor", label: "Vendor", width: 2.2, text: (v) => v.vendor, render: (v) => <b className="ell">{v.vendor}</b> },

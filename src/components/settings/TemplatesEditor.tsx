@@ -32,7 +32,7 @@ export function TemplatesEditor({ templates, org, lookups }: { templates: DocTem
       </div>
       <section className="card size-xl">
         <div className="c-h"><span className="dot" /><h3>Templates</h3><span className="meta">{templates.length} Templates</span></div>
-        <DataTable tableKey="doc-templates" rows={templates} onRowClick={(t) => setEditing(toInput(t))} empty="No templates yet. Click New Template to make one." columns={[
+        <DataTable tableKey="doc-templates" rows={templates} bulk={{ table: "document_templates", noun: { singular: "Template", plural: "Templates" }, nameOf: (t) => t.name }} onRowClick={(t) => setEditing(toInput(t))} empty="No templates yet. Click New Template to make one." columns={[
           { key: "name", label: "Template", width: 3, render: (t) => <span className="ell"><b>{t.name}</b>{!t.active && <span className="pill p-mute" style={{ marginLeft: 8 }}>Hidden</span>}</span>, text: (t) => t.name },
           { key: "category", label: "Category", width: 1.3, render: (t) => <span className="tag">{t.category}</span>, text: (t) => t.category },
           { key: "sections", label: "Sections", width: 1, numeric: true, text: (t) => String(t.sections.length), sortValue: (t) => t.sections.length },
