@@ -28,7 +28,7 @@ The layout and behavior reference is `design/reference-mockup.html` (the approve
 | 16 | **Phone-ready:** cards stack, tables become labeled cards under ~620px, safe areas respected, nothing tiny. Client Home must work great at 390px. | Every page |
 | 17 | New app-wide settings live on the **Settings** page (bottom of the menu; opens directly, no sub-menu). | Settings |
 | 18 | **Client portal never shows internal data** (margin, hours, costs, internal notes, research, contact roles marked internal). | Client portal |
-| 19 | **Keep it light, not wordy.** No paragraph of explanation under every title. Put helper text behind an ⓘ (click or hover) or a short tooltip; keep visible text to labels, values and short status words. Secondary actions live in a ⋯ menu instead of rows of buttons. Tags/pills always stay on one line. | Every page |
+| 19 | **Keep it light, not wordy.** No paragraph of explanation under every title. Put helper text behind an ⓘ (click or hover) or a short tooltip; keep visible text to labels, values and short status words. The main action(s) keep their own button; less-used actions go in a ⋯ menu instead of rows of buttons (Claude decides per page; Nathan may move them later). Tags/pills always stay on one line. | Every page |
 
 ---
 
