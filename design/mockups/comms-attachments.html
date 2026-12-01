@@ -1,0 +1,145 @@
+<title>Company Communications</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: company page → Recent Communications tab with account filter, Emails & Meetings | Attachments switch, attachment chooser and in-portal viewer. */
+:root{--bg:#F4F4F4;--panel:#FFFFFF;--panel2:#F7F6F2;--line:rgba(17,26,46,.12);--line2:rgba(17,26,46,.24);--text:#1F2433;--muted:#50555F;--faint:#696E78;--gold:#C5A059;--gold-ink:#8C6A2C;--on-gold:#111A2E;--ok:#2F7D52;--info:#2F5FB0;--bad:#B4443A;--violet:#6B4FA0;--rail-a:#ECEAE4;--rail-b:#E3E0D8;--shadow:0 8px 24px rgba(17,26,46,.08);--scrim:rgba(17,26,46,.4);--serif:'Cinzel',Georgia,serif;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1222;--panel:#111A2E;--panel2:#19243C;--line:rgba(160,178,214,.16);--line2:rgba(160,178,214,.30);--text:#F1EEE6;--muted:#B4BAC6;--faint:#98A1B3;--gold-ink:#E3C88E;--ok:#6CC191;--info:#8FB3EA;--bad:#E37064;--violet:#B79CE6;--rail-a:#19243C;--rail-b:#111A2E;--shadow:0 10px 30px rgba(0,0,0,.35);--scrim:rgba(4,7,14,.6);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1222;--panel:#111A2E;--panel2:#19243C;--line:rgba(160,178,214,.16);--line2:rgba(160,178,214,.30);--text:#F1EEE6;--muted:#B4BAC6;--faint:#98A1B3;--gold-ink:#E3C88E;--ok:#6CC191;--info:#8FB3EA;--bad:#E37064;--violet:#B79CE6;--rail-a:#19243C;--rail-b:#111A2E;--shadow:0 10px 30px rgba(0,0,0,.35);--scrim:rgba(4,7,14,.6);color-scheme:dark}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5}
+button,input{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-block:22px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+.crumb{color:var(--faint);font-size:13px}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(22px,3vw,28px);margin:0;letter-spacing:.03em}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--panel);padding:7px 13px;border-radius:99px;font-weight:600;color:var(--muted);font-size:13px}
+.tab.on{color:var(--text);border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);min-width:0}
+.ch{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ch h3{margin:0;font-family:var(--serif);font-size:15px;font-weight:600;letter-spacing:.04em;display:flex;gap:8px;align-items:center}
+.ch i.d{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.cb{padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+.help{position:relative;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--faint);color:var(--faint);font:700 11px/1 var(--serif);cursor:help;background:none;padding:0}
+.tip{position:absolute;z-index:30;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(280px,80vw);background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font:500 12.5px/1.45 var(--sans);box-shadow:var(--shadow);display:none;text-align:left;letter-spacing:0}
+.help:hover .tip,.help:focus-visible .tip{display:block}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:7px 12px;font-weight:600;font-size:13px;color:var(--muted);white-space:nowrap}
+.seg button.on{background:var(--gold);color:var(--on-gold)}
+.spacer{flex:1}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--panel);padding:5px 11px;border-radius:99px;font-weight:600;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.chip.on{color:var(--text);border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.chip .sw{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.search{min-height:34px;border:1px solid var(--line2);border-radius:10px;background:var(--panel2);padding:0 10px;flex:1 1 180px;max-width:260px;min-width:0}
+.item{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:700}
+.ico.in{background:color-mix(in srgb,var(--info) 15%,transparent);color:var(--info)}.ico.out{background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold-ink)}.ico.cal{background:color-mix(in srgb,var(--violet) 16%,transparent);color:var(--violet)}
+.it{min-width:0}.it b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.with{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.with .nc{color:var(--gold-ink);font-weight:600}
+.ir{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-family:var(--mono);font-size:11.5px;color:var(--faint);white-space:nowrap}
+.via{font-family:var(--mono);font-size:10.5px;padding:1px 7px;border-radius:99px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
+.add{font:600 11.5px var(--sans);color:var(--gold-ink);border:1px solid var(--gold);border-radius:99px;padding:1px 8px;background:none;white-space:nowrap}
+.grp{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding:6px 2px 0}
+/* table */
+.tbl{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tr{display:grid;grid-template-columns:34px minmax(0,2.2fr) minmax(0,.6fr) minmax(0,.6fr) minmax(0,2fr) minmax(0,1.3fr) minmax(0,.9fr) minmax(0,1.1fr);gap:8px;padding:9px 10px;border-bottom:1px solid var(--line);align-items:center}
+.tr:last-child{border-bottom:0}
+.tr.h{background:linear-gradient(180deg,var(--rail-a),var(--rail-b));font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--gold) 55%,transparent)}
+.tr:not(.h){cursor:pointer}.tr:not(.h):hover{background:var(--panel2)}
+.tr>div{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fn{display:flex;gap:8px;align-items:center;min-width:0}.fn b{overflow:hidden;text-overflow:ellipsis}
+.ft{width:26px;height:30px;border-radius:5px;display:grid;place-items:center;font-size:8.5px;font-weight:800;color:#fff;flex:none}
+.ft.pdf{background:#B4443A}.ft.png,.ft.jpg{background:#2F5FB0}.ft.xlsx{background:#2F7D52}.ft.docx{background:#2F5FB0}
+.dim{color:var(--faint);font-family:var(--mono);font-size:12px}
+@media (max-width:760px){.tr.h{display:none}.tr{grid-template-columns:28px minmax(0,1fr) auto;row-gap:2px}.tr .c-type,.tr .c-size,.tr .c-acct{display:none}.tr .c-subj,.tr .c-from{grid-column:2/4;font-size:12.5px;color:var(--muted)}.tr .c-date{grid-row:1;grid-column:3}}
+.bulk{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--gold);border-radius:14px;padding:8px 10px;box-shadow:var(--shadow)}
+.bulk b{margin-right:auto}
+.btn{min-height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);font-weight:600;white-space:nowrap}
+.btn.p{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+/* modal + viewer */
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:40;display:grid;place-items:center;padding:16px}
+.modal{background:var(--panel);border:1px solid var(--line2);border-radius:16px;box-shadow:var(--shadow);width:min(420px,100%);padding:16px;display:flex;flex-direction:column;gap:12px}
+.modal h4{margin:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice button{border:1px solid var(--line2);background:var(--panel2);border-radius:12px;padding:14px 10px;display:flex;flex-direction:column;gap:6px;align-items:center;font-weight:700}
+.choice button span{font-size:24px}
+.choice button:hover{border-color:var(--gold)}
+.viewer{background:var(--panel);border:1px solid var(--line2);border-radius:16px;width:min(760px,100%);height:min(88vh,900px);display:flex;flex-direction:column;overflow:hidden}
+.vh{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.vh b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vb{flex:1;overflow:auto;background:color-mix(in srgb,var(--text) 6%,var(--panel2));padding:16px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.page{width:100%;max-width:560px;aspect-ratio:8.5/11;background:#fff;color:#222;border-radius:4px;box-shadow:0 4px 18px rgba(0,0,0,.18);padding:26px 24px;font-size:11px;line-height:1.5}
+.page h6{margin:0 0 4px;font-size:14px;color:#1F5FD6;font-family:Arial,sans-serif}
+.ln{display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:4px 0}
+.tot{display:flex;justify-content:space-between;font-weight:700;margin-top:6px}
+.x{border:0;background:none;font-size:22px;color:var(--faint);width:34px;height:34px;border-radius:8px}
+</style>
+
+<div class="wrap">
+  <div class="crumb">Companies / Payne Plumbing Co</div>
+  <h1>Payne Plumbing Co</h1>
+  <div class="tabs"><span class="tab">Overview</span><span class="tab">Contacts 4</span><span class="tab">Engagements 1</span><span class="tab">Documents &amp; Billing</span><span class="tab on">Recent Communications</span><span class="tab">Files</span></div>
+
+  <section class="card">
+    <div class="ch"><h3><i class="d"></i>Recent Communications <button class="help" aria-label="How emails are found">i<span class="tip">Emails to or from anyone at payneplumbingco.net (contact or not), across every connected account. Your own mailboxes are left out so internal email doesn't flood this list.</span></button></h3>
+      <span class="spacer"></span>
+      <div class="seg" role="tablist"><button data-v="msgs" class="on">Emails &amp; Meetings</button><button data-v="att">Attachments <span style="font-family:var(--mono);font-size:11px">9</span></button></div></div>
+    <div class="cb">
+      <div class="bar"><div class="chips" id="acct"></div><input class="search" placeholder="Search…" aria-label="Search"></div>
+      <div id="view"></div>
+    </div>
+  </section>
+</div>
+<div id="layer"></div>
+
+<script>
+const ACCTS=[['All Accounts',''],['selahimpact.com','#C5A059'],['watts-homes.com','#2F7D52']];
+const M=[
+ {id:1,k:'in',s:'Q4 invoices + vendor list',w:['Rick Payne','contact'],me:'selahimpact.com',d:'Nov 29',a:'selahimpact.com',g:'This Week'},
+ {id:2,k:'out',s:'Re: Q4 invoices + vendor list',w:['Rick Payne','contact'],me:'selahimpact.com',d:'Nov 29',a:'selahimpact.com',g:'This Week'},
+ {id:3,k:'in',s:'Truck lease renewal quote',w:['jessica@payneplumbingco.net','new'],me:'selahimpact.com',d:'Nov 26',a:'selahimpact.com',g:'This Week'},
+ {id:4,k:'cal',s:'Ops review with Rick & Jessica',w:['Rick Payne, Jessica','contact'],me:'selahimpact.com',d:'Nov 21',a:'selahimpact.com',g:'This Month'},
+ {id:5,k:'in',s:'Lot 14 plumbing rough-in schedule',w:['Rick Payne','contact'],me:'watts-homes.com',d:'Nov 18',a:'watts-homes.com',g:'This Month'},
+ {id:6,k:'out',s:'Re: Lot 14 change order',w:['dispatch@payneplumbingco.net','new'],me:'watts-homes.com',d:'Nov 03',a:'watts-homes.com',g:'Earlier'},
+];
+const A=[
+ ['Payne_Q4_Invoices.pdf','pdf','412 KB',1],['Vendor_List_2026.xlsx','xlsx','38 KB',1],['Truck_Lease_Quote.pdf','pdf','1.1 MB',3],
+ ['Ops_Review_Agenda.docx','docx','24 KB',4],['Lot14_Rough-In_Schedule.pdf','pdf','206 KB',5],['Lot14_Photo_1.jpg','jpg','2.3 MB',5],['Lot14_Photo_2.jpg','jpg','2.1 MB',5],['Change_Order_CO-3.pdf','pdf','180 KB',6],['Signed_CO-3.pdf','pdf','192 KB',6],
+];
+let v='msgs',acct='All Accounts',sel=new Set();
+const vis=a=>acct==='All Accounts'||a===acct;
+function chips(){acctEl.innerHTML=ACCTS.map(([n,c])=>`<button class="chip ${n===acct?'on':''}" data-a="${n}">${c?`<span class="sw" style="background:${c}"></span>`:''}${n}</button>`).join('')}
+const acctEl=document.getElementById('acct');
+function msgs(){let g='',h='';for(const m of M.filter(m=>vis(m.a))){if(m.g!==g){g=m.g;h+=`<div class="grp">${g}</div>`}
+  h+=`<div class="item"><span class="ico ${m.k}">${m.k==='in'?'↙':m.k==='out'?'↗':'▦'}</span><span class="it"><b>${m.s}</b>
+  <span class="with" title="${m.w[0]} ↔ You (${m.me})">${m.w[1]==='new'?`<span class="nc">${m.w[0]}</span>`:m.w[0]} ↔ You (${m.me})</span></span>
+  <span class="ir"><span>${m.d}</span><span class="via">via ${m.a}</span>${m.w[1]==='new'?'<button class="add">+ Add As Contact</button>':''}</span></div>`}
+  return `<div style="display:flex;flex-direction:column;gap:8px">${h}</div>`}
+function att(){const rows=A.map((a,i)=>({a,i,m:M.find(m=>m.id===a[3])})).filter(r=>vis(r.m.a));
+  return `<div class="tbl"><div class="tr h"><div><input type="checkbox" aria-label="Select all" ${sel.size&&sel.size===rows.length?'checked':''} data-all></div><div>File</div><div class="c-type">Type</div><div class="c-size">Size</div><div class="c-subj">Email</div><div class="c-from">From</div><div class="c-date">Received</div><div class="c-acct">Account</div></div>
+  ${rows.map(({a,i,m})=>`<div class="tr" data-open="${i}"><div><input type="checkbox" data-sel="${i}" ${sel.has(i)?'checked':''} aria-label="Select ${a[0]}"></div><div class="fn"><span class="ft ${a[1]}">${a[1].toUpperCase()}</span><b title="${a[0]}">${a[0]}</b></div><div class="c-type dim">${a[1].toUpperCase()}</div><div class="c-size dim">${a[2]}</div><div class="c-subj" title="${m.s}">${m.s}</div><div class="c-from" title="${m.w[0]}">${m.k==='out'?'You':m.w[0]}</div><div class="c-date dim">${m.d}</div><div class="c-acct"><span class="via">${m.a}</span></div></div>`).join('')}</div>
+  ${sel.size?`<div class="bulk"><b>${sel.size} Selected</b><button class="btn">Download</button><button class="btn p">Save To Files</button><button class="btn" data-clear>Clear</button></div>`:''}`}
+function render(){chips();document.getElementById('view').innerHTML=v==='msgs'?msgs():att();document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
+function chooser(i){const a=A[i],m=M.find(m=>m.id===a[3]);layer.innerHTML=`<div class="scrim" data-close><div class="modal" role="dialog" aria-modal="true"><h4 title="${a[0]}">${a[0]}</h4><span class="with">On "${m.s}" · ${m.d}</span>
+  <div class="choice"><button data-va="${i}"><span>📄</span>View Attachment</button><button data-ve="${m.id}"><span>✉</span>View Email</button></div></div></div>`}
+function viewer(i){const a=A[i],m=M.find(m=>m.id===a[3]);layer.innerHTML=`<div class="scrim" data-close><div class="viewer" role="dialog" aria-modal="true"><div class="vh"><b>${a[0]}</b><span class="dim">Page 1 of 2 · − 100% +</span><button class="btn">Download</button><button class="btn p">Save To Files</button><button class="x" data-x aria-label="Close">×</button></div>
+  <div class="vb">${a[1]==='pdf'?`<div class="page"><h6>Payne Plumbing Co</h6><div>${a[0].replace(/_/g,' ').replace('.pdf','')}</div><div style="margin:10px 0 6px;font-weight:700">Summary</div><div class="ln"><span>Service calls</span><span>$18,420.00</span></div><div class="ln"><span>Materials</span><span>$6,133.50</span></div><div class="ln"><span>Fleet & fuel</span><span>$4,870.12</span></div><div class="tot"><span>Total</span><span>$29,423.62</span></div></div><div class="page" style="opacity:.6"></div>`:`<div class="page" style="display:grid;place-items:center;color:#666">${a[1]==='jpg'?'🖼 Photo preview':'Preview not available for this file type — Download to open'}</div>`}</div></div></div>`}
+function emailView(id){const m=M.find(x=>x.id===id);layer.innerHTML=`<div class="scrim" data-close><div class="modal" style="width:min(560px,100%)" role="dialog" aria-modal="true"><div class="vh" style="padding:0;border:0"><b>${m.s}</b><button class="x" data-x aria-label="Close">×</button></div><span class="with">${m.w[0]} ↔ You (${m.me}) · ${m.d} · via ${m.a}</span><p style="margin:0;color:var(--muted)">This opens the same email panel you already have, with Log To Engagement and attachments.</p></div></div>`}
+document.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.dataset.v){v=t.dataset.v;sel.clear();render();return}
+  const ab=t.closest('[data-a]'); if(ab){acct=ab.dataset.a;sel.clear();render();return}
+  if(t.dataset.sel!==undefined){const i=+t.dataset.sel;sel.has(i)?sel.delete(i):sel.add(i);render();return}
+  if(t.dataset.all!==undefined){const rows=A.map((a,i)=>i).filter(i=>vis(M.find(m=>m.id===A[i][3]).a));sel=sel.size===rows.length?new Set():new Set(rows);render();return}
+  if(t.closest('[data-clear]')){sel.clear();render();return}
+  const va=t.closest('[data-va]'); if(va){viewer(+va.dataset.va);return}
+  const ve=t.closest('[data-ve]'); if(ve){emailView(+ve.dataset.ve);return}
+  if(t.dataset.x!==undefined||t.dataset.close!==undefined){layer.innerHTML='';return}
+  const row=t.closest('[data-open]'); if(row&&!t.matches('input')){chooser(+row.dataset.open);return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')layer.innerHTML=''});
+const layer=document.getElementById('layer');
+render();
+</script>
