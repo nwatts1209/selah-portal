@@ -96,6 +96,11 @@ h2{font-family:var(--serif);font-weight:600;font-size:18px;letter-spacing:.04em;
 .qcard{display:flex;flex-direction:column;gap:10px}
 .qcard label{font-weight:700;font-size:16px}
 .qcard textarea{min-height:110px;border:1px solid var(--line2);border-radius:12px;background:var(--panel2);padding:12px}
+.num{display:flex;align-items:center;gap:8px}
+.num button{width:48px;height:48px;border-radius:12px;border:1px solid var(--line2);background:var(--panel);font-size:22px;font-weight:700;cursor:pointer;flex:none}
+.num input{width:96px;height:48px;border:1px solid var(--line2);border-radius:12px;background:var(--panel2);text-align:center;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.num input::-webkit-inner-spin-button,.num input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.num span{color:var(--muted);font-weight:600}
 .choices{display:flex;flex-wrap:wrap;gap:8px}
 .choices button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line2);background:var(--panel);font-weight:600;cursor:pointer}
 .choices button.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--panel))}
@@ -154,9 +159,19 @@ files:()=>`<div><h1>Files</h1></div>
 savings:()=>`<div><h1>Savings</h1><p class="sub">What we've found so far. Approve the ones you want us to act on.</p></div>
  <section class="card"><div class="big">$8,540<span style="font-size:16px;color:var(--faint);font-weight:600"> / yr</span></div><p class="sub">Found so far · $3,120 already in place</p></section>
  <section class="card">${[['Cancel 6 unused hotspot lines','Verizon · unused for 90+ days','$3,240','Recommended'],['Move to business internet bundle','Comcast → bundled plan','$2,180','Approved'],['Lower card processing rate','Renegotiated with your processor','$3,120','In Place']].map(([t,s,a,st])=>`<div class="fd"><span class="t"><b>${t}</b><small>${s}</small></span><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><span class="amt">${a}/yr</span>${st==='Recommended'?'<button class="btn p sm" data-approve>Approve</button><button class="btn sm">Ask A Question</button>':`<span class="pill ${st==='In Place'?'p-ok':'p-info'}">${st}</span>`}</span></div>`).join('')}</section>`,
-questions:()=>{const Q=[['How many phone lines does your team use?','choice',['1–10','11–25','26–50','50+']],['Which internet provider are you with?','choice',['Comcast','AT&T','EPB','Other']],['Anything about your bills that has surprised you lately?','text']];const done=Object.keys(qAns).length;
- return `<div><h1>Quick Questions</h1><p class="sub">Answers save as you go. Skip anything you're not sure about.</p></div><section class="card"><div class="prog"><i style="width:${Math.round(done/6*100)}%"></i></div><p class="sub" style="font-size:13px;margin-top:6px">${done} of 6 answered</p></section>
- ${Q.map(([q,t,o],i)=>`<section class="card qcard"><label for="q${i}">${q}</label>${t==='choice'?`<div class="choices">${o.map(x=>`<button data-q="${i}" data-v="${x}" class="${qAns[i]===x?'on':''}">${x}</button>`).join('')}</div>`:`<textarea id="q${i}" data-qt="${i}" placeholder="Type your answer…">${qAns[i]||''}</textarea>`}${qAns[i]?'<span class="saved">✓ Saved</span>':''}</section>`).join('')}
+questions:()=>{const Q=[
+ ['How many phone lines do you pay for?','num','lines','Count every cell phone, desk phone, hotspot and tablet line on the bill. We compare your exact count to what you are billed.'],
+ ['How many of those lines get used every week?','num','lines','Your best exact count. Lines nobody uses are often the quickest savings.'],
+ ['How many people log in to Microsoft 365 or Google Workspace?','num','users','The number of people, not the number of licenses. We check it against the licenses you pay for.'],
+ ['Which internet provider are you with?','choice',['Comcast','AT&T','EPB','Spectrum','Other']],
+ ['Who handles your card payments?','choice',['Square','Clover','Stripe','Your Bank','Other','Not Sure']],
+ ['Anything about your bills that has surprised you lately?','text']];
+ const done=Q.filter((_,i)=>qAns[i]!=null&&qAns[i]!=='').length;
+ return `<div><h1>Quick Questions</h1><p class="sub">Answers save as you go. Skip anything you're not sure about.</p></div><section class="card"><div class="prog"><i style="width:${Math.round(done/Q.length*100)}%"></i></div><p class="sub" style="font-size:13px;margin-top:6px">${done} of ${Q.length} answered</p></section>
+ ${Q.map(([q,t,o,h],i)=>`<section class="card qcard"><label for="q${i}">${i+1}. ${q}${h?` <button class="help" type="button" aria-label="Why we ask">i<span class="tip">${h}</span></button>`:''}</label>${
+  t==='choice'?`<div class="choices">${o.map(x=>`<button data-q="${i}" data-v="${x}" class="${qAns[i]===x?'on':''}">${x}</button>`).join('')}</div>`
+  :t==='num'?`<div class="num"><button type="button" data-step="${i}" data-d="-1" aria-label="One less">−</button><input id="q${i}" data-qt="${i}" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="${qAns[i]??''}"><button type="button" data-step="${i}" data-d="1" aria-label="One more">+</button><span>${o}</span></div>`
+  :`<textarea id="q${i}" data-qt="${i}" placeholder="Type your answer…">${qAns[i]||''}</textarea>`}${qAns[i]!=null&&qAns[i]!==''?'<span class="saved">✓ Saved</span>':''}</section>`).join('')}
  <button class="btn p" data-go="home" style="align-self:flex-start">Done For Now</button>`},
 };
 function render(){nav();document.getElementById('main').innerHTML='<div class="mock"><b>Mockup</b> · what a client sees (sample: Marcus at Ridgeline). Click around; try the To-Do buttons and Approve.</div>'+V[view]();scrollTo({top:0})}
@@ -168,10 +183,11 @@ function sheet(){const s=document.createElement('div');s.className='scrim';s.inn
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('.scrim')?.remove()});
 document.addEventListener('click',e=>{if(e.target.closest('[data-sheet]')){sheet();return}const g=e.target.closest('[data-go]');if(g){view=g.dataset.go;history.replaceState(null,'','#'+view);render();return}
  const t=e.target.closest('[data-todo]');if(t){const x=todos.find(y=>y.id===t.dataset.todo);if(x.go){view=x.go;render();return}x.done=true;toast('Signed. Thank you!');render();return}
- const q=e.target.closest('[data-q]');if(q){qAns[q.dataset.q]=q.dataset.v;if(Object.keys(qAns).length>=3)todos.find(x=>x.id==='q').done=true;render();return}
+ const q=e.target.closest('[data-q]');if(q){qAns[q.dataset.q]=q.dataset.v;if(Object.keys(qAns).length>=6)todos.find(x=>x.id==='q').done=true;render();return}
+ const st=e.target.closest('[data-step]');if(st){const i=st.dataset.step;qAns[i]=Math.max(0,(parseInt(qAns[i])||0)+Number(st.dataset.d));render();return}
  if(e.target.closest('[data-upload]')){todos.find(x=>x.id==='up').done=true;toast('Uploaded. Nathan will be notified.');render();return}
  if(e.target.closest('[data-approve]')){toast('Approved. We\'ll take it from here.');return}
  if(e.target.closest('[data-pay]')){toast('Online payments come with Stripe');return}});
-document.addEventListener('change',e=>{if(e.target.dataset.qt){qAns[e.target.dataset.qt]=e.target.value;render()}});
+document.addEventListener('change',e=>{if(e.target.dataset.qt){const v=e.target.type==='number'?(e.target.value===''?'':String(Math.max(0,Math.round(Number(e.target.value))))):e.target.value;qAns[e.target.dataset.qt]=v;render()}});
 render();
 </script>
