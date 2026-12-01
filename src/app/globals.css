@@ -216,6 +216,44 @@ button.tag.on{border-color:var(--sl-yellow)}
   .tbl td>*{min-width:0}
 }
 
+/* ---------- Select many, act once (DESIGN rule 20) ---------- */
+.tbl th.selcell,.tbl td.selcell{text-align:center;padding-left:6px;padding-right:6px;cursor:default}
+.tbl th.selcell{cursor:default}
+.selbox{width:18px;height:18px;margin:0;vertical-align:middle;accent-color:var(--sl-yellow);cursor:pointer}
+.selbox:focus-visible{outline:2px solid var(--sl-yellow);outline-offset:2px}
+.tbl tbody tr.sel td{background:color-mix(in srgb,var(--sl-yellow) 11%,transparent)}
+.bulkbar{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:20;margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px 8px 14px;border-radius:12px;background:var(--sl-panel);border:1px solid var(--sl-yellow);box-shadow:var(--sl-shadow),var(--sl-glow);min-width:0;animation:toastin2 .18s ease}
+@keyframes toastin2{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.bulk-n{font-weight:600;white-space:nowrap}.bulk-n b{color:var(--sl-yellow-ink);font-variant-numeric:tabular-nums}
+.bulk-sp{flex:1}
+.bulk-preview{display:flex;gap:8px;align-items:flex-start;margin:0;padding:10px 12px;border-radius:10px;border:1px solid var(--sl-line);background:var(--sl-surface-2);font-weight:600;overflow-wrap:anywhere}
+.bulk-preview svg{color:var(--sl-yellow-ink);flex:none;margin-top:2px}
+.bulk-seg{display:inline-flex;border:1px solid var(--sl-line-strong);border-radius:var(--sl-radius-sm);overflow:hidden;max-width:100%}
+.bulk-seg button{border:0;background:var(--sl-surface-2);min-height:38px;padding:0 14px;font-weight:600;font-size:13px;color:var(--sl-muted)}
+.bulk-seg button.on{background:var(--sl-yellow);color:var(--sl-on-yellow)}
+.bulk-names{margin:0;padding:10px 12px 10px 28px;border-radius:10px;border:1px solid var(--sl-line);background:var(--sl-surface-2);display:flex;flex-direction:column;gap:3px;min-width:0}
+.bulk-names li{max-width:100%}
+.bulk-warn{padding:10px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--sl-red) 55%,transparent);background:color-mix(in srgb,var(--sl-red) 10%,transparent);font-size:13.5px;line-height:1.5}
+.bulk-warn b{color:var(--sl-red)}
+.bulk-msg{margin:0;font-weight:600;line-height:1.5}
+.bulk-fails{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.bulk-fails li{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:10px;border:1px solid var(--sl-line);min-width:0}
+.bulk-fails li span{color:var(--sl-muted);font-size:13px}
+.btn.danger.solid{background:var(--sl-red);border-color:transparent;color:var(--sl-on-red)}
+.btn.danger.solid:disabled{background:var(--sl-surface-2);border-color:var(--sl-line-strong);color:var(--sl-muted);opacity:1}
+.modal{position:fixed;z-index:81;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 32px));max-height:calc(100dvh - 48px);display:flex;flex-direction:column;background:var(--sl-panel);border:1px solid var(--sl-line-strong);border-radius:16px;box-shadow:var(--sl-shadow);animation:modalin .18s ease}
+.modal.danger{border-color:color-mix(in srgb,var(--sl-red) 60%,transparent)}
+.modal .db{overflow-y:auto;overflow-x:hidden}
+@keyframes modalin{from{opacity:0;transform:translate(-50%,-46%)}to{opacity:1;transform:translate(-50%,-50%)}}
+@media (max-width:620px){
+  .tbl td.selcell{justify-content:flex-start;padding-top:6px}
+  .tbl td.selcell::before{display:none}
+  .selbox{width:22px;height:22px}
+  .bulkbar{padding:8px 10px}
+  .bulkbar .btn.sm{padding:0 10px}
+  .modal{left:0;top:0;transform:none;width:100%;max-height:none;height:100dvh;border-radius:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);animation:none}
+}
+
 /* ---------- Company header + fields ---------- */
 .chead{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
 .bigLogo{width:64px;height:64px;border-radius:14px;display:grid;place-items:center;font-family:var(--sl-font-display);font-size:26px;font-weight:600;color:#fff;flex:none;box-shadow:var(--sl-shadow);overflow:hidden;background:var(--sl-blue)}

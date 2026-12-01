@@ -10,7 +10,7 @@
   --sl-yellow: #C5A059;      --sl-yellow-ink: #E3C88E;  --sl-on-yellow: #111A2E;
   --sl-lime: #6CC191;
   --sl-blue: #4F7FD6;        --sl-blue-soft: #8FB3EA;
-  --sl-red: #E37064;
+  --sl-red: #E37064;  --sl-on-red: #111A2E;  /* text on a solid red button */
   --sl-amber: #E09A50;
   --sl-violet: #B79CE6;      /* calendar / meetings (Recent Communications) */
   --sl-glow: 0 0 0 1px rgba(197,160,89,.50), 0 0 18px rgba(197,160,89,.24);
@@ -35,7 +35,7 @@
     --sl-bg: #F4F4F4;  --sl-panel: #FFFFFF;  --sl-surface: rgba(255,255,255,.96);  --sl-surface-2: #F7F6F2;
     --sl-line: rgba(17,26,46,.12);  --sl-line-strong: rgba(17,26,46,.24);
     --sl-text: #1F2433;  --sl-muted: #50555F;  --sl-faint: #696E78;
-    --sl-yellow-ink: #8C6A2C;  --sl-lime: #2F7D52;  --sl-blue: #2F5FB0;  --sl-blue-soft: #2F5FB0;  --sl-red: #B4443A;  --sl-amber: #A3600F;  --sl-violet: #6B4FA0;
+    --sl-yellow-ink: #8C6A2C;  --sl-lime: #2F7D52;  --sl-blue: #2F5FB0;  --sl-blue-soft: #2F5FB0;  --sl-red: #B4443A;  --sl-on-red: #FFFFFF;  --sl-amber: #A3600F;  --sl-violet: #6B4FA0;
     --sl-glow: 0 0 0 1px rgba(197,160,89,.55), 0 0 14px rgba(197,160,89,.22);
     --sl-glow-soft: 0 0 12px rgba(197,160,89,.26);
     --sl-shadow: 0 8px 24px rgba(17,26,46,.08);
@@ -49,7 +49,7 @@
   --sl-bg: #F4F4F4;  --sl-panel: #FFFFFF;  --sl-surface: rgba(255,255,255,.96);  --sl-surface-2: #F7F6F2;
   --sl-line: rgba(17,26,46,.12);  --sl-line-strong: rgba(17,26,46,.24);
   --sl-text: #1F2433;  --sl-muted: #50555F;  --sl-faint: #696E78;
-  --sl-yellow-ink: #8C6A2C;  --sl-lime: #2F7D52;  --sl-blue: #2F5FB0;  --sl-blue-soft: #2F5FB0;  --sl-red: #B4443A;  --sl-amber: #A3600F;  --sl-violet: #6B4FA0;
+  --sl-yellow-ink: #8C6A2C;  --sl-lime: #2F7D52;  --sl-blue: #2F5FB0;  --sl-blue-soft: #2F5FB0;  --sl-red: #B4443A;  --sl-on-red: #FFFFFF;  --sl-amber: #A3600F;  --sl-violet: #6B4FA0;
   --sl-glow: 0 0 0 1px rgba(197,160,89,.55), 0 0 14px rgba(197,160,89,.22);
   --sl-glow-soft: 0 0 12px rgba(197,160,89,.26);
   --sl-shadow: 0 8px 24px rgba(17,26,46,.08);

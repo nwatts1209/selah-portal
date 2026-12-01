@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { getSessionProfile } from "@/lib/supabase/server";
+import { refreshWebsite } from "@/lib/websiteRefresh";
 import { INQUIRY_STATUSES, slugify, type ContentKey } from "@/lib/website";
 
 type Result = { ok: true; id?: string; live?: boolean } | { ok: false; error: string };
@@ -10,18 +11,6 @@ async function admin() {
   const { sb, profile } = await getSessionProfile();
   if (!profile || profile.role !== "admin") throw new Error("Only admins can change the website.");
   return sb;
-}
-
-/** Tells selahimpact.com to show the new content right away (otherwise it refreshes within a few minutes). */
-async function refreshWebsite(): Promise<boolean> {
-  const url = process.env.WEBSITE_URL, secret = process.env.WEBSITE_REVALIDATE_SECRET;
-  if (!url || !secret) return false;
-  try {
-    const r = await fetch(`${url}/api/revalidate`, { method: "POST", headers: { Authorization: `Bearer ${secret}` }, cache: "no-store", signal: AbortSignal.timeout(8000) });
-    return r.ok;
-  } catch {
-    return false;
-  }
 }
 
 const fail = (e: unknown): Result => ({ ok: false, error: e instanceof Error ? e.message : "Something went wrong." });

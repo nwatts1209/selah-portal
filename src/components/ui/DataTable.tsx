@@ -1,6 +1,10 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLayoutStore } from "@/lib/useLayout";
+import { bulkFields, headerState, selectRange, toCsv, countOf } from "@/lib/bulk";
+import { BulkBar, BulkDeleteDialog, BulkEditDrawer, type BulkOptions } from "./Bulk";
+import type { TagMode } from "@/lib/bulkActions";
+import { Icon } from "./Icon";
 
 export type Column<T> = {
   key: string;
@@ -12,9 +16,15 @@ export type Column<T> = {
   sortValue?: (row: T) => string | number | Date | null | undefined;
 };
 
-/** Glow Rail table: sortable, resizable columns (saved per user), rows become cards on phones. */
-export function DataTable<T extends { id?: string }>({ tableKey, columns, rows, onRowClick, empty = "Nothing here yet." }: {
-  tableKey: string; columns: Column<T>[]; rows: T[]; onRowClick?: (row: T) => void; empty?: React.ReactNode;
+/** Width of the checkbox column (not resizable). */
+const SEL_W = 44;
+
+/**
+ * Glow Rail table: sortable, resizable columns (saved per user), rows become cards on phones.
+ * Pass `bulk` to add row checkboxes (select all shown, shift-click ranges) and the bulk bar (DESIGN rule 20).
+ */
+export function DataTable<T extends { id?: string }>({ tableKey, columns, rows, onRowClick, empty = "Nothing here yet.", bulk }: {
+  tableKey: string; columns: Column<T>[]; rows: T[]; onRowClick?: (row: T) => void; empty?: React.ReactNode; bulk?: BulkOptions<T>;
 }) {
   const [saved, save] = useLayoutStore<{ widths: number[] | null; sort: { key: string; dir: 1 | -1 } | null }>(`table:${tableKey}`, { widths: null, sort: null });
   const [widths, setWidths] = useState<number[] | null>(null);
@@ -44,10 +54,40 @@ export function DataTable<T extends { id?: string }>({ tableKey, columns, rows, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows, sort, columns]);
 
+  // ---------- Selection (only when `bulk` is passed) ----------
+  const sel = !!bulk;
+  const [picked, setPicked] = useState<Set<string>>(() => new Set());
+  const anchor = useRef<string | null>(null);
+  const order = useMemo(() => sorted.map((r) => r.id ?? "").filter(Boolean), [sorted]);
+  // Clear the selection whenever the rows shown change (a filter, search, tab or a refresh after an action).
+  const rowsKey = useMemo(() => rows.map((r) => r.id ?? "").sort().join(","), [rows]);
+  useEffect(() => { setPicked(new Set()); anchor.current = null; }, [rowsKey]);
+  const clear = useCallback(() => { setPicked(new Set()); anchor.current = null; }, []);
+  const hs = headerState(order, picked);
+  const headBox = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (headBox.current) headBox.current.indeterminate = hs === "some"; }, [hs]);
+  const toggleAll = () => setPicked(hs === "all" ? new Set() : new Set(order));
+  const toggle = (id: string, shift: boolean, on: boolean) => {
+    setPicked((cur) => selectRange(order, cur, shift ? anchor.current : null, id, on));
+    anchor.current = id;
+  };
+  const chosen = useMemo(() => sorted.filter((r) => r.id && picked.has(r.id)), [sorted, picked]);
+  const [dialog, setDialog] = useState<null | { kind: "edit"; rows: T[]; field?: string; tagMode?: TagMode } | { kind: "delete"; rows: T[] }>(null);
+
+  const plain = (c: Column<T>, r: T) => c.text ? c.text(r) : String((r as Record<string, unknown>)[c.key] ?? "");
+  function exportCsv() {
+    const csv = toCsv(columns.map((c) => c.label), chosen.map((r) => columns.map((c) => plain(c, r))));
+    const url = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a"); a.href = url; a.download = `${tableKey}-selected.csv`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  const canEdit = sel && !bulk!.noEdit && bulkFields(bulk!.table).some((f) => !bulk!.fields || bulk!.fields.includes(f.name));
+  const helpers = { rows: chosen, clear, edit: (field: string, tagMode?: TagMode) => setDialog({ kind: "edit", rows: chosen, field, tagMode }) };
+
   function startResize(i: number, e: React.PointerEvent<HTMLSpanElement>) {
     e.preventDefault(); e.stopPropagation();
     const grip = e.currentTarget; grip.setPointerCapture(e.pointerId); grip.classList.add("on");
-    const tw = tableRef.current!.getBoundingClientRect().width;
+    const tw = tableRef.current!.getBoundingClientRect().width - (sel ? SEL_W : 0);
     const px = w.map((x) => (x / total) * tw);
     const sx = e.clientX; let latest = px;
     const move = (ev: PointerEvent) => {
@@ -59,14 +99,21 @@ export function DataTable<T extends { id?: string }>({ tableKey, columns, rows, 
     grip.addEventListener("pointermove", move); grip.addEventListener("pointerup", up);
   }
   const reset = () => { setWidths(null); save({ ...saved, widths: null }); };
-  const plain = (c: Column<T>, r: T) => c.text ? c.text(r) : String((r as Record<string, unknown>)[c.key] ?? "");
+  const colW = (x: number) => sel ? `calc((100% - ${SEL_W}px) * ${(x / total).toFixed(4)})` : `${((x / total) * 100).toFixed(2)}%`;
+  const noun = bulk?.noun ?? { singular: "Row", plural: "Rows" };
 
   return (
     <div className="tblwrap">
-      <table className="tbl" ref={tableRef}>
-        <colgroup>{w.map((x, i) => <col key={i} style={{ width: `${((x / total) * 100).toFixed(2)}%` }} />)}</colgroup>
+      <table className={`tbl ${sel ? "selectable" : ""}`} ref={tableRef}>
+        <colgroup>{sel && <col style={{ width: SEL_W }} />}{w.map((x, i) => <col key={i} style={{ width: colW(x) }} />)}</colgroup>
         <thead>
           <tr>
+            {sel && (
+              <th className="selcell" scope="col">
+                <input ref={headBox} type="checkbox" className="selbox" checked={hs === "all" && order.length > 0} disabled={!order.length} onChange={toggleAll}
+                  aria-label={hs === "all" ? "Clear Selection" : `Select All ${countOf(order.length, noun)} Shown`} />
+              </th>
+            )}
             {columns.map((c, i) => {
               const on = sort?.key === c.key;
               return (
@@ -83,20 +130,43 @@ export function DataTable<T extends { id?: string }>({ tableKey, columns, rows, 
           </tr>
         </thead>
         <tbody>
-          {sorted.length === 0 && <tr><td colSpan={columns.length} data-l="" style={{ textAlign: "center", color: "var(--sl-muted)", padding: 22, whiteSpace: "normal" }}>{empty}</td></tr>}
-          {sorted.map((r, ri) => (
-            <tr key={r.id ?? ri} className={onRowClick ? "click" : ""} tabIndex={onRowClick ? 0 : undefined}
-              onClick={() => onRowClick?.(r)} onKeyDown={(e) => { if (e.key === "Enter") onRowClick?.(r); }}>
-              {columns.map((c) => (
-                <td key={c.key} className={c.numeric ? "n" : ""} data-l={c.label} title={`${c.label}: ${plain(c, r)}`}>
-                  {c.render ? c.render(r) : plain(c, r)}
-                </td>
-              ))}
-            </tr>
-          ))}
+          {sorted.length === 0 && <tr><td colSpan={columns.length + (sel ? 1 : 0)} data-l="" style={{ textAlign: "center", color: "var(--sl-muted)", padding: 22, whiteSpace: "normal" }}>{empty}</td></tr>}
+          {sorted.map((r, ri) => {
+            const isOn = sel && !!r.id && picked.has(r.id);
+            const name = sel ? bulk!.nameOf(r) || "Row" : "";
+            return (
+              <tr key={r.id ?? ri} className={`${onRowClick ? "click" : ""} ${isOn ? "sel" : ""}`} tabIndex={onRowClick ? 0 : undefined} aria-selected={sel ? isOn : undefined}
+                onClick={() => onRowClick?.(r)} onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) onRowClick?.(r); }}>
+                {sel && (
+                  <td className="selcell" data-l="" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                    {r.id && <input type="checkbox" className="selbox" checked={isOn} aria-label={`Select ${name}`}
+                      onChange={(e) => toggle(r.id!, (e.nativeEvent as MouseEvent).shiftKey === true, e.target.checked)} />}
+                  </td>
+                )}
+                {columns.map((c) => (
+                  <td key={c.key} className={c.numeric ? "n" : ""} data-l={c.label} title={`${c.label}: ${plain(c, r)}`}>
+                    {c.render ? c.render(r) : plain(c, r)}
+                  </td>
+                ))}
+              </tr>
+            );
+          })}
         </tbody>
       </table>
       <div className="tblfoot"><span>{sorted.length} {sorted.length === 1 ? "Row" : "Rows"}</span><button className="linkbtn" onClick={reset}>Reset Columns</button></div>
+      {sel && chosen.length > 0 && (
+        <BulkBar count={chosen.length} noun={bulk!.noun} onClear={clear}
+          onEdit={canEdit ? () => setDialog({ kind: "edit", rows: chosen }) : undefined}
+          onDelete={bulk!.noDelete ? undefined : () => setDialog({ kind: "delete", rows: chosen })}
+          items={[...(bulk!.actions?.(helpers) ?? []), { label: "Export Selected (CSV)", icon: <Icon name="download" />, onSelect: exportCsv, title: `Download ${countOf(chosen.length, bulk!.noun)} as a spreadsheet` }]} />
+      )}
+      {sel && dialog?.kind === "edit" && (
+        <BulkEditDrawer table={bulk!.table} rows={dialog.rows} noun={bulk!.noun} nameOf={bulk!.nameOf} ctx={bulk!.ctx} allow={bulk!.fields}
+          start={dialog.field ? { field: dialog.field, tagMode: dialog.tagMode } : undefined} onClose={() => setDialog(null)} onDone={clear} />
+      )}
+      {sel && dialog?.kind === "delete" && (
+        <BulkDeleteDialog table={bulk!.table} rows={dialog.rows} noun={bulk!.noun} nameOf={bulk!.nameOf} onClose={() => setDialog(null)} onDone={clear} />
+      )}
     </div>
   );
 }
