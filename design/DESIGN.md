@@ -33,6 +33,8 @@ The layout and behavior reference is `design/reference-mockup.html` (the approve
 
 ---
 
+**Form fields line up (Nathan's rule).** In any grid of fields, the input boxes in a row always line up. If a label must wrap, it grows upward (labels share a row height and sit on the bottom edge), never pushing its input down. Build with CSS subgrid: each field = label / input / help rows (`grid-row: span 3; grid-template-rows: subgrid`). Field grids use `repeat(auto-fill, minmax(150px, 1fr))` so narrow panes drop to one field per row instead of squeezing.
+
 ## 2. Tokens (`src/theme/tokens.css` — CSS variables on `:root`)
 
 Brand palette (from the Selah brand sheet): **Primary Navy** `#111A2E`, **Metallic Gold** `#C5A059`, **Champagne Gold** `#E3C88E`, **Charcoal** `#2C2C2C`, **Fade/BG** `#F4F4F4`. Plus **Deep Gold** `#8C6A2C` for gold text on white (Metallic Gold is too light to read as text on white).
