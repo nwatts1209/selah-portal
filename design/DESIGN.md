@@ -37,6 +37,8 @@ The layout and behavior reference is `design/reference-mockup.html` (the approve
 
 **Info tips (ⓘ) are hover-only.** Pointing at an ⓘ shows its note; moving away hides it. No click to open, no click-outside to close. On touch screens (no hover) a tap shows it and it fades on its own after 4 seconds. Longer "How it works" explanations are collapsible sections that start collapsed.
 
+**Everything stays contained (Nathan's rule).** Text and content never spill outside a tile, card, box or table cell, at any width. Boxes grow to fit their content (no fixed heights on anything holding text); long words and numbers wrap (`overflow-wrap:anywhere`) and big numbers shrink to the box (`container-type:inline-size` + `clamp(…cqw…)`). Flip tiles stack both faces in one grid cell so the tile is as tall as its taller face. Hidden popovers use `display:none` so they take no space. Before shipping a page, run the containment check (every box at several widths, including phone).
+
 ## 2. Tokens (`src/theme/tokens.css` — CSS variables on `:root`)
 
 Brand palette (from the Selah brand sheet): **Primary Navy** `#111A2E`, **Metallic Gold** `#C5A059`, **Champagne Gold** `#E3C88E`, **Charcoal** `#2C2C2C`, **Fade/BG** `#F4F4F4`. Plus **Deep Gold** `#8C6A2C` for gold text on white (Metallic Gold is too light to read as text on white).

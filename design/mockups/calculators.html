@@ -46,7 +46,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .tab{min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px}
 .tab.on{color:var(--text);border-color:var(--gold);box-shadow:var(--glow)}
 .tab small{font-family:var(--mono);font-size:11px;color:var(--faint)}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px 16px;box-shadow:var(--shadow);min-width:0;--c:var(--gold)}
+.card{overflow-wrap:anywhere;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px 16px;box-shadow:var(--shadow);min-width:0;--c:var(--gold)}
 .c-h{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
 .c-h .dot{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
 .c-h h3{margin:0;font-family:var(--serif);font-size:15.5px;flex:1;min-width:0}
@@ -74,14 +74,14 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .aff{position:relative}.aff .pre,.aff .suf{position:absolute;top:50%;transform:translateY(-50%);color:var(--faint);font-size:12.5px;pointer-events:none}
 .aff .pre{left:10px}.aff .suf{right:10px}.aff.hp .inp{padding-left:22px}.aff.hs .inp{padding-right:70px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:14px}
-.kpi{perspective:800px;min-height:100px;cursor:pointer;border:0;background:none;padding:0;text-align:left}
-.kpi-in{position:relative;min-height:100px;transition:transform .45s;transform-style:preserve-3d}
+.kpi{perspective:800px;cursor:pointer;border:0;background:none;padding:0;text-align:left;container-type:inline-size;min-width:0}
+.kpi-in{position:relative;display:grid;height:100%;transition:transform .45s;transform-style:preserve-3d}
 .kpi.flip .kpi-in{transform:rotateY(180deg)}
-.kpi-f,.kpi-b{position:absolute;inset:0;backface-visibility:hidden;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}
-.kpi-b{transform:rotateY(180deg);font-size:12px;color:var(--muted);overflow:auto}
+.kpi-f,.kpi-b{grid-area:1/1;min-height:100px;min-width:0;overflow-wrap:anywhere;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}
+.kpi-b{transform:rotateY(180deg);font-size:12px;color:var(--muted)}
 .kpi-f .k{font-size:12px;font-weight:600;color:var(--muted)}
-.kpi-f .v{font-family:var(--serif);font-size:24px;font-weight:600;margin-top:4px;color:var(--kc,var(--text));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kpi-f .d{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.kpi-f .v{font-family:var(--serif);font-size:clamp(17px,14cqw,24px);font-weight:600;margin-top:4px;color:var(--kc,var(--text));line-height:1.15}
+.kpi-f .d{font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:2px}
 .rows{display:grid;gap:0}
 .rows div{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid var(--line)}
 .rows div span:last-child{font-family:var(--mono);font-weight:600;text-align:right}
@@ -116,10 +116,10 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .ib{width:18px;height:18px;border-radius:50%;border:1px solid var(--line2);background:transparent;color:var(--gold-ink);font-family:var(--serif);font-weight:700;font-size:11px;line-height:1;padding:0;display:grid;place-items:center;flex:none}
 .ib:hover,.ib.on{background:var(--gold);color:#111A2E;border-color:var(--gold)}
 .iwrap{position:relative;display:inline-grid;flex:none}
-.ftip{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translate(-50%,4px);width:min(260px,70vw);z-index:30;padding:9px 11px;border-radius:10px;background:var(--panel);border:1px solid var(--gold);box-shadow:var(--shadow);font-size:12.5px;font-weight:400;line-height:1.45;color:var(--text);text-transform:none;letter-spacing:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,transform .15s,visibility .15s}
+.ftip{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translate(-50%,4px);width:min(260px,70vw);z-index:30;padding:9px 11px;border-radius:10px;background:var(--panel);border:1px solid var(--gold);box-shadow:var(--shadow);font-size:12.5px;font-weight:400;line-height:1.45;color:var(--text);text-transform:none;letter-spacing:0;display:none;pointer-events:none;overflow-wrap:anywhere}
 .ftip::after{content:"";position:absolute;top:100%;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--gold)}
-@media (hover:hover){.iwrap:hover .ftip{opacity:1;visibility:visible;transform:translate(-50%,0)}.iwrap:hover .ib{background:var(--gold);color:#111A2E;border-color:var(--gold)}}
-.ib:focus-visible+.ftip,.iwrap.tipon .ftip{opacity:1;visibility:visible;transform:translate(-50%,0)}
+@media (hover:hover){.iwrap:hover .ftip{display:block;transform:translate(-50%,0)}.iwrap:hover .ib{background:var(--gold);color:#111A2E;border-color:var(--gold)}}
+.ib:focus-visible+.ftip,.iwrap.tipon .ftip{display:block;transform:translate(-50%,0)}
 .iwrap.tipon .ib{background:var(--gold);color:#111A2E;border-color:var(--gold)}
 .fhelp{font-size:12px;color:var(--muted);background:color-mix(in srgb,var(--gold) 8%,transparent);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:6px 9px;margin-top:2px}
 .about summary{cursor:pointer;font-family:var(--serif);font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;list-style:none}
@@ -303,7 +303,11 @@ const KG={bill:["after",null,"terms",null],merchant:["them","cmp",null,null,"the
 
 let helpOpen=false;
 let tipTimer=null;
-function tapTip(el){if(matchMedia("(hover:hover)").matches)return;document.querySelectorAll(".tipon").forEach(x=>x!==el&&x.classList.remove("tipon"));el.classList.add("tipon");clearTimeout(tipTimer);tipTimer=setTimeout(()=>el.classList.remove("tipon"),4000);} // explanations start collapsed
+/* Keep a shown note fully on screen: nudge it left/right if it would run past an edge. */
+function fitTip(w){const t=w.querySelector(".ftip");if(!t)return;t.style.marginLeft="0px";requestAnimationFrame(()=>{const r=t.getBoundingClientRect();if(!r.width)return;const pad=8;let dx=0;if(r.right>innerWidth-pad)dx=innerWidth-pad-r.right;if(r.left+dx<pad)dx=pad-r.left;t.style.marginLeft=dx+"px";});}
+document.addEventListener("mouseover",e=>{const w=e.target.closest&&e.target.closest(".iwrap");if(w)fitTip(w);});
+document.addEventListener("focusin",e=>{const w=e.target.closest&&e.target.closest(".iwrap");if(w)fitTip(w);});
+function tapTip(el){if(matchMedia("(hover:hover)").matches)return;document.querySelectorAll(".tipon").forEach(x=>x!==el&&x.classList.remove("tipon"));el.classList.add("tipon");if(el.classList.contains("iwrap"))fitTip(el);clearTimeout(tipTimer);tipTimer=setTimeout(()=>el.classList.remove("tipon"),4000);} // explanations start collapsed
 let cur=null,vals={};
 function renderHub(){$("hub").innerHTML=CALCS.map(c=>`<div class="card ctile" style="--c:${c.c}" role="link" tabindex="0" data-go="${c.id}" aria-label="Open ${c.name}"><span class="ic">${c.ic}</span><button type="button" class="tinfo" aria-label="When to use ${c.name}" aria-describedby="tip-${c.id}">i</button><span class="tip" role="tooltip" id="tip-${c.id}"><b>Use when:</b> ${(INFO[c.id]||{}).what||""}</span><b>${c.name}</b><p>${c.blurb}</p><span class="ex">${c.ex}</span></div>`).join("");
  document.querySelectorAll(".ctile").forEach(t=>{const go=()=>location.hash="#calc/"+t.dataset.go;t.onclick=e=>{if(!e.target.closest(".tinfo"))go();};t.onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&!e.target.closest(".tinfo")){e.preventDefault();go();}};});

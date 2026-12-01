@@ -189,14 +189,14 @@ body.tdragging,body.tdragging *{cursor:grabbing!important;user-select:none!impor
 /* ---------- KPI flip tiles ---------- */
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sl-gap);margin-bottom:var(--sl-gap)}
 @media (max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.kpi{--c:var(--sl-yellow);background:var(--sl-surface);border:1px solid var(--sl-line);border-radius:var(--sl-radius);padding:12px 14px;box-shadow:var(--sl-shadow);cursor:pointer;perspective:900px;min-width:0;text-align:left;color:var(--sl-text)}
-.kpi-in{position:relative;transition:transform .5s;transform-style:preserve-3d}
+.kpi{--c:var(--sl-yellow);container-type:inline-size;background:var(--sl-surface);border:1px solid var(--sl-line);border-radius:var(--sl-radius);padding:12px 14px;box-shadow:var(--sl-shadow);cursor:pointer;perspective:900px;min-width:0;text-align:left;color:var(--sl-text)}
+.kpi-in{position:relative;display:grid;transition:transform .5s;transform-style:preserve-3d}
 .kpi.flipped .kpi-in{transform:rotateY(180deg)}
-.face{position:relative;min-height:92px;gap:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
-.face.back{position:absolute;inset:0;transform:rotateY(180deg);justify-content:center;font-size:13px;line-height:1.45;color:var(--sl-muted)}
+.face{grid-area:1/1;position:relative;min-height:92px;overflow-wrap:anywhere;gap:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.face.back{transform:rotateY(180deg);justify-content:center;font-size:13px;line-height:1.45;color:var(--sl-muted)}
 .face.back b{color:var(--sl-text)}
 .kt{font-size:13px;font-weight:600;color:var(--sl-muted)}
-.num{font-family:var(--sl-font);font-size:clamp(26px,2.5vw,34px);font-weight:600;color:var(--c);text-shadow:0 0 18px color-mix(in srgb,var(--c) 35%,transparent);line-height:1.05;white-space:nowrap;font-variant-numeric:tabular-nums}
+.num{font-family:var(--sl-font);font-size:clamp(18px,15cqw,34px);max-width:100%;font-weight:600;color:var(--c);text-shadow:0 0 18px color-mix(in srgb,var(--c) 35%,transparent);line-height:1.05;white-space:nowrap;font-variant-numeric:tabular-nums}
 .krow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .delta{font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap}
 .delta.up{color:var(--sl-lime);background:color-mix(in srgb,var(--sl-lime) 14%,transparent)}
@@ -795,7 +795,7 @@ a.pf-v:hover{color:var(--sl-yellow-ink)}
 /* ---------- Communications ---------- */
 /* Recent Communications (contact + company tabs), Engagement → Communications, the preview drawer. Tokens only. */
 .p-vio{color:var(--sl-violet);background:color-mix(in srgb,var(--sl-violet) 15%,transparent)}
-.ksub{font-size:12px;color:var(--sl-muted);max-width:100%}
+.ksub{font-size:12px;color:var(--sl-muted);max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .cm{display:flex;flex-direction:column;min-width:0}
 .cm-state{max-width:640px;margin:8px auto;background:var(--sl-surface)}
 .cm-state b{color:var(--sl-text);font-size:15px}
