@@ -1,11 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { appUrl } from "@/lib/company";
 import { ensureSubscription, runSync } from "@/lib/microsoft";
 import { hasSyncSecret, systemClient } from "@/lib/microsoftAuth";
 import { processReminders } from "@/lib/esign";
 
 export const maxDuration = 60;
 /** Public address of the portal; Microsoft sends contact-change notifications here. */
-const ORIGIN = process.env.APP_URL || "https://selah-portal.vercel.app";
+
 
 /** Background contact sync for every user's contacts account (other connected accounts are only read live for Recent Communications). Called by the database every 10 minutes and when a contact is saved. */
 export async function POST(req: NextRequest) {
@@ -17,7 +18,7 @@ export async function POST(req: NextRequest) {
   for (const r of rows ?? []) {
     try {
       const res = await runSync(sb, r.user_id);
-      await ensureSubscription(sb, r.id, ORIGIN).catch(() => {});
+      await ensureSubscription(sb, r.id, appUrl()).catch(() => {});
       out.push({ ok: true, message: res.message });
     } catch (e) {
       const msg = (e as Error).message;

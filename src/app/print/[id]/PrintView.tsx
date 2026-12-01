@@ -1,5 +1,6 @@
 "use client";
 import "@/components/docs/docs.css";
+import { verifyHost } from "@/lib/company";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { DocTemplate, letterheadOf, orgContact } from "@/components/docs/DocTemplate";
@@ -20,7 +21,7 @@ export function PrintView({ p, withCertificate }: { p: Payload; withCertificate:
   const company = lookups.companies.find((c) => c.id === doc.company_id);
   if (!mounted) return null;
   const isSign = p.kind === "sign";
-  const esignLine = `\u2713  Electronically signed via Selah Consulting · Envelope ${p.code} · Verify at portal.selahimpact.com/verify`;
+  const esignLine = `\u2713  Electronically signed via Selah Consulting · Envelope ${p.code} · Verify at ${verifyHost()}`;
   // Minimal letterhead: contact details at the bottom of every page (above the e-sign line when signed).
   const contactLine = letterheadOf(doc, org) === "minimal" ? orgContact(org).join("  \u2022  ") : "";
   const css = (v: string) => v.replace(/\\/g, "\\\\").replace(/"/g, '\\"');

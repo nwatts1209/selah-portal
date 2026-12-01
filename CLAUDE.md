@@ -10,7 +10,7 @@ Before designing or building ANY page or component, read `design/DESIGN.md` and 
 
 Every new page must:
 1. Start as a clickable mockup with sample data (in `design/mockups/`). Wait for Nathan's approval before building it for real.
-2. Use only theme tokens (`src/theme/`) and terms (`src/lib/terms.ts`). No hard-coded colors, sizes or app words.
+2. Use only theme tokens (`src/theme/`), terms (`src/lib/terms.ts`) and company variables (`src/lib/company.ts`: `company().website`, `.domain`, `.email`, `.systemEmail`, `appUrl()`, `verifyUrl()`). No hard-coded colors, sizes, app words, domains, URLs or company emails. If a page needs a new company-wide value, add it to Company Profile + `company.ts` first.
 3. Pass the "Non-Negotiables" checklist in DESIGN.md section 1. That includes Rearrange Tiles, Customizable Dashboards, resizable tiles, resizable table columns, Glow Rail headers, no horizontal scrolling, drag bars between panes, flip KPI tiles, Title Case, phone-ready layout, and dark + light mode.
 4. Reuse the shared components (DataTable, Tiles, Dashboard, CardBuilder, etc.). Never write one-off versions of them.
 

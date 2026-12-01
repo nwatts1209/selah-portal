@@ -9,7 +9,8 @@ import type { DocFull, DocLookups, OrgSettings } from "@/lib/docs/types";
 import type { Snapshot } from "@/lib/esignTypes";
 
 /* ---------- basics ---------- */
-export const appUrl = () => (process.env.APP_URL || "https://portal.selahimpact.com").replace(/\/$/, "");
+import { appUrl } from "@/lib/company";
+export { appUrl };
 export const sha256 = (v: string | Uint8Array) => crypto.createHash("sha256").update(v).digest("hex");
 export const newToken = () => crypto.randomBytes(24).toString("base64url");
 const key = () => crypto.createHash("sha256").update(`selah-esign:${process.env.SYNC_SECRET || process.env.MICROSOFT_CLIENT_SECRET || ""}`).digest();

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { company } from "@/lib/company";
 import { useRouter } from "next/navigation";
 import { EmailAccountsCard, type EmailAccountView, type SyncLogRow } from "@/components/settings/EmailAccountsCard";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -136,7 +137,7 @@ export function SettingsView({ roles, pickLists, types, questions, emailAccounts
     integrations: <>{head("Integrations", "Outside services the portal connects to.")}<div className="grid">
       <EmailAccountsCard accounts={emailAccounts} configured={outlookConfigured} log={syncLog} />
       <section className="card size-l"><div className="c-h"><span className="dot" /><h3>Address Lookup</h3><span className="meta">Google Places</span></div><p className="note" style={{ margin: 0 }}>Fills in addresses as you type on {term("location").inSentence} and company forms.</p></section>
-      <section className="card size-l"><div className="c-h"><span className="dot" /><h3>Sign-In Emails</h3><span className="meta">Microsoft 365</span></div><p className="note" style={{ margin: 0 }}>Branded sign-in emails are sent from noreply@selahimpact.com.</p></section>
+      <section className="card size-l"><div className="c-h"><span className="dot" /><h3>Sign-In Emails</h3><span className="meta">Microsoft 365</span></div><p className="note" style={{ margin: 0 }}>Branded sign-in emails are sent from {company().systemEmail}.</p></section>
     </div></>,
   };
 

@@ -1,4 +1,5 @@
 import { supabaseServer } from "@/lib/supabase/server";
+import { getCompanyInfo } from "@/lib/data";
 import type { BlogPost, ContentKey, Inquiry } from "@/lib/website";
 import { WebsiteView } from "./WebsiteView";
 
@@ -17,7 +18,7 @@ export default async function WebsitePage() {
       content={byKey}
       posts={(posts.data ?? []) as BlogPost[]}
       inquiries={(inquiries.data ?? []) as Inquiry[]}
-      siteUrl={process.env.WEBSITE_URL || "https://selahimpact.com"}
+      siteUrl={process.env.WEBSITE_URL || (await getCompanyInfo()).website}
     />
   );
 }

@@ -128,3 +128,13 @@ export async function getTermOverrides(): Promise<Record<string, import("@/lib/t
   for (const r of data ?? []) out[r.key] = { standard: r.standard ?? undefined, plural: r.plural ?? undefined, possessive: r.possessive ?? undefined, pluralPossessive: r.plural_possessive ?? undefined, inSentence: r.in_sentence ?? undefined, short: r.short ?? undefined };
   return out;
 }
+
+/** Company variables from Settings → Company Profile (see src/lib/company.ts). */
+export async function getCompanyInfo(): Promise<import("@/lib/company").CompanyInfo> {
+  const { buildCompanyInfo, setCompanyInfo } = await import("@/lib/company");
+  const sb = await supabaseServer();
+  const { data } = await sb.from("org_settings").select("company_name, tagline, website, portal_url, email, system_email, phone").eq("id", 1).maybeSingle();
+  const info = buildCompanyInfo(data ?? {});
+  setCompanyInfo(info);
+  return info;
+}

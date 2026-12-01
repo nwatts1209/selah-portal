@@ -2,7 +2,8 @@ import { redirect } from "next/navigation";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { Shell } from "@/components/ui/Shell";
 import { TermsProvider } from "@/components/ui/TermsProvider";
-import { getTermOverrides } from "@/lib/data";
+import { getCompanyInfo, getTermOverrides } from "@/lib/data";
+import { CompanyProvider } from "@/components/ui/CompanyProvider";
 import { setTermOverrides } from "@/lib/terms";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -19,7 +20,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </main>
     );
   }
-  const overrides = await getTermOverrides();
+  const [overrides, companyInfo] = await Promise.all([getTermOverrides(), getCompanyInfo()]);
   setTermOverrides(overrides); // server-rendered words
-  return <TermsProvider overrides={overrides}><Shell userName={profile.full_name || profile.email}>{children}</Shell></TermsProvider>;
+  return <CompanyProvider info={companyInfo}><TermsProvider overrides={overrides}><Shell userName={profile.full_name || profile.email}>{children}</Shell></TermsProvider></CompanyProvider>;
 }

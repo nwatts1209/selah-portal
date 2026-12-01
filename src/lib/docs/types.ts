@@ -58,7 +58,7 @@ export type DocRow = {
 };
 
 export type OrgSettings = {
-  company_name: string; tagline: string | null; website: string | null; email: string | null; phone: string | null;
+  company_name: string; tagline: string | null; website: string | null; portal_url?: string | null; system_email?: string | null; email: string | null; phone: string | null;
   address1: string | null; city: string | null; state: string | null; postal_code: string | null;
   default_terms: string | null; default_tax_rate: number; default_valid_days: number;
   invoice_footer: string | null; remit_to: string | null; pay_online_text: string | null;

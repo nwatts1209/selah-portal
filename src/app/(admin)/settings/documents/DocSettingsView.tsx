@@ -14,7 +14,7 @@ import { LETTERHEADS, type Letterhead, type LibraryClause, type OrgSettings } fr
 import { ContactFooter, LetterheadDocLine, LetterheadMinimalHead, LetterheadTop, letterheadOf } from "@/components/docs/DocTemplate";
 
 const FIELDS: { k: keyof OrgSettings; label: string; type?: "number" | "area"; full?: boolean; fmt?: FormatKind }[] = [
-  { k: "company_name", label: "Company Name" }, { k: "tagline", label: "Tagline" }, { k: "website", label: "Website", fmt: "url" },
+  { k: "company_name", label: "Company Name" }, { k: "tagline", label: "Tagline" }, { k: "website", label: "Website", fmt: "url" }, { k: "portal_url", label: "Portal Address", fmt: "url" }, { k: "system_email", label: "Automatic Emails Come From", fmt: "email" },
   { k: "email", label: "Email", fmt: "email" }, { k: "phone", label: "Phone", fmt: "phone" }, { k: "address1", label: "Street Address" },
   { k: "city", label: "City", fmt: "tidy" }, { k: "state", label: "State", fmt: "state" }, { k: "postal_code", label: "ZIP", fmt: "zip" },
   { k: "signer_name", label: "Signer Name" }, { k: "signer_title", label: "Signer Title" },
@@ -27,7 +27,7 @@ const FIELDS: { k: keyof OrgSettings; label: string; type?: "number" | "area"; f
 
 type ClauseDraft = Partial<LibraryClause> & { title: string; body: string; default_included: boolean; sort: number };
 
-const COMPANY_KEYS = new Set(["company_name", "tagline", "website", "email", "phone", "address1", "city", "state", "postal_code", "signer_name", "signer_title"]);
+const COMPANY_KEYS = new Set(["company_name", "tagline", "website", "portal_url", "system_email", "email", "phone", "address1", "city", "state", "postal_code", "signer_name", "signer_title"]);
 
 /** Settings sections built from the old Document Settings page: Company Profile, Document Defaults, Clause Library. */
 export function DocSettingsView({ org, library, terms, part }: { org: OrgSettings; library: LibraryClause[]; terms: string[]; part: "company" | "docs" | "clauses" }) {

@@ -1,4 +1,5 @@
 import { fontFamily, signerCode } from "@/lib/esignTypes";
+import { verifyHost } from "@/lib/company";
 import { SealMark } from "./DocTemplate";
 
 export type CertSigner = {
@@ -51,7 +52,7 @@ export function Certificate({ c }: { c: CertData }) {
         <table className="cert-tbl cert-hist"><tbody>
           {c.events.map((e, i) => <tr key={i}><th>{when(e.at)}</th><td>{e.action}{e.detail ? ` · ${e.detail}` : ""}</td></tr>)}
         </tbody></table>
-        <p className="cert-fine">Every signer agreed to use electronic records and signatures under the U.S. ESIGN Act and the Uniform Electronic Transactions Act. To confirm this PDF has not been changed since it was signed, upload it at <b>portal.selahimpact.com/verify</b> or enter envelope <b>{c.code}</b>.</p>
+        <p className="cert-fine">Every signer agreed to use electronic records and signatures under the U.S. ESIGN Act and the Uniform Electronic Transactions Act. To confirm this PDF has not been changed since it was signed, upload it at <b>{verifyHost()}</b> or enter envelope <b>{c.code}</b>.</p>
       </div>
     </div>
   );

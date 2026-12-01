@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { company } from "@/lib/company";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -46,7 +47,7 @@ export function WebsiteView({ content, posts, inquiries, siteUrl }: {
 
   return (
     <>
-      <PageHeader eyebrow="Marketing" title="Website" sub="Edit selahimpact.com, publish blog posts and follow up on consultation requests."
+      <PageHeader eyebrow="Marketing" title="Website" sub={`Edit ${company().domain}, publish blog posts and follow up on consultation requests.`}
         actions={<a className="btn" href={siteUrl} target="_blank" rel="noopener"><Icon name="globe" />Open Website</a>} />
       <div className="phone-pick">
         <label className="fl" htmlFor="web-pick">Section</label>
@@ -408,7 +409,7 @@ function SeoGuide({ siteUrl, settings, posts, go }: { siteUrl: string; settings:
   const has = (k: string) => typeof settings[k] === "string" && (settings[k] as string).trim() !== "";
   const items: { done: boolean | null; title: string; text: React.ReactNode }[] = [
     { done: true, title: "Search-Friendly Website", text: "Service pages, a Chattanooga page, questions and answers, a sitemap and business details Google can read are all in place." },
-    { done: null, title: "Google Search Console", text: <>Tells Google your site exists and shows which searches find you. Go to <a className="linkbtn" href="https://search.google.com/search-console" target="_blank" rel="noopener">search.google.com/search-console</a>, add <b>selahimpact.com</b> as a Domain property, and add the TXT record it gives you in Microsoft 365 (Settings → Domains → selahimpact.com → DNS records). Then submit <code>{siteUrl}/sitemap.xml</code> under Sitemaps.</> },
+    { done: null, title: "Google Search Console", text: <>Tells Google your site exists and shows which searches find you. Go to <a className="linkbtn" href="https://search.google.com/search-console" target="_blank" rel="noopener">search.google.com/search-console</a>, add <b>{company().domain}</b> as a Domain property, and add the TXT record it gives you in Microsoft 365 (Settings → Domains → {company().domain} → DNS records). Then submit <code>{siteUrl}/sitemap.xml</code> under Sitemaps.</> },
     { done: has("googleBusinessUrl"), title: "Google Business Profile", text: <>The biggest step for showing up on Google Maps and “near me” searches. Create it free at <a className="linkbtn" href="https://business.google.com" target="_blank" rel="noopener">business.google.com</a> as a service-area business in Chattanooga, pick “Business Management Consultant” as the category, add your website, then paste its link in <button className="linkbtn" onClick={() => go("settings")}>Site Settings</button>.</> },
     { done: null, title: "Bing Webmaster Tools", text: <>Covers Bing, Yahoo and DuckDuckGo. At <a className="linkbtn" href="https://www.bing.com/webmasters" target="_blank" rel="noopener">bing.com/webmasters</a> choose “Import from Google Search Console”. It takes about one minute.</> },
     { done: has("linkedinUrl"), title: "LinkedIn Company Page", text: <>Create a Selah Consulting page, link it to your website, and paste its link in <button className="linkbtn" onClick={() => go("settings")}>Site Settings</button>.</> },
@@ -418,7 +419,7 @@ function SeoGuide({ siteUrl, settings, posts, go }: { siteUrl: string; settings:
   ];
   return (
     <>
-      {head("Google & SEO", "What helps selahimpact.com show up when Chattanooga business owners search. Work down the list.")}
+      {head("Google & SEO", `What helps ${company().domain} show up when Chattanooga business owners search. Work down the list.`)}
       <section className="card size-xl">
         <div className="c-h"><span className="dot" /><h3>Checklist</h3><span className="meta">{items.filter((i) => i.done).length} Of {items.length} Done</span></div>
         <ol className="web-check">
