@@ -5,6 +5,7 @@ import { ToastProvider } from "@/components/ui/Toast";
 export const metadata: Metadata = {
   title: "Selah Portal",
   description: "Selah Consulting business portal",
+  robots: { index: false, follow: false }, // private app; the public site is selahimpact.com
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
