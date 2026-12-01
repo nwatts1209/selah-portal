@@ -42,7 +42,7 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(22px,3vw,28px);margi
 .p-amber{color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,transparent)}
 .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .menu{position:relative}
-@media (max-width:640px){.acct{grid-template-columns:44px minmax(0,1fr)}.acts{grid-column:1/-1;justify-content:flex-start}}
+@media (max-width:640px){.acct{grid-template-columns:44px minmax(0,1fr) auto}}
 .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px}
 .how div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2)}
 .how b{display:block;margin-bottom:2px}
@@ -55,30 +55,34 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(22px,3vw,28px);margi
 .chipsf{display:flex;gap:6px;flex-wrap:wrap}
 .cf{border:1px solid var(--line);background:var(--panel);padding:5px 11px;border-radius:99px;font-weight:600;font-size:12.5px;color:var(--muted)}
 .cf.on{color:var(--text);border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.help{position:relative;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--faint);color:var(--faint);font:700 11px/1 var(--serif);cursor:help;background:none;padding:0;flex:none}
+.help:hover,.help:focus-visible,.help[aria-expanded="true"]{border-color:var(--gold);color:var(--gold-ink)}
+.tip{position:absolute;z-index:30;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(280px,80vw);background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font:500 12.5px/1.45 var(--sans);text-align:left;box-shadow:var(--shadow);display:none}
+.help:hover .tip,.help:focus-visible .tip,.help[aria-expanded="true"] .tip{display:block}
+.kebab{width:36px;height:36px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);display:grid;place-items:center;font-size:18px;line-height:1}
+.kebab[aria-expanded="true"]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.pop{position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:210px;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column}
+.pop button{border:0;background:none;text-align:left;padding:9px 10px;border-radius:8px;font-weight:600;display:flex;gap:10px;align-items:center}
+.pop button:hover{background:var(--panel2)}
+.pop button.danger{color:var(--bad)}
+.pop hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.pill{flex:none;white-space:nowrap}
+.titleRow{display:flex;align-items:center;gap:8px}
 .toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translate(-50%,30px);opacity:0;background:var(--panel);border:1px solid var(--gold);border-radius:12px;padding:10px 16px;font-weight:600;transition:all .25s;box-shadow:var(--shadow)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 
 <div class="wrap">
   <div><div class="eyebrow">Mockup · Settings → Integrations</div><h1>Connected Email Accounts</h1>
-    <p class="sub">Connect as many Microsoft 365 / Outlook accounts as you like. All of them feed Recent Communications. One of them (gold) also keeps your contacts in sync. Click the buttons; sample data.</p></div>
+    <p class="sub">Click ⋯ on an account for options; hover any ⓘ for help. Sample data.</p></div>
 
   <section class="card">
-    <div class="ch"><i></i><h3>Email Accounts</h3><button class="btn sm p" id="add">+ Add Another Account</button></div>
+    <div class="ch"><i></i><h3 class="titleRow" style="flex:1">Email Accounts <button class="help" aria-label="About email accounts">i<span class="tip">Every account feeds Recent Communications. The ★ account also keeps your contacts in sync. The portal only reads email and calendar; it never sends or deletes.</span></button></h3><button class="btn sm p" id="add">+ Add Account</button></div>
     <div class="cb" id="list"></div>
   </section>
 
-  <section class="card" style="--c:var(--info)">
-    <div class="ch"><i></i><h3>How It Works</h3></div>
-    <div class="cb how">
-      <div><b>Recent Communications</b><span class="note">Searches every connected account. Each email shows which account it came through, and you can filter by account.</span></div>
-      <div><b>Contact Sync</b><span class="note">Only the gold account syncs contacts. Switch it any time with "Use For Contacts"; nothing is deleted when you switch.</span></div>
-      <div><b>Private Per Account</b><span class="note">Pause or disconnect any account on its own. The portal only reads email and calendar; it never sends or deletes.</span></div>
-    </div>
-  </section>
-
   <section class="card" style="--c:var(--gold)">
-    <div class="ch"><i></i><h3>On A Contact's Recent Communications</h3><span class="note" style="font-family:var(--mono);font-size:11px">Preview</span></div>
+    <div class="ch"><i></i><h3 class="titleRow" style="flex:1">On A Contact's Recent Communications <button class="help" aria-label="About this preview">i<span class="tip">Emails from every connected account show together. The small tag shows which account each came through; filter by account with the chips.</span></button></h3></div>
     <div class="cb">
       <div class="chipsf" id="af"></div>
       <div id="items" style="display:flex;flex-direction:column;gap:8px"></div>
@@ -97,14 +101,15 @@ const I=[
  {k:'in',s:'Verizon bills, last 3 months',a:2,d:'Nov 27'},{k:'out',s:'Re: Verizon bills, last 3 months',a:1,d:'Nov 28'},
  {k:'in',s:'Subcontractor intro: Marcus at Ridgeline',a:2,d:'Nov 19'},{k:'out',s:'Lot 14 walk-through notes',a:3,d:'Nov 10'},
 ];
-let af='All';
+let af='All', openMenu=null;
 const short=e=>e.split('@')[1];
 function render(){
   list.innerHTML=A.map(a=>`<div class="acct ${a.main?'main':''}"><span class="dot" style="background:${a.col}">${a.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</span>
-    <div class="an"><b>${a.email}</b><small>${a.name} · ${a.on?'Last checked '+a.last:'Paused'}</small>
-      <div class="chips">${a.main?'<span class="pill p-gold">★ Contact Sync</span>':''}<span class="pill ${a.on?'p-ok':'p-mute'}">${a.on?'Communications On':'Communications Paused'}</span>${a.cal?'<span class="pill p-info">Calendar</span>':'<span class="pill p-amber">Calendar Not Allowed</span>'}</div></div>
-    <div class="acts">${a.main?'':`<button class="btn sm" data-main="${a.id}">Use For Contacts</button>`}<button class="btn sm" data-tog="${a.id}">${a.on?'Pause':'Resume'}</button><button class="btn sm">Reconnect</button>${a.main?'':`<button class="btn sm" data-del="${a.id}">Disconnect</button>`}</div></div>`).join('')
-   +'<p class="note">Any Microsoft 365 work account or personal Outlook.com account. Google (Gmail) accounts would be a separate connection.</p>';
+    <div class="an"><b title="${a.email}">${a.email}</b><small>${a.on?'Checked '+a.last:'Paused'}</small>
+      <div class="chips">${a.main?'<span class="pill p-gold" title="This account keeps your contacts in sync">★ Contacts</span>':''}<span class="pill ${a.on?'p-ok':'p-mute'}" title="${a.on?'Feeding Recent Communications':'Not checked while paused'}">${a.on?'Email On':'Paused'}</span>${a.cal?'<span class="pill p-info">Calendar</span>':'<span class="pill p-amber" title="Reconnect and allow calendar access">No Calendar</span>'}</div></div>
+    <div class="menu"><button class="kebab" data-menu="${a.id}" aria-haspopup="menu" aria-expanded="${openMenu===a.id}" aria-label="Options for ${a.email}">⋯</button>
+      ${openMenu===a.id?`<div class="pop" role="menu">${a.main?'':`<button role="menuitem" data-main="${a.id}">★ Use For Contacts</button>`}<button role="menuitem" data-tog="${a.id}">${a.on?'⏸ Pause':'▶ Resume'}</button><button role="menuitem">↻ Reconnect</button>${a.main?'':`<hr><button role="menuitem" class="danger" data-del="${a.id}">✕ Disconnect</button>`}</div>`:''}</div></div>`).join('')
+   +'<p class="note" style="display:flex;gap:6px;align-items:center">Microsoft 365 and Outlook.com accounts <button class="help" aria-label="About account types">i<span class="tip">Any Microsoft 365 work account or personal Outlook.com account. Google (Gmail) accounts would need a separate connection.</span></button></p>';
   af_el();
 }
 function af_el(){
@@ -114,9 +119,12 @@ function af_el(){
 }
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
 document.addEventListener('click',e=>{
-  const m=e.target.closest('[data-main]'); if(m){A.forEach(a=>a.main=a.id===+m.dataset.main);toast('Contacts Now Sync With '+A.find(a=>a.main).email);render();return}
-  const t=e.target.closest('[data-tog]'); if(t){const a=A.find(x=>x.id===+t.dataset.tog);a.on=!a.on;a.last=a.on?'just now':'Paused';render();return}
-  const d=e.target.closest('[data-del]'); if(d){A=A.filter(a=>a.id!==+d.dataset.del);toast('Disconnected');render();return}
+  const mb=e.target.closest('[data-menu]'); if(mb){openMenu=openMenu===+mb.dataset.menu?null:+mb.dataset.menu;render();return}
+  const hb=e.target.closest('.help'); if(hb){hb.setAttribute('aria-expanded',hb.getAttribute('aria-expanded')==='true'?'false':'true');return}
+  if(openMenu&&!e.target.closest('.pop')){openMenu=null;render()}
+  const m=e.target.closest('[data-main]'); if(m){A.forEach(a=>a.main=a.id===+m.dataset.main);openMenu=null;toast('Contacts Now Sync With '+A.find(a=>a.main).email);render();return}
+  const t=e.target.closest('[data-tog]'); if(t){const a=A.find(x=>x.id===+t.dataset.tog);a.on=!a.on;openMenu=null;a.last=a.on?'just now':'Paused';render();return}
+  const d=e.target.closest('[data-del]'); if(d){A=A.filter(a=>a.id!==+d.dataset.del);openMenu=null;toast('Disconnected');render();return}
   const f=e.target.closest('[data-af]'); if(f){af=f.dataset.af;af_el();return}
   if(e.target.id==='add'){toast('Opens Microsoft sign-in for the new account')}
 });
