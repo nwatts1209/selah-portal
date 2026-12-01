@@ -7,7 +7,7 @@ import { CO_REASONS, DOC_TYPES } from "@/lib/docs/types";
 import type { DocFull, DocLookups, OrgSettings } from "@/lib/docs/types";
 import { d, m2, pctFmt, qtyFmt } from "./format";
 import { term, pluralOf } from "@/lib/terms";
-import { fontFamily, type ESig } from "@/lib/esignTypes";
+import { fontFamily, sealTime, signerCode, type ESig } from "@/lib/esignTypes";
 
 const PAPER_PILL: Record<string, string> = { Paid: "good", Accepted: "good", Signed: "good", Approved: "good", Completed: "good", Active: "good",
   Overdue: "bad", Declined: "bad", Expired: "bad", Void: "bad", "Partially Paid": "att", "Pending Approval": "att", Sent: "att" };
@@ -309,6 +309,22 @@ function Schedule({ doc, total }: { doc: DocFull; total: number }) {
   );
 }
 
+/** Selah's gold e-signature seal (lion logo), shown beside every electronic signature. */
+export function SealMark({ size = 62 }: { size?: number }) {
+  return (
+    <span className="dp-seal" style={{ width: size, height: size }} role="img" aria-label="Electronically signed with Selah Consulting">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <defs><path id="sealTop" d="M 16 50 A 34 34 0 0 1 84 50" /></defs>
+        <circle cx="50" cy="50" r="47" fill="#FFFDF7" stroke="#C5A059" strokeWidth="3" />
+        <circle cx="50" cy="50" r="40" fill="none" stroke="#C5A059" strokeWidth="1" strokeDasharray="2 2.2" />
+        <text fontSize="9" fontWeight="700" letterSpacing="2" fill="#8C6A2C" fontFamily="JetBrains Mono, monospace"><textPath href="#sealTop" startOffset="50%" textAnchor="middle">E-SIGNED</textPath></text>
+        {/* Placed by where the lion artwork actually sits (it faces right), so it looks centered under the text. */}
+        <image href="/brand/lion-email.png" x="25.9" y="30.1" width="44" height="45.8" preserveAspectRatio="xMidYMid meet" style={{ filter: "saturate(1.6) brightness(.82) contrast(1.25)" }} />
+      </svg>
+    </span>
+  );
+}
+
 /** The signature drawn on a line: a typed name in a handwriting font, or the drawn image. */
 function ESigMark({ s }: { s?: ESig }) {
   if (!s?.signed_at) return null;
@@ -324,9 +340,9 @@ function Signatures({ doc, org, clientName, lead, esign }: { doc: DocFull; org: 
       <p style={{ margin: "0 0 4px", color: "var(--sl-doc-muted)" }}>{lead}</p>
       <div className="dp-sigs">
         {esign.map((x, i) => (
-          <div key={i} className="dp-sig"><div className="line esig"><ESigMark s={x} /></div>
+          <div key={i} className="dp-sig"><div className="line esig"><span className="dp-esig-wrap"><ESigMark s={x} /></span>{x.signed_at && <SealMark />}</div>
             <b>{x.name}</b><small>{x.party === "selah" ? (x.title || org.signer_title || "Selah Consulting") : [x.title, clientName].filter(Boolean).join(", ")}</small>
-            <small>Date: {x.signed_at ? d(x.signed_at.slice(0, 10)) : "________________"}</small></div>
+            {x.signed_at ? <small className="dp-sealid">ID {signerCode(x.id)} · {sealTime(x.signed_at)}</small> : <small>Date: ________________</small>}</div>
         ))}
       </div>
     </section>

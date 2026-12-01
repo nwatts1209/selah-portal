@@ -273,8 +273,19 @@ button.dp-opt{cursor:pointer}
 .cert-tbl td{padding:4px 0;border-bottom:1px solid var(--sl-doc-line);word-break:break-word}
 .cert-hash{font-family:var(--sl-font-mono);font-size:10px}
 .cert-signer{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:start;padding:10px 0;border-bottom:1px solid var(--sl-doc-line);break-inside:avoid}
-.cert-mark{height:54px;border:1px solid var(--sl-doc-line);border-radius:6px;display:flex;align-items:center;justify-content:center;padding:4px;overflow:hidden;font-size:24px;color:var(--sl-doc-navy)}
+.cert-mark{height:54px;border:1px solid var(--sl-doc-line);border-radius:6px;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px;overflow:hidden;font-size:22px;color:var(--sl-doc-navy)}
 .cert-mark img{max-height:46px;max-width:100%}
 .cert-mark i{font-size:11px;color:var(--sl-doc-muted)}
 .cert-hist th{width:38%}
 .cert-fine{font-size:10px;color:var(--sl-doc-muted);margin:14px 0 0;line-height:1.5}
+/* E-signature seal (lion logo) beside each electronic signature */
+.dp-sig .line.esig{height:68px;justify-content:space-between;gap:8px;align-items:flex-end}
+.dp-esig-wrap{flex:1;min-width:0;display:flex;align-items:flex-end;overflow:hidden}
+.dp-seal{display:inline-block;flex:none;margin-bottom:3px}
+.dp-seal svg{width:100%;height:100%;display:block}
+.dp-sealid{font-family:var(--sl-font-mono);font-size:9px!important;letter-spacing:.03em;color:#8A8F99!important}
+/* Signed copies: envelope line at the top */
+.dp-envid{font-family:var(--sl-font-mono);font-size:9.5px;color:#8A8F99;letter-spacing:.04em;margin:0 0 6px}
+.cert-signer{grid-template-columns:200px minmax(0,1fr)}
+.cert-mark{justify-content:flex-start;padding:4px 8px}
+.cert-mark>span:not(.dp-seal){font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}

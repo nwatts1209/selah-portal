@@ -234,3 +234,6 @@ alter table public.website_inquiries add column if not exists alert_sent_at time
 
 -- Applied 2026-12-01 (esign_token_enc): encrypted copy of each signer's link token (server-only key), so reminders resend the same link.
 alter table public.signature_signers add column if not exists token_enc text;
+
+-- Applied 2026-12-01 (esign_print_signer_id): print_payload also returns each signer's id (shown as the Signer ID on the seal and certificate).
+-- (Same function as above with 'id', id added to each signer object.)

@@ -1,7 +1,8 @@
-import { fontFamily } from "@/lib/esignTypes";
+import { fontFamily, signerCode } from "@/lib/esignTypes";
+import { SealMark } from "./DocTemplate";
 
 export type CertSigner = {
-  party: "client" | "selah"; name: string; title: string | null; email: string | null; signed_at: string | null; viewed_at: string | null;
+  id?: string; party: "client" | "selah"; name: string; title: string | null; email: string | null; signed_at: string | null; viewed_at: string | null;
   verified_at: string | null; verified_by: string | null; consent_at: string | null; sig_type: string | null; sig_font: string | null;
   sig_text: string | null; sig_image: string | null; ip: string | null; user_agent: string | null; sent_at: string | null;
 };
@@ -35,9 +36,9 @@ export function Certificate({ c }: { c: CertData }) {
         <h3 className="cert-sub">Signers</h3>
         {c.signers.map((s, i) => (
           <div key={i} className="cert-signer">
-            <div className="cert-mark">{s.sig_type === "drawn" && s.sig_image ? <img src={s.sig_image} alt={`Signature of ${s.name}`} /> : s.signed_at ? <span style={{ fontFamily: fontFamily(s.sig_font) }}>{s.sig_text || s.name}</span> : <i>Not signed</i>}</div>
+            <div className="cert-mark">{s.signed_at && <SealMark size={40} />}{s.sig_type === "drawn" && s.sig_image ? <img src={s.sig_image} alt={`Signature of ${s.name}`} /> : s.signed_at ? <span style={{ fontFamily: fontFamily(s.sig_font) }}>{s.sig_text || s.name}</span> : <i>Not signed</i>}</div>
             <table className="cert-tbl"><tbody>
-              <tr><th>Signer {i + 1}</th><td><b>{s.name}</b>{s.title ? `, ${s.title}` : ""} · {s.party === "selah" ? "Selah Consulting" : c.company || "Client"}</td></tr>
+              <tr><th>Signer {i + 1}{s.id ? ` · ID ${signerCode(s.id)}` : ""}</th><td><b>{s.name}</b>{s.title ? `, ${s.title}` : ""} · {s.party === "selah" ? "Selah Consulting" : c.company || "Client"}</td></tr>
               <tr><th>Email</th><td>{s.email ?? "—"}</td></tr>
               <tr><th>Identity Check</th><td>{s.verified_by ? `${s.verified_by} · ${when(s.verified_at)}` : "—"}</td></tr>
               <tr><th>Agreed To Sign Electronically</th><td>{when(s.consent_at)}</td></tr>
