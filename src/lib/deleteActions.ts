@@ -67,7 +67,11 @@ export async function requestDeleteCode(): Promise<Ok | Fail> {
   if (Date.now() - prev < WAIT_MS) return { ok: false, error: "A code was just sent. Wait a minute, then try again." };
   lastSent.set(a.email, Date.now());
   const { error } = await detached().auth.signInWithOtp({ email: a.email, options: { shouldCreateUser: false } });
-  if (error) return { ok: false, error: friendlyCodeError(error.message) };
+  if (error) {
+    // Supabase's own "too many requests" keeps our timer; any other failure lets the person try again right away.
+    if (!/seconds|rate|too many|security purposes/i.test(error.message)) lastSent.delete(a.email);
+    return { ok: false, error: friendlyCodeError(error.message) };
+  }
   return { ok: true, message: `Code sent to ${a.email}.` };
 }
 

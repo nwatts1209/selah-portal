@@ -16,6 +16,7 @@ import { contractedValue } from "@/lib/docs/rollup";
 import { saveDocument, templateFromDoc } from "@/lib/docs/actions";
 import { DeleteConfirm } from "@/components/ui/DeleteConfirm";
 import { companyPickList } from "@/lib/companies";
+import { CompanyName } from "@/components/crm/CompanyName";
 import { CO_REASONS, DOC_TYPES, FILL_FIELDS, LETTERHEADS, STATUS_PILL, newId, type Letterhead } from "@/lib/docs/types";
 import { letterheadOf } from "./DocTemplate";
 import type { DocClause, DocFull, DocLine, DocLookups, DocRow, LibraryClause, OrgSettings } from "@/lib/docs/types";
@@ -215,7 +216,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
     const isSigned = doc.status === "Signed";
     const fmtD = (d: string | null | undefined) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—");
     const facts: [string, React.ReactNode][] = [
-      [co.singular, company?.name ?? "—"],
+      [co.singular, company ? <CompanyName company={company} /> : "—"],
       ...(gen && doc.extras.template_name ? [["Template", doc.extras.template_name]] as [string, React.ReactNode][] : []),
       ...(party ? [[doc.doc_type === "invoice" ? "Bill To" : ct.singular, `${party.first_name} ${party.last_name ?? ""}`.trim()] as [string, React.ReactNode]] : []),
       ...(engName ? [[eng.singular, engName] as [string, React.ReactNode]] : []),

@@ -98,6 +98,7 @@ export function tierHelp(tier: Tier): string {
 export function friendlyCodeError(msg: string): string {
   const m = (msg || "").toLowerCase();
   if (m.includes("seconds") || m.includes("rate") || m.includes("too many") || m.includes("security purposes")) return "A code was just sent. Wait a minute, then try again.";
+  if (m.includes("error sending") || m.includes("smtp") || m.includes("email")) return "The code email couldn't be sent just now. Try again in a minute.";
   if (m.includes("expired") || m.includes("invalid") || m.includes("token")) return "That code didn't work or has expired. Email yourself a new one.";
   return msg || "Something went wrong.";
 }

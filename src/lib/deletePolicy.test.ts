@@ -94,6 +94,7 @@ describe("messages and labels", () => {
   it("rate limits read as 'wait a minute'", () => {
     expect(friendlyCodeError("For security purposes, you can only request this after 42 seconds.")).toMatch(/Wait a minute/);
     expect(friendlyCodeError("Token has expired or is invalid")).toMatch(/didn't work/);
+    expect(friendlyCodeError("Error sending magic link email")).toMatch(/couldn't be sent/);
   });
   it("builds the log label", () => {
     expect(logLabel(["P-1007", "Proposal", null, " Ridgeline HVAC "])).toBe("P-1007 · Proposal · Ridgeline HVAC");

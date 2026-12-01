@@ -49,7 +49,7 @@ export function DeleteConfirm({ table, id, name, note, verb = "Delete", onConfir
   const ok = tier !== null && readyToDelete(t, { typed, code, reason }, number);
 
   async function sendCode() {
-    setBusy("code"); setErr(""); setSent("");
+    setBusy("code"); setErr("");
     const r = await requestDeleteCode();
     setBusy("");
     if (!r.ok) { setErr(r.error); return; }
