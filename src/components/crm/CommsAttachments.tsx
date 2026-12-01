@@ -9,7 +9,7 @@ import { Icon } from "@/components/ui/Icon";
 import { FilePreview, fileKind } from "@/components/ui/FilePreview";
 import { term } from "@/lib/terms";
 import type { Folder } from "@/lib/types";
-import { sizeText, type CommItem } from "@/lib/comms";
+import { sizeText } from "@/lib/comms";
 import { typeLabel, type AttachmentRow, type AttachmentsResponse } from "@/lib/commsMatch";
 
 export type Toast = (t: string, bad?: boolean) => void;
@@ -197,7 +197,7 @@ export function CommsAttachments({ emails, domains, refresh, labels, multi, comp
         <Drawer title={viewing.name} onClose={() => setViewing(null)} footer={<div className="cm-acts">
           <button className="btn sm" onClick={() => { const r = viewing; setViewing(null); onViewEmail(r); }}><Icon name="mail" size={15} />View Email</button>
         </div>}>
-          <p className="cm-who ell" title={`${viewing.subject} · ${viewing.from?.email ?? ""}`}>{viewing.from?.name || viewing.from?.email || "Unknown"} · {fmtDate(viewing.at)} · {viewing.subject}</p>
+          <div className="cm-withbar"><span className="cm-who ell" title={`${viewing.subject} · ${viewing.from?.email ?? ""}`}>{viewing.from?.name || viewing.from?.email || "Unknown"} · {fmtDate(viewing.at)} · {viewing.subject}</span></div>
           <AttachmentCard key={viewing.id} msgId={viewing.msgId} accountId={viewing.accountId} a={asAttachment(viewing)} companyId={companyId} folders={folders} toast={toast} startOpen />
         </Drawer>
       )}

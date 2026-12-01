@@ -1000,7 +1000,7 @@ textarea.mono-ish{font-family:var(--sl-font-mono);font-size:13px;line-height:1.5
 /* ---------- Recent Communications: who it was with, Attachments view ---------- */
 .cm-seg button{min-height:34px}
 .cm-with{white-space:nowrap}
-.cm-hit{color:var(--sl-yellow-ink);font-weight:600}
+.cm-hit,.cm-it b.cm-hit{display:inline;font-size:inherit;color:var(--sl-yellow-ink);font-weight:600}
 .cm-withbar{font-size:13px;min-width:0;flex:none}
 .cm-withbar .cm-who{font-size:13px}
 .cm-newppl{display:flex;flex-wrap:wrap;gap:6px;min-width:0;flex:none}
