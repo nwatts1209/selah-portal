@@ -56,9 +56,9 @@ h2{font-family:var(--serif);font-weight:600;font-size:18px;letter-spacing:.04em;
 .nextline b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chat{display:flex;flex-direction:column;gap:12px}
 .thread{display:flex;flex-direction:column;gap:12px}
-.msg{display:flex;flex-direction:column;align-items:flex-start;max-width:85%;width:fit-content}.msg.me{align-self:flex-end;align-items:flex-end}
+.msg{display:flex;flex-direction:column;align-items:flex-start;max-width:85%;width:fit-content}.msg.mine{align-self:flex-end;align-items:flex-end}
 .bub{padding:10px 14px;border-radius:16px 16px 16px 4px;background:var(--panel2);border:1px solid var(--line);overflow-wrap:break-word;max-width:100%}
-.msg.me .bub{background:color-mix(in srgb,var(--gold) 22%,var(--panel));border-color:color-mix(in srgb,var(--gold) 45%,transparent);border-radius:16px 16px 4px 16px}
+.msg.mine .bub{background:color-mix(in srgb,var(--gold) 22%,var(--panel));border-color:color-mix(in srgb,var(--gold) 45%,transparent);border-radius:16px 16px 4px 16px}
 .msg small{color:var(--faint);font-size:11.5px;margin-top:3px}
 .msg.sys{align-self:center;max-width:100%;align-items:center}.msg.sys .bub{background:color-mix(in srgb,var(--ok) 12%,var(--panel));border-color:color-mix(in srgb,var(--ok) 35%,transparent);border-radius:12px;font-size:13.5px;font-weight:600;color:var(--ok)}
 .compose{display:flex;gap:8px;align-items:flex-end;border-top:1px solid var(--line);padding-top:12px}
@@ -180,7 +180,7 @@ savings:()=>{const tot=sav.reduce((x,v)=>x+v.a,0),inp=sav.filter(v=>v.st==='In P
  <section class="card"><div class="big">${$(tot)}<span style="font-size:16px;color:var(--faint);font-weight:600"> / yr</span></div><p class="sub">Found so far · ${$(inp)} already in place${wait?` · <b style="color:var(--gold-ink)">${wait} waiting on you</b>`:''}</p></section>
  <section class="card">${sav.map(v=>`<div class="fd"><span class="t"><b>${v.t}</b><small>${v.s}</small></span><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><span class="amt">${$(v.a)}/yr</span>${v.st==='Recommended'?`<button class="btn p sm" data-approve="${v.id}">Approve</button><button class="btn sm" data-ask="${v.id}">Ask A Question</button>`:`<span class="pill ${v.st==='In Place'?'p-ok':'p-info'}">${v.st}</span>`}</span></div>`).join('')}</section>`},
 msgs:()=>`<div><h1>Messages</h1><p class="sub">With Nathan Watts · usually replies the same day</p></div>
- <section class="card chat"><div class="thread" id="thread">${msgs.map(m=>m.sys?`<div class="msg sys"><div class="bub">${m.t}</div><small>${m.at}</small></div>`:`<div class="msg ${m.me?'me':''}"><div class="bub">${m.t}</div><small>${m.me?'You':'Nathan'} · ${m.at}</small></div>`).join('')}</div>
+ <section class="card chat"><div class="thread" id="thread">${msgs.map(m=>m.sys?`<div class="msg sys"><div class="bub">${m.t}</div><small>${m.at}</small></div>`:`<div class="msg ${m.me?'mine':''}"><div class="bub">${m.t}</div><small>${m.me?'You':'Nathan'} · ${m.at}</small></div>`).join('')}</div>
  <form class="compose" id="compose"><button type="button" class="btn sm" data-upload aria-label="Attach a file">⇪</button><textarea id="msgbox" rows="1" placeholder="Write a message…">${draft}</textarea><button class="btn p sm" type="submit">Send</button></form></section>`,
 questions:()=>{const Q=[
  ['How many phone lines do you pay for?','num','lines','Count every cell phone, desk phone, hotspot and tablet line on the bill. We compare your exact count to what you are billed.'],
