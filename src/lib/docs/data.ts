@@ -61,7 +61,7 @@ export async function getDocFull(id: string): Promise<DocFull | null> {
 export async function getDocLookups(): Promise<DocLookups> {
   const sb = await supabaseServer();
   const [co, en, ct, lo, sv, pl, st] = await Promise.all([
-    sb.from("companies").select("id, name, dba, aliases, website, main_phone, payment_terms, billing_email, legal_name").order("name"),
+    sb.from("companies").select("id, name, dba, aliases, website, main_phone, payment_terms, billing_email, legal_name, deleted_at").order("name"),
     sb.from("engagements").select("id, company_id, name, fee_type, fee_amount, scope_summary, engagement_types(name)").order("name"),
     sb.from("contacts").select("id, company_id, first_name, last_name, email, job_title, phone_office, contact_role_assignments(contact_roles(name))").order("first_name").order("last_name"),
     sb.from("company_locations").select("company_id, address1, address2, city, state, postal_code, is_primary"),

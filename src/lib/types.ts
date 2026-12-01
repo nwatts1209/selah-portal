@@ -8,6 +8,8 @@ export type Company = {
   linkedin_url: string | null; facebook_url: string | null; instagram_url: string | null;
   notes: string | null; is_example: boolean; created_at: string; updated_at: string;
   payment_terms?: string | null; billing_email?: string | null;
+  /** Set when the company was deleted (soft delete: every related record stays). */
+  deleted_at?: string | null; deleted_by?: string | null;
 };
 export type Role = { id: string; name: string; description: string | null; is_key: boolean; is_internal: boolean; sort_order: number };
 export type Contact = {
@@ -26,7 +28,7 @@ export type Note = { id: string; company_id: string; category: string | null; la
 export type Folder = { id: string; name: string; parent_id: string | null; company_id: string | null; default_tags: string[]; default_visibility: string; sort_order: number };
 export type FileRow = { id: string; folder_id: string | null; company_id: string | null; engagement_id?: string | null; meeting_id?: string | null; file_role?: string | null; name: string; storage_path: string | null; mime_type: string | null; size_bytes: number | null; tags: string[]; visibility: string; uploaded_by_name: string | null; created_at: string };
 export type PickLists = Record<string, string[]>;
-export type CompanyLite = Pick<Company, "id" | "name" | "dba" | "aliases" | "website">;
+export type CompanyLite = Pick<Company, "id" | "name" | "dba" | "aliases" | "website" | "deleted_at">;
 export type ContactLite = Pick<Contact, "id" | "first_name" | "last_name" | "job_title" | "company_id">;
 
 export const fullName = (c: { first_name: string; last_name: string | null }) => [c.first_name, c.last_name].filter(Boolean).join(" ");

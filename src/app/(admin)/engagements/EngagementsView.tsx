@@ -1,4 +1,5 @@
 "use client";
+import { CompanyName, companyText } from "@/components/crm/CompanyName";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -74,7 +75,7 @@ export function EngagementsView({ engagements, types, companies, contacts, pickL
         empty={engagements.length ? `No ${eng.inSentencePlural} match these filters.` : `No ${eng.inSentencePlural} yet. Use New ${eng.singular} to add your first one.`}
         columns={[
           { key: "name", label: eng.singular, width: 3, render: (e) => <span className="ell" style={{ fontWeight: 600 }}>{e.name}</span>, text: (e) => e.name },
-          { key: "company", label: co.singular, width: 2, text: (e) => coById[e.company_id]?.name ?? "" },
+          { key: "company", label: co.singular, width: 2, text: (e) => companyText(coById[e.company_id]), render: (e) => <CompanyName company={coById[e.company_id]} fallback="" /> },
           { key: "type", label: "Type", width: 1.7, text: (e) => typeById[e.engagement_type_id ?? ""]?.short_name ?? "", render: (e) => { const t = typeById[e.engagement_type_id ?? ""]; return t ? <span className="pill" style={{ color: t.color ?? undefined, background: `color-mix(in srgb, ${t.color ?? "var(--sl-blue)"} 15%, transparent)` }}>{t.short_name}</span> : "—"; } },
           { key: "stage", label: "Stage", width: 1.5, sortValue: (e) => STAGES.indexOf(e.stage as typeof STAGES[number]), render: (e) => <span className={`pill ${e.stage === "Closed" ? "p-done" : "p-att"}`}>{e.stage}</span> },
           { key: "status", label: "Status", width: 1.1, render: (e) => <span className={`pill ${STATUS_PILL_E[e.status]}`}>{e.status}</span> },

@@ -15,6 +15,7 @@ import { priceShort } from "@/lib/services";
 import { contractedValue } from "@/lib/docs/rollup";
 import { saveDocument, templateFromDoc } from "@/lib/docs/actions";
 import { DeleteConfirm } from "@/components/ui/DeleteConfirm";
+import { companyPickList } from "@/lib/companies";
 import { CO_REASONS, DOC_TYPES, FILL_FIELDS, LETTERHEADS, STATUS_PILL, newId, type Letterhead } from "@/lib/docs/types";
 import { letterheadOf } from "./DocTemplate";
 import type { DocClause, DocFull, DocLine, DocLookups, DocRow, LibraryClause, OrgSettings } from "@/lib/docs/types";
@@ -156,7 +157,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
   const leftW = Math.round(Math.max(340, Math.min(live ?? split, boxW ? boxW - 400 : 9999)));
 
   // ---------- Pickers ----------
-  const coOptions = lookups.companies.map((c) => ({ value: c.id, label: c.name, sub: c.website ?? undefined, search: [c.dba, c.legal_name, ...(c.aliases ?? [])].filter(Boolean).join(" ") }));
+  const coOptions = companyPickList(lookups.companies, doc.company_id).map((c) => ({ value: c.id, label: c.label, sub: c.website ?? undefined, search: [c.dba, c.legal_name, ...(c.aliases ?? [])].filter(Boolean).join(" ") }));
   const engOptions = lookups.engagements.filter((e) => !doc.company_id || e.company_id === doc.company_id)
     .map((e) => ({ value: e.id, label: e.name, sub: [e.type_name, lookups.companies.find((c) => c.id === e.company_id)?.name].filter(Boolean).join(" · ") }));
   const ctOptions = lookups.contacts.filter((c) => c.company_id === doc.company_id)

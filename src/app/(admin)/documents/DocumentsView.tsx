@@ -23,6 +23,7 @@ export function DocumentsView({ rows, lookups, org, library, today, initial, ban
   const names = {
     companies: Object.fromEntries(lookups.companies.map((c) => [c.id, c.name])),
     engagements: Object.fromEntries(lookups.engagements.map((e) => [e.id, e.name])),
+    deletedCompanies: Object.fromEntries(lookups.companies.filter((c) => c.deleted_at).map((c) => [c.id, true])),
   };
   return (
     <>

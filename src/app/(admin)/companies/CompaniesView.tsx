@@ -11,6 +11,11 @@ import { FORMS, STATUSES, STATUS_PILL, INTAKE_FIELDS } from "@/lib/forms";
 import { isWebsiteLead } from "@/lib/types";
 import { WebsiteLeadPill } from "@/components/crm/WebsiteLeadPill";
 import { term } from "@/lib/terms";
+import { useToast } from "@/components/ui/Toast";
+import { DeletedPill } from "@/components/crm/CompanyName";
+import { isDeleted, liveCompanies } from "@/lib/companies";
+import { restoreCompanies } from "@/lib/deleteActions";
+import { countOf } from "@/lib/bulk";
 import type { Company, Contact, Role, PickLists } from "@/lib/types";
 import { fullName, fmtDate } from "@/lib/types";
 
@@ -19,41 +24,51 @@ export const intakePct = (c: Company) => {
   return Math.round((filled / INTAKE_FIELDS.length) * 100);
 };
 
-export function CompaniesView({ companies, contacts, roles, pickLists, logos, openNew = false, initialView = "all" }: { companies: Company[]; contacts: Contact[]; roles: Role[]; pickLists: PickLists; logos: Record<string, string>; openNew?: boolean; initialView?: "all" | "clients" | "leads" | "web" }) {
+export function CompaniesView({ companies, contacts, roles, pickLists, logos, openNew = false, initialView = "all" }: { companies: Company[]; contacts: Contact[]; roles: Role[]; pickLists: PickLists; logos: Record<string, string>; openNew?: boolean; initialView?: "all" | "clients" | "leads" | "web" | "deleted" }) {
   const [q, setQ] = useState(""); const [status, setStatus] = useState(""); const [industry, setIndustry] = useState("");
-  const [view, setView] = useState<"all" | "clients" | "leads" | "web">(initialView);
+  const [view, setView] = useState<"all" | "clients" | "leads" | "web" | "deleted">(initialView);
   const [adding, setAdding] = useState(openNew);
   const router = useRouter();
   const co = term("company");
   const poc = roles.find((r) => r.name === "Primary POC");
   const pocOf = (c: Company) => contacts.find((x) => x.company_id === c.id && poc && x.role_ids.includes(poc.id));
+  const toast = useToast();
+  // Deleted companies (soft delete) only show in the Deleted view; counts and KPIs skip them.
+  const live = useMemo(() => liveCompanies(companies), [companies]);
   const VIEWS: { k: typeof view; label: string; test: (c: Company) => boolean }[] = [
-    { k: "all", label: "All", test: () => true },
-    { k: "clients", label: "Clients", test: (c) => c.status === "Client" },
-    { k: "leads", label: "Leads", test: (c) => ["Lead", "Prospect"].includes(c.status) },
-    { k: "web", label: "Website Leads", test: isWebsiteLead },
+    { k: "all", label: "All", test: (c) => !isDeleted(c) },
+    { k: "clients", label: "Clients", test: (c) => !isDeleted(c) && c.status === "Client" },
+    { k: "leads", label: "Leads", test: (c) => !isDeleted(c) && ["Lead", "Prospect"].includes(c.status) },
+    { k: "web", label: "Website Leads", test: (c) => !isDeleted(c) && isWebsiteLead(c) },
+    { k: "deleted", label: "Deleted", test: isDeleted },
   ];
+  const deletedView = view === "deleted";
+  async function restore(list: Company[], clear: () => void) {
+    const r = await restoreCompanies(list.map((c) => c.id));
+    if (!r.ok) return toast(r.error, true);
+    toast(r.message); clear(); router.refresh();
+  }
   const inView = VIEWS.find((x) => x.k === view)!.test;
   const rows = useMemo(() => companies.filter((c) => inView(c) &&
     (!status || c.status === status) && (!industry || c.industry === industry) &&
     (!q || [c.name, c.legal_name, c.dba, c.website, c.industry, ...c.aliases, ...c.tags].join(" ").toLowerCase().includes(q.toLowerCase())),
   ), [companies, q, status, industry, view]); // eslint-disable-line react-hooks/exhaustive-deps
   const monthAgo = Date.now() - 30 * 864e5;
-  const newThisMonth = companies.filter((c) => new Date(c.created_at).getTime() > monthAgo).length;
+  const newThisMonth = live.filter((c) => new Date(c.created_at).getTime() > monthAgo).length;
 
   return (
     <>
       <PageHeader eyebrow="CRM" title={co.plural} sub="Every business you work with or are talking to, with everything you collect about them."
         actions={<button className="btn primary shimmer" onClick={() => setAdding(true)}><Icon name="plus" />New {co.singular}</button>} />
       <div className="kpis">
-        <KpiTile title={`Total ${co.plural}`} value={companies.length} delta={newThisMonth ? `▲ ${newThisMonth} This Month` : undefined} back={`Every ${co.inSentence} record in the CRM, from leads to former clients.`} />
-        <KpiTile title="Active Clients" value={companies.filter((c) => c.status === "Client").length} color="var(--sl-lime)" back={`${co.plural} with a signed ${term("engagement").inSentence} right now.`} />
-        <KpiTile title="Open Prospects" value={companies.filter((c) => ["Lead", "Prospect"].includes(c.status)).length} color="var(--sl-blue-soft)" back="Leads and prospects you have not closed or ruled out." />
-        <KpiTile title="Intake Complete" value={`${companies.filter((c) => intakePct(c) === 100).length} Of ${companies.length}`} back={`How many ${co.inSentencePlural} have every standard intake field filled in.`} />
+        <KpiTile title={`Total ${co.plural}`} value={live.length} delta={newThisMonth ? `▲ ${newThisMonth} This Month` : undefined} back={`Every ${co.inSentence} record in the CRM, from leads to former clients.`} />
+        <KpiTile title="Active Clients" value={live.filter((c) => c.status === "Client").length} color="var(--sl-lime)" back={`${co.plural} with a signed ${term("engagement").inSentence} right now.`} />
+        <KpiTile title="Open Prospects" value={live.filter((c) => ["Lead", "Prospect"].includes(c.status)).length} color="var(--sl-blue-soft)" back="Leads and prospects you have not closed or ruled out." />
+        <KpiTile title="Intake Complete" value={`${live.filter((c) => intakePct(c) === 100).length} Of ${live.length}`} back={`How many ${co.inSentencePlural} have every standard intake field filled in.`} />
       </div>
       <div className="tabs" role="tablist" aria-label={`${co.plural} View`}>
         {VIEWS.map((x) => <button key={x.k} role="tab" aria-selected={view === x.k} className={`tab ${view === x.k ? "on" : ""}`} onClick={() => setView(x.k)}>
-          {x.k === "web" && <Icon name="star" />}{x.label} <span className="cnt">{companies.filter(x.test).length}</span></button>)}
+          {x.k === "web" && <Icon name="star" />}{x.k === "deleted" && <Icon name="trash" />}{x.label} <span className="cnt">{companies.filter(x.test).length}</span></button>)}
       </div>
       <div className="toolbar">
         <div className="grow field-row"><label className="fl" htmlFor="coq">Search {co.plural}</label><input id="coq" className="inp" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, DBA, other names, domain, industry or tag" /></div>
@@ -61,10 +76,13 @@ export function CompaniesView({ companies, contacts, roles, pickLists, logos, op
         <div className="field-row"><label className="fl" htmlFor="coi">Industry</label><select id="coi" className="sel" value={industry} onChange={(e) => setIndustry(e.target.value)}><option value="">All Industries</option>{[...new Set(companies.map((c) => c.industry).filter(Boolean))].map((s) => <option key={s!}>{s}</option>)}</select></div>
       </div>
       <DataTable tableKey="companies" rows={rows} onRowClick={(c) => router.push(`/companies/${c.id}`)}
-        bulk={{ table: "companies", noun: "company", nameOf: (c) => c.name, ctx: { pickLists } }}
-        empty={companies.length ? `No ${co.inSentencePlural} match these filters.` : `No ${co.inSentencePlural} yet. Use New ${co.singular} to add your first one.`}
+        bulk={deletedView
+          ? { table: "companies", noun: "company", nameOf: (c) => c.name, noEdit: true, noDelete: true,
+              actions: (h) => [{ label: `Restore ${countOf(h.rows.length, "company")}`, icon: <Icon name="refresh" />, onSelect: () => restore(h.rows, h.clear) }] }
+          : { table: "companies", noun: "company", nameOf: (c) => c.name, ctx: { pickLists } }}
+        empty={deletedView ? `No deleted ${co.inSentencePlural}.` : companies.length ? `No ${co.inSentencePlural} match these filters.` : `No ${co.inSentencePlural} yet. Use New ${co.singular} to add your first one.`}
         columns={[
-          { key: "name", label: co.singular, width: 3, text: (c) => c.name, render: (c) => <div className="cellrow"><CompanyLogo company={c} url={logos[c.id]} /><div style={{ minWidth: 0 }}><div className="cellrow" style={{ gap: 6 }}><span className="ell" style={{ fontWeight: 600 }}>{c.name}</span>{isWebsiteLead(c) && <WebsiteLeadPill />}</div>{c.dba && <div className="ell note">DBA {c.dba}</div>}</div></div> },
+          { key: "name", label: co.singular, width: 3, text: (c) => c.name, render: (c) => <div className="cellrow"><CompanyLogo company={c} url={logos[c.id]} /><div style={{ minWidth: 0 }}><div className="cellrow" style={{ gap: 6 }}><span className="ell" style={{ fontWeight: 600 }}>{c.name}</span>{isWebsiteLead(c) && <WebsiteLeadPill />}{isDeleted(c) && <DeletedPill />}</div>{c.dba && <div className="ell note">DBA {c.dba}</div>}</div></div> },
           { key: "status", label: "Status", width: 1.3, render: (c) => <span className={`pill ${STATUS_PILL[c.status]}`}>{c.status}</span> },
           { key: "industry", label: "Industry", width: 2, text: (c) => c.industry ?? "" },
           { key: "employee_count", label: "Employees", width: 1.1, numeric: true, text: (c) => c.employee_count?.toString() ?? "—", sortValue: (c) => c.employee_count ?? -1 },

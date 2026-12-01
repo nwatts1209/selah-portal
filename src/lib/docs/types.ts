@@ -70,7 +70,7 @@ export type LibraryClause = { id: string; title: string; category: string | null
 
 /** Lookup data the editor needs. */
 export type DocLookups = {
-  companies: { id: string; name: string; dba: string | null; aliases: string[] | null; website: string | null; main_phone: string | null; payment_terms: string | null; billing_email: string | null; legal_name: string | null }[];
+  companies: { id: string; name: string; dba: string | null; aliases: string[] | null; website: string | null; main_phone: string | null; payment_terms: string | null; billing_email: string | null; legal_name: string | null; deleted_at?: string | null }[];
   engagements: { id: string; company_id: string; name: string; fee_type: string | null; fee_amount: number | null; scope_summary: string | null; type_name: string | null }[];
   contacts: { id: string; company_id: string | null; first_name: string; last_name: string | null; email: string | null; job_title: string | null; phone_office: string | null; is_billing: boolean; is_signer: boolean }[];
   locations: { company_id: string; address1: string | null; address2: string | null; city: string | null; state: string | null; postal_code: string | null; is_primary: boolean }[];

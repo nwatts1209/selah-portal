@@ -15,6 +15,7 @@ import type { FieldDef } from "@/lib/forms";
 import type { CompanyLite, ContactLite, PickLists } from "@/lib/types";
 import { fullName } from "@/lib/types";
 import { term } from "@/lib/terms";
+import { companyPickList } from "@/lib/companies";
 
 export type FormCtx = { pickLists: PickLists; companies?: CompanyLite[]; contacts?: ContactLite[]; options?: Record<string, { value: string; label: string }[]> };
 const toLocal = (iso: unknown) => { if (!iso) return ""; const d = new Date(String(iso)); if (isNaN(+d)) return ""; const p = (n: number) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
@@ -123,7 +124,7 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
                           setNewCos((a) => [...a, { id: r.id!, name: tidyCase(label), dba: null, aliases: [], website: null }]);
                           toast(`Added ${term("company").singular} "${tidyCase(label)}"`); return r.id!;
                         }}
-                        options={[...(ctx.companies ?? []), ...newCos].map((c) => ({ value: c.id, label: c.name, sub: [c.dba, c.website].filter(Boolean).join(" · "), search: (c.aliases ?? []).join(" ") }))} />
+                        options={companyPickList([...(ctx.companies ?? []), ...newCos], v[f.name] as string | null).map((c) => ({ value: c.id, label: c.label, sub: [c.dba, c.website].filter(Boolean).join(" · "), search: (c.aliases ?? []).join(" ") }))} />
                     ) : f.type === "contact" ? (
                       <Picker id={id} value={(v[f.name] as string) || null} onChange={(x) => set(f.name, x ?? "")} emptyLabel="— Nobody (Top Of Org Chart) —"
                         options={(ctx.contacts ?? []).filter((c) => c.id !== excludeContactId && (!v.company_id || c.company_id === v.company_id)).map((c) => ({ value: c.id, label: fullName(c), sub: c.job_title ?? undefined }))} />

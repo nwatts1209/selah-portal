@@ -248,7 +248,9 @@ button.tag.on{border-color:var(--sl-yellow)}
 .del-code .inp{flex:1;min-width:0;letter-spacing:.2em;font-variant-numeric:tabular-nums}
 .del-code .btn{flex:none}
 @media (max-width:420px){.del-code{flex-wrap:wrap}.del-code .btn{flex:1 1 100%}}
-.deleted-pill{margin-left:6px;vertical-align:middle}
+.deleted-pill{vertical-align:middle;flex:none}
+.co-gone{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--sl-red) 50%,transparent);background:color-mix(in srgb,var(--sl-red) 8%,transparent);margin-bottom:14px}
+.co-gone .grow{flex:1;min-width:200px}
 .co-deleted{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%}
 .co-deleted .ell{min-width:0}
 .scrim.modal-scrim{z-index:82}
