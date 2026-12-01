@@ -187,12 +187,26 @@ const CALCS=[
    r:[["Savings over "+v.months+" months",m2(mo*v.months)],["One-time credits recovered",m2(v.credits)],["Savings share ("+pc(v.share,1)+")",m2(base)],["Share of credits",m2(cr)],...(disc?[["Up-front discount ("+pc(v.disc,1)+")","−"+m2(disc)]]:[]),["Review fee",m2(v.fee)],["Total to Selah",m2(sel),1]],
    bar:[[client-(base+cr-disc),"var(--lime)","Client keeps"],[base+cr-disc,"var(--gold)","Selah share"]],
    how:`Paid ${v.plan}. After ${v.months} months the client keeps 100% of the savings: ${m(mo*12)} every year.`};}},
- {id:"merchant",cat:"Bill Audits",ic:"💳",c:"var(--blue)",name:"Merchant Processing Check",blurb:"What a business really pays to take cards, compared with a quote or a fair rate.",ex:"3.41% effective vs 2.65% → $1,368/yr",
-  inputs:[["vol","Monthly Card Volume","$",15000],["fees","Total Monthly Fees","$",511],["tx","Transactions Per Month","#",420],["bench","Rate To Compare Against","%",2.65]],
-  run(v){const eff=v.fees/v.vol*100,fair=v.vol*v.bench/100,over=v.fees-fair;
-   return{k:[["Effective Rate",pc(eff),eff>v.bench?"var(--red)":"var(--lime)",`vs ${pc(v.bench)} compare rate`,"Total fees ÷ card volume. Compare this, not the advertised rate."],["Overpaying / Mo",m(Math.max(0,over)),"var(--amber)","vs compare rate","What they pay now minus what they would pay at the compare rate."],["Overpaying / Yr",m(Math.max(0,over)*12),"var(--gold-ink)","","Monthly overpayment × 12."],["Cost Per Transaction",m2(v.fees/Math.max(1,v.tx)),"var(--blue)",`avg ticket ${m2(v.vol/Math.max(1,v.tx))}`,"Total fees ÷ number of transactions."]],
-   r:[["Card volume",m2(v.vol)],["Fees paid",m2(v.fees)],["Fees at the compare rate",m2(fair)],["Difference per month",m2(over)],["Difference per year",m2(over*12),1]],
-   how:"If you have a quote from a new processor, put its all-in rate in Rate To Compare Against and the result is the real savings from switching. No quote yet? Use a typical fair rate (2.5–2.9% for small retail and service) to estimate the overpayment."};}},
+ {id:"merchant",cat:"Bill Audits",ic:"💳",c:"var(--blue)",name:"Merchant Processing Check",blurb:"What a business really pays to take cards, compared with the national average or a processor's quote.",ex:"3.41% effective vs 2.75% average → $1,188/yr",
+  inputs:[["vol","Monthly Card Sales","$",15000],["tx","Transactions Per Month","#",420],
+   ["curMode","Their Current Cost","select","statement total fees",["statement total fees","rate + per-sale fee"]],
+   ["fees","Total Monthly Fees","$",511],["curPct","Their Rate","%",2.9],["curPer","Their Per-Sale Fee","$",0.3],["curMo","Their Monthly Fees","$",25],
+   ["cmpMode","Compare Against","select","national average",["national average","a processor's quote"]],
+   ["nat","National Average Rate","%",2.75],["qPct","Quote: Rate","%",2.6],["qPer","Quote: Per-Sale Fee","$",0.1],["qMo","Quote: Monthly Fees","$",10]],
+  show:{fees:v=>v.curMode==="statement total fees",curPct:v=>v.curMode!=="statement total fees",curPer:v=>v.curMode!=="statement total fees",curMo:v=>v.curMode!=="statement total fees",
+   nat:v=>v.cmpMode==="national average",qPct:v=>v.cmpMode!=="national average",qPer:v=>v.cmpMode!=="national average",qMo:v=>v.cmpMode!=="national average"},
+  run(v){const now=v.curMode==="statement total fees"?v.fees:v.vol*v.curPct/100+v.tx*v.curPer+v.curMo;
+   const quote=v.cmpMode!=="national average";const other=quote?v.vol*v.qPct/100+v.tx*v.qPer+v.qMo:v.vol*v.nat/100;
+   const eff=now/Math.max(1,v.vol)*100,eff2=other/Math.max(1,v.vol)*100,over=now-other,who=quote?"the quote":"the national average";
+   return{k:[["Their Effective Rate",pc(eff),eff>eff2?"var(--red)":"var(--lime)",`vs ${pc(eff2)} ${quote?"quote":"average"}`,"Everything they pay ÷ card sales. This is the honest, all-in rate, not the advertised one."],
+    [quote?"Quote's Effective Rate":"National Average",pc(eff2),"var(--blue)",quote?`${pc(v.qPct)} + ${m2(v.qPer)} + ${m(v.qMo)}/mo`:"editable in Settings",quote?"The quote's percentage, per-sale fee and monthly fees, all turned into one rate on their sales.":"A typical all-in rate for small businesses. Your default lives in Settings."],
+    [over>=0?"Overpaying / Mo":"Already Below / Mo",m(Math.abs(over)),over>=0?"var(--amber)":"var(--lime)",`vs ${who}`,"What they pay now minus what they'd pay at the compare rate."],
+    [over>=0?"Overpaying / Yr":"Already Below / Yr",m(Math.abs(over)*12),over>=0?"var(--gold-ink)":"var(--lime)","","Monthly difference × 12."],
+    ["Cost Per Sale",m2(now/Math.max(1,v.tx)),"var(--violet)",`avg sale ${m2(v.vol/Math.max(1,v.tx))}`,"What they pay ÷ number of transactions. Per-sale fees hit small tickets hardest."]],
+   r:[["Card sales",m2(v.vol)],...(v.curMode==="statement total fees"?[["Fees they pay now (statement)",m2(now)]]:[["Their % ("+pc(v.curPct)+" of sales)",m2(v.vol*v.curPct/100)],["Their per-sale fees ("+v.tx+" × "+m2(v.curPer)+")",m2(v.tx*v.curPer)],["Their monthly fees",m2(v.curMo)],["Fees they pay now",m2(now)]]),
+     ...(quote?[["Quote % ("+pc(v.qPct)+" of sales)",m2(v.vol*v.qPct/100)],["Quote per-sale fees ("+v.tx+" × "+m2(v.qPer)+")",m2(v.tx*v.qPer)],["Quote monthly fees",m2(v.qMo)]]:[]),["Fees at "+who,m2(other)],["Difference per month",m2(over)],["Difference per year",m2(over*12),1]],
+   bar:over>0?[[other,"var(--blue)",quote?"Quote cost":"Fair cost"],[over,"var(--red)","Overpaying"]]:null,
+   how:quote?"Comparing to a real quote, so the yearly difference is what switching would actually save (before any cancellation fee on their current contract).":"Comparing to the national average gives a quick estimate. Got a quote from a new processor? Switch Compare Against to “a processor's quote” and enter its rate, per-sale fee and monthly fees."};}},
  {id:"seats",cat:"Bill Audits",ic:"🧩",c:"var(--violet)",name:"Software Seat Waste",blurb:"Licenses paid for but not used.",ex:"25 seats, 18 used → $2,016/yr",
   inputs:[["seats","Seats Paid For","#",25],["used","Seats Actually Used","#",18],["price","Price Per Seat / Month","$",24],["tools","Number Of Tools Like This","#",1]],
   run(v){const idle=Math.max(0,v.seats-v.used),mo=idle*v.price*v.tools;
@@ -230,8 +244,11 @@ const CALCS=[
 const INFO={
  bill:{what:"Shows a prospect what a bill audit is worth to them and what Selah earns, using your fee terms.",where:"Monthly bill totals from their last few statements (before) and the new rates you negotiated or expect (after).",read:"Client Keeps is their savings after paying Selah. Client ROI On Fees means: for every $1 they pay Selah, they save this many dollars.",
   f:{was:"What they pay per month today for the bills you're reviewing, added together.",now:"What those same bills will cost per month after the changes (or your best estimate).",credits:"One-time money recovered: refunds, billing-error credits, waived fees.",fee:"Your flat fee to do the review.",share:"Your cut of the savings (25% by default).",months:"How many months you collect your share (12 by default).",plan:"How they pay your share. Up front gets the discount below.",disc:"Discount for paying the whole share up front. Only used when How They Pay is up front."}},
- merchant:{what:"Shows what a business really pays to accept cards, and how much they'd save at a better rate.",where:"One recent monthly merchant statement: total card sales, total fees (all of them), and number of transactions.",read:"Effective Rate is what they pay today (all fees ÷ sales). Compare it to the rate on the left. The gap, times their sales, is the overpayment.",
-  f:{vol:"Total card sales for the month (gross, before fees). On the statement it's often called 'Total Volume' or 'Amount Submitted'.",fees:"Every fee on the statement added up: processing, monthly, PCI, gateway, equipment, statement fees. This is what makes the effective rate honest.",tx:"Number of card transactions that month. Used to show the cost per sale.",bench:"The rate you're comparing them against. Use a new processor's quote (all-in rate) for real savings, or a typical fair rate, about 2.5–2.9% for small retail and service, for an estimate."}},
+ merchant:{what:"Shows what a business really pays to accept cards, and how much they'd save at the national average rate or with a specific processor's quote.",where:"One recent monthly merchant statement: total card sales, number of transactions, and either the total fees or their pricing (rate + per-sale fee + monthly fees). For a quote, the new processor's pricing sheet.",read:"Their Effective Rate is what they pay today, all fees included. The second tile is what you're comparing against. The difference, per month and per year, is the overpayment (or the savings from switching).",
+  f:{vol:"Total card sales for the month, before fees. On statements it's often 'Total Volume' or 'Amount Submitted'.",tx:"How many card sales they ran that month. Needed for per-sale fees.",curMode:"Pick 'statement total fees' if you have their statement (most accurate). Pick 'rate + per-sale fee' if you only know their pricing, like 2.9% + $0.30.",
+   fees:"Every fee on the statement added up: processing, monthly, PCI, gateway, equipment, statement fees.",curPct:"The percentage they pay on each sale (e.g. 2.9%).",curPer:"The flat fee per sale on top of the percentage (e.g. $0.30). Enter 0 if none.",curMo:"Flat monthly fees: statement, PCI, gateway, terminal rental. Enter 0 if none.",
+   cmpMode:"National average for a quick estimate. A processor's quote when you have real pricing from a new provider.",nat:"A typical all-in rate for small businesses. It starts at your default from Settings; change it here for one-off comparisons.",
+   qPct:"The quote's percentage per sale.",qPer:"The quote's flat fee per sale (e.g. $0.10). Enter 0 if none.",qMo:"The quote's monthly fees (statement, PCI, gateway). Enter 0 if none."}},
  seats:{what:"Finds money spent on software licenses nobody uses.",where:"The software's billing page (seats paid) and its admin or user list (who logged in recently).",read:"Idle seats × price = waste. Removing them is usually the fastest win in an audit.",
   f:{seats:"How many licenses (users) they pay for.",used:"How many people actually use it. Count anyone who logged in within the last 60 days.",price:"Cost per license per month.",tools:"If several tools have the same problem, enter how many to multiply the result."}},
  loaded:{what:"Shows what an employee really costs per hour, beyond their wage.",where:"Payroll records: wage, employer tax %, benefits cost; plus a rough share of overhead (equipment, software, space).",read:"Use Loaded Cost / Hour in the other calculators (Time Lost, ROI). The wage alone understates the cost of wasted time.",
@@ -245,7 +262,7 @@ const INFO={
  retainer:{what:"Compares a monthly retainer to billing the same work by the hour.",where:"The retainer amount you're considering and how many hours a month you expect the client to use.",read:"If Effective Rate is at or above your normal rate, the retainer pays at least as well as hourly.",
   f:{ret:"The flat monthly amount the client would pay.",hrs:"Hours per month you expect the client to use.",rate:"Your normal hourly rate."}},
 };
-let helpOpen=true;
+let helpOpen=false; // explanations start collapsed
 let cur=null,vals={};
 function renderHub(){$("hub").innerHTML=CALCS.map(c=>`<button class="card ctile" style="--c:${c.c}" onclick="location.hash='#calc/${c.id}'"><span class="ic">${c.ic}</span><b>${c.name}</b><p>${c.blurb}</p><p class="q"><b>Use when:</b> ${(INFO[c.id]||{}).what||""}</p><span class="ex">${c.ex}</span></button>`).join("");}
 function openCalc(id){cur=CALCS.find(c=>c.id===id)||CALCS[0];vals=Object.fromEntries(cur.inputs.map(i=>[i[0],i[3]]));const I=INFO[cur.id]||{f:{}};
@@ -254,12 +271,12 @@ function openCalc(id){cur=CALCS.find(c=>c.id===id)||CALCS[0];vals=Object.fromEnt
  $("aboutD").addEventListener("toggle",e=>helpOpen=e.target.open);
  const lab=(k,l)=>`<span class="lrow"><label class="fl" for="i-${k}">${l}</label>${I.f[k]?`<button type="button" class="ib" aria-expanded="false" aria-controls="h-${k}" title="What To Enter" data-h="${k}">i</button>`:""}</span>`;
  const hint=(k)=>I.f[k]?`<div class="fhelp" id="h-${k}" hidden>${I.f[k]}</div>`:"";
- $("form").innerHTML=cur.inputs.map(([k,l,u,d,opts])=>u==="select"?`<div class="fr">${lab(k,l)}<select id="i-${k}" class="sel">${opts.map(o=>`<option ${o===d?"selected":""}>${o}</option>`).join("")}</select>${hint(k)}</div>`
-  :`<div class="fr">${lab(k,l)}<div class="aff ${u==="$"?"hp":"hs"}">${u==="$"?'<span class="pre">$</span>':`<span class="suf">${u}</span>`}<input id="i-${k}" class="inp" type="number" step="any" value="${d}"></div>${hint(k)}</div>`).join("");
+ $("form").innerHTML=cur.inputs.map(([k,l,u,d,opts])=>u==="select"?`<div class="fr" data-k="${k}">${lab(k,l)}<select id="i-${k}" class="sel">${opts.map(o=>`<option ${o===d?"selected":""}>${o}</option>`).join("")}</select>${hint(k)}</div>`
+  :`<div class="fr" data-k="${k}">${lab(k,l)}<div class="aff ${u==="$"?"hp":"hs"}">${u==="$"?'<span class="pre">$</span>':`<span class="suf">${u}</span>`}<input id="i-${k}" class="inp" type="number" step="any" value="${d}"></div>${hint(k)}</div>`).join("");
  document.querySelectorAll(".ib").forEach(b=>b.onclick=()=>{const h=$("h-"+b.dataset.h);h.hidden=!h.hidden;b.setAttribute("aria-expanded",!h.hidden);b.classList.toggle("on",!h.hidden);});
  cur.inputs.forEach(([k,,u])=>$("i-"+k).addEventListener("input",e=>{vals[k]=u==="select"?e.target.value:(+e.target.value||0);calc();}));
  calc();}
-function calc(){const r=cur.run(vals);
+function calc(){if(cur.show)document.querySelectorAll("#form [data-k]").forEach(el=>{const f=cur.show[el.dataset.k];el.hidden=f?!f(vals):false;});const r=cur.run(vals);
  $("kpis").innerHTML=r.k.map(([k,v,c,d,b])=>`<button class="kpi" aria-label="${k}, flip for how it's calculated"><div class="kpi-in"><div class="kpi-f" style="--kc:${c}"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div><div class="kpi-b"><b>${k}</b><br>${b}</div></div></button>`).join("");
  document.querySelectorAll(".kpi").forEach(e=>e.onclick=()=>e.classList.toggle("flip"));
  $("rows").innerHTML=r.r.map(([a,b,t])=>`<div class="${t?"tot":""}"><span>${a}</span><span>${b}</span></div>`).join("");
