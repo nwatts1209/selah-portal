@@ -169,21 +169,19 @@ export function requiredFields(table: string): string[] {
   return (FORMS[table] ?? []).filter((f) => f.required).map((f) => f.name);
 }
 
-/** What else goes when a record is deleted (database cascades), shown in the confirmation dialog. */
-export function cascadeNote(table: string): string | null {
+/** What else goes (or stays) when records are deleted, shown in the confirmation dialog. `one` = a single record. */
+export function cascadeNote(table: string, one = false): string | null {
   const t = (k: TermKey) => term(k).plural;
+  const tl = (k: TermKey) => term(k).inSentencePlural;
   switch (table) {
-    case "companies": return `This also deletes their ${[t("location"), t("domain"), t("service"), t("note"), t("folder"), t("engagement")].join(", ")} (with every ${term("finding").inSentence}, ${term("task").inSentence} and ${term("meeting").inSentence} on them). ${t("contact")} and ${t("file").toLowerCase()} are kept but unlinked.`;
+    case "companies": return `${one ? "Its" : "Their"} ${tl("engagement")}, ${tl("contact")}, ${tl("location")}, ${tl("note")} and ${tl("file")} stay and will show ${one ? "this" : "the"} ${term("company").inSentence} as Deleted. You can restore ${one ? "it" : "them"} any time.`;
     case "engagements": return `This also deletes their ${[t("finding"), t("task"), t("meeting")].join(", ")}, discovery answers and savings tracking. ${t("document")} and ${t("file").toLowerCase()} are kept but unlinked.`;
     case "engagement_types": return `This also deletes the discovery questions for these types (and any answers to them).`;
     case "discovery_questions": return "Any answers already given to these questions are deleted too.";
     case "contact_roles": return `${t("contact")} keep their other ${t("role").toLowerCase()}.`;
-    case "files": return `The ${term("file").inSentencePlural} are removed from storage for good.`;
-    case "documents": return `Signed, accepted, approved or paid ${term("document").inSentencePlural} are protected and won't be deleted here.`;
+    case "files": return one ? `The ${term("file").inSentence} is removed from storage for good.` : `The ${term("file").inSentencePlural} are removed from storage for good.`;
+    case "documents": return one ? null : `Sent, signed or paid ${term("document").inSentencePlural} are protected and won't be deleted here (delete each on its own).`;
     case "contacts": return `Anyone who reports to them, and any ${term("engagement").inSentence} they're the main ${term("contact").inSentence} on, is kept but unlinked.`;
     default: return null;
   }
 }
-
-/** Document statuses that bulk delete refuses (open the document to deal with it one at a time). */
-export const PROTECTED_DOC_STATUSES = ["Signed", "Accepted", "Approved", "Active", "Completed", "Paid", "Partially Paid"];

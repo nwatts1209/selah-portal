@@ -13,7 +13,10 @@ import { computeTotals, contractSummary, dueDateFromTerms, effectiveStatus, line
 import { applyCompany, applyEngagement, blankLine, fileName, lineFromService, withServiceScope } from "@/lib/docs/convert";
 import { priceShort } from "@/lib/services";
 import { contractedValue } from "@/lib/docs/rollup";
-import { deleteDocument, saveDocument, templateFromDoc } from "@/lib/docs/actions";
+import { saveDocument, templateFromDoc } from "@/lib/docs/actions";
+import { DeleteConfirm } from "@/components/ui/DeleteConfirm";
+import { companyPickList } from "@/lib/companies";
+import { CompanyName } from "@/components/crm/CompanyName";
 import { CO_REASONS, DOC_TYPES, FILL_FIELDS, LETTERHEADS, STATUS_PILL, newId, type Letterhead } from "@/lib/docs/types";
 import { letterheadOf } from "./DocTemplate";
 import type { DocClause, DocFull, DocLine, DocLookups, DocRow, LibraryClause, OrgSettings } from "@/lib/docs/types";
@@ -104,13 +107,12 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
     setTimeout(() => { document.title = old; }, 500);
   }
 
-  async function del() {
+  function del() {
     if (!doc.id) { router.push(backHref); return; }
-    setBusy("Deleting…");
-    const r = await deleteDocument(doc.id);
-    setBusy("");
-    if (!r.ok) return toast(r.error ?? "Could not delete.", true);
-    setSaved(JSON.stringify(doc));
+    setConfirmDel(true);
+  }
+  function deleted() {
+    setConfirmDel(false); setSaved(JSON.stringify(doc));
     toast(`${info.label} Deleted`); router.push(backHref); router.refresh();
   }
 
@@ -156,7 +158,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
   const leftW = Math.round(Math.max(340, Math.min(live ?? split, boxW ? boxW - 400 : 9999)));
 
   // ---------- Pickers ----------
-  const coOptions = lookups.companies.map((c) => ({ value: c.id, label: c.name, sub: c.website ?? undefined, search: [c.dba, c.legal_name, ...(c.aliases ?? [])].filter(Boolean).join(" ") }));
+  const coOptions = companyPickList(lookups.companies, doc.company_id).map((c) => ({ value: c.id, label: c.label, sub: c.website ?? undefined, search: [c.dba, c.legal_name, ...(c.aliases ?? [])].filter(Boolean).join(" ") }));
   const engOptions = lookups.engagements.filter((e) => !doc.company_id || e.company_id === doc.company_id)
     .map((e) => ({ value: e.id, label: e.name, sub: [e.type_name, lookups.companies.find((c) => c.id === e.company_id)?.name].filter(Boolean).join(" · ") }));
   const ctOptions = lookups.contacts.filter((c) => c.company_id === doc.company_id)
@@ -214,7 +216,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
     const isSigned = doc.status === "Signed";
     const fmtD = (d: string | null | undefined) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—");
     const facts: [string, React.ReactNode][] = [
-      [co.singular, company?.name ?? "—"],
+      [co.singular, company ? <CompanyName company={company} /> : "—"],
       ...(gen && doc.extras.template_name ? [["Template", doc.extras.template_name]] as [string, React.ReactNode][] : []),
       ...(party ? [[doc.doc_type === "invoice" ? "Bill To" : ct.singular, `${party.first_name} ${party.last_name ?? ""}`.trim()] as [string, React.ReactNode]] : []),
       ...(engName ? [[eng.singular, engName] as [string, React.ReactNode]] : []),
@@ -605,11 +607,9 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
               {doc.doc_type === "invoice" && <button className="btn sm ghost" onClick={() => toast("Online Pay Links Are Coming In A Later Phase")}>Pay Link <span className="mono" style={{ fontSize: 11, color: "var(--sl-faint)" }}>Later</span></button>}
             </div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-              {!confirmDel ? <button className="btn sm danger" onClick={() => setConfirmDel(true)}><Icon name="trash" />Delete {info.label}</button> : <>
-                <span className="note">Delete {doc.number ?? "this draft"} for good?</span>
-                <button className="btn sm danger" onClick={del} disabled={!!busy}>Yes, Delete</button>
-                <button className="btn sm ghost" onClick={() => setConfirmDel(false)}>Cancel</button>
-              </>}
+              <button className="btn sm danger" onClick={del} disabled={!!busy}><Icon name="trash" />Delete {info.label}</button>
+              {confirmDel && doc.id && <DeleteConfirm table="documents" id={doc.id} name={[doc.number, info.label].filter(Boolean).join(" · ")}
+                onClose={() => setConfirmDel(false)} onDeleted={deleted} />}
             </div>
           </Card>
         </div>

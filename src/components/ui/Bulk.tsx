@@ -13,6 +13,7 @@ import { bulkDelete, bulkUpdate, type TagMode } from "@/lib/bulkActions";
 import { CONFIRM_WORD, bulkFields, cascadeNote, countOf, isConfirmText, nounOf, previewNames, requiredFields, type BulkFailure, type Noun } from "@/lib/bulk";
 import type { FieldDef } from "@/lib/forms";
 import { term } from "@/lib/terms";
+import { liveCompanies } from "@/lib/companies";
 
 /** Helpers a page's extra ⋯ actions can use. */
 export type BulkHelpers<T> = { rows: T[]; clear: () => void; edit: (field: string, tagMode?: TagMode) => void };
@@ -134,7 +135,7 @@ export function BulkEditDrawer<T extends { id?: string }>({ table, rows, noun, n
               <label className="fl" htmlFor={id}>New {f.label}</label>
               {f.type === "select" ? <Picker key={id} id={id} value={(val as string) || null} onChange={(x) => setVal(x ?? "")} options={opts} emptyLabel="— Clear It —" placeholder="Search or choose…" />
                 : f.type === "company" ? <Picker key={id} id={id} value={(val as string) || null} onChange={(x) => setVal(x ?? "")} emptyLabel={`— No ${term("company").singular} —`} placeholder="Search by name, DBA or domain…"
-                    options={(ctx?.companies ?? []).map((c) => ({ value: c.id, label: c.name, sub: [c.dba, c.website].filter(Boolean).join(" · "), search: (c.aliases ?? []).join(" ") }))} />
+                    options={liveCompanies(ctx?.companies ?? []).map((c) => ({ value: c.id, label: c.name, sub: [c.dba, c.website].filter(Boolean).join(" · "), search: (c.aliases ?? []).join(" ") }))} />
                 : f.type === "tags" ? <>
                   <div className="seg bulk-seg" role="group" aria-label="How To Change Tags">
                     {([["add", "Add"], ["remove", "Remove"], ["set", "Replace All"]] as const).map(([k, l]) => <button key={k} type="button" className={mode === k ? "on" : ""} aria-pressed={mode === k} onClick={() => setMode(k)}>{l}</button>)}
@@ -196,7 +197,7 @@ export function BulkDeleteDialog<T extends { id?: string }>({ table, rows, noun,
         {shown.map((x, i) => <li key={i} className="ell" title={x}>{x}</li>)}
         {more > 0 && <li className="note">And {more} More</li>}
       </ul>
-      <div className="bulk-warn" role="note"><b>This Can&apos;t Be Undone.</b>{note && <span> {note}</span>}</div>
+      <div className="bulk-warn" role="note"><b>{table === "companies" ? "Nothing Else Is Removed." : "This Can't Be Undone."}</b>{note && <span> {note}</span>}</div>
       <form onSubmit={(e) => { e.preventDefault(); go(); }} className="field-row">
         <label className="fl" htmlFor={inputId}>Type {CONFIRM_WORD} To Confirm</label>
         <input id={inputId} className="inp" value={text} onChange={(e) => setText(e.target.value)} autoComplete="off" autoCorrect="off" autoCapitalize="characters" spellCheck={false}

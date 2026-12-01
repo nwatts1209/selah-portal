@@ -1,4 +1,6 @@
 "use client";
+import { DeletedPill } from "@/components/crm/CompanyName";
+import { isDeleted } from "@/lib/companies";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -66,7 +68,7 @@ export function ContactView({ contact: c, allContacts, roles, pickLists, compani
     { id: "company", title: co.singular, w: 12, color: "var(--sl-blue-soft)",
       body: company ? <div className="list">
         <Link href={`/companies/${company.id}`} className="li" style={{ textDecoration: "none" }}>
-          <CompanyLogo company={company} url={logoUrl} /><div className="grow"><div className="t ell">{company.name}</div><div className="s ell">{[company.industry, company.website].filter(Boolean).join(" · ")}</div></div>
+          <CompanyLogo company={company} url={logoUrl} /><div className="grow"><div className="t co-deleted"><span className="ell">{company.name}</span>{isDeleted(company) && <DeletedPill />}</div><div className="s ell">{[company.industry, company.website].filter(Boolean).join(" · ")}</div></div>
           <span className={`pill ${STATUS_PILL[company.status]}`}>{company.status}</span>
         </Link>
         <Link href={`/companies/${company.id}?tab=org`} className="btn sm" style={{ alignSelf: "flex-start" }}>View Org Chart</Link>
@@ -91,7 +93,7 @@ export function ContactView({ contact: c, allContacts, roles, pickLists, compani
           <h1 className="ell">{fullName(c)}</h1>
           <div className="line2">
             {c.job_title && <span>{c.job_title}</span>}
-            {company && <><span>·</span><Link href={`/companies/${company.id}`} style={{ color: "var(--sl-yellow-ink)", fontWeight: 600, textDecoration: "none" }}>{company.name}</Link></>}
+            {company && <><span>·</span><Link href={`/companies/${company.id}`} style={{ color: "var(--sl-yellow-ink)", fontWeight: 600, textDecoration: "none" }}>{company.name}</Link>{isDeleted(company) && <DeletedPill />}</>}
             {c.status === "Former" && <span className="pill p-mute">Former</span>}
             <span className="mono note">Updated {fmtDate((c as unknown as { updated_at?: string }).updated_at)}</span>
           </div>

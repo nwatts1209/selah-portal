@@ -33,7 +33,7 @@ export async function getCompanies(): Promise<Company[]> {
 
 export async function getCompanyLites(): Promise<CompanyLite[]> {
   const sb = await supabaseServer();
-  const { data } = await sb.from("companies").select("id, name, dba, aliases, website").order("name");
+  const { data } = await sb.from("companies").select("id, name, dba, aliases, website, deleted_at").order("name");
   return (data ?? []) as CompanyLite[];
 }
 

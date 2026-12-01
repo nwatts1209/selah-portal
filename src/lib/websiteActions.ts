@@ -109,7 +109,7 @@ export async function inquiryToCrm(id: string): Promise<Result & { companyId?: s
 
     let companyId: string | null = q.company_id;
     if (!companyId && q.company?.trim()) {
-      const { data: existing } = await sb.from("companies").select("id").ilike("name", q.company.trim()).limit(1).maybeSingle();
+      const { data: existing } = await sb.from("companies").select("id").ilike("name", q.company.trim()).is("deleted_at", null).limit(1).maybeSingle();
       if (existing) companyId = existing.id;
       else {
         const { data: co, error: ce } = await sb.from("companies").insert({ name: q.company.trim(), status: "Lead", lead_source: "Website Inquiry", notes: details }).select("id").single();

@@ -1,4 +1,6 @@
 "use client";
+import { DeletedPill } from "@/components/crm/CompanyName";
+import { isDeleted } from "@/lib/companies";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -144,7 +146,7 @@ export function EngagementView(p: Props) {
         <div className="info">
           <h1>{e.name}</h1>
           <div className="line2">
-            <Link href={`/companies/${c.id}`} style={{ color: "var(--sl-yellow-ink)", fontWeight: 600, textDecoration: "none" }}>{c.name}</Link>
+            <Link href={`/companies/${c.id}`} style={{ color: "var(--sl-yellow-ink)", fontWeight: 600, textDecoration: "none" }}>{c.name}</Link>{isDeleted(c) && <DeletedPill />}
             {type && <span className="pill" style={{ color: type.color ?? undefined, background: `color-mix(in srgb, ${type.color ?? "var(--sl-blue)"} 15%, transparent)` }}>{type.name}</span>}
             <span className={`pill ${STATUS_PILL_E[e.status]}`}>{e.status}</span>
             {e.is_example && <span className="pill p-mute">Example Data</span>}

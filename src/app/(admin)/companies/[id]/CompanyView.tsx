@@ -8,6 +8,12 @@ import { DataTable } from "@/components/ui/DataTable";
 import { RecordForm } from "@/components/ui/RecordForm";
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
+import { ActionMenu } from "@/components/ui/ActionMenu";
+import { DeleteConfirm } from "@/components/ui/DeleteConfirm";
+import { DeletedPill } from "@/components/crm/CompanyName";
+import { isDeleted } from "@/lib/companies";
+import { restoreCompanies } from "@/lib/deleteActions";
+import { cascadeNote } from "@/lib/bulk";
 import { CompanyLogo } from "@/components/crm/CompanyLogo";
 import { ContactForm, RoleChip } from "@/components/crm/ContactForm";
 import { ContactsTable } from "@/components/crm/ContactsTable";
@@ -37,7 +43,7 @@ export function CompanyView(p: Props) {
   const [editing, setEditing] = useState(false);
   const [profileCust, setProfileCust] = useState(false);
   const [form, setForm] = useState<FormState>(null);
-  const [contactOpen, setContactOpen] = useState<string | "new" | null>(null);
+  const [contactOpen, setContactOpenRaw] = useState<string | "new" | null>(null);
   const [addFrom, setAddFrom] = useState<{ name: string; email: string } | null>(null);
   const [noteCat, setNoteCat] = useState("");
   const logoInput = useRef<HTMLInputElement>(null);
@@ -73,7 +79,20 @@ export function CompanyView(p: Props) {
     toast("Logo Updated"); router.refresh();
   }
 
-  const add = (table: string, title: string, initial?: Record<string, unknown>) => setForm({ table, title, initial });
+  // A deleted company opens read-only: restore it first to change anything.
+  const gone = isDeleted(c);
+  const [delOpen, setDelOpen] = useState(false);
+  const [restoring, setRestoring] = useState(false);
+  const readOnly = () => { toast(`Restore this ${co.inSentence} first to make changes.`, true); };
+  const add = (table: string, title: string, initial?: Record<string, unknown>) => (gone ? readOnly() : setForm({ table, title, initial }));
+  const setContactOpen = (id: string | "new" | null) => (!gone || id === null ? setContactOpenRaw(id) : id === "new" ? readOnly() : router.push(`/contacts/${id}`));
+  async function restore() {
+    setRestoring(true);
+    const r = await restoreCompanies([c.id]);
+    setRestoring(false);
+    if (!r.ok) return toast(r.error, true);
+    toast(`${co.singular} Restored`); router.refresh();
+  }
   const editCompany = () => add("companies", `Edit ${co.singular}`, c as unknown as Record<string, unknown>);
 
   const tiles = [
@@ -124,13 +143,17 @@ export function CompanyView(p: Props) {
   return (
     <>
       <PageHeader crumb={<div className="crumb"><Link href="/companies">{co.plural}</Link><span>/</span><span className="ell">{c.name}</span></div>} />
+      {gone && <div className="co-gone" role="status">
+        <span className="grow">This {co.inSentence} was deleted on {fmtDate(c.deleted_at!)}. Everything linked to it is kept.</span>
+        <button className="btn primary" onClick={restore} disabled={restoring}><Icon name="refresh" />{restoring ? "Restoring…" : `Restore ${co.singular}`}</button>
+      </div>}
       <div className="chead">
         <button className="btn ghost" style={{ padding: 0, border: 0, minHeight: 0 }} onClick={() => logoInput.current?.click()} title="Click To Upload A Logo" aria-label="Upload Logo">
           <CompanyLogo company={c} url={p.logoUrl} big />
         </button>
         <input ref={logoInput} type="file" accept="image/*" hidden onChange={(e) => uploadLogo(e.target.files?.[0])} />
         <div className="info">
-          <h1 className="ell">{c.name}</h1>
+          <h1 className="ell">{c.name}{gone && <> <DeletedPill /></>}</h1>
           <div className="line2">
             <span className={`pill ${STATUS_PILL[c.status]}`}>{c.status}</span>
             {c.dba && <><span>DBA {c.dba}</span><span>·</span></>}
@@ -140,11 +163,12 @@ export function CompanyView(p: Props) {
             {c.is_example && <span className="pill p-mute">Example Data</span>}
           </div>
         </div>
-        <div className="acts">
+        {!gone && <div className="acts">
           {tab === "overview" && !editing && <span className="tilebtn"><button className="btn" onClick={() => setEditing(true)}><Icon name="edit" />Rearrange Tiles</button></span>}
           <button className="btn" onClick={() => add("companies", `Edit ${co.singular}`, c as unknown as Record<string, unknown>)}><Icon name="edit" />Edit Details</button>
           <button className="btn primary shimmer" onClick={() => setContactOpen("new")}><Icon name="plus" />Add {ct.singular}</button>
-        </div>
+          <ActionMenu label={`More ${co.singular} Actions`} items={[{ label: `Delete ${co.singular}`, icon: <Icon name="trash" />, danger: true, onSelect: () => setDelOpen(true) }]} />
+        </div>}
       </div>
       <div className="tabs" role="tablist">
         {TABS.map(([k, l, n]) => (
@@ -242,11 +266,13 @@ export function CompanyView(p: Props) {
         <RecordForm table={form.table} title={form.title} fields={FORMS[form.table]} initial={form.initial} ctx={ctx}
           fixed={form.table === "companies" ? undefined : { company_id: c.id }} deletable={form.table !== "companies"} onClose={() => setForm(null)} />
       )}
-      {addFrom && (
+      {addFrom && !gone && (
         <ContactForm key={`add-${addFrom.email}`} contact={null} defaults={{ ...splitName(addFrom.name, addFrom.email), email: addFrom.email, company_id: c.id, status: "Active" }} roles={roles} ctx={ctx}
           allContacts={p.allContacts} onClose={() => setAddFrom(null)} onOpen={(id) => { setAddFrom(null); setContactOpen(id); }} />
       )}
-      {contactOpen && (
+      {delOpen && <DeleteConfirm table="companies" id={c.id} name={c.name} note={cascadeNote("companies", true) ?? undefined} onClose={() => setDelOpen(false)}
+        onDeleted={() => { setDelOpen(false); toast(`${co.singular} Deleted`); router.push("/companies"); router.refresh(); }} />}
+      {contactOpen && !gone && (
         <ContactForm key={contactOpen} contact={openContact} defaults={{ company_id: c.id, status: "Active" }} roles={roles} ctx={ctx}
           allContacts={p.allContacts} onClose={() => setContactOpen(null)} onOpen={(id) => setContactOpen(id)} />
       )}

@@ -2,7 +2,8 @@
 import { revalidatePath } from "next/cache";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { refreshWebsite } from "@/lib/websiteRefresh";
-import { BULK_TABLES, PROTECTED_DOC_STATUSES, bulkFields, bulkWritable, friendlyBulkError, requiredFields, summarize, type BulkFailure } from "@/lib/bulk";
+import { BULK_REFUSED, bulkAllowed, docTier, type DocFacts } from "@/lib/deletePolicy";
+import { BULK_TABLES, bulkFields, bulkWritable, friendlyBulkError, requiredFields, summarize, type BulkFailure } from "@/lib/bulk";
 
 export type BulkResult = { ok: true; done: number; failures: BulkFailure[]; message: string } | { ok: false; error: string };
 export type TagMode = "set" | "add" | "remove";
@@ -114,26 +115,35 @@ export async function bulkDelete(table: string, ids: string[]): Promise<BulkResu
     const failures: BulkFailure[] = [];
     let todo = s.ids;
 
-    // Temporary safety: company delete must never remove engagements, contacts, locations or notes.
-    // Blocked until "soft delete" (keep everything, mark the company Deleted, allow Restore) ships.
-    if (table === "companies") return { ok: false, error: "Deleting companies is paused while it's changed to keep everything linked to them. Try again shortly." };
+    // Companies are never destroyed: "Delete" hides them (soft delete, logged) and every child record stays.
+    if (table === "companies") {
+      const deleted: string[] = [];
+      for (const id of todo) {
+        const { error } = await sb.rpc("set_company_deleted", { p_id: id, p_deleted: true });
+        if (error) failures.push({ id, reason: error.message.includes("not found") ? GONE : friendlyBulkError(error.message) });
+        else deleted.push(id);
+      }
+      await after(table);
+      return { ok: true, done: deleted.length, failures, message: summarize("Deleted", deleted.length, failures) };
+    }
 
-    // Documents: same delete as Document Studio, but signed / accepted / approved / paid ones are protected here.
+    // Documents: the same protection rules as single delete (lib/deletePolicy). Only Tier 1 (never sent) goes in bulk.
     if (table === "documents") {
       const [{ data: docs, error }, { data: sigs }] = await Promise.all([
-        sb.from("documents").select("id, status, amount_paid").in("id", todo),
-        sb.from("signature_requests").select("document_id, status, signed_pdf_path").in("document_id", todo),
+        sb.from("documents").select("id, status, sent_at, amount_paid").in("id", todo),
+        sb.from("signature_requests").select("document_id, kind, status, signed_pdf_path, signature_signers(status, signed_at)").in("document_id", todo),
       ]);
       if (error) return { ok: false, error: friendlyBulkError(error.message) };
-      const signed = new Set((sigs ?? []).filter((r) => r.status === "Completed" || r.signed_pdf_path).map((r) => r.document_id as string));
+      const reqs = new Map<string, NonNullable<DocFacts["requests"]>>();
+      for (const r of sigs ?? []) {
+        const k = r.document_id as string;
+        reqs.set(k, [...(reqs.get(k) ?? []), { kind: r.kind, status: r.status, signed_pdf_path: r.signed_pdf_path, signers: r.signature_signers ?? [] }]);
+      }
       const byId = new Map((docs ?? []).map((d) => [d.id as string, d]));
       todo = todo.filter((id) => {
         const d = byId.get(id);
         if (!d) { failures.push({ id, reason: GONE }); return false; }
-        if (PROTECTED_DOC_STATUSES.includes(d.status) || Number(d.amount_paid) > 0 || signed.has(id)) {
-          failures.push({ id, reason: "It's signed, accepted or paid (open it to delete it on its own)." });
-          return false;
-        }
+        if (!bulkAllowed(docTier({ ...d, requests: reqs.get(id) ?? [] }))) { failures.push({ id, reason: BULK_REFUSED }); return false; }
         return true;
       });
     }

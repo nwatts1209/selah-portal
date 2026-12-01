@@ -7,13 +7,14 @@ import { DataTable, type Column } from "@/components/ui/DataTable";
 import { Icon } from "@/components/ui/Icon";
 import { fmtDate } from "@/lib/types";
 import { term } from "@/lib/terms";
+import { DeletedPill } from "@/components/crm/CompanyName";
 import { statusOf } from "@/lib/docs/rollup";
 import { DOC_TYPES, DOC_TYPE_KEYS, STATUS_PILL, type DocRow, type DocType } from "@/lib/docs/types";
 
 const coName = (names: NameMaps, r: DocRow) => (r.company_id ? names.companies[r.company_id] ?? "" : "");
 import { m2 } from "./format";
 
-export type NameMaps = { companies: Record<string, string>; engagements: Record<string, string> };
+export type NameMaps = { companies: Record<string, string>; engagements: Record<string, string>; /** Company ids that were deleted (soft delete). */ deletedCompanies?: Record<string, boolean> };
 
 /** "+ New Document": opens the Start A New Document page (types and templates), keeping the company / engagement. */
 export function NewDocMenu({ companyId, engagementId, label = `New ${term("document").singular}` }: { companyId?: string | null; engagementId?: string | null; label?: string }) {
@@ -40,7 +41,7 @@ export function DocumentsList({ rows, names, today, tableKey, showCompany = true
   const cols: Column<DocRow>[] = [
     { key: "type", label: "Type", width: 1.35, text: (r) => DOC_TYPES[r.doc_type].label, render: (r) => <span className={`typepill ${DOC_TYPES[r.doc_type].pill}`}>{DOC_TYPES[r.doc_type].label}</span> },
     { key: "number", label: "Number", width: 1, text: (r) => r.number, render: (r) => <span className="mono">{r.number}</span> },
-    ...(showCompany ? [{ key: "company", label: co.singular, width: 1.8, text: (r: DocRow) => coName(names, r), render: (r: DocRow) => <span className="ell">{coName(names, r) || "—"}</span> }] : []),
+    ...(showCompany ? [{ key: "company", label: co.singular, width: 1.8, text: (r: DocRow) => coName(names, r), render: (r: DocRow) => <span className="co-deleted"><span className="ell">{coName(names, r) || "—"}</span>{r.company_id && names.deletedCompanies?.[r.company_id] && <DeletedPill />}</span> }] : []),
     ...(showEngagement ? [{ key: "eng", label: eng.singular, width: 2, text: (r: DocRow) => (r.engagement_id ? names.engagements[r.engagement_id] ?? eng.singular : "Account"), render: (r: DocRow) => <span className="ell">{r.engagement_id ? names.engagements[r.engagement_id] ?? eng.singular : "Account"}</span> }] : []),
     { key: "date", label: "Date", width: 1.35, text: (r) => fmtDate(r.issue_date), sortValue: (r) => r.issue_date, render: (r) => <span className="mono">{fmtDate(r.issue_date)}</span> },
     { key: "amount", label: "Amount", width: 1.1, numeric: true, text: (r) => (r.doc_type === "document" ? "—" : m2(r.total)), sortValue: (r) => r.total },

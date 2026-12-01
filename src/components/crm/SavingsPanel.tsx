@@ -7,6 +7,7 @@ import { DataTable } from "@/components/ui/DataTable";
 import { Drawer } from "@/components/ui/Drawer";
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
+import { DeleteConfirm } from "@/components/ui/DeleteConfirm";
 import { term } from "@/lib/terms";
 import {
   PLANS, VENDOR_CATEGORIES, billedSoFar, buildSchedule, money, moneyWhole, monthLabel, monthlySaved, monthsText, pctText, planSentence, savingsTotals,
@@ -56,12 +57,7 @@ export function SavingsPanel({ engagementId, saved, defaults, vendors, invoices 
     if (!r.ok) return toast(r.error, true);
     toast("Vendor Saved"); setEdit(null); router.refresh();
   }
-  async function delV() {
-    if (!edit?.id) return;
-    const r = await deleteSavingsVendor(edit.id, engagementId);
-    if (!r.ok) return toast(r.error, true);
-    toast("Vendor Removed"); setEdit(null); setConfirmDel(false); router.refresh();
-  }
+  function removedV() { toast("Vendor Removed"); setEdit(null); setConfirmDel(false); router.refresh(); }
   const numIn = (id: string, label: string, value: number, onChange: (n: number) => void, suffix: string, step = "any") => (
     <div className="field-row"><label className="fl" htmlFor={id}>{label}</label>
       <div className="inp-suffix"><input id={id} className="inp" type="number" min={0} step={step} value={Number.isFinite(value) ? value : 0} onChange={(e) => onChange(Number(e.target.value))} /><span>{suffix}</span></div></div>
@@ -156,7 +152,7 @@ export function SavingsPanel({ engagementId, saved, defaults, vendors, invoices 
       {edit && (
         <Drawer title={edit.id ? "Edit Vendor" : "Add Vendor"} onClose={() => { setEdit(null); setConfirmDel(false); }}
           footer={<>
-            {edit.id && (!confirmDel ? <button className="btn danger" onClick={() => setConfirmDel(true)}><Icon name="trash" />Remove</button> : <button className="btn danger" onClick={delV}>Yes, Remove</button>)}
+            {edit.id && <button className="btn danger" onClick={() => setConfirmDel(true)}><Icon name="trash" />Remove</button>}
             <button className="btn ghost" onClick={() => setEdit(null)}>Cancel</button>
             <button className="btn primary" onClick={saveV}>Save Vendor</button></>}>
           <div className="form-grid">
@@ -173,6 +169,8 @@ export function SavingsPanel({ engagementId, saved, defaults, vendors, invoices 
             <div className="field-row full"><label className="fl" htmlFor="sv-n">Internal Notes</label>
               <textarea id="sv-n" className="inp" value={edit.notes ?? ""} onChange={(e) => setEdit({ ...edit, notes: e.target.value })} placeholder="Never shown to the client" /></div>
           </div>
+          {confirmDel && edit.id && <DeleteConfirm table="savings_vendors" id={edit.id} name={edit.vendor || "Vendor"} verb="Remove"
+            onConfirm={() => deleteSavingsVendor(edit.id!, engagementId)} onClose={() => setConfirmDel(false)} onDeleted={removedV} />}
           <p className="note" style={{ marginTop: 10 }}>Saves {money(Number(edit.was_monthly ?? 0) - Number(edit.now_monthly ?? 0))} per month. Mark it Verified once you see the new rate on an actual bill.</p>
         </Drawer>
       )}

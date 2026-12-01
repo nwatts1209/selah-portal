@@ -9,7 +9,8 @@ import { RichText } from "@/components/ui/RichText";
 import { useToast } from "@/components/ui/Toast";
 import { DocPreview } from "@/components/docs/DocPreview";
 import { FieldChips } from "@/components/docs/DocEditor";
-import { deleteTemplate, saveTemplate, type TemplateInput } from "@/lib/docs/actions";
+import { saveTemplate, type TemplateInput } from "@/lib/docs/actions";
+import { DeleteConfirm } from "@/components/ui/DeleteConfirm";
 import { docFromTemplate } from "@/lib/docs/convert";
 import { computeTotals } from "@/lib/docs/pricing";
 import { FILL_FIELDS, TEMPLATE_CATEGORIES, type DocLookups, type DocTemplateRow, type OrgSettings, type TemplateSection } from "@/lib/docs/types";
@@ -71,12 +72,7 @@ function TemplateForm({ initial, org, lookups, onClose, onDuplicate }: { initial
     if (!r.ok) return toast(r.error, true);
     toast("Template Saved"); router.refresh(); onClose();
   }
-  async function remove() {
-    if (!t.id) return onClose();
-    setBusy(true); const r = await deleteTemplate(t.id); setBusy(false);
-    if (!r.ok) return toast(r.error ?? "Could not delete.", true);
-    toast("Template Deleted"); router.refresh(); onClose();
-  }
+  function removed() { setConfirmDel(false); toast("Template Deleted"); router.refresh(); onClose(); }
   const cats = Array.from(new Set([...TEMPLATE_CATEGORIES, t.category].filter(Boolean)));
   return (
     <>
@@ -135,9 +131,9 @@ function TemplateForm({ initial, org, lookups, onClose, onDuplicate }: { initial
           </section>
           {t.id && <section className="card" style={{ "--c": "var(--sl-red)" } as React.CSSProperties}>
             <div className="c-h"><span className="dot" /><h3>Delete</h3></div>
-            {!confirmDel ? <div><button className="btn sm danger" onClick={() => setConfirmDel(true)}><Icon name="trash" />Delete Template</button></div> : <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-              <span className="note">Delete “{t.name}”? {term("document").plural} already made from it stay as they are.</span>
-              <button className="btn sm danger" onClick={remove} disabled={busy}>Yes, Delete</button><button className="btn sm ghost" onClick={() => setConfirmDel(false)}>Cancel</button></div>}
+            <div><button className="btn sm danger" onClick={() => setConfirmDel(true)} disabled={busy}><Icon name="trash" />Delete Template</button></div>
+            {confirmDel && <DeleteConfirm table="document_templates" id={t.id} name={t.name || "Template"} note={`${term("document").plural} already made from it stay as they are.`}
+              onClose={() => setConfirmDel(false)} onDeleted={removed} />}
           </section>}
         </div>
         <div className="tpl-prev">

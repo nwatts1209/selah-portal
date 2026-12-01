@@ -38,7 +38,7 @@ export function HomeView({ userName, engagements, types, companies, contacts, do
   const hits = useMemo<Hit[]>(() => {
     const s = q.trim().toLowerCase(); if (s.length < 2) return [];
     const out: Hit[] = [];
-    companies.filter((c) => [c.name, c.dba, c.website, ...c.aliases].join(" ").toLowerCase().includes(s)).slice(0, 5).forEach((c) => out.push({ href: `/companies/${c.id}`, label: c.name, sub: `${co.singular} · ${c.status}`, icon: "building" }));
+    companies.filter((c) => !c.deleted_at && [c.name, c.dba, c.website, ...c.aliases].join(" ").toLowerCase().includes(s)).slice(0, 5).forEach((c) => out.push({ href: `/companies/${c.id}`, label: c.name, sub: `${co.singular} · ${c.status}`, icon: "building" }));
     contacts.filter((c) => [fullName(c), c.email, c.job_title].join(" ").toLowerCase().includes(s)).slice(0, 5).forEach((c) => out.push({ href: `/contacts/${c.id}`, label: fullName(c), sub: `${ct.singular} · ${[c.job_title, coById[c.company_id ?? ""]?.name].filter(Boolean).join(" · ")}`, icon: "users" }));
     engagements.filter((e) => e.name.toLowerCase().includes(s)).slice(0, 5).forEach((e) => out.push({ href: `/engagements/${e.id}`, label: e.name, sub: `${eng.singular} · ${e.stage}`, icon: "list" }));
     return out;
@@ -62,7 +62,7 @@ export function HomeView({ userName, engagements, types, companies, contacts, do
   // Needs You
   const myTasks = tasks.filter((t) => !t.client_action && !doneIds.includes(t.id));
   const waiting = tasks.filter((t) => t.client_action && t.status === "Waiting On Client");
-  const intakeGaps = companies.filter((c) => c.status === "Client" && intakePct(c) < 100);
+  const intakeGaps = companies.filter((c) => !c.deleted_at && c.status === "Client" && intakePct(c) < 100);
   const noContact = active.filter((e) => !e.primary_contact_id);
   async function complete(t: Task) {
     setDoneIds((d) => [...d, t.id]);

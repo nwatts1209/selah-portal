@@ -8,11 +8,14 @@ import { PhasesEditor } from "./PhasesEditor";
 import { cleanPhases } from "@/lib/services";
 import { formatPhone, formatEin, formatZip, formatState, formatDomain, formatUrl, formatEmail, tidyCase } from "@/lib/format";
 import { useToast } from "./Toast";
-import { saveRecord, deleteRecord } from "@/lib/actions";
+import { saveRecord } from "@/lib/actions";
+import { DeleteConfirm } from "./DeleteConfirm";
+import { cascadeNote } from "@/lib/bulk";
 import type { FieldDef } from "@/lib/forms";
 import type { CompanyLite, ContactLite, PickLists } from "@/lib/types";
 import { fullName } from "@/lib/types";
 import { term } from "@/lib/terms";
+import { companyPickList } from "@/lib/companies";
 
 export type FormCtx = { pickLists: PickLists; companies?: CompanyLite[]; contacts?: ContactLite[]; options?: Record<string, { value: string; label: string }[]> };
 const toLocal = (iso: unknown) => { if (!iso) return ""; const d = new Date(String(iso)); if (isNaN(+d)) return ""; const p = (n: number) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
@@ -70,22 +73,14 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
     toast(initial?.id ? "Saved" : `${title.replace(/^(Add|New) /, "")} Added`);
     setBusy(false); router.refresh(); onClose();
   }
-  async function del() {
-    if (!initial?.id) return;
-    setBusy(true);
-    const r = await deleteRecord(table, initial.id);
-    if (!r.ok) { setErr(r.error); setBusy(false); return; }
-    toast("Deleted"); router.refresh(); onClose();
-  }
+  const delName = String(initial?.name ?? initial?.title ?? initial?.full_name ?? title.replace(/^Edit /, ""));
 
   const opts = (f: FieldDef) => f.options ?? (f.pickList ? ctx.pickLists[f.pickList] ?? [] : []);
 
   return (
     <Drawer title={title} onClose={onClose} headerExtra={headerExtra} footer={
       <>
-        {deletable && initial?.id && (confirmDel
-          ? <button type="button" className="btn danger" onClick={del} disabled={busy}>Yes, Delete It</button>
-          : <button type="button" className="btn ghost danger" onClick={() => setConfirmDel(true)} style={{ marginRight: "auto" }}>Delete</button>)}
+        {deletable && initial?.id && <button type="button" className="btn ghost danger" onClick={() => setConfirmDel(true)} style={{ marginRight: "auto" }}>Delete</button>}
         <button type="button" className="btn" onClick={onClose}>Cancel</button>
         <button type="button" className="btn primary shimmer" onClick={() => submit()} disabled={busy}>{busy ? "Saving…" : initial?.id ? "Save Changes" : "Save"}</button>
       </>
@@ -129,7 +124,7 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
                           setNewCos((a) => [...a, { id: r.id!, name: tidyCase(label), dba: null, aliases: [], website: null }]);
                           toast(`Added ${term("company").singular} "${tidyCase(label)}"`); return r.id!;
                         }}
-                        options={[...(ctx.companies ?? []), ...newCos].map((c) => ({ value: c.id, label: c.name, sub: [c.dba, c.website].filter(Boolean).join(" · "), search: (c.aliases ?? []).join(" ") }))} />
+                        options={companyPickList([...(ctx.companies ?? []), ...newCos], v[f.name] as string | null).map((c) => ({ value: c.id, label: c.label, sub: [c.dba, c.website].filter(Boolean).join(" · "), search: (c.aliases ?? []).join(" ") }))} />
                     ) : f.type === "contact" ? (
                       <Picker id={id} value={(v[f.name] as string) || null} onChange={(x) => set(f.name, x ?? "")} emptyLabel="— Nobody (Top Of Org Chart) —"
                         options={(ctx.contacts ?? []).filter((c) => c.id !== excludeContactId && (!v.company_id || c.company_id === v.company_id)).map((c) => ({ value: c.id, label: fullName(c), sub: c.job_title ?? undefined }))} />
@@ -153,6 +148,8 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
         <button type="submit" hidden />
       </form>
       {err && <p className="err">{err}</p>}
+      {confirmDel && initial?.id && <DeleteConfirm table={table} id={initial.id} name={delName} note={cascadeNote(table, true) ?? undefined}
+        onClose={() => setConfirmDel(false)} onDeleted={() => { setConfirmDel(false); toast("Deleted"); router.refresh(); onClose(); }} />}
     </Drawer>
   );
 }

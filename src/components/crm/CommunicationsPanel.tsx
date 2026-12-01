@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Help } from "@/components/ui/Help";
 import { useToast } from "@/components/ui/Toast";
 import { AttachmentCard, CommsAttachments, acctQ, type Attachment } from "@/components/crm/CommsAttachments";
+import { DeleteConfirm } from "@/components/ui/DeleteConfirm";
 import { term } from "@/lib/terms";
 import type { Folder } from "@/lib/types";
 import {
@@ -316,13 +317,8 @@ function CommDrawer({ item, w, newPeople, onAddContact, companyId, contactId, en
     (r.warnings ?? []).forEach((w: string) => toast(w, true));
     toast(`Logged To ${r.engagementName}`); setEngId(null); setShowLog(false); onChanged();
   }
-  async function unlog(id: string, name: string) {
-    setBusy(`un-${id}`);
-    const r = await fetch(`/api/microsoft/log?id=${encodeURIComponent(id)}`, { method: "DELETE" }).then((x) => x.json()).catch(() => ({ ok: false, error: "Network error." }));
-    setBusy("");
-    if (!r.ok) return toast(r.error ?? "Couldn't remove it.", true);
-    toast(`Removed From ${name}`); onChanged();
-  }
+  const [unlogging, setUnlogging] = useState<{ id: string; name: string } | null>(null);
+  const unlog = (id: string) => fetch(`/api/microsoft/log?id=${encodeURIComponent(id)}`, { method: "DELETE" }).then((x) => x.json() as Promise<{ ok: boolean; error?: string }>).catch(() => ({ ok: false, error: "Network error." }));
 
   const pill = <span className={`pill ${KIND_PILL[item.direction]}`}>{KIND_LABEL[item.direction]}</span>;
   const m = msg ?? item;
@@ -334,7 +330,7 @@ function CommDrawer({ item, w, newPeople, onAddContact, companyId, contactId, en
           <span className="note">{isMeeting ? (l.meetingId ? `Also a ${mt.singular} record under ${mt.plural} & Transcripts.` : "Kept on the engagement.") : `A copy is kept on the ${eng.inSentence}.`}</span>
           <div className="cm-acts">
             <a className="btn sm" href={`/engagements/${l.engagementId}?tab=communications`}>Open {eng.singular}</a>
-            <button className="btn sm" onClick={() => unlog(l.id, l.engagementName)} disabled={!!busy}>{busy === `un-${l.id}` ? "Removing…" : `Remove From ${eng.singular}`}</button>
+            <button className="btn sm" onClick={() => setUnlogging({ id: l.id, name: l.engagementName })} disabled={!!busy}>{`Remove From ${eng.singular}`}</button>
           </div>
         </div>
       ))}
@@ -394,6 +390,10 @@ function CommDrawer({ item, w, newPeople, onAddContact, companyId, contactId, en
           {atts.length > 0 && <div className="cm-atts">{atts.map((a) => <AttachmentCard key={a.id} msgId={msg.id} accountId={item.accountId ?? null} a={a} companyId={companyId} folders={folders} toast={toast} />)}</div>}
         </>
       )}
+      {unlogging && <DeleteConfirm table="logged_communications" id={unlogging.id} name={`Copy On ${unlogging.name}`} verb="Remove"
+        note={`It stays in Outlook. Only the copy kept on the ${eng.inSentence}${isMeeting ? ` (and its ${mt.inSentence} record)` : ""} is removed.`}
+        onConfirm={() => unlog(unlogging.id)} onClose={() => setUnlogging(null)}
+        onDeleted={() => { toast(`Removed From ${unlogging.name}`); setUnlogging(null); onChanged(); }} />}
     </Drawer>
   );
 }

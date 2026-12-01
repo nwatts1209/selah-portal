@@ -127,7 +127,7 @@ type OContact = {
   department?: string | null; companyName?: string | null; emailAddresses?: { address?: string; name?: string }[]; businessPhones?: string[];
   mobilePhone?: string | null; categories?: string[]; parentFolderId?: string; "@removed"?: unknown;
 };
-type Company = { id: string; name: string; dba: string | null; aliases: string[] | null; is_example?: boolean };
+type Company = { id: string; name: string; dba: string | null; aliases: string[] | null; is_example?: boolean; deleted_at?: string | null };
 
 const clean = (s: string | null | undefined) => (s ?? "").trim() || null;
 const lower = (s: string | null | undefined) => (s ?? "").trim().toLowerCase();
@@ -151,7 +151,7 @@ export function fromOutlook(o: OContact) {
 }
 export function matchCompany(name: string | null | undefined, companies: Company[]): Company | undefined {
   const n = lower(name); if (!n) return undefined;
-  return companies.find((c) => lower(c.name) === n || lower(c.dba) === n || (c.aliases ?? []).some((a) => lower(a) === n));
+  return companies.find((c) => !c.deleted_at && (lower(c.name) === n || lower(c.dba) === n || (c.aliases ?? []).some((a) => lower(a) === n)));
 }
 
 /* ---------- the sync ---------- */
@@ -236,7 +236,7 @@ async function syncOnce(sb: SupabaseClient, integId: string): Promise<SyncResult
 
   const loadContacts = async () => ((await sb.from("contacts").select("id, company_id, first_name, last_name, job_title, department, email, phone_mobile, phone_office, status, is_example, updated_at, outlook_id, outlook_change_key, outlook_synced_at")).data ?? []) as Contact[];
   let contacts = await loadContacts();
-  const companies = ((await sb.from("companies").select("id, name, dba, aliases, is_example")).data ?? []) as Company[];
+  const companies = ((await sb.from("companies").select("id, name, dba, aliases, is_example, deleted_at")).data ?? []) as Company[];
 
   // One-time move out of the old "Selah CRM" sub-folder into the main Contacts folder.
   if (integ.folder_id) {
