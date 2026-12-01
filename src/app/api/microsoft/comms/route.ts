@@ -81,7 +81,7 @@ async function searchAccount(sb: SupabaseClient, a: AccountRecord, emails: strin
   } catch (e) {
     const s = status(e), msg = (e as Error).message || "Outlook didn't answer. Try again in a minute.";
     const needsReconnect = s === 401 || s === 403 || /expired|reconnect|invalid_grant|AADSTS/i.test(msg);
-    if (!a.contacts_sync) await sb.from("integrations").update({ last_result: `Error: ${msg}` }).eq("id", a.id);
+    if (!a.contacts_sync) await sb.from("integrations").update({ last_result: `Error: ${needsReconnect ? "Needs Reconnect" : msg}` }).eq("id", a.id);
     return { account: { ...base, needsReconnect, error: needsReconnect ? "This account needs to be reconnected." : msg }, items: [], upcoming: [] };
   }
 }

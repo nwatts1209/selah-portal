@@ -13,13 +13,13 @@ export async function GET(req: NextRequest) {
   const origin = req.nextUrl.origin;
   const admin = await requireAdmin();
   if (!admin) return NextResponse.redirect(`${origin}/login`);
-  if (!msConfig().ok) return NextResponse.redirect(`${origin}/settings?ms=missing-config#integrations`);
+  if (!msConfig().ok) return NextResponse.redirect(`${origin}/settings?s=integrations&ms=missing-config`);
   const p = req.nextUrl.searchParams;
   let target = "add", loginHint: string | null = null;
   const accountId = p.get("account");
   if (accountId && p.get("mode") !== "add") {
     const { data } = await admin.sb.from("integrations").select("id, account_email").eq("provider", "microsoft").eq("user_id", admin.user.id).eq("id", accountId).maybeSingle();
-    if (!data) return NextResponse.redirect(`${origin}/settings?ms=error&why=${encodeURIComponent("That account isn't connected anymore.")}#integrations`);
+    if (!data) return NextResponse.redirect(`${origin}/settings?s=integrations&ms=error&why=${encodeURIComponent("That account isn't connected anymore.")}`);
     target = data.id; loginHint = data.account_email;
   } else if (p.get("mode") !== "add") {
     const { data } = await admin.sb.from("integrations").select("id, account_email").eq("provider", "microsoft").eq("user_id", admin.user.id).eq("contacts_sync", true).maybeSingle();

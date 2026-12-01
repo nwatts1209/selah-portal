@@ -9,7 +9,7 @@ export const maxDuration = 60;
 export async function GET(req: NextRequest) {
   const origin = req.nextUrl.origin;
   const back = (q: string) => {
-    const r = NextResponse.redirect(`${origin}/settings?${q}#integrations`);
+    const r = NextResponse.redirect(`${origin}/settings?s=integrations&${q}`);
     r.cookies.delete({ name: "ms_oauth_state", path: "/api/microsoft" });
     r.cookies.delete({ name: "ms_oauth_target", path: "/api/microsoft" });
     return r;

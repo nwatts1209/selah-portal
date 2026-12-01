@@ -35,7 +35,7 @@ export function EmailAccountsCard({ accounts, configured, log }: { accounts: Ema
     if (q.get("ms") === "connected") toast(`Connected · ${q.get("result") ?? ""}`);
     else if (q.get("ms") === "error") toast(q.get("why") ?? "Could not connect to Microsoft.", true);
     else if (q.get("ms") === "missing-config") toast("Microsoft app details are missing in Vercel.", true);
-    if (q.get("ms")) window.history.replaceState(null, "", window.location.pathname + "#integrations");
+    if (q.get("ms")) window.history.replaceState(null, "", `${window.location.pathname}?s=integrations`);
   }, [toast]);
 
   async function sync() {
