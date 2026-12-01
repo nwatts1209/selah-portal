@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { OutlookCard, type OutlookStatus, type SyncLogRow } from "@/components/settings/OutlookCard";
+import { EmailAccountsCard, type EmailAccountView, type SyncLogRow } from "@/components/settings/EmailAccountsCard";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { DataTable } from "@/components/ui/DataTable";
 import { RecordForm } from "@/components/ui/RecordForm";
@@ -31,8 +31,8 @@ const listLabel = (k: string): string => ({
 
 type SectionKey = "company" | "terms" | "lists" | "roles" | "types" | "questions" | "services" | "docs" | "templates" | "clauses" | "integrations";
 
-export function SettingsView({ roles, pickLists, types, questions, outlook, outlookConfigured, syncLog, termOverrides, org, library, docTerms, serviceCount, templates, docLookups }: {
-  roles: Role[]; pickLists: PickLists; types: EngagementType[]; questions: Question[]; outlook: OutlookStatus; outlookConfigured: boolean; syncLog: SyncLogRow[];
+export function SettingsView({ roles, pickLists, types, questions, emailAccounts, outlookConfigured, syncLog, termOverrides, org, library, docTerms, serviceCount, templates, docLookups }: {
+  roles: Role[]; pickLists: PickLists; types: EngagementType[]; questions: Question[]; emailAccounts: EmailAccountView[]; outlookConfigured: boolean; syncLog: SyncLogRow[];
   termOverrides: Record<string, TermOverride>; org: OrgSettings; library: LibraryClause[]; docTerms: string[]; serviceCount: number;
   templates: DocTemplateRow[]; docLookups: DocLookups;
 }) {
@@ -132,7 +132,7 @@ export function SettingsView({ roles, pickLists, types, questions, outlook, outl
     templates: <TemplatesEditor templates={templates} org={org} lookups={docLookups} />,
     clauses: <DocSettingsView part="clauses" org={org} library={library} terms={docTerms} />,
     integrations: <>{head("Integrations", "Outside services the portal connects to.")}<div className="grid">
-      <OutlookCard status={outlook} configured={outlookConfigured} log={syncLog} />
+      <EmailAccountsCard accounts={emailAccounts} configured={outlookConfigured} log={syncLog} />
       <section className="card size-l"><div className="c-h"><span className="dot" /><h3>Address Lookup</h3><span className="meta">Google Places</span></div><p className="note" style={{ margin: 0 }}>Fills in addresses as you type on {term("location").inSentence} and company forms.</p></section>
       <section className="card size-l"><div className="c-h"><span className="dot" /><h3>Sign-In Emails</h3><span className="meta">Microsoft 365</span></div><p className="note" style={{ margin: 0 }}>Branded sign-in emails are sent from noreply@selahimpact.com.</p></section>
     </div></>,

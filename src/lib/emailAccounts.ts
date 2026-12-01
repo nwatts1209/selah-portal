@@ -105,7 +105,7 @@ export function initialsOf(name: string | null | undefined, email: string | null
 }
 
 /** Theme colors for the initials tile, picked in order (or by the row's saved color name). */
-export const ACCOUNT_COLORS = ["var(--sl-yellow)", "var(--sl-blue-soft)", "var(--sl-lime)", "var(--sl-violet)", "var(--sl-amber)", "var(--sl-champagne)"];
+export const ACCOUNT_COLORS = ["var(--sl-yellow-ink)", "var(--sl-blue-soft)", "var(--sl-lime)", "var(--sl-violet)", "var(--sl-amber)"];
 export function accountColor(index: number, saved?: string | null): string {
   if (saved && /^--sl-[a-z0-9-]+$/.test(saved)) return `var(${saved})`;
   return ACCOUNT_COLORS[((index % ACCOUNT_COLORS.length) + ACCOUNT_COLORS.length) % ACCOUNT_COLORS.length];

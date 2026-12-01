@@ -10,9 +10,10 @@ import { useToast } from "@/components/ui/Toast";
 import { term } from "@/lib/terms";
 import type { Folder } from "@/lib/types";
 import {
-  FILTERS, daysAgoText, emailFrameDoc, groupItems, matchesFilter, matchesSearch, textToHtml, within,
-  type CommItem, type CommsResponse, type Filter, type Person,
+  FILTERS, daysAgoText, emailFrameDoc, groupItems, itemKey, matchesFilter, matchesSearch, textToHtml, within,
+  type CommItem, type CommsAccount, type CommsResponse, type Filter, type Person,
 } from "@/lib/comms";
+import { domainOf } from "@/lib/emailAccounts";
 
 export type CommsEngagement = { id: string; name: string; stage?: string | null };
 type Attachment = { id: string; name: string; contentType: string | null; size: number; sizeText: string; kind: "file" | "item" | "reference" };
@@ -28,6 +29,14 @@ const namesOf = (l: Person[]) => l.map((p) => p.name || p.email).join(", ");
 const KIND_LABEL = { sent: "Sent", received: "Received", meeting: "Meeting" } as const;
 const KIND_PILL = { sent: "p-gold", received: "p-info", meeting: "p-vio" } as const;
 const KIND_ICON = { sent: "↗", received: "↙", meeting: "▦" } as const;
+/** Short account label: its domain, or the full address when two accounts share a domain. */
+function accountLabels(accounts: CommsAccount[]): Map<string, string> {
+  const doms = accounts.map((a) => domainOf(a.email));
+  return new Map(accounts.map((a, i) => [a.id, doms.filter((d) => d === doms[i]).length > 1 ? a.email ?? doms[i] : doms[i] || "Account"]));
+}
+const inAccount = (i: CommItem, id: string) => i.accountId === id || (i.seenIn ?? []).some((s) => s.accountId === id);
+/** Query string piece naming the account an item came from. */
+const acctQ = (i: Pick<CommItem, "accountId">) => (i.accountId ? `&account=${encodeURIComponent(i.accountId)}` : "");
 
 /** One line of "who": "You → Marcus Reyes · cc Dana" for emails, place + attendee count for meetings. */
 function whoLine(i: CommItem): string {
@@ -51,6 +60,7 @@ export function CommunicationsPanel({ emails, companyId, contactId, engagements,
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState("");
   const [filter, setFilter] = useState<Filter>("All");
+  const [acct, setAcct] = useState<string>("All");
   const [q, setQ] = useState("");
   const [shown, setShown] = useState(PAGE);
   const [open, setOpen] = useState<CommItem | null>(null);
@@ -68,14 +78,19 @@ export function CommunicationsPanel({ emails, companyId, contactId, engagements,
       if (!r.ok) throw new Error(r.status === 401 ? "Your session ended. Refresh the page and sign in again." : "Couldn't reach Outlook right now.");
       const j = (await r.json()) as CommsResponse;
       setData(j); setUpdatedAt(new Date());
-      setOpen((o) => (o ? [...j.items, ...j.upcoming].find((x) => x.id === o.id) ?? o : o));
+      setOpen((o) => (o ? [...j.items, ...j.upcoming].find((x) => itemKey(x) === itemKey(o)) ?? o : o));
     } catch (e) { setFailed((e as Error).message); }
     setLoading(false);
   }, [key, companyId, contactId]);
   useEffect(() => { load(); }, [load]);
 
-  const items = useMemo(() => data?.items ?? [], [data]);
+  const accounts = useMemo(() => data?.accounts ?? [], [data]);
+  const multi = accounts.length > 1;
+  const labels = useMemo(() => accountLabels(accounts), [accounts]);
+  const acctOn = multi && acct !== "All" && accounts.some((a) => a.id === acct && !a.paused) ? acct : "All";
+  const items = useMemo(() => (data?.items ?? []).filter((i) => acctOn === "All" || inAccount(i, acctOn)), [data, acctOn]);
   const rows = useMemo(() => items.filter((i) => matchesFilter(i, filter) && matchesSearch(i, q)), [items, filter, q]);
+  const via = (i: CommItem) => (multi ? (i.seenIn?.length ? i.seenIn : [{ accountId: i.accountId ?? "", accountEmail: i.accountEmail ?? null, itemId: i.id }]) : []);
   const counts = Object.fromEntries(FILTERS.map((f) => [f, items.filter((i) => matchesFilter(i, f)).length])) as Record<Filter, number>;
 
   if (loading && !data) return <CommsSkeleton />;
@@ -85,7 +100,7 @@ export function CommunicationsPanel({ emails, companyId, contactId, engagements,
       <Icon name="globe" size={26} />
       <b>Connect Outlook to see emails and meetings here</b>
       <span>Your Outlook emails and calendar meetings with {who} will show here, live. Nothing is copied until you log it to {withA(eng.inSentence)}.</span>
-      <a className="btn primary shimmer" href="/api/microsoft/connect"><Icon name="plus" />Connect Outlook</a>
+      <a className="btn primary shimmer" href="/api/microsoft/connect?mode=add"><Icon name="plus" />Connect Outlook</a>
     </div>
   );
   if (!data.mailGranted) return (
@@ -93,7 +108,7 @@ export function CommunicationsPanel({ emails, companyId, contactId, engagements,
       <Icon name="eye" size={26} />
       <b>Allow the portal to read your Outlook email and calendar</b>
       <span>Outlook is connected for {ct.inSentence} sync only. Click Reconnect and approve the new permissions to see emails and meetings with {who} here. Contact sync keeps working the same.</span>
-      <a className="btn primary shimmer" href="/api/microsoft/connect"><Icon name="refresh" />Reconnect</a>
+      <a className="btn primary shimmer" href={`/api/microsoft/connect${accounts[0] ? `?account=${encodeURIComponent(accounts[0].id)}` : ""}`}><Icon name="refresh" />Reconnect</a>
     </div>
   );
   if (!emails.length) return <div className="empty-state cm-state"><b>No email address yet</b><span>Add an email address to {who} to see their emails and meetings here.</span></div>;
@@ -102,7 +117,9 @@ export function CommunicationsPanel({ emails, companyId, contactId, engagements,
   const last = items[0];
   const mail90 = items.filter((i) => i.kind === "email" && within(i.at, 90));
   const meet90 = items.filter((i) => i.kind === "meeting" && within(i.at, 90));
-  const next = data.upcoming[0];
+  const upcomingRows = data.upcoming.filter((u) => acctOn === "All" || inAccount(u, acctOn));
+  const next = upcomingRows[0];
+  const troubled = accounts.filter((a) => !a.ok && !a.paused);
   const loggedCount = data.loggedByEngagement.reduce((a, x) => a + x.count, 0);
   const lastSub = last ? `${last.kind === "meeting" ? "Meeting" : last.direction === "sent" ? "You emailed" : "They emailed"} · ${fmtDay(last.at)}` : "Nothing in Outlook yet";
 
@@ -114,13 +131,29 @@ export function CommunicationsPanel({ emails, companyId, contactId, engagements,
         </div>
         <input className="inp cm-search" type="search" placeholder="Search Subject Or Text…" aria-label={`Search ${comm.plural}`} value={q} onChange={(e) => { setQ(e.target.value); setShown(PAGE); }} />
       </div>
+      {multi && (
+        <div className="cm-accts" role="group" aria-label="Filter By Account">
+          {[{ id: "All", label: "All Accounts", email: null as string | null }, ...accounts.filter((a) => !a.paused).map((a) => ({ id: a.id, label: labels.get(a.id) ?? "Account", email: a.email }))].map((a) => (
+            <button key={a.id} className={`cm-chip ${acctOn === a.id ? "on" : ""}`} aria-pressed={acctOn === a.id} title={a.email ?? undefined} onClick={() => { setAcct(a.id); setShown(PAGE); }}>{a.label}</button>
+          ))}
+        </div>
+      )}
+      {troubled.length > 0 && (
+        <div className="cm-recon">
+          {troubled.map((a) => (
+            <span key={a.id} className="ell" title={a.error ?? undefined}>
+              {a.needsReconnect ? <>{labels.get(a.id) ?? a.email}: <a href={`/api/microsoft/connect?account=${encodeURIComponent(a.id)}`}>Reconnect</a></> : <>Couldn&apos;t reach {labels.get(a.id) ?? a.email}</>}
+            </span>
+          ))}
+        </div>
+      )}
       {data.error && <p className="err">{data.error}</p>}
       {rows.length === 0 ? <p className="note">{items.length ? "Nothing matches." : `No emails or meetings with ${who} in the last six months.`}</p> : (
         <div className="cm-list">
           {groupItems(rows.slice(0, shown)).map((g) => (
             <div key={g.group} className="cm-list">
               <div className="cm-grp">{g.group}</div>
-              {g.items.map((i) => <ItemRow key={i.id} i={i} sel={open?.id === i.id} onOpen={() => setOpen(i)} />)}
+              {g.items.map((i) => <ItemRow key={itemKey(i)} i={i} sel={!!open && itemKey(open) === itemKey(i)} onOpen={() => setOpen(i)} via={via(i).map((s) => ({ label: labels.get(s.accountId) ?? domainOf(s.accountEmail), email: s.accountEmail }))} />)}
             </div>
           ))}
         </div>
@@ -130,8 +163,8 @@ export function CommunicationsPanel({ emails, companyId, contactId, engagements,
   );
   const upcoming = (
     <div className="cm-list">
-      {data.upcoming.length ? data.upcoming.slice(0, 8).map((u) => (
-        <button key={u.id} className="cm-item cm-up" onClick={() => setOpen(u)}>
+      {upcomingRows.length ? upcomingRows.slice(0, 8).map((u) => (
+        <button key={itemKey(u)} className="cm-item cm-up" onClick={() => setOpen(u)}>
           <span className="cm-ico meeting" aria-hidden="true">▦</span>
           <span className="cm-it"><b className="ell" title={u.subject}>{u.subject}</b><span className="cm-who ell">{fmtWhen(u.at)}</span><span className="cm-prev ell">{[u.location, minutes(u) ? `${minutes(u)} Min` : null].filter(Boolean).join(" · ")}</span></span>
         </button>
@@ -166,7 +199,7 @@ export function CommunicationsPanel({ emails, companyId, contactId, engagements,
         { id: "upcoming", title: "Upcoming", w: 8, color: "var(--sl-violet)", meta: "Calendar", body: upcoming },
         { id: "logged", title: `Logged To ${eng.plural}`, w: 8, color: "var(--sl-lime)", body: logged },
       ]} />
-      {open && <CommDrawer key={open.id} item={open} companyId={companyId} contactId={contactId ?? null} engagements={engagements} folders={folders}
+      {open && <CommDrawer key={itemKey(open)} item={open} companyId={companyId} contactId={contactId ?? null} engagements={engagements} folders={folders}
         onClose={() => setOpen(null)} onChanged={() => load(true)} toast={toast} />}
     </div>
   );
@@ -174,7 +207,7 @@ export function CommunicationsPanel({ emails, companyId, contactId, engagements,
 
 const withA = (w: string) => (/^[aeiou]/i.test(w) ? `an ${w}` : `a ${w}`);
 
-function ItemRow({ i, sel, onOpen }: { i: CommItem; sel: boolean; onOpen: () => void }) {
+function ItemRow({ i, sel, onOpen, via }: { i: CommItem; sel: boolean; onOpen: () => void; via: { label: string; email: string | null }[] }) {
   return (
     <button className={`cm-item ${sel ? "sel" : ""}`} onClick={onOpen}>
       <span className={`cm-ico ${i.direction}`} aria-label={KIND_LABEL[i.direction]} title={KIND_LABEL[i.direction]}>{KIND_ICON[i.direction]}</span>
@@ -185,6 +218,7 @@ function ItemRow({ i, sel, onOpen }: { i: CommItem; sel: boolean; onOpen: () => 
       </span>
       <span className="cm-ir">
         <span>{fmtDay(i.at)}</span>
+        {via.length > 0 && <span className="cm-via" title={via.map((v) => v.email ?? v.label).join(", ")}>via {via[0].label}{via.length > 1 ? ` +${via.length - 1}` : ""}</span>}
         {i.hasAttachments && <span title="Has Attachments"><Icon name="doc" size={13} /></span>}
         {i.logged.length > 0 && <span className="pill p-done" title={`Logged to ${i.logged.map((l) => l.engagementName).join(", ")}`}>Logged</span>}
         {!i.logged.length && i.kind === "meeting" && minutes(i) ? <span>{minutes(i)} Min</span> : null}
@@ -221,12 +255,12 @@ function CommDrawer({ item, companyId, contactId, engagements, folders, onClose,
   useEffect(() => {
     if (isMeeting) return;
     let cancel = false;
-    fetch(`/api/microsoft/message?id=${encodeURIComponent(item.id)}`).then((r) => r.json()).then((j) => {
+    fetch(`/api/microsoft/message?id=${encodeURIComponent(item.id)}${acctQ(item)}`).then((r) => r.json()).then((j) => {
       if (cancel) return;
       if (!j.ok) setErr(j.error ?? "Couldn't open this email."); else setMsg(j.message);
     }).catch(() => !cancel && setErr("Couldn't reach Outlook right now."));
     return () => { cancel = true; };
-  }, [item.id, isMeeting]);
+  }, [item.id, item.accountId, isMeeting]);
 
   const loggedIds = new Set(item.logged.map((l) => l.engagementId));
   const engOptions: PickerOption[] = engagements.filter((e) => !loggedIds.has(e.id)).map((e) => ({ value: e.id, label: e.name, sub: e.stage ?? undefined }));
@@ -236,7 +270,7 @@ function CommDrawer({ item, companyId, contactId, engagements, folders, onClose,
     if (!engId) return toast(`Pick ${withA(eng.inSentence)} first.`, true);
     setBusy("log");
     const r = await fetch("/api/microsoft/log", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-      kind: item.kind, outlookId: item.id, engagementId: engId, contactId, keepText, saveAttachments: !isMeeting && saveAtts && atts.length > 0, createMeeting: keepText,
+      kind: item.kind, outlookId: item.id, account: item.accountId ?? null, engagementId: engId, contactId, keepText, saveAttachments: !isMeeting && saveAtts && atts.length > 0, createMeeting: keepText,
     }) }).then((x) => x.json()).catch(() => ({ ok: false, error: "Network error." }));
     setBusy("");
     if (!r.ok) return toast(r.error ?? "Couldn't log it.", true);
@@ -307,7 +341,7 @@ function CommDrawer({ item, companyId, contactId, engagements, folders, onClose,
       ) : err ? <p className="err">{err}</p> : !msg ? <div className="cm-skel" style={{ height: 220 }} aria-label="Loading email" /> : (
         <>
           <EmailFrame html={msg.bodyType === "text" ? textToHtml(msg.bodyHtml) : msg.bodyHtml} title={msg.subject} />
-          {atts.length > 0 && <div className="cm-atts">{atts.map((a) => <AttachmentCard key={a.id} msgId={msg.id} a={a} companyId={companyId} folders={folders} toast={toast} />)}</div>}
+          {atts.length > 0 && <div className="cm-atts">{atts.map((a) => <AttachmentCard key={a.id} msgId={msg.id} accountId={item.accountId ?? null} a={a} companyId={companyId} folders={folders} toast={toast} />)}</div>}
         </>
       )}
     </Drawer>
@@ -325,7 +359,7 @@ function folderPaths(folders: Folder[]): PickerOption[] {
   return folders.map((f) => ({ value: f.id, label: path(f) })).sort((a, b) => a.label.localeCompare(b.label));
 }
 
-function AttachmentCard({ msgId, a, companyId, folders, toast }: { msgId: string; a: Attachment; companyId: string | null; folders: Folder[]; toast: (t: string, bad?: boolean) => void }) {
+function AttachmentCard({ msgId, accountId, a, companyId, folders, toast }: { msgId: string; accountId: string | null; a: Attachment; companyId: string | null; folders: Folder[]; toast: (t: string, bad?: boolean) => void }) {
   const [view, setView] = useState(false);
   const [saving, setSaving] = useState(false);
   const [folder, setFolder] = useState<string | null>(null);
@@ -333,7 +367,7 @@ function AttachmentCard({ msgId, a, companyId, folders, toast }: { msgId: string
   const [savedTo, setSavedTo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const fl = term("file"), fo = term("folder");
-  const url = `/api/microsoft/attachment?msg=${encodeURIComponent(msgId)}&att=${encodeURIComponent(a.id)}`;
+  const url = `/api/microsoft/attachment?msg=${encodeURIComponent(msgId)}&att=${encodeURIComponent(a.id)}${acctQ({ accountId: accountId ?? undefined })}`;
   const kind = fileKind({ name: a.name, mime_type: a.contentType, storage_path: null });
   const previewable = a.kind === "file" && ["image", "pdf", "docx", "text", "audio", "video"].includes(kind);
   const ext = (a.name.split(".").pop() || "").slice(0, 4).toUpperCase() || "FILE";
@@ -343,7 +377,7 @@ function AttachmentCard({ msgId, a, companyId, folders, toast }: { msgId: string
     if (!companyId) return toast(`This ${term("contact").inSentence} isn't linked to a ${term("company").inSentence}, so there's nowhere to save it.`, true);
     setBusy(true);
     const r = await fetch("/api/microsoft/save-attachment", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-      msg: msgId, att: a.id, companyId, folderId: folder === "__new__" ? null : folder, newFolderName: folder === "__new__" ? newName : undefined,
+      msg: msgId, att: a.id, account: accountId, companyId, folderId: folder === "__new__" ? null : folder, newFolderName: folder === "__new__" ? newName : undefined,
     }) }).then((x) => x.json()).catch(() => ({ ok: false, error: "Network error." }));
     setBusy(false);
     if (!r.ok) return toast(r.error ?? "Couldn't save it.", true);

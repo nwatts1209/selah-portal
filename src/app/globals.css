@@ -914,3 +914,46 @@ textarea.mono-ish{font-family:var(--sl-font-mono);font-size:13px;line-height:1.5
 .sv-tot>span:first-child{font-weight:700;color:var(--sl-text);margin-right:auto}
 .sv-tot b{color:var(--sl-text)}
 @media (max-width:1000px){.sv-grid{grid-template-columns:1fr}}
+
+/* ---------- ⓘ Help + ⋯ ActionMenu (DESIGN rule 19: keep it light) ---------- */
+.c-h h3.fit{flex:0 1 auto}
+.c-h .c-spacer{flex:1}
+.help-wrap{display:inline-flex;flex:none}
+.help{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--sl-faint);color:var(--sl-faint);background:none;padding:0;font:700 11px/1 var(--sl-font-display);cursor:help;flex:none;transition:color .15s,border-color .15s}
+.help:hover,.help:focus-visible,.help[aria-expanded="true"]{border-color:var(--sl-yellow);color:var(--sl-yellow-ink)}
+.help-tip{position:fixed;z-index:80;width:max-content;max-width:min(300px,calc(100vw - 24px));background:var(--sl-panel);color:var(--sl-text);border:1px solid var(--sl-line-strong);border-radius:var(--sl-radius-sm);padding:8px 10px;font:500 12.5px/1.45 var(--sl-font);text-align:left;text-transform:none;letter-spacing:normal;white-space:normal;box-shadow:var(--sl-shadow)}
+.amenu{display:inline-flex;flex:none}
+.amenu-btn{border-color:var(--sl-line-strong);font-size:18px;line-height:1;width:36px;height:36px}
+.amenu-btn[aria-expanded="true"]{border-color:var(--sl-yellow);box-shadow:0 0 0 1px var(--sl-yellow);color:var(--sl-text)}
+.amenu-pop{position:fixed;z-index:80;min-width:210px;max-width:calc(100vw - 24px);background:var(--sl-panel);border:1px solid var(--sl-line-strong);border-radius:12px;box-shadow:var(--sl-shadow);padding:6px;display:flex;flex-direction:column}
+.amenu-pop hr{border:0;border-top:1px solid var(--sl-line);margin:4px 0;width:100%}
+.amenu-item{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--sl-text);font:600 13.5px/1.2 var(--sl-font);text-align:left;cursor:pointer;min-width:0}
+.amenu-item:hover:not(:disabled),.amenu-item:focus-visible{background:var(--sl-surface-2);outline:none;box-shadow:inset 0 0 0 1px var(--sl-yellow)}
+.amenu-item:disabled{opacity:.45;cursor:not-allowed}
+.amenu-item.danger{color:var(--sl-red)}
+.amenu-ico{width:18px;display:inline-grid;place-items:center;flex:none;color:var(--sl-muted)}
+.amenu-item.danger .amenu-ico{color:inherit}
+
+/* ---------- Settings → Email Accounts ---------- */
+.ea-body{display:flex;flex-direction:column;gap:10px;min-width:0}
+.ea-acct{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border:1px solid var(--sl-line);border-radius:14px;background:var(--sl-surface-2);min-width:0}
+.ea-acct.main{border-color:var(--sl-yellow);box-shadow:inset 0 0 0 1px var(--sl-yellow)}
+.ea-tile{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:15px;color:var(--ea-c,var(--sl-yellow-ink));background:color-mix(in srgb,var(--ea-c,var(--sl-yellow)) 18%,transparent);border:1px solid color-mix(in srgb,var(--ea-c,var(--sl-yellow)) 40%,transparent)}
+.ea-main{min-width:0;display:flex;flex-direction:column}
+.ea-main b{display:block}
+.ea-main small{display:block;color:var(--sl-faint);font-size:12px}
+.ea-main small.bad{color:var(--sl-red)}
+.ea-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;min-width:0}
+.ea-pills .pill{flex:none;white-space:nowrap}
+.ea-confirm{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--sl-line);font-size:13px;min-width:0}
+.ea-confirm .grow{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+.ea-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.ea-log{flex-basis:100%;border-top:1px solid var(--sl-line);padding-top:6px;margin-top:4px;min-width:0}
+.ea-log summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--sl-muted);text-transform:uppercase;letter-spacing:.06em;padding:4px 0;width:max-content;max-width:100%}
+.ea-log summary:focus-visible{outline:2px solid var(--sl-yellow);outline-offset:2px}
+
+/* ---------- Recent Communications: which account ---------- */
+.cm-via{font-family:var(--sl-font-mono);font-size:10.5px;padding:1px 7px;border-radius:999px;border:1px solid var(--sl-line-strong);color:var(--sl-muted);white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+.cm-accts{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+.cm-recon{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12.5px;color:var(--sl-muted);min-width:0}
+.cm-recon a{color:var(--sl-yellow-ink);font-weight:600}
