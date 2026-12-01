@@ -29,6 +29,7 @@ The layout and behavior reference is `design/reference-mockup.html` (the approve
 | 17 | New app-wide settings live on the **Settings** page (bottom of the menu; opens directly, no sub-menu). | Settings |
 | 18 | **Client portal never shows internal data** (margin, hours, costs, internal notes, research, contact roles marked internal). | Client portal |
 | 19 | **Keep it light, not wordy.** No paragraph of explanation under every title. Put helper text behind an ⓘ (click or hover) or a short tooltip; keep visible text to labels, values and short status words. The main action(s) keep their own button; less-used actions go in a ⋯ menu instead of rows of buttons (Claude decides per page; Nathan may move them later). Tags/pills always stay on one line. | Every page |
+| 20 | **Select many, act once.** Every list/table of records has row checkboxes (select all, shift-click ranges). Selecting shows a bulk bar: count, **Edit** (set one field on all selected), **Delete**, ⋯ for page-specific actions, Clear. Bulk delete always needs a typed confirmation (type `DELETE`) and lists what will go; records that can't be deleted are explained, not silently skipped. | Every list/table |
 
 ---
 
