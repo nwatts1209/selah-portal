@@ -2,7 +2,7 @@ import "server-only";
 import crypto from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { formatPhone } from "@/lib/format";
-import { SCOPES, refreshScopes, mailAndCalendarGranted } from "@/lib/comms";
+import { SCOPES, refreshScopes, mailAndCalendarGranted, sendGranted } from "@/lib/comms";
 
 /* ------------------------------------------------------------------ *
  * Microsoft 365 (Outlook) two-way contact sync.
@@ -65,6 +65,7 @@ export const exchangeCode = (code: string, origin: string) => tokenRequest({ gra
 const refreshTokens = (t: Tokens) => tokenRequest({ grant_type: "refresh_token", refresh_token: t.refresh_token }, refreshScopes(t.scope), t);
 /** Can this connection read email and calendar? (False for connections made before those were added; Reconnect fixes it.) */
 export const tokensAllowMail = (t: Tokens | null) => !!t && mailAndCalendarGranted(t.scope);
+export const tokensAllowSend = (t: Tokens | null) => !!t && sendGranted(t.scope);
 
 /* ---------- Graph helper ---------- */
 export class Graph {
@@ -348,4 +349,39 @@ export async function ensureSubscription(sb: SupabaseClient, integId: string, or
     integ.subscription_id = sub.id;
   }
   await sb.from("integrations").update({ subscription_id: integ.subscription_id, subscription_expires: expires }).eq("id", integ.id);
+}
+
+/* ---------- Sending email (documents, signing links, lead alerts) ---------- */
+export type OutMail = {
+  to: { name?: string; email: string }[]; cc?: { name?: string; email: string }[]; subject: string; html: string;
+  attachments?: { name: string; contentType: string; bytes: Uint8Array }[]; replyTo?: string;
+};
+/** Sends from the connected Microsoft 365 mailbox and keeps a copy in Sent Items. */
+export async function sendMail(g: Graph, m: OutMail) {
+  const rcpt = (l: OutMail["to"] = []) => l.filter((x) => x.email).map((x) => ({ emailAddress: { address: x.email, name: x.name || x.email } }));
+  await g.req("POST", "/me/sendMail", {
+    message: {
+      subject: m.subject, body: { contentType: "HTML", content: m.html },
+      toRecipients: rcpt(m.to), ccRecipients: rcpt(m.cc),
+      ...(m.replyTo ? { replyTo: [{ emailAddress: { address: m.replyTo } }] } : {}),
+      attachments: (m.attachments ?? []).map((a) => ({ "@odata.type": "#microsoft.graph.fileAttachment", name: a.name, contentType: a.contentType, contentBytes: Buffer.from(a.bytes).toString("base64") })),
+    },
+    saveToSentItems: true,
+  });
+}
+
+/** The business mailbox (the admin's Microsoft 365 connection) for sending, from any server context with an admin-level client. */
+export type SendBox = { ok: true; g: Graph; email: string | null; name: string | null } | { ok: false; error: string; needsReconnect?: boolean };
+export async function sendBox(sb: SupabaseClient, userId?: string): Promise<SendBox> {
+  let q = sb.from("integrations").select("id, token_enc, account_email, account_name").eq("provider", "microsoft");
+  if (userId) q = q.eq("user_id", userId);
+  const { data: integ } = await q.limit(1).maybeSingle();
+  if (!integ) return { ok: false, error: "Outlook isn't connected. Connect it in Settings → Integrations." };
+  if (!tokensAllowSend(unseal(integ.token_enc))) return { ok: false, error: "Allow the portal to send email as you first: Settings → Integrations → Reconnect.", needsReconnect: true };
+  try {
+    const t = await freshTokens(sb, integ);
+    return { ok: true, g: new Graph(t.access_token), email: (integ.account_email as string) ?? null, name: (integ.account_name as string) ?? null };
+  } catch (e) {
+    return { ok: false, error: (e as Error).message };
+  }
 }

@@ -5,7 +5,7 @@ import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
 import { fmtDateTime } from "@/lib/types";
 
-export type OutlookStatus = { configured: boolean; account_email: string | null; account_name: string | null; last_sync_at: string | null; last_result: string | null; mail_granted?: boolean } | null;
+export type OutlookStatus = { configured: boolean; account_email: string | null; account_name: string | null; last_sync_at: string | null; last_result: string | null; mail_granted?: boolean; send_granted?: boolean } | null;
 export type SyncLogRow = { id: number; at: string; direction: string; action: string; detail: string | null };
 
 const ACT: Record<string, string> = { Created: "p-done", Updated: "p-info", Deleted: "p-mute", "Marked Former": "p-mute", "Needs Review": "p-att", Error: "p-bad" };
@@ -66,6 +66,9 @@ export function OutlookCard({ status, configured, log }: { status: OutlookStatus
             <div><span>Last Sync</span><b>{status.last_sync_at ? fmtDateTime(status.last_sync_at) : "Not Yet"}</b></div>
             <div className="wide"><span>Last Result</span><b className={status.last_result?.startsWith("Error") ? "bad" : ""} title={status.last_result ?? ""}>{status.last_result ?? "—"}</b></div>
           </div>
+        )}
+        {status && status.mail_granted && !status.send_granted && (
+          <p className="note ol-perm"><Icon name="bolt" size={14} /> To email documents, signing links and lead alerts from your address, click <a href="/api/microsoft/connect">Reconnect</a> and allow the portal to <b>send email as you</b>.</p>
         )}
         {status && !status.mail_granted && (
           <p className="note ol-perm"><Icon name="bolt" size={14} /> To show emails and meetings under Recent Communications, click <a href="/api/microsoft/connect">Reconnect</a> and allow the portal to read your Outlook email and calendar. Contact sync keeps working either way.</p>

@@ -5,7 +5,7 @@
 
 /* ---------- Microsoft permissions ---------- */
 /** What the portal asks for when someone connects (or reconnects) Outlook. */
-export const SCOPES = "offline_access User.Read Contacts.ReadWrite Mail.Read Calendars.Read";
+export const SCOPES = "offline_access User.Read Contacts.ReadWrite Mail.Read Calendars.Read Mail.Send";
 /** What every connection made before email/calendar existed was granted. */
 export const LEGACY_SCOPES = "offline_access User.Read Contacts.ReadWrite";
 
@@ -24,6 +24,8 @@ export function hasScope(granted: string | null | undefined, scope: string): boo
   const want = scope.toLowerCase();
   return normalizeScopes(granted).some((x) => { const l = x.toLowerCase(); return l === want || l === `${want}.shared` || (want.endsWith(".read") && l === want.replace(/\.read$/, ".readwrite")); });
 }
+/** Can the portal send email as the connected user (documents, signing links, lead alerts)? */
+export const sendGranted = (granted: string | null | undefined) => hasScope(granted, "Mail.Send");
 export const mailAndCalendarGranted = (granted: string | null | undefined) => hasScope(granted, "Mail.Read") && hasScope(granted, "Calendars.Read");
 
 /* ---------- shapes ---------- */
