@@ -1,5 +1,6 @@
 "use client";
 import { DeletedPill } from "@/components/crm/CompanyName";
+import { RearrangeButton } from "@/components/ui/Tiles";
 import { isDeleted } from "@/lib/companies";
 import { useRef, useState } from "react";
 import Link from "next/link";
@@ -181,7 +182,7 @@ export function EngagementView(p: Props) {
           </div>
         </div>
         <div className="acts">
-          {tab === "overview" && !editing && <span className="tilebtn"><button className="btn" onClick={() => setEditing(true)}><Icon name="edit" />Rearrange Tiles</button></span>}
+          {tab === "overview" && !editing && <RearrangeButton onClick={() => setEditing(true)} />}
           <button className="btn" onClick={() => setEdit(true)}><Icon name="edit" />Edit</button>
           <Link className="btn primary shimmer" href={`/documents?new=invoice&company=${c.id}&engagement=${e.id}`}><Icon name="plus" />New {term("document").singular}</Link>
         </div>

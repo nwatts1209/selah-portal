@@ -1,5 +1,6 @@
 "use client";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { RearrangeButton } from "@/components/ui/Tiles";
 import { KpiTile } from "@/components/ui/KpiTile";
 import { Tiles } from "@/components/ui/Tiles";
 import { Drawer } from "@/components/ui/Drawer";
@@ -229,7 +230,7 @@ export function CommunicationsPanel({ emails, domains = NONE, directory = NO_PEO
         </div>
         <span className="cm-sync"><b aria-hidden="true" />Live From Outlook{updatedAt ? ` · Updated ${fmtTime(updatedAt.toISOString())}` : ""}</span>
         <button className="btn sm" onClick={() => { load(true); setRefreshN((n) => n + 1); }} disabled={loading}><Icon name="refresh" />{loading ? "Refreshing…" : "Refresh"}</button>
-        {!editing && view === "comms" && <span className="tilebtn"><button className="btn sm" onClick={() => setEditing(true)}><Icon name="edit" />Rearrange Tiles</button></span>}
+        {!editing && view === "comms" && <RearrangeButton onClick={() => setEditing(true)} />}
       </div>
       {view === "comms" ? <Tiles pageKey="communications" editing={editing} setEditing={setEditing} tiles={[
         { id: "list", title: `Recent ${comm.plural}`, w: 16, body: list },

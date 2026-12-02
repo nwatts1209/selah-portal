@@ -102,6 +102,7 @@ Chart/series palette order: gold, blue-soft, blue, lime, faint, red (red only wh
 - Under ~620px, rows become labeled cards.
 
 ## 7. Rearrange Tiles — `Tiles` system (one shared component)
+- **The way in stays small:** a quiet icon-only button (`RearrangeButton`, layers icon, "Rearrange Tiles" tooltip) at the end of the page header or tab row. Never a full-size labeled button. Hidden on phones.
 - `useTiles(pageKey, defaultLayout)` + `<TileTools/>` (Rearrange / Reset / Cancel / Save) + `<TileBoard>` with `<Tile id name>` children + `<TileGroup>` for small tiles inside a tile.
 - Main grid: 24 columns, 4px rows, 16px gaps. Small-tile grid: 26px rows, 10px gaps.
 - **Auto Height** by default (a tile hugs its content); dragging a tile's height turns it off for that tile; the ruler menu turns it back on.

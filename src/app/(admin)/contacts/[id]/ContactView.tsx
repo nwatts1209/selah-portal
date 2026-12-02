@@ -1,5 +1,6 @@
 "use client";
 import { DeletedPill } from "@/components/crm/CompanyName";
+import { RearrangeButton } from "@/components/ui/Tiles";
 import { isDeleted } from "@/lib/companies";
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -101,7 +102,7 @@ export function ContactView({ contact: c, allContacts, roles, pickLists, compani
           {myRoles.length > 0 && <div className="chips" style={{ marginTop: 8 }}>{myRoles.map((r) => <RoleChip key={r.id} role={r} />)}</div>}
         </div>
         <div className="acts">
-          {tab === "overview" && !editing && <span className="tilebtn"><button className="btn" onClick={() => setEditing(true)}><Icon name="edit" />Rearrange Tiles</button></span>}
+          {tab === "overview" && !editing && <RearrangeButton onClick={() => setEditing(true)} />}
           <button className="btn primary shimmer" onClick={() => setEdit(true)}><Icon name="edit" />Edit {ct.singular}</button>
           <ActionMenu label={`More ${ct.singular} Actions`} items={portal.items} />
         </div>

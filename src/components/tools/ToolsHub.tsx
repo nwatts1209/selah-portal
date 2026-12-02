@@ -1,5 +1,6 @@
 "use client";
 import "./tools.css";
+import { RearrangeButton } from "@/components/ui/Tiles";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -28,7 +29,7 @@ export function ToolsHub({ saved, company = null }: { saved: SavedCalc[]; compan
   return (
     <>
       <PageHeader eyebrow="Work" title="Tools" sub="Quick calculators for sales calls and engagements. Type numbers, see results instantly, save them to a client."
-        actions={!editing && <span className="tilebtn"><button className="btn" onClick={() => setEditing(true)}><Icon name="edit" />Rearrange Tiles</button></span>} />
+        actions={!editing && <RearrangeButton onClick={() => setEditing(true)} />} />
       <div className="tabs" role="tablist" aria-label="Calculator Types">
         {["All", ...CALC_CATS].map((c) => <button key={c} role="tab" aria-selected={cat === c} className={`tab ${cat === c ? "on" : ""}`} onClick={() => setCat(c)}>
           {c} <span className="cnt">{c === "All" ? CALCULATORS.length : CALCULATORS.filter((x) => x.cat === c).length}</span></button>)}

@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import { RearrangeButton } from "@/components/ui/Tiles";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -141,7 +142,7 @@ export function HomeView({ userName, engagements, types, companies, contacts, do
         <KpiTile title="Invoiced This Month" value={money(invoicedMonth)} color="var(--sl-lime)" back={`${inv.plural} issued this month (not drafts or voided).`} />
         <KpiTile title="Overdue" value={money(overdueAmt)} color={overdueAmt ? "var(--sl-red)" : "var(--sl-yellow-ink)"} back={`${overdue.length} ${overdue.length === 1 ? inv.inSentence : inv.inSentencePlural} past due with a balance.`} />
       </div>
-      <div className="toolbar" style={{ justifyContent: "flex-end", marginBottom: 10 }}>{!editing && <span className="tilebtn"><button className="btn sm" onClick={() => setEditing(true)}><Icon name="edit" />Rearrange Tiles</button></span>}</div>
+      <div className="toolbar" style={{ justifyContent: "flex-end", marginBottom: 10 }}>{!editing && <RearrangeButton onClick={() => setEditing(true)} />}</div>
       <Tiles pageKey="home" tiles={tiles} editing={editing} setEditing={setEditing} />
     </>
   );

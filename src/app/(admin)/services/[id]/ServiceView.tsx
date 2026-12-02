@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { RearrangeButton } from "@/components/ui/Tiles";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -156,7 +157,7 @@ export function ServiceView({ service: s, services, types, pickLists, uses, used
           </div>
         </div>
         <div className="acts">
-          {!editing && <span className="tilebtn"><button className="btn" onClick={() => setEditing(true)}><Icon name="sliders" />Rearrange Tiles</button></span>}
+          {!editing && <RearrangeButton onClick={() => setEditing(true)} />}
           <button className="btn" onClick={() => setForm(s)}><Icon name="edit" />Edit {T.singular}</button>
           <button className="btn" onClick={duplicate}><Icon name="copy" />Duplicate</button>
           <button className="btn" onClick={archive} disabled={busy}><Icon name={s.active ? "hide" : "eye"} />{s.active ? "Archive" : "Restore"}</button>

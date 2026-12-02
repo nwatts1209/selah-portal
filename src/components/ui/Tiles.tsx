@@ -271,3 +271,8 @@ export function Tiles({ pageKey, tiles, editing, setEditing }: {
     </div>
   );
 }
+
+/** The small, out-of-the-way button that turns on Rearrange Tiles (hidden on phones, where tiles stack). */
+export function RearrangeButton({ onClick }: { onClick: () => void }) {
+  return <span className="tilebtn"><button type="button" className="kebab" title="Rearrange Tiles" aria-label="Rearrange Tiles" onClick={onClick}><Icon name="layers" size={16} /></button></span>;
+}

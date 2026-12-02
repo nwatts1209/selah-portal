@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useRef, useState } from "react";
+import { RearrangeButton } from "@/components/ui/Tiles";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -178,7 +179,7 @@ export function CompanyView(p: Props) {
           </div>
         </div>
         {!gone && <div className="acts">
-          {tab === "overview" && !editing && <span className="tilebtn"><button className="btn" onClick={() => setEditing(true)}><Icon name="edit" />Rearrange Tiles</button></span>}
+          {tab === "overview" && !editing && <RearrangeButton onClick={() => setEditing(true)} />}
           <button className="btn" onClick={() => add("companies", `Edit ${co.singular}`, c as unknown as Record<string, unknown>)}><Icon name="edit" />Edit Details</button>
           <button className="btn primary shimmer" onClick={() => setContactOpen("new")}><Icon name="plus" />Add {ct.singular}</button>
           <ActionMenu label={`More ${co.singular} Actions`} items={[{ label: `Delete ${co.singular}`, icon: <Icon name="trash" />, danger: true, onSelect: () => setDelOpen(true) }]} />
