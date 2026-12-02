@@ -204,7 +204,7 @@ body.tdragging,body.tdragging *{cursor:grabbing!important;user-select:none!impor
 .face.back{transform:rotateY(180deg);justify-content:center;font-size:13px;line-height:1.45;color:var(--sl-muted)}
 .face.back b{color:var(--sl-text)}
 .kt{font-size:13px;font-weight:600;color:var(--sl-muted)}
-.num{font-family:var(--sl-font);font-size:clamp(18px,15cqw,34px);max-width:100%;font-weight:600;color:var(--c);text-shadow:0 0 18px color-mix(in srgb,var(--c) 35%,transparent);line-height:1.05;white-space:nowrap;font-variant-numeric:tabular-nums}
+.num{font-family:var(--sl-font);font-size:clamp(18px,15cqw,34px);max-width:100%;font-weight:600;color:var(--c);text-shadow:0 0 18px color-mix(in srgb,var(--c) 35%,transparent);line-height:1.05;white-space:normal;overflow-wrap:normal;font-variant-numeric:tabular-nums}
 .krow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .delta{font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap}
 .delta.up{color:var(--sl-lime);background:color-mix(in srgb,var(--sl-lime) 14%,transparent)}
@@ -297,7 +297,7 @@ body.tdragging,body.tdragging *{cursor:grabbing!important;user-select:none!impor
 .bigLogo{width:64px;height:64px;border-radius:14px;display:grid;place-items:center;font-family:var(--sl-font-display);font-size:26px;font-weight:600;color:#fff;flex:none;box-shadow:var(--sl-shadow);overflow:hidden;background:var(--sl-blue)}
 .bigLogo img{width:100%;height:100%;object-fit:cover}
 .chead .info{flex:1 1 300px;min-width:0}
-.chead h1{margin:0;font-family:var(--sl-font-display);font-size:30px;font-weight:600;letter-spacing:.01em}
+.chead h1{overflow-wrap:anywhere;margin:0;font-family:var(--sl-font-display);font-size:30px;font-weight:600;letter-spacing:.01em}
 .chead .line2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px;color:var(--sl-muted);font-size:13.5px}
 .chead .acts{display:flex;gap:8px;flex-wrap:wrap}
 .progress{height:8px;border-radius:999px;background:var(--sl-line);overflow:hidden}
@@ -312,6 +312,7 @@ body.tdragging,body.tdragging *{cursor:grabbing!important;user-select:none!impor
 button.li{cursor:pointer}
 button.li:hover{border-color:var(--sl-yellow)}
 .li .t{font-weight:600}
+.li .t.wrap,.li .s.wrap{white-space:normal;overflow-wrap:anywhere}
 .li .s{font-size:12.5px;color:var(--sl-muted)}
 .li .grow{flex:1;min-width:0}
 .statrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}

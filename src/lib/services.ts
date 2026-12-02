@@ -19,6 +19,7 @@ export function toService(r: Record<string, unknown>): CatalogService {
     kind: (r.kind as string) || "Core Service",
     outcomes: arr(r.outcomes), deliverables: arr(r.deliverables), not_included: arr(r.not_included), client_responsibilities: arr(r.client_responsibilities), addon_ids: arr(r.addon_ids),
     phases: cleanPhases(r.phases),
+    starting_files: Array.isArray(r.starting_files) ? (r.starting_files as string[]) : undefined,
   };
 }
 

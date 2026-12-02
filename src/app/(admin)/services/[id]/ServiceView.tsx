@@ -18,11 +18,12 @@ import type { LibraryQuestion, ServiceQuestion } from "@/lib/questions";
 import type { CatalogService, EngagementType, PickLists } from "@/lib/types";
 import { fmtDate } from "@/lib/types";
 
-type IncKey = "deliverables" | "not_included" | "client_responsibilities";
+type IncKey = "deliverables" | "not_included" | "client_responsibilities" | "starting_files";
 const INC: [IncKey, string, string][] = [
   ["deliverables", "Deliverables", "var(--sl-lime)"],
   ["not_included", "Not Included", "var(--sl-red)"],
   ["client_responsibilities", "Client Does", "var(--sl-amber)"],
+  ["starting_files", "Files To Request", "var(--sl-blue-soft)"],
 ];
 
 export function ServiceView({ service: s, services, types, pickLists, uses, usedThisYear, questions, questionLinks }: {
@@ -43,7 +44,8 @@ export function ServiceView({ service: s, services, types, pickLists, uses, used
   const addons = s.addon_ids.map((id) => services.find((x) => x.id === id)).filter((x): x is CatalogService => !!x);
   const ph = s.phases;
   const max = scaleWeeks(s);
-  const incTabs = INC.filter(([k]) => s[k].length);
+  const list = (k: IncKey) => s[k] ?? [];
+  const incTabs = INC.filter(([k]) => list(k).length);
   const tab = incTabs.find(([k]) => k === inc) ?? incTabs[0];
   const allOpen = ph.length > 0 && open.size === ph.length;
 
@@ -114,9 +116,9 @@ export function ServiceView({ service: s, services, types, pickLists, uses, used
   if (tab) tiles.push({ id: "included", title: "What's Included", w: 14, color: tab[2], body: (
     <div className="svc-ov">
       <div className="svc-itabs" role="tablist">
-        {incTabs.map(([k, l]) => <button key={k} role="tab" aria-selected={k === tab[0]} className={k === tab[0] ? "on" : ""} onClick={() => setInc(k)}>{l}<span>{s[k].length}</span></button>)}
+        {incTabs.map(([k, l]) => <button key={k} role="tab" aria-selected={k === tab[0]} className={k === tab[0] ? "on" : ""} onClick={() => setInc(k)}>{l}<span>{list(k).length}</span></button>)}
       </div>
-      <ul className="svc-check" role="tabpanel" style={{ "--c": tab[2] } as React.CSSProperties}>{s[tab[0]].map((x, j) => <li key={j}>{x}</li>)}</ul>
+      <ul className="svc-check" role="tabpanel" style={{ "--c": tab[2] } as React.CSSProperties}>{list(tab[0]).map((x, j) => <li key={j}>{x}</li>)}</ul>
     </div>
   ) });
   tiles.push({ id: "used", title: "Used In", w: 10, meta: String(uses.length), body: (

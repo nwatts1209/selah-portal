@@ -1,0 +1,87 @@
+/* Start Engagement guide, Next Step card and Your Process. Tokens only (src/theme/tokens.css). Nothing clips: boxes grow and text wraps. */
+.modal.wide{width:min(780px,calc(100% - 32px))}
+@media (max-width:620px){.modal.wide{width:100%}}
+
+/* ---------- Guide ---------- */
+.se-steps{display:flex;gap:6px 8px;flex-wrap:wrap;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--sl-line)}
+.se-steps span{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--sl-faint)}
+.se-steps span i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;border:1.5px solid var(--sl-line-strong);flex:none}
+.se-steps span.on{color:var(--sl-yellow-ink)}
+.se-steps span.on i{border-color:var(--sl-yellow);background:color-mix(in srgb,var(--sl-yellow) 15%,transparent)}
+.se-steps span.done i{background:var(--sl-yellow);border-color:var(--sl-yellow);color:var(--sl-on-yellow)}
+.se-steps em{font-style:normal;color:var(--sl-line-strong)}
+.se-fixed{min-height:40px;padding:9px 12px;border-radius:var(--sl-radius-sm);border:1px solid var(--sl-line);background:var(--sl-surface-2);font-weight:600;overflow-wrap:anywhere;line-height:1.4}
+.se-lab{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--sl-muted);margin-bottom:6px}
+.se-choice{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:10px}
+.se-opt{border:1px solid var(--sl-line);border-radius:14px;padding:12px;background:var(--sl-surface-2);color:var(--sl-text);text-align:left;display:flex;flex-direction:column;gap:4px;min-width:0;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.se-opt:hover{border-color:var(--sl-line-strong)}
+.se-opt.on{border-color:var(--sl-yellow);box-shadow:0 0 0 1px var(--sl-yellow);background:color-mix(in srgb,var(--sl-yellow) 7%,var(--sl-surface-2))}
+.se-opt b{overflow-wrap:anywhere;line-height:1.35}
+.se-opt small{color:var(--sl-muted);font-size:12.5px;line-height:1.45;overflow-wrap:anywhere}
+.se-opt .se-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.se-opt .se-meta .pill{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+.se-picked{display:flex;gap:4px 8px;flex-wrap:wrap;align-items:baseline;padding:8px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--sl-yellow) 40%,transparent);background:color-mix(in srgb,var(--sl-yellow) 9%,transparent);font-size:13px;margin-bottom:10px;overflow-wrap:anywhere}
+.se-review .tbl td{white-space:normal;overflow-wrap:anywhere}
+.se-total{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;border-radius:12px;background:var(--sl-surface-2);border:1px solid var(--sl-line);font-weight:600;margin-top:8px}
+.se-total b{font-variant-numeric:tabular-nums;color:var(--sl-yellow-ink)}
+.se-row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;align-items:end}
+.se-chk{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--sl-line);border-radius:12px;cursor:pointer;min-width:0}
+.se-chk input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--sl-yellow)}
+.se-chk span{min-width:0}
+.se-chk b{display:block;overflow-wrap:anywhere}
+.se-chk small{display:block;color:var(--sl-muted);font-size:12.5px;line-height:1.45;overflow-wrap:anywhere}
+.se-chk:has(input:checked){border-color:var(--sl-yellow);background:color-mix(in srgb,var(--sl-yellow) 7%,transparent)}
+.se-chk.off{opacity:.6;cursor:not-allowed}
+.se-list{display:flex;flex-direction:column;gap:8px}
+.se-done{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--sl-lime) 50%,transparent);background:color-mix(in srgb,var(--sl-lime) 9%,transparent);margin-bottom:14px}
+.se-done b{flex:1 1 240px;min-width:0;overflow-wrap:anywhere}
+.se-done .links{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- Next Step card ---------- */
+.ns{border:1px solid var(--sl-yellow);background:linear-gradient(135deg,color-mix(in srgb,var(--sl-yellow) 12%,var(--sl-surface)),var(--sl-surface) 60%);border-radius:18px;padding:16px;box-shadow:var(--sl-glow-soft),var(--sl-shadow);display:flex;flex-direction:column;gap:12px;margin-bottom:var(--sl-gap);min-width:0}
+.ns-top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.ns-top>div:first-child{min-width:0;flex:1 1 220px}
+.ns-eye{font-family:var(--sl-font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--sl-yellow-ink)}
+.ns h2{margin:2px 0 0;font-family:var(--sl-font-display);font-weight:600;font-size:19px;letter-spacing:.03em;overflow-wrap:anywhere}
+.ns-acts{display:flex;gap:6px;align-items:center}
+.ns-track{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));gap:4px}
+.ns-track div{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;min-width:0}
+.ns-track i{height:6px;width:100%;border-radius:6px;background:var(--sl-line)}
+.ns-track .done i{background:var(--sl-yellow)}
+.ns-track .now i{background:linear-gradient(90deg,var(--sl-yellow),var(--sl-champagne));box-shadow:var(--sl-glow-soft)}
+.ns-track span{font-size:11px;font-weight:600;color:var(--sl-faint);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ns-track .now span{color:var(--sl-yellow-ink)}
+@media (max-width:760px){.ns-track span{display:none}}
+.ns-todo{display:flex;flex-direction:column;gap:8px}
+.ns-it{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--sl-line);border-radius:12px;background:var(--sl-panel)}
+.ns-ck{width:24px;height:24px;border-radius:7px;border:2px solid var(--sl-line-strong);display:grid;place-items:center;font-size:13px;background:transparent;color:var(--sl-on-yellow);padding:0;cursor:pointer}
+.ns-ck:disabled{cursor:default}
+.ns-it.done{opacity:.65}
+.ns-it.done .ns-ck{background:var(--sl-lime);border-color:var(--sl-lime)}
+.ns-it.done b{text-decoration:line-through}
+.ns-it b{display:block;font-weight:600;overflow-wrap:anywhere;line-height:1.4}
+.ns-it small{display:block;color:var(--sl-muted);font-size:12.5px;overflow-wrap:anywhere;line-height:1.4}
+.ns-it .tag{margin-left:6px}
+.ns-auto{color:var(--sl-lime);font-weight:600}
+@media (max-width:520px){.ns-it{grid-template-columns:26px minmax(0,1fr)}.ns-it>.btn{grid-column:2;justify-self:start}}
+.ns-all{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* ---------- Your Process (Settings) ---------- */
+.yp{display:flex;flex-direction:column;gap:10px}
+.yp details{background:var(--sl-surface);border:1px solid var(--sl-line);border-radius:14px;padding:0 14px;box-shadow:var(--sl-shadow)}
+.yp summary{cursor:pointer;padding:12px 0;display:flex;gap:10px;align-items:center;font-weight:700;list-style:none;flex-wrap:wrap}
+.yp summary::-webkit-details-marker{display:none}
+.yp summary .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--sl-yellow) 18%,transparent);color:var(--sl-yellow-ink);font-size:12.5px;flex:none}
+.yp summary .nm{flex:1 1 160px;min-width:0;overflow-wrap:anywhere}
+.yp ul{margin:0 0 12px;padding-left:22px;color:var(--sl-muted);display:flex;flex-direction:column;gap:4px}
+.yp li{overflow-wrap:anywhere}
+.yp .ns-auto{font-size:12px}
+.yp-ed{display:flex;flex-direction:column;gap:12px}
+.yp-step{background:var(--sl-surface);border:1px solid var(--sl-line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--sl-shadow);min-width:0}
+.yp-head{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,180px) auto;gap:8px;align-items:end}
+@media (max-width:620px){.yp-head{grid-template-columns:26px minmax(0,1fr)}.yp-head>:nth-child(n+3){grid-column:2}}
+.yp-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.yp-item .meta{display:flex;gap:4px;align-items:center}
+textarea.inp.yp-grow{field-sizing:content;resize:none;min-height:40px;height:auto;padding:9px 12px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}
+@media (max-width:520px){.yp-item{grid-template-columns:minmax(0,1fr)}.yp-item .meta{justify-self:end}}
+.yp-btns{display:flex;gap:2px}

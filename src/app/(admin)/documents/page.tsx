@@ -1,5 +1,5 @@
 import { getClauseLibrary, getDocFull, getDocLookups, getDocRows, getDocTemplates, getOrgSettings } from "@/lib/docs/data";
-import { applyCompany, applyEngagement, applyService, blankDoc, convertProposal, docFromTemplate, duplicateDoc } from "@/lib/docs/convert";
+import { applyCompany, applyEngagement, applyService, blankDoc, blankLine, convertProposal, docFromTemplate, duplicateDoc } from "@/lib/docs/convert";
 import { isDocType, type DocFull } from "@/lib/docs/types";
 import { todayIso } from "@/components/docs/format";
 import { DocumentsView } from "./DocumentsView";
@@ -11,7 +11,7 @@ import type { SavedSignature } from "@/lib/esignTypes";
 
 export const dynamic = "force-dynamic";
 
-type SP = { doc?: string; new?: string; company?: string; engagement?: string; from?: string; dup?: string; service?: string; edit?: string; template?: string };
+type SP = { doc?: string; new?: string; company?: string; engagement?: string; from?: string; dup?: string; service?: string; edit?: string; template?: string; deposit?: string };
 
 export default async function DocumentsPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
@@ -23,6 +23,17 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
   if (sp.doc) {
     initial = await getDocFull(sp.doc);
     if (!initial) notFound = true;
+  } else if (sp.new === "invoice" && Number(sp.deposit) > 0) {
+    // Next Step "Create Invoice" for the deposit: one line, due on receipt, linked to the proposal.
+    const amount = Math.round(Number(sp.deposit) * 100) / 100;
+    let inv = blankDoc("invoice", org, library, today);
+    if (sp.company) inv = applyCompany(inv, sp.company, lookups);
+    if (sp.engagement) inv = applyEngagement(inv, sp.engagement, lookups, library);
+    const src = sp.from ? rows.find((r) => r.id === sp.from && r.doc_type === "proposal") : undefined;
+    const sid = inv.sections[0]?.id ?? null;
+    initial = { ...inv, terms: "Due On Receipt", due_date: today, source_doc_id: src?.id ?? null, extras: { ...inv.extras, deposit: true },
+      lines: [{ ...blankLine(sid ?? "", 0), section_id: sid, description: `50% Deposit${src?.title ? ` — ${src.title}` : ""}`, detail: src ? `Per ${term("proposal").singular} ${src.number}` : null, rate: amount }] };
+    banner = `Deposit ${term("invoice").inSentence} filled in for you. Review it, then save.`;
   } else if (isDocType(sp.new)) {
     const src = sp.from || sp.dup ? await getDocFull((sp.from || sp.dup)!) : null;
     if (src && sp.dup) {

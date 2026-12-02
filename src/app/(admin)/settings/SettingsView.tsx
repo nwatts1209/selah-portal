@@ -19,6 +19,8 @@ import { TermsEditor } from "@/components/settings/TermsEditor";
 import { TemplatesEditor } from "@/components/settings/TemplatesEditor";
 import { DocSettingsView } from "./documents/DocSettingsView";
 import { DeletionLog, type DeletionLogRow } from "@/components/settings/DeletionLog";
+import { ProcessSettings } from "@/components/settings/ProcessSettings";
+import { cleanSteps } from "@/lib/process";
 import { removePickListItem } from "@/lib/settingsActions";
 import type { TermOverride } from "@/lib/terms";
 import type { DocLookups, DocTemplateRow, LibraryClause, OrgSettings } from "@/lib/docs/types";
@@ -31,7 +33,7 @@ const listLabel = (k: string): string => ({
   doc_terms: "Invoice Terms", doc_unit: "Line Item Units", payment_method: "Payment Methods",
 } as Record<string, string>)[k] ?? k.split("_").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
 
-type SectionKey = "company" | "terms" | "lists" | "roles" | "types" | "questions" | "services" | "docs" | "templates" | "clauses" | "deletions" | "integrations";
+type SectionKey = "company" | "terms" | "lists" | "roles" | "process" | "types" | "questions" | "services" | "docs" | "templates" | "clauses" | "deletions" | "integrations";
 
 export function SettingsView({ roles, pickLists, types, questions, emailAccounts, outlookConfigured, syncLog, termOverrides, org, library, docTerms, serviceCount, templates, docLookups, deletionLog }: {
   roles: Role[]; pickLists: PickLists; types: EngagementType[]; questions: Question[]; emailAccounts: EmailAccountView[]; outlookConfigured: boolean; syncLog: SyncLogRow[];
@@ -42,7 +44,7 @@ export function SettingsView({ roles, pickLists, types, questions, emailAccounts
   const GROUPS: [string, [SectionKey, string, number | null][]][] = [
     ["General", [["company", `${term("company").singular} Profile`.replace(/^Company Profile$/, "Company Profile"), null], ["terms", "App Terms", null]]],
     ["Lists & Options", [["lists", "Pick Lists", Object.keys(pickLists).length], ["roles", term("role").plural, roles.length]]],
-    ["Work", [["types", `${term("engagement").singular} Types`, types.length], ["questions", "Discovery Questions", questions.length], ["services", term("catalogService").plural, serviceCount]]],
+    ["Work", [["process", "Your Process", null], ["types", `${term("engagement").singular} Types`, types.length], ["questions", "Discovery Questions", questions.length], ["services", term("catalogService").plural, serviceCount]]],
     [term("document").plural, [["docs", `${term("document").singular} Defaults`, null], ["templates", `${term("document").singular} Templates`, templates.length], ["clauses", "Clause Library", library.length], ["deletions", "Deletion Log", deletionLog.length]]],
     ["Connections", [["integrations", "Integrations", null]]],
   ];
@@ -70,6 +72,7 @@ export function SettingsView({ roles, pickLists, types, questions, emailAccounts
   const head = (title: string, sub: string, act?: React.ReactNode) => <div className="set-h"><div><h2>{title}</h2><p>{sub}</p></div>{act && <div className="set-acts">{act}</div>}</div>;
   const listKeys = Array.from(new Set(Object.keys(pickLists))).sort((a, b) => listLabel(a).localeCompare(listLabel(b)));
   const body: Record<SectionKey, React.ReactNode> = {
+    process: <ProcessSettings steps={cleanSteps((org as unknown as { process_steps?: unknown }).process_steps)} />,
     company: <DocSettingsView part="company" org={org} library={library} terms={docTerms} />,
     terms: <TermsEditor saved={termOverrides} />,
     lists: <>

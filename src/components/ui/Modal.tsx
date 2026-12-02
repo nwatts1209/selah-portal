@@ -9,12 +9,16 @@ const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:n
  * Centered dialog for one focused task (DESIGN §5). Focus stays inside while open (Tab wraps), Escape or the
  * backdrop closes it, and focus goes back to whatever opened it. Full screen on phones.
  */
-export function Modal({ title, onClose, children, footer, tone, initialFocus }: {
+export function Modal({ title, onClose, children, footer, tone, initialFocus, wide, className }: {
   title: string; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode;
   /** "danger" tints the header for destructive confirmations. */
   tone?: "danger";
   /** CSS selector inside the dialog to focus first (defaults to the first field or button). */
   initialFocus?: string;
+  /** A wider dialog (guides with cards side by side). */
+  wide?: boolean;
+  /** Extra class on the dialog box. */
+  className?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const id = useId();
@@ -43,7 +47,7 @@ export function Modal({ title, onClose, children, footer, tone, initialFocus }: 
   const ui = (
     <>
       <div className="scrim modal-scrim" onClick={onClose} />
-      <div ref={box} className={`modal ${tone === "danger" ? "danger" : ""}`} role="dialog" aria-modal="true" aria-labelledby={`${id}-t`}>
+      <div ref={box} className={`modal ${tone === "danger" ? "danger" : ""} ${wide ? "wide" : ""} ${className ?? ""}`} role="dialog" aria-modal="true" aria-labelledby={`${id}-t`}>
         <div className="dh"><h2 id={`${id}-t`} title={title}>{title}</h2><button type="button" className="btn icon sm" onClick={onClose} aria-label="Close"><Icon name="close" /></button></div>
         <div className="db">{children}</div>
         {footer && <div className="df">{footer}</div>}

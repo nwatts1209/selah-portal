@@ -13,9 +13,11 @@ export function RoleChip({ role }: { role: Role }) {
   return <span className={`chip ${role.is_key ? "r-key" : ""} ${role.is_internal ? "r-int" : ""}`} title={role.description ?? ""}>{role.name}</span>;
 }
 
-export function ContactForm({ contact, defaults, roles, ctx, allContacts, onClose, onOpen, hideOpenLink }: {
+export function ContactForm({ contact, defaults, roles, ctx, allContacts, onClose, onOpen, hideOpenLink, onSaved }: {
   contact: Contact | null; defaults?: Partial<Contact>; roles: Role[]; ctx: FormCtx; allContacts: Contact[];
   onClose: () => void; onOpen?: (id: string) => void; hideOpenLink?: boolean;
+  /** Called with the contact id after it saves (e.g. to pick a new contact in the Start Engagement guide). */
+  onSaved?: (id: string) => void;
 }) {
   const [picked, setPicked] = useState<string[]>(contact?.role_ids ?? []);
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
@@ -33,7 +35,7 @@ export function ContactForm({ contact, defaults, roles, ctx, allContacts, onClos
       deletable
       onClose={onClose}
       headerExtra={contact && !hideOpenLink ? <Link className="btn sm primary" href={`/contacts/${contact.id}`}><Icon name="doc" />Open {ct.singular}</Link> : undefined}
-      afterSave={async (id) => { await setContactRoles(id, picked); }}
+      afterSave={async (id) => { await setContactRoles(id, picked); onSaved?.(id); }}
       extra={
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div className="sect">

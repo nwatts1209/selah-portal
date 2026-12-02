@@ -144,7 +144,11 @@ export function DocTemplate({ doc, totals: t, org, lookups, status, sourceNumber
             </div>{t.savings > 0 && <div className="dp-saved">You Saved {m2(t.savings)}</div>}</div>
           </div>
           <Schedule doc={doc} total={t.total} />
-          <Signatures esign={esign} doc={doc} org={org} clientName={co?.name ?? ""} lead={`By signing, the client accepts this ${tPro.inSentence}, including the add-ons checked above.`} />
+          {s.as_agreement && doc.clauses.some((c) => c.included) && <section className="dp-sec"><h3>Terms Of Agreement</h3>
+            <div className="dp-clauses">{doc.clauses.filter((c) => c.included).map((c) => (
+              <div key={c.id} className="dp-clause"><h4>{c.title}</h4><RichHtml className="dp-rich" html={fillFields(c.body, { ...fieldValues(doc, org, lookups), client: clientName || "Client" })} /></div>
+            ))}</div></section>}
+          <Signatures esign={esign} doc={doc} org={org} clientName={co?.name ?? ""} lead={s.as_agreement ? `By signing, the client accepts this ${tPro.inSentence} and its terms of agreement, including the add-ons checked above.` : `By signing, the client accepts this ${tPro.inSentence}, including the add-ons checked above.`} />
         </>}
 
         {doc.doc_type === "contract" && <>

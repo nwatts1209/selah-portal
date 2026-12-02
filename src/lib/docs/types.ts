@@ -22,7 +22,9 @@ export const LETTERHEADS: { key: Letterhead; label: string; blurb: string }[] = 
   { key: "minimal", label: "Minimal + Contact Footer", blurb: "Compact header; contact details in a footer on every page." },
 ];
 export const isLetterhead = (v: unknown): v is Letterhead => v === "band" || v === "minimal";
-export type DocSettings = { show_qur?: boolean; show_pay_box?: boolean; show_contract_summary?: boolean; show_signatures?: boolean; letterhead?: Letterhead };
+export type DocSettings = { show_qur?: boolean; show_pay_box?: boolean; show_contract_summary?: boolean; show_signatures?: boolean; letterhead?: Letterhead;
+  /** Proposal that is also the agreement: its terms (clauses) print under "Terms Of Agreement". */
+  as_agreement?: boolean };
 export type ContractNumbers = { original: number; prior_cos: number; previously_billed: number };
 export type Signatures = { client_name?: string; client_title?: string; selah_name?: string; selah_title?: string; signed_on?: string };
 export type DocExtras = {
@@ -36,6 +38,10 @@ export type DocExtras = {
   respond_by?: string; schedule_days?: number; schedule_text?: string; billing_impact?: string;
   contract?: ContractNumbers;              // invoice contract summary + change order contract impact
   template_name?: string;                  // general document: the template it started from
+  /** Proposal: make a draft deposit invoice when it is signed (pct of the lines for these fixed-fee services). */
+  deposit_on_sign?: { pct: number; service_ids: string[] };
+  /** Invoice: this is the deposit invoice made from a signed proposal. */
+  deposit?: boolean;
 };
 
 export type DocHeader = {
