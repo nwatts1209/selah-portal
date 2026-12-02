@@ -1,4 +1,4 @@
--- Microsoft (Azure / Entra ID) sign-in guard.  NOT APPLIED YET — apply before turning on the Azure provider.
+-- Microsoft (Azure / Entra ID) sign-in guard.  Applied.
 --
 -- Why: Supabase trusts the "email" a Microsoft account reports. Another company's Microsoft tenant can type ANY
 -- email onto one of its users (the "nOAuth" problem). Supabase only knows the email is real when the token carries
