@@ -148,6 +148,23 @@ export async function bulkDelete(table: string, ids: string[]): Promise<BulkResu
       });
     }
 
+    // Question Library: questions already used on an engagement are archived (taken out of every starting set), not deleted.
+    let archived = 0;
+    if (table === "discovery_questions" && todo.length) {
+      const [eq, da] = await Promise.all([
+        sb.from("engagement_questions").select("question_id").in("question_id", todo),
+        sb.from("discovery_answers").select("question_id").in("question_id", todo),
+      ]);
+      const used = new Set([...(eq.data ?? []), ...(da.data ?? [])].map((r) => r.question_id as string));
+      const keep = todo.filter((id) => used.has(id));
+      if (keep.length) {
+        const { error } = await sb.from("discovery_questions").update({ archived: true }).in("id", keep);
+        if (error) keep.forEach((id) => failures.push({ id, reason: friendlyBulkError(error.message) }));
+        else { archived = keep.length; await sb.from("service_questions").delete().in("question_id", keep); }
+        todo = todo.filter((id) => !used.has(id));
+      }
+    }
+
     // Files: remember where each one is stored so the stored copy is removed too.
     const paths = new Map<string, string>();
     if (table === "files" && todo.length) {
@@ -175,7 +192,8 @@ export async function bulkDelete(table: string, ids: string[]): Promise<BulkResu
     if (stored.length) await sb.storage.from("company-files").remove(stored);
 
     await after(table);
-    return { ok: true, done: deleted.length, failures, message: summarize("Deleted", deleted.length, failures) };
+    const extra = archived ? ` ${archived} ${archived === 1 ? "was" : "were"} archived instead, because ${archived === 1 ? "it's" : "they're"} used on engagements.` : "";
+    return { ok: true, done: deleted.length, failures, message: summarize("Deleted", deleted.length, failures) + extra };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? friendlyBulkError(e.message) : "Something went wrong." };
   }

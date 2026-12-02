@@ -44,9 +44,13 @@ export type Engagement = {
   contingency_pct: number | null; estimated_hours: number | null; estimated_savings: number | null;
   start_date: string | null; target_end_date: string | null; closed_date: string | null;
   scope_summary: string | null; goals: string | null; internal_notes: string | null; is_example: boolean; service_id?: string | null; created_at: string; updated_at: string;
+  /** What the client reads under their tracker in the Client Portal. */
+  client_now?: string | null; client_next?: string | null;
 };
 export type Question = { id: string; engagement_type_id: string; section: string; prompt: string; help: string | null; field_type: string; options: string[]; required: boolean; sort_order: number };
-export type Finding = { id: string; engagement_id: string; title: string; category: string | null; description: string | null; recommendation: string | null; annual_impact: number | null; one_time_cost: number | null; priority: string; effort: string | null; status: string; client_visible: boolean; sort_order: number };
+export type Finding = { id: string; engagement_id: string; title: string; category: string | null; description: string | null; recommendation: string | null; annual_impact: number | null; one_time_cost: number | null; priority: string; effort: string | null; status: string; client_visible: boolean; sort_order: number;
+  /** Set when the client approved it in the Client Portal. */
+  client_decision?: string | null; client_decided_at?: string | null; client_decided_by?: string | null };
 export type Task = { id: string; engagement_id: string; title: string; status: string; due_date: string | null; assigned_to: string | null; client_action: boolean; sort_order: number };
 export type Meeting = { id: string; engagement_id: string | null; company_id: string | null; title: string; meeting_type: string | null; scheduled_at: string | null; duration_minutes: number | null; location: string | null; attendees: string | null; summary: string | null; key_points: string | null; action_items: string | null; status: string };
 export type ServicePhase = { name: string; start_week: number; end_week: number; steps: string[] };

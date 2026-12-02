@@ -114,7 +114,7 @@ export function SettingsView({ roles, pickLists, types, questions, emailAccounts
           ]} />
         </section>
       </div></>,
-    questions: <>{head("Discovery Questions", `Questions you work through during Discovery, per ${term("engagement").inSentence} type.`)}<div className="grid">
+    questions: <>{head("Discovery Questions", `Questions per ${term("engagement").inSentence} type. The ${term("question").singular} Library is the full editor, with starting sets per ${term("catalogService").inSentence}.`, <Link className="btn primary" href="/services/questions"><Icon name="edit" />Open {term("question").singular} Library</Link>)}<div className="grid">
         <section className="card size-xl">
           <div className="c-h"><span className="dot" /><h3>Discovery Questions</h3>
             <select className="sel" style={{ width: "auto", minWidth: 220, maxWidth: "100%" }} value={qType} onChange={(e) => setQType(e.target.value)} aria-label="Engagement Type">{types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>

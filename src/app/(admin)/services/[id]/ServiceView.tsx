@@ -12,6 +12,8 @@ import { saveRecord } from "@/lib/actions";
 import { term } from "@/lib/terms";
 import { KIND_PILL, phaseWeeks, priceText, scaleWeeks } from "@/lib/services";
 import type { ServiceUse } from "@/lib/data";
+import { ServiceQuestionSet } from "@/components/portal-admin/ServiceQuestionSets";
+import type { LibraryQuestion, ServiceQuestion } from "@/lib/questions";
 import type { CatalogService, EngagementType, PickLists } from "@/lib/types";
 import { fmtDate } from "@/lib/types";
 
@@ -22,8 +24,10 @@ const INC: [IncKey, string, string][] = [
   ["client_responsibilities", "Client Does", "var(--sl-amber)"],
 ];
 
-export function ServiceView({ service: s, services, types, pickLists, uses, usedThisYear }: {
+export function ServiceView({ service: s, services, types, pickLists, uses, usedThisYear, questions, questionLinks }: {
   service: CatalogService; services: CatalogService[]; types: EngagementType[]; pickLists: PickLists; uses: ServiceUse[]; usedThisYear: number;
+  /** Question Library + starting sets (Questions tile). */
+  questions: LibraryQuestion[]; questionLinks: ServiceQuestion[];
 }) {
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState<Partial<CatalogService> | null>(null);
@@ -125,6 +129,12 @@ export function ServiceView({ service: s, services, types, pickLists, uses, used
       <div className="svc-mini">{typeName && <span><b>{typeName}</b> {term("engagement").singular} Type</span>}<span>{s.client_visible ? "Shown To Clients" : "Internal Only"}</span></div>
     </div>
   ) });
+  if (s.kind !== "Expense") {
+    const n = questionLinks.filter((l) => l.service_id === s.id && questions.some((q) => q.id === l.question_id && !q.archived)).length;
+    tiles.push({ id: "questions", title: `Starting ${term("question").plural}`, w: 24, color: "var(--sl-violet)", meta: `${n} ${n === 1 ? term("question").singular : term("question").plural}`,
+      action: <Link className="kebab" href="/services/questions?view=sets" title={`Open ${term("question").singular} Library`} aria-label={`Open ${term("question").singular} Library`}><Icon name="edit" /></Link>,
+      body: <ServiceQuestionSet bare service={{ id: s.id, name: s.name }} questions={questions} links={questionLinks} /> });
+  }
   if (s.description || s.internal_notes) tiles.push({ id: "internal", title: "Line Detail & Internal Notes", w: 24, color: "var(--sl-faint)", body: (
     <div className="fields">
       {s.description && <div className="field"><div className="k">Line Item Detail</div><p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{s.description}</p></div>}

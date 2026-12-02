@@ -48,7 +48,8 @@ const TABLE_WORD: Record<string, TermKey | string> = {
   documents: "document", engagements: "engagement", contacts: "contact", companies: "company", files: "file", folders: "folder",
   findings: "finding", engagement_tasks: "task", engagement_meetings: "meeting", services: "catalogService", company_services: "service",
   document_lines: "document", savings_invoices: "invoice", signature_requests: "signature request", website_inquiries: "website request",
-  logged_communications: "communication", profiles: "portal login", discovery_questions: "discovery question", discovery_answers: "discovery answer",
+  logged_communications: "communication", profiles: "portal login", discovery_questions: "question", discovery_answers: "discovery answer",
+  engagement_questions: "question", service_questions: "question", file_requests: "file request", portal_messages: "message",
 };
 function wordFor(table: string): string {
   const w = TABLE_WORD[table];
@@ -121,6 +122,7 @@ const EXTRA_FIELDS: Record<string, () => FieldDef[]> = {
     { name: "active", label: "Active", type: "check" },
   ],
   documents: () => [],
+  engagement_questions: () => [],
 };
 
 /** Field names allowed in bulk edit, per table. Picked to be safe to set on many records at once. */
@@ -137,7 +139,8 @@ export const BULK_EDIT: Record<string, string[]> = {
   engagement_tasks: ["status", "due_date", "assigned_to", "client_action"],
   contact_roles: ["is_key", "is_internal"],
   engagement_types: ["default_fee_type", "active"],
-  discovery_questions: ["section", "required"],
+  discovery_questions: ["section", "saves_to", "required"],
+  engagement_questions: [],
   files: ["folder_id", "tags", "visibility"],
   savings_vendors: ["status", "category"],
   website_inquiries: ["status"],
@@ -177,7 +180,8 @@ export function cascadeNote(table: string, one = false): string | null {
     case "companies": return `${one ? "Its" : "Their"} ${tl("engagement")}, ${tl("contact")}, ${tl("location")}, ${tl("note")} and ${tl("file")} stay and will show ${one ? "this" : "the"} ${term("company").inSentence} as Deleted. You can restore ${one ? "it" : "them"} any time.`;
     case "engagements": return `This also deletes their ${[t("finding"), t("task"), t("meeting")].join(", ")}, discovery answers and savings tracking. ${t("document")} and ${t("file").toLowerCase()} are kept but unlinked.`;
     case "engagement_types": return `This also deletes the discovery questions for these types (and any answers to them).`;
-    case "discovery_questions": return "Any answers already given to these questions are deleted too.";
+    case "discovery_questions": return "Questions already used on an engagement are archived instead, so those clients keep their copies and answers.";
+    case "engagement_questions": return `Removes them from this ${term("engagement").inSentence} only. Any answers given are removed too. The Question Library is not changed.`;
     case "contact_roles": return `${t("contact")} keep their other ${t("role").toLowerCase()}.`;
     case "files": return one ? `The ${term("file").inSentence} is removed from storage for good.` : `The ${term("file").inSentencePlural} are removed from storage for good.`;
     case "documents": return one ? null : `Sent, signed or paid ${term("document").inSentencePlural} are protected and won't be deleted here (delete each on its own).`;

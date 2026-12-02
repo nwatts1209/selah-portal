@@ -2,7 +2,8 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 
-export type NotificationKind = "website_lead" | "doc_opened" | "doc_signed" | "doc_completed" | "link_expired" | "email_failed";
+export type NotificationKind = "website_lead" | "doc_opened" | "doc_signed" | "doc_completed" | "link_expired" | "email_failed"
+  | "portal_message" | "portal_answer" | "portal_approval" | "portal_upload";
 export type Notification = { id: string; kind: NotificationKind; title: string; body: string | null; link: string | null; read_at: string | null; created_at: string };
 export type NotifyPrefs = Record<NotificationKind | "email_me", boolean>;
 
@@ -14,6 +15,10 @@ export const KINDS: Record<NotificationKind, { icon: string; color: string; pref
   doc_completed: { icon: "check", color: "var(--sl-lime)", pref: "Everyone signed (signed PDF ready)" },
   link_expired: { icon: "clock", color: "var(--sl-amber)", pref: "Signing link expired" },
   email_failed: { icon: "mail", color: "var(--sl-red)", pref: "An email failed to send" },
+  portal_message: { icon: "mail", color: "var(--sl-blue-soft)", pref: "Client sent a message in the portal" },
+  portal_answer: { icon: "edit", color: "var(--sl-yellow)", pref: "Client answered a question" },
+  portal_approval: { icon: "check", color: "var(--sl-lime)", pref: "Client approved a saving" },
+  portal_upload: { icon: "upload", color: "var(--sl-violet)", pref: "Client uploaded a file" },
 };
 
 /** "2:17 PM" today, "Yesterday", else "Nov 28". */

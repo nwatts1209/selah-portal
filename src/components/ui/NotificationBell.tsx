@@ -46,7 +46,7 @@ export function NotificationBell() {
       {open && (
         <div className="ndrop" role="dialog" aria-label="Notifications">
           <div className="ndrop-h"><b>Notifications</b>{unread > 0 && <button className="linkbtn" onClick={() => markRead("all")}>Mark All Read</button>}</div>
-          {items.length === 0 ? <p className="note ndrop-empty">Nothing yet. New website leads and signing activity show up here.</p>
+          {items.length === 0 ? <p className="note ndrop-empty">Nothing yet. Website leads, signing and Client Portal activity show up here.</p>
             : <ul className="nlist">{items.slice(0, 6).map((n) => <NotificationRow key={n.id} n={n} onOpen={(x) => { setOpen(false); openN(x); }} />)}</ul>}
           <div className="ndrop-f"><Link className="linkbtn" href="/notifications" onClick={() => setOpen(false)}>See All Notifications</Link></div>
         </div>

@@ -1,0 +1,123 @@
+/* Client Portal, admin side: Question Library, Question Sets, a client's questions, messages, file requests.
+   Token-only (src/theme/tokens.css). Kept in its own file so it never collides with the client-side styles. */
+
+/* ---------- Question Library: filter bar + list/editor split ---------- */
+.ql-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ql-search{display:flex;align-items:center;gap:8px;min-width:0;flex:0 1 280px;border:1px solid var(--sl-line-strong);border-radius:var(--sl-radius-sm);background:var(--sl-surface-2);padding:0 10px;color:var(--sl-muted)}
+.ql-search .inp{border:0;background:transparent;padding:0;box-shadow:none}
+.ql-split{display:grid;grid-template-columns:minmax(0,var(--l,1.6fr)) 12px minmax(0,1fr);align-items:start}
+.ql-split>.dragbar{align-self:stretch;min-height:200px}
+.ql-split.solo{grid-template-columns:minmax(0,1fr)}
+@media (max-width:1100px){.ql-split{grid-template-columns:minmax(0,1fr);row-gap:14px}.ql-split>.dragbar{display:none}}
+.ql-q{display:flex;flex-direction:column;min-width:0;white-space:normal}
+.ql-q b{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ql-q small{color:var(--sl-faint);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbl tr.ql-cur td:first-child{box-shadow:inset 3px 0 0 var(--sl-yellow)}
+.ql-type{display:inline-flex;align-items:center;gap:5px}
+.ql-type i{font-style:normal;font-weight:700}
+
+/* ---------- Editor pane ---------- */
+.ql-pane{gap:12px}
+.ql-pane .c-h{margin-bottom:0}
+.ql-types{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
+.ql-types button{display:flex;gap:6px;align-items:center;min-height:38px;padding:0 10px;border:1px solid var(--sl-line);border-radius:var(--sl-radius-sm);background:var(--sl-surface-2);color:var(--sl-text);font-weight:600;font-size:13px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ql-types button i{font-style:normal;width:18px;text-align:center;flex:none;color:var(--sl-yellow-ink)}
+.ql-types button.on{border-color:var(--sl-yellow);box-shadow:var(--sl-glow);background:color-mix(in srgb,var(--sl-yellow) 12%,var(--sl-surface-2))}
+.ql-opts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ql-opt{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--sl-line-strong);border-radius:999px;padding:2px 4px 2px 10px;font-size:13px;font-weight:600;white-space:nowrap;max-width:100%}
+.ql-opt span{overflow:hidden;text-overflow:ellipsis}
+.ql-opt button{border:0;background:none;color:var(--sl-faint);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;padding:0}
+.ql-opt button:hover{color:var(--sl-red)}
+.ql-opts .inp{width:150px;min-height:32px;border-style:dashed;border-radius:999px}
+.ql-checks{display:flex;flex-wrap:wrap;gap:6px}
+.ql-checks label{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;border:1px solid var(--sl-line);border-radius:var(--sl-radius-sm);font-size:13px;font-weight:600;cursor:pointer;max-width:100%}
+.ql-checks label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ql-checks label:has(input:checked){border-color:var(--sl-yellow);background:color-mix(in srgb,var(--sl-yellow) 10%,transparent)}
+.ql-saves{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-radius:var(--sl-radius-sm);font-size:13px;background:color-mix(in srgb,var(--sl-blue) 9%,transparent);border:1px solid color-mix(in srgb,var(--sl-blue) 30%,transparent);overflow-wrap:anywhere}
+.ql-phase{font-family:var(--sl-font-mono);font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:6px;background:color-mix(in srgb,var(--sl-violet) 16%,transparent);color:var(--sl-violet);white-space:nowrap}
+.ql-warn{color:var(--sl-amber);font-size:12.5px;font-weight:600;display:flex;gap:6px;align-items:flex-start}
+.ql-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+
+/* ---------- What The Client Sees ---------- */
+.ql-preview{border:1px dashed var(--sl-line-strong);border-radius:14px;padding:12px;background:var(--sl-surface-2)}
+.ql-preview .lab{font-family:var(--sl-font-mono);font-size:10.5px;letter-spacing:.1em;color:var(--sl-faint);text-transform:uppercase;margin-bottom:8px}
+.ql-pq{background:var(--sl-panel);border:1px solid var(--sl-line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.ql-pq>b{font-size:15px;overflow-wrap:anywhere;display:flex;gap:6px;align-items:flex-start}
+.ql-num{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ql-num span{min-width:40px;height:40px;border-radius:10px;border:1px solid var(--sl-line-strong);display:grid;place-items:center;font-weight:700;padding:0 10px;font-variant-numeric:tabular-nums}
+.ql-num span.v{min-width:72px;background:var(--sl-surface-2)}
+.ql-num em{font-style:normal;color:var(--sl-muted);font-weight:600}
+.ql-pch{display:flex;flex-wrap:wrap;gap:6px}
+.ql-pch span{border:1px solid var(--sl-line-strong);border-radius:10px;padding:8px 12px;font-weight:600;font-size:13px;max-width:100%;overflow-wrap:anywhere}
+.ql-ta{border:1px solid var(--sl-line-strong);border-radius:10px;height:56px;background:var(--sl-surface-2)}
+
+/* ---------- Question Sets By Service ---------- */
+.ql-sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:14px;align-items:start}
+.ql-set{padding:0;overflow:hidden}
+.ql-set header{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:12px 14px;background:linear-gradient(var(--sl-rail-a),var(--sl-rail-b));color:var(--sl-rail-text);box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--sl-yellow) 40%,transparent)}
+.ql-set header a,.ql-set header b{font-family:var(--sl-font-display);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:inherit;text-decoration:none;min-width:0}
+.ql-sq{display:grid;grid-template-columns:18px 24px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:7px 10px 7px 14px;border-top:1px solid var(--sl-line);background:var(--sl-surface)}
+.ql-sq:first-of-type{border-top:0}
+.ql-sq.drag{opacity:.45}
+.ql-sq.over{box-shadow:inset 0 2px 0 var(--sl-yellow)}
+.ql-sq .grip{color:var(--sl-faint);cursor:grab;display:grid;place-items:center;touch-action:none}
+.ql-sq .n{font-family:var(--sl-font-mono);font-size:11px;color:var(--sl-faint)}
+.ql-sq .q{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.ql-sq .mv{display:flex;gap:2px}
+.ql-sq .mv .btn{width:30px;min-height:30px;padding:0}
+.ql-set footer{padding:10px 14px;border-top:1px solid var(--sl-line);display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.ql-set .empty{padding:14px;color:var(--sl-faint)}
+@media (max-width:620px){.ql-sq{grid-template-columns:24px minmax(0,1fr) auto}.ql-sq .grip,.ql-sq .ql-type{display:none}}
+
+/* ---------- Pick lists inside modals ---------- */
+.ql-pick{display:flex;flex-direction:column;border:1px solid var(--sl-line);border-radius:12px;overflow:hidden;max-height:min(46vh,420px);overflow-y:auto;margin-top:10px}
+.ql-pick label{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 12px;border-top:1px solid var(--sl-line);cursor:pointer}
+.ql-pick label:first-child{border-top:0}
+.ql-pick label>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ql-pick .note{padding:12px}
+
+/* ---------- A client's questions (engagement tab) ---------- */
+.eq-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
+.eq-bar>div{display:flex;gap:8px;flex-wrap:wrap}
+.eq-ans{display:flex;flex-direction:column;min-width:0;white-space:normal}
+.eq-ans b{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ql-flag{color:var(--sl-amber);font-size:12px;font-weight:600;white-space:normal}
+.eq-acts{display:flex;justify-content:flex-end}
+.eq-answer{display:flex;flex-direction:column;gap:8px}
+.eq-num{display:flex;align-items:center;gap:6px}
+.eq-num .inp{max-width:140px;text-align:center;font-variant-numeric:tabular-nums}
+.eq-num em{font-style:normal;color:var(--sl-muted);font-weight:600}
+
+/* ---------- What The Client Sees (engagement overview) ---------- */
+.cs-box{display:flex;flex-direction:column;gap:10px}
+.cs-prev{border:1px dashed var(--sl-line-strong);border-radius:12px;padding:10px 12px;background:var(--sl-surface-2);display:flex;flex-direction:column;gap:4px;font-size:13.5px;overflow-wrap:anywhere}
+.cs-prev b{color:var(--sl-yellow-ink)}
+
+/* ---------- Files: requests + sharing ---------- */
+.fr-list{display:flex;flex-direction:column}
+.fr-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--sl-line)}
+.fr-row:first-child{border-top:0}
+.fr-row .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr-row .s{font-size:12px;color:var(--sl-faint)}
+.fr-add{display:flex;gap:8px;margin-top:10px}
+.fr-add .inp{flex:1;min-width:0}
+@media (max-width:520px){.fr-row{grid-template-columns:minmax(0,1fr) auto}.fr-row .pill{grid-column:1}}
+.share-sw{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--sl-muted);white-space:nowrap}
+
+/* ---------- Messages (admin view of the client thread) ---------- */
+.pm-card{display:flex;flex-direction:column;gap:12px}
+.pm-thread{display:flex;flex-direction:column;gap:12px;max-height:min(62vh,640px);overflow-y:auto;padding:4px 2px}
+.pm-msg{display:flex;flex-direction:column;align-items:flex-start;max-width:min(85%,640px);width:fit-content;min-width:0}
+.pm-msg.mine{align-self:flex-end;align-items:flex-end}
+.pm-bub{padding:10px 14px;border-radius:16px 16px 16px 4px;background:var(--sl-surface-2);border:1px solid var(--sl-line);overflow-wrap:anywhere;white-space:pre-wrap;max-width:100%}
+.pm-msg.mine .pm-bub{background:color-mix(in srgb,var(--sl-yellow) 20%,var(--sl-panel));border-color:color-mix(in srgb,var(--sl-yellow) 45%,transparent);border-radius:16px 16px 4px 16px}
+.pm-msg small{color:var(--sl-faint);font-size:11.5px;margin-top:3px}
+.pm-msg.sys{align-self:center;align-items:center;max-width:100%}
+.pm-msg.sys .pm-bub{background:color-mix(in srgb,var(--sl-lime) 12%,var(--sl-panel));border-color:color-mix(in srgb,var(--sl-lime) 35%,transparent);border-radius:12px;font-size:13.5px;font-weight:600;color:var(--sl-lime)}
+.pm-new{align-self:center;font-family:var(--sl-font-mono);font-size:11px;color:var(--sl-yellow-ink);letter-spacing:.06em;text-transform:uppercase}
+.pm-reply{display:flex;gap:8px;align-items:flex-end}
+.pm-reply textarea.inp{min-height:48px;flex:1;min-width:0}
+@media (max-width:520px){.pm-reply{flex-direction:column;align-items:stretch}.pm-msg{max-width:92%}}
+/* Narrow set cards: drop the type pill so the wording gets the room. */
+.ql-set{container-type:inline-size}
+@container (max-width:440px){.ql-sq{grid-template-columns:18px 24px minmax(0,1fr) auto}.ql-sq .ql-type{display:none}}

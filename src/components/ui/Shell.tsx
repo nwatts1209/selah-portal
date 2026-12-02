@@ -20,6 +20,7 @@ const sections = (): { label?: string; items: Item[] }[] => [
   { label: "Work", items: [
     { href: "/engagements", label: term("engagement").plural, icon: "list" },
     { href: "/services", label: term("catalogService").plural, icon: "layers" },
+    { href: "/services/questions", label: `${term("question").singular} Library`, icon: "edit" },
     { href: "/documents", label: term("document").plural, icon: "doc" },
     { href: "/tools", label: "Tools", icon: "calc" },
   ] },
@@ -27,6 +28,9 @@ const sections = (): { label?: string; items: Item[] }[] => [
     { href: "/website", label: "Website", icon: "globe" },
   ] },
 ];
+
+/** Active menu item: the longest matching menu address wins (so /services/questions doesn't also light up /services). */
+const isOn = (path: string, href: string) => path.startsWith(href) && !sections().some((s) => s.items.some((i) => i.href !== href && i.href.startsWith(href) && path.startsWith(i.href)));
 
 export function Shell({ children, userName }: { children: React.ReactNode; userName: string }) {
   const path = usePathname();
@@ -52,7 +56,7 @@ export function Shell({ children, userName }: { children: React.ReactNode; userN
               it.soon ? (
                 <button key={it.href} className="navitem soon" onClick={() => toast("Coming In A Later Phase")}><Icon name={it.icon} />{it.label}<span className="soon-t">Later</span></button>
               ) : (
-                <Link key={it.href} href={it.href} className={path.startsWith(it.href) ? "on" : ""}><Icon name={it.icon} />{it.label}{badge(it)}</Link>
+                <Link key={it.href} href={it.href} className={isOn(path, it.href) ? "on" : ""}><Icon name={it.icon} />{it.label}{badge(it)}</Link>
               ),
             )}
           </nav>

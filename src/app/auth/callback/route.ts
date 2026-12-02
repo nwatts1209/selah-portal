@@ -12,5 +12,8 @@ export async function GET(request: Request) {
     const { error } = await sb.auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(new URL(safeNext, url.origin));
   }
+  // Links sent from the server (e.g. Invite To Portal) carry the session in the "#…" part of the address, which never
+  // reaches the server. The browser keeps that part through this redirect, and /auth/finish signs in with it.
+  if (!code && !url.searchParams.get("error")) return NextResponse.redirect(new URL(`/auth/finish?next=${encodeURIComponent(safeNext)}`, url.origin));
   return NextResponse.redirect(new URL("/login?error=link", url.origin));
 }

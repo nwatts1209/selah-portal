@@ -23,12 +23,23 @@ const SEL_W = 44;
  * Glow Rail table: sortable, resizable columns (saved per user), rows become cards on phones.
  * Pass `bulk` to add row checkboxes (select all shown, shift-click ranges) and the bulk bar (DESIGN rule 20).
  */
-export function DataTable<T extends { id?: string }>({ tableKey, columns, rows, onRowClick, empty = "Nothing here yet.", bulk }: {
+export function DataTable<T extends { id?: string }>({ tableKey, columns, rows, onRowClick, empty = "Nothing here yet.", bulk, rowClass }: {
   tableKey: string; columns: Column<T>[]; rows: T[]; onRowClick?: (row: T) => void; empty?: React.ReactNode; bulk?: BulkOptions<T>;
+  /** Extra class for a row (e.g. the row open in a side editor). */
+  rowClass?: (row: T) => string;
 }) {
   const [saved, save] = useLayoutStore<{ widths: number[] | null; sort: { key: string; dir: 1 | -1 } | null }>(`table:${tableKey}`, { widths: null, sort: null });
   const [widths, setWidths] = useState<number[] | null>(null);
   const tableRef = useRef<HTMLTableElement>(null);
+  const [tableW, setTableW] = useState(0);
+  const hasBulk = !!bulk;
+  useEffect(() => {
+    const el = tableRef.current?.parentElement;
+    if (!el || !hasBulk || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([e]) => setTableW(Math.floor(e.contentRect.width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [hasBulk]);
   const defaults = columns.map((c) => c.width ?? 1);
   const w = widths ?? (saved.widths && saved.widths.length === columns.length ? saved.widths : defaults);
   const total = w.reduce((a, b) => a + b, 0);
@@ -100,7 +111,9 @@ export function DataTable<T extends { id?: string }>({ tableKey, columns, rows, 
     grip.addEventListener("pointermove", move); grip.addEventListener("pointerup", up);
   }
   const reset = () => { setWidths(null); save({ ...saved, widths: null }); };
-  const colW = (x: number) => sel ? `calc((100% - ${SEL_W}px) * ${(x / total).toFixed(4)})` : `${((x / total) * 100).toFixed(2)}%`;
+  // Browsers ignore calc(% - px) on <col>, which made every column equal width once the checkbox column was added.
+  // With checkboxes, measure the table and give each column its share in pixels (percentages until measured).
+  const colW = (x: number) => sel && tableW ? `${Math.floor((x / total) * (tableW - SEL_W))}px` : `${((x / total) * (sel ? 96 : 100)).toFixed(2)}%`;
   const noun = bulk?.noun ?? { singular: "Row", plural: "Rows" };
 
   return (
@@ -136,7 +149,7 @@ export function DataTable<T extends { id?: string }>({ tableKey, columns, rows, 
             const isOn = sel && !!r.id && picked.has(r.id);
             const name = sel ? bulk!.nameOf(r) || "Row" : "";
             return (
-              <tr key={r.id ?? ri} className={`${onRowClick ? "click" : ""} ${isOn ? "sel" : ""}`} tabIndex={onRowClick ? 0 : undefined} aria-selected={sel ? isOn : undefined}
+              <tr key={r.id ?? ri} className={`${onRowClick ? "click" : ""} ${isOn ? "sel" : ""} ${rowClass?.(r) ?? ""}`} tabIndex={onRowClick ? 0 : undefined} aria-selected={sel ? isOn : undefined}
                 onClick={() => onRowClick?.(r)} onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) onRowClick?.(r); }}>
                 {sel && (
                   <td className="selcell" data-l="" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
