@@ -94,7 +94,8 @@ export function CompanyView(p: Props) {
   const [restoring, setRestoring] = useState(false);
   const readOnly = () => { toast(`Restore this ${co.inSentence} first to make changes.`, true); };
   const add = (table: string, title: string, initial?: Record<string, unknown>) => (gone ? readOnly() : setForm({ table, title, initial }));
-  const setContactOpen = (id: string | "new" | null) => (!gone || id === null ? setContactOpenRaw(id) : id === "new" ? readOnly() : router.push(`/contacts/${id}`));
+  // Existing contacts open their full details page; "new" opens the quick form.
+  const setContactOpen = (id: string | "new" | null) => (id === null ? setContactOpenRaw(null) : id === "new" ? (gone ? readOnly() : setContactOpenRaw(id)) : router.push(`/contacts/${id}`));
   async function restore() {
     setRestoring(true);
     const r = await restoreCompanies([c.id]);

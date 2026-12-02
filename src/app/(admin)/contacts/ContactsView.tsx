@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Icon } from "@/components/ui/Icon";
 import { ContactsTable } from "@/components/crm/ContactsTable";
@@ -11,6 +12,9 @@ import { fullName } from "@/lib/types";
 export function ContactsView({ contacts, roles, pickLists, companies, openNew = false }: { contacts: Contact[]; roles: Role[]; pickLists: PickLists; companies: CompanyLite[]; openNew?: boolean }) {
   const [q, setQ] = useState(""); const [role, setRole] = useState(""); const [co, setCo] = useState("");
   const [open, setOpen] = useState<string | null>(openNew ? "new" : null);
+  const router = useRouter();
+  /** Existing contacts open their full details page; "new" opens the quick form. */
+  const openContact = (id: string) => (id === "new" ? setOpen("new") : router.push(`/contacts/${id}`));
   const ct = term("contact"), cw = term("company");
   const rows = contacts.filter((c) =>
     (!role || c.role_ids.includes(role)) && (!co || (co === "none" ? !c.company_id : c.company_id === co)) &&
@@ -24,10 +28,10 @@ export function ContactsView({ contacts, roles, pickLists, companies, openNew = 
         <div className="field-row"><label className="fl" htmlFor="cr">{term("role").short}</label><select id="cr" className="sel" value={role} onChange={(e) => setRole(e.target.value)}><option value="">All {pluralOf(term("role").short)}</option>{roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></div>
         <div className="field-row"><label className="fl" htmlFor="cc">{cw.singular}</label><select id="cc" className="sel" value={co} onChange={(e) => setCo(e.target.value)}><option value="">All {cw.plural}</option>{companies.filter((c) => !c.deleted_at || c.id === co).map((c) => <option key={c.id} value={c.id}>{c.deleted_at ? `${c.name} (Deleted)` : c.name}</option>)}<option value="none">No {cw.singular}</option></select></div>
       </div>
-      <ContactsTable tableKey="contacts" contacts={rows} allContacts={contacts} roles={roles} companies={companies} onOpen={setOpen} />
+      <ContactsTable tableKey="contacts" contacts={rows} allContacts={contacts} roles={roles} companies={companies} onOpen={openContact} />
       {open && (
         <ContactForm key={open} contact={open === "new" ? null : contacts.find((c) => c.id === open) ?? null} defaults={{ status: "Active" }}
-          roles={roles} ctx={{ pickLists, companies, contacts }} allContacts={contacts} onClose={() => setOpen(null)} onOpen={setOpen} />
+          roles={roles} ctx={{ pickLists, companies, contacts }} allContacts={contacts} onClose={() => setOpen(null)} onOpen={openContact} />
       )}
     </>
   );
