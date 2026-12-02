@@ -65,6 +65,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
 
 function UserMenu({ name, email }: { name: string; email: string }) {
   const [open, setOpen] = useState(false);
+  const router = useRouter();
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -86,6 +87,7 @@ function UserMenu({ name, email }: { name: string; email: string }) {
       {open && (
         <div className="cp-menu" role="menu">
           <div className="who"><b>{name}</b><small>{email}</small></div>
+          <button type="button" role="menuitem" onClick={() => { setOpen(false); router.push("/portal/account"); }}><Icon name="idcard" />Sign-In &amp; Security</button>
           <button type="button" role="menuitem" onClick={flipTheme}><Icon name="sun" />Light Or Dark Mode</button>
           <form action="/auth/signout" method="post"><button type="submit" role="menuitem"><Icon name="logout" />Sign Out</button></form>
         </div>

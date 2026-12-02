@@ -13,6 +13,8 @@
   --sl-red: #E37064;  --sl-on-red: #111A2E;  /* text on a solid red button */
   --sl-amber: #E09A50;
   --sl-violet: #B79CE6;      /* calendar / meetings (Recent Communications) */
+  /* Microsoft logo squares (their brand rules: same colors in light and dark) */
+  --sl-ms-red: #F25022;  --sl-ms-green: #7FBA00;  --sl-ms-blue: #00A4EF;  --sl-ms-yellow: #FFB900;
   --sl-glow: 0 0 0 1px rgba(197,160,89,.50), 0 0 18px rgba(197,160,89,.24);
   --sl-glow-soft: 0 0 14px rgba(197,160,89,.28);
   --sl-shadow: 0 10px 30px rgba(0,0,0,.35);
