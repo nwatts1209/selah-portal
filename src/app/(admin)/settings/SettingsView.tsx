@@ -20,6 +20,7 @@ import { TemplatesEditor } from "@/components/settings/TemplatesEditor";
 import { DocSettingsView } from "./documents/DocSettingsView";
 import { DeletionLog, type DeletionLogRow } from "@/components/settings/DeletionLog";
 import { ProcessSettings } from "@/components/settings/ProcessSettings";
+import { SignInSecurityCard } from "@/components/account/SignInSecurityCard";
 import { cleanSteps } from "@/lib/process";
 import { removePickListItem } from "@/lib/settingsActions";
 import type { TermOverride } from "@/lib/terms";
@@ -33,7 +34,7 @@ const listLabel = (k: string): string => ({
   doc_terms: "Invoice Terms", doc_unit: "Line Item Units", payment_method: "Payment Methods",
 } as Record<string, string>)[k] ?? k.split("_").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
 
-type SectionKey = "company" | "terms" | "lists" | "roles" | "process" | "types" | "questions" | "services" | "docs" | "templates" | "clauses" | "deletions" | "integrations";
+type SectionKey = "company" | "terms" | "lists" | "roles" | "process" | "types" | "questions" | "services" | "docs" | "templates" | "clauses" | "deletions" | "integrations" | "account";
 
 export function SettingsView({ roles, pickLists, types, questions, emailAccounts, outlookConfigured, syncLog, termOverrides, org, library, docTerms, serviceCount, templates, docLookups, deletionLog }: {
   roles: Role[]; pickLists: PickLists; types: EngagementType[]; questions: Question[]; emailAccounts: EmailAccountView[]; outlookConfigured: boolean; syncLog: SyncLogRow[];
@@ -43,6 +44,7 @@ export function SettingsView({ roles, pickLists, types, questions, emailAccounts
   const params = useSearchParams();
   const GROUPS: [string, [SectionKey, string, number | null][]][] = [
     ["General", [["company", `${term("company").singular} Profile`.replace(/^Company Profile$/, "Company Profile"), null], ["terms", "App Terms", null]]],
+    ["My Account", [["account", "Sign-In & Security", null]]],
     ["Lists & Options", [["lists", "Pick Lists", Object.keys(pickLists).length], ["roles", term("role").plural, roles.length]]],
     ["Work", [["process", "Your Process", null], ["types", `${term("engagement").singular} Types`, types.length], ["questions", "Discovery Questions", questions.length], ["services", term("catalogService").plural, serviceCount]]],
     [term("document").plural, [["docs", `${term("document").singular} Defaults`, null], ["templates", `${term("document").singular} Templates`, templates.length], ["clauses", "Clause Library", library.length], ["deletions", "Deletion Log", deletionLog.length]]],
@@ -137,6 +139,7 @@ export function SettingsView({ roles, pickLists, types, questions, emailAccounts
     templates: <TemplatesEditor templates={templates} org={org} lookups={docLookups} />,
     clauses: <DocSettingsView part="clauses" org={org} library={library} terms={docTerms} />,
     deletions: <>{head("Deletion Log", `Protected deletes and ${term("company").inSentence} restores. Read-only.`)}<div className="grid"><DeletionLog rows={deletionLog} /></div></>,
+    account: <>{head("Sign-In & Security", "Your password, Microsoft sign-in and signed-in devices.")}<div className="grid"><SignInSecurityCard variant="admin" back="/settings?s=account" /></div></>,
     integrations: <>{head("Integrations", "Outside services the portal connects to.")}<div className="grid">
       <EmailAccountsCard accounts={emailAccounts} configured={outlookConfigured} log={syncLog} />
       <section className="card size-l"><div className="c-h"><span className="dot" /><h3>Address Lookup</h3><span className="meta">Google Places</span></div><p className="note" style={{ margin: 0 }}>Fills in addresses as you type on {term("location").inSentence} and company forms.</p></section>

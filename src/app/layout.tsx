@@ -13,7 +13,9 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: company().name.split(/\s+/)[0], statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: APP_COLORS.navy };
+// interactiveWidget: when a phone keyboard opens, browsers that support it (Android Chrome, Edge, Samsung Internet) shrink the page
+// instead of covering it, so the field being typed in stays visible. Others ignore it; useKeepFocusVisible covers them.
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: APP_COLORS.navy, interactiveWidget: "resizes-content" };
 
 const themeInit = `try{var t=localStorage.getItem('sl-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`;
 
