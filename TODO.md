@@ -9,7 +9,7 @@
 ### Sign In With Microsoft — Steps For Nathan
 Who can use it: you, and any client whose company uses Microsoft 365 / Outlook for work. It only signs people in to an account that **already exists** (made by Invite To Portal or an emailed code). It can never create an account or make anyone an admin. Personal Outlook.com / Hotmail accounts are not allowed.
 
-**Before you start (Claude does this):** apply `supabase/migrations/20261208_microsoft_signin_guard.sql`. Do not turn the provider on before that.
+**Before you start:** done. The safety rules are applied and the sign-in settings are set.
 
 **Part 1 — Microsoft Entra admin center** (sign in as the Selah Microsoft 365 admin)
 1. Go to **entra.microsoft.com** → **Identity** → **Applications** → **App registrations** → **+ New registration**.
@@ -28,7 +28,7 @@ Who can use it: you, and any client whose company uses Microsoft 365 / Outlook f
 2. **Application (client) ID**: paste from step 5. **Secret Value**: paste from step 6.
 3. **Azure Tenant URL**: `https://login.microsoftonline.com/organizations` (work accounts only).
 4. **Save**.
-5. **Authentication** → **URL Configuration**: make sure **Site URL** is the portal address and **Redirect URLs** includes the portal address followed by `/**` (so `…/auth/callback?next=…` is allowed).
+5. URL Configuration is already correct (checked).
 
 **Then test:** sign out, click **Sign In With Microsoft**, use your selahimpact.com account. The first time, it links to your existing account. Settings → My Account → Sign-In & Security should then show **Microsoft: Linked**.
 
