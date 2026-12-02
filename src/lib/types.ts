@@ -19,6 +19,7 @@ export type Contact = {
   preferred_contact_method: string | null; reports_to_id: string | null; status: string;
   portal_access: boolean; portal_role: string | null; notes: string | null;
   full_name?: string; // automatic: first + last (database keeps it current)
+  updated_at?: string;
   role_ids: string[];
 };
 export type Location = { id: string; company_id: string; name: string; location_type: string | null; address1: string | null; address2: string | null; city: string | null; state: string | null; postal_code: string | null; phone: string | null; is_primary: boolean; employee_count: number | null; notes: string | null };

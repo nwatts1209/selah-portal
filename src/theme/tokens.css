@@ -25,6 +25,8 @@
   --sl-paper: #FFFFFF;       --sl-paper-ink: #2C2C2C;  --sl-paper-line: #E4E2DC;
   --sl-radius: 16px;         --sl-radius-sm: 10px;
   --sl-gap: 14px;
+  /* Cards view (Contacts, Companies): smallest card width per size; the grid fills the row with equal cards. */
+  --sl-card-s: 220px;  --sl-card-m: 270px;  --sl-card-l: 330px;
   --sl-font: Inter, "Segoe UI", system-ui, sans-serif;
   --sl-font-display: Cinzel, "Trajan Pro", Georgia, serif;
   --sl-font-mono: "JetBrains Mono", ui-monospace, monospace;

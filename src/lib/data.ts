@@ -56,6 +56,18 @@ export async function logoUrls(companies: { id: string; logo_path: string | null
   return Object.fromEntries(companies.filter((c) => c.logo_path).map((c) => [c.id, byPath[c.logo_path!]]));
 }
 
+/** "City, ST" per company from its primary location (else its first location with a city), for the Cards view. One small query. */
+export async function getCompanyPlaces(): Promise<Record<string, string>> {
+  const sb = await supabaseServer();
+  const { data } = await sb.from("company_locations").select("company_id, city, state, is_primary").not("city", "is", null);
+  const out: Record<string, string> = {};
+  [...(data ?? [])].sort((a, b) => Number(b.is_primary) - Number(a.is_primary)).forEach((l) => {
+    const place = [l.city, l.state].filter(Boolean).join(", ");
+    if (place && !out[l.company_id]) out[l.company_id] = place;
+  });
+  return out;
+}
+
 export async function getEngagementTypes(): Promise<EngagementType[]> {
   const sb = await supabaseServer();
   const { data } = await sb.from("engagement_types").select("*").order("sort_order");

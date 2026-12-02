@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Drawer } from "./Drawer";
 import { Modal } from "./Modal";
@@ -10,7 +10,7 @@ import { ActionMenu, type ActionItem } from "./ActionMenu";
 import { useToast } from "./Toast";
 import type { FormCtx } from "./RecordForm";
 import { bulkDelete, bulkUpdate, type TagMode } from "@/lib/bulkActions";
-import { CONFIRM_WORD, bulkFields, cascadeNote, countOf, isConfirmText, nounOf, previewNames, requiredFields, type BulkFailure, type Noun } from "@/lib/bulk";
+import { CONFIRM_WORD, bulkFields, cascadeNote, countOf, headerState, isConfirmText, nounOf, previewNames, requiredFields, selectRange, toCsv, type BulkFailure, type Noun } from "@/lib/bulk";
 import type { FieldDef } from "@/lib/forms";
 import { term } from "@/lib/terms";
 import { liveCompanies } from "@/lib/companies";
@@ -37,6 +37,64 @@ export type BulkOptions<T> = {
   /** Page-specific main actions shown as buttons in the bar (e.g. Download for email attachments, which have no Edit or Delete). */
   buttons?: (h: BulkHelpers<T>) => ActionItem[];
 };
+
+/** A column (or card field) as plain text, for Export Selected (CSV). */
+export type ExportCol<T> = { label: string; text: (row: T) => string };
+
+/**
+ * Selection + bulk bar shared by DataTable (List) and CardGrid (Cards), so both views get the same
+ * Edit / Delete / Export and page actions (DESIGN rule 20). `ordered` is the order rows are shown in (for shift-click ranges).
+ * The selection clears whenever the rows shown change (a filter, search, tab or a refresh after an action).
+ */
+export function useBulkSelection<T extends { id?: string }>({ bulk, rows, ordered, exportCols, fileKey }: {
+  bulk?: BulkOptions<T>; rows: T[]; ordered: T[]; exportCols: ExportCol<T>[]; fileKey: string;
+}) {
+  const on = !!bulk;
+  const [picked, setPicked] = useState<Set<string>>(() => new Set());
+  const anchor = useRef<string | null>(null);
+  const order = useMemo(() => ordered.map((r) => r.id ?? "").filter(Boolean), [ordered]);
+  const rowsKey = useMemo(() => rows.map((r) => r.id ?? "").sort().join(","), [rows]);
+  useEffect(() => { setPicked(new Set()); anchor.current = null; }, [rowsKey]);
+  const clear = useCallback(() => { setPicked(new Set()); anchor.current = null; }, []);
+  const hs = headerState(order, picked);
+  const toggleAll = () => setPicked(hs === "all" ? new Set() : new Set(order));
+  const toggle = (id: string, shift: boolean, checked: boolean) => {
+    const from = shift ? anchor.current : null; // read now: the updater below runs after the anchor moves
+    setPicked((cur) => selectRange(order, cur, from, id, checked));
+    anchor.current = id;
+  };
+  const isOn = (r: T) => on && !!r.id && picked.has(r.id);
+  const chosen = useMemo(() => ordered.filter((r) => r.id && picked.has(r.id)), [ordered, picked]);
+  const [dialog, setDialog] = useState<null | { kind: "edit"; rows: T[]; field?: string; tagMode?: TagMode } | { kind: "delete"; rows: T[] }>(null);
+
+  function exportCsv() {
+    const csv = toCsv(exportCols.map((c) => c.label), chosen.map((r) => exportCols.map((c) => c.text(r))));
+    const url = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a"); a.href = url; a.download = `${fileKey}-selected.csv`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  const canEdit = on && !bulk!.noEdit && bulkFields(bulk!.table).some((f) => !bulk!.fields || bulk!.fields.includes(f.name));
+  const helpers: BulkHelpers<T> = { rows: chosen, clear, edit: (field, tagMode) => setDialog({ kind: "edit", rows: chosen, field, tagMode }) };
+
+  const ui = on ? <>
+    {chosen.length > 0 && (
+      <BulkBar count={chosen.length} noun={bulk!.noun} onClear={clear}
+        onEdit={canEdit ? () => setDialog({ kind: "edit", rows: chosen }) : undefined}
+        onDelete={bulk!.noDelete ? undefined : () => setDialog({ kind: "delete", rows: chosen })}
+        buttons={bulk!.buttons?.(helpers)}
+        items={[...(bulk!.actions?.(helpers) ?? []), { label: "Export Selected (CSV)", icon: <Icon name="download" />, onSelect: exportCsv, title: `Download ${countOf(chosen.length, bulk!.noun)} as a spreadsheet` }]} />
+    )}
+    {dialog?.kind === "edit" && (
+      <BulkEditDrawer table={bulk!.table} rows={dialog.rows} noun={bulk!.noun} nameOf={bulk!.nameOf} ctx={bulk!.ctx} allow={bulk!.fields}
+        start={dialog.field ? { field: dialog.field, tagMode: dialog.tagMode } : undefined} onClose={() => setDialog(null)} onDone={clear} />
+    )}
+    {dialog?.kind === "delete" && (
+      <BulkDeleteDialog table={bulk!.table} rows={dialog.rows} noun={bulk!.noun} nameOf={bulk!.nameOf} onClose={() => setDialog(null)} onDone={clear} />
+    )}
+  </> : null;
+
+  return { on, order, hs, isOn, toggle, toggleAll, clear, chosen, ui };
+}
 
 const nameList = <T extends { id?: string }>(rows: T[], nameOf: (r: T) => string) => new Map(rows.map((r) => [r.id ?? "", nameOf(r) || "Untitled"]));
 

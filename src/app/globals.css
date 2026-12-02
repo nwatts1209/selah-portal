@@ -1072,3 +1072,69 @@ textarea.mono-ish{font-family:var(--sl-font-mono);font-size:13px;line-height:1.5
 .infotip-i:focus-visible+.infotip-t,.infotip.on .infotip-t{display:block}
 .infotip.on .infotip-i{background:var(--sl-yellow);color:var(--sl-on-yellow);border-color:var(--sl-yellow)}
 .kpi.kpi-edge{border-top:4px solid var(--edge)}
+
+/* ---------- Cards view (List / Cards switch on Contacts and Companies) ---------- */
+.cv-ctrls{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-left:auto;min-width:0;max-width:100%}
+.cv-seg{display:inline-flex;flex-wrap:nowrap}
+.cv-seg button{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;min-height:40px}
+.cv-wrap{min-width:0}
+.cv-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.cv-all{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--sl-muted);cursor:pointer;min-height:32px}
+.cv-empty{background:var(--sl-surface);border:1px solid var(--sl-line);border-radius:var(--sl-radius);padding:22px;text-align:center;color:var(--sl-muted)}
+.cv-group+.cv-group{margin-top:18px}
+.cv-gh{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-family:var(--sl-font-display);font-size:14px;font-weight:600;letter-spacing:.04em;color:var(--sl-muted);min-width:0}
+.cv-gh>span:first-child{overflow-wrap:break-word;min-width:0}
+.cv-gn{font-family:var(--sl-font-mono);font-size:11.5px;color:var(--sl-yellow-ink);background:color-mix(in srgb,var(--sl-yellow) 16%,transparent);padding:1px 8px;border-radius:999px;flex:none}
+.cv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(var(--cw,var(--sl-card-m)),100%),1fr));gap:12px;min-width:0}
+.cv-grid-s{--cw:var(--sl-card-s)}.cv-grid-m{--cw:var(--sl-card-m)}.cv-grid-l{--cw:var(--sl-card-l)}
+.cv-card{position:relative;background:var(--sl-surface);border:1px solid var(--sl-line);border-radius:var(--sl-radius);box-shadow:var(--sl-shadow);padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.cv-card:hover{border-color:var(--sl-yellow);box-shadow:var(--sl-glow-soft),var(--sl-shadow)}
+.cv-card:has(.amenu-btn[aria-expanded="true"]){z-index:5}
+.cv-card:focus-visible{outline:2px solid var(--sl-yellow);outline-offset:2px}
+.cv-card.sel{border-color:var(--sl-yellow);box-shadow:var(--sl-glow),var(--sl-shadow)}
+.cv-cb{position:absolute;top:5px;left:5px;z-index:2;display:grid;place-items:center;width:26px;height:26px;border-radius:7px;box-shadow:var(--sl-shadow);background:var(--sl-panel);opacity:0;transition:opacity .15s}
+.cv-card:hover .cv-cb,.cv-card:focus-within .cv-cb,.cv-card.sel .cv-cb,.selecting .cv-cb{opacity:1}
+@media (hover:none){.cv-cb{opacity:1}}
+.cv-menu{position:absolute;top:8px;right:8px;z-index:2}
+.cv-menu .amenu-btn{width:32px;height:32px;background:var(--sl-panel)}
+.cv-top{display:flex;gap:12px;align-items:flex-start;min-width:0}
+.cv-card.has-menu .cv-top{padding-right:36px}
+.cv-av{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:15px;color:var(--sl-on-yellow);background:linear-gradient(135deg,var(--sl-yellow),var(--sl-champagne))}
+.cv-logo{flex:none;display:grid}
+.cv-logo .clogo{width:46px;height:46px;border-radius:12px;font-size:18px}
+.cv-s .cv-av,.cv-s .cv-logo .clogo{width:38px;height:38px;font-size:13px}
+.cv-nm{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px;padding-top:2px}
+.cv-nm b{font-size:15px;font-weight:700;line-height:1.3;overflow-wrap:break-word}
+.cv-nm small{font-size:12.5px;color:var(--sl-muted);line-height:1.4;overflow-wrap:break-word}
+.cv-portal{display:inline-flex;align-items:center;gap:3px;color:var(--sl-lime);font-weight:600;white-space:nowrap}
+.cv-lines{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--sl-muted);min-width:0}
+.cv-lines>span{display:flex;gap:8px;align-items:flex-start;min-width:0;line-height:1.4}
+.cv-lines>span>.ic{color:var(--sl-faint);margin-top:1px}
+.cv-lines>span>:not(.ic){min-width:0;overflow-wrap:anywhere}
+.cv-lines .co-deleted{display:inline-flex;flex-wrap:wrap}
+.cv-wrapname{overflow-wrap:break-word;min-width:0}
+.cv-email{font-family:var(--sl-font-mono);font-size:12.5px;overflow-wrap:anywhere}
+.cv-none{color:var(--sl-faint)}
+.cv-warn{color:var(--sl-amber);font-weight:600}
+/* Tags stay on one line (DESIGN rule 19); extra tags fade out at the edge and show in full on hover. */
+.cv-tags{display:flex;gap:6px;flex-wrap:nowrap;overflow:hidden;min-width:0;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.cv-tags>*{flex:none}
+.cv-stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr);gap:6px 8px;border-top:1px solid var(--sl-line);padding-top:10px;min-width:0}
+.cv-stats>div{min-width:0}
+.cv-stats span{display:block;font-size:11.5px;color:var(--sl-faint);font-weight:600;overflow-wrap:break-word}
+.cv-stats b{display:block;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:break-word}
+.cv-stats b.cv-dt{font-family:var(--sl-font-mono);font-size:12.5px;font-weight:500;line-height:1.5}
+.cv-ok{color:var(--sl-lime)}.cv-att{color:var(--sl-amber)}
+.cv-foot{display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--sl-line);padding-top:10px;min-width:0}
+.cv-foot .btn{flex:1 1 0;min-width:fit-content;gap:5px;text-decoration:none}
+.cv-date{font-family:var(--sl-font-mono);font-size:11.5px;color:var(--sl-faint);margin-top:auto;overflow-wrap:break-word}
+@media (max-width:620px){.cv-ctrls{margin-left:0}}
+@media (hover:none){.cv-card.has-cb .cv-top{padding-left:26px}}
+/* List containment fixes: role chips in a cell stay on one line and fade at the edge (full list in the cell's hover helper);
+   a name cell's pills drop under the name instead of being cut off; long values wrap in phone row-cards. */
+.tbl td .chips{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.tbl td .chips>*{flex:none}
+.tbl td .cellrow:has(>.pill,>.wl){flex-wrap:wrap;row-gap:4px}
+@media (max-width:620px){.tbl td>span,.tbl td>a{white-space:normal;overflow-wrap:anywhere}}
+.tbl td .cellrow>.wl,.tbl td .cellrow>.pill{white-space:normal;min-width:0;max-width:100%}
+.tbl td .cellrow:has(>.pill,>.wl)>.ell{flex:1 1 0;max-width:max-content}
