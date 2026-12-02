@@ -7,6 +7,7 @@ export type Faq = { q: string; a: string };
 export type Tile = { title: string; text: string; icon?: string; href?: string };
 export type WebService = {
   slug: string; visible: boolean; name: string; icon: string; summary: string; bestFor: string;
+  tag: string; photo: string; lookAt: string[]; howItWorks: string[];
   outcomes: string[]; deliverables: string[]; duration: string; pricing: string; body: string; faqs: Faq[];
   seoTitle: string; seoDescription: string;
 };
@@ -53,6 +54,10 @@ export const PAGES: Record<Exclude<ContentKey, "services">, { title: string; sub
         { k: "heroAccent", label: "Headline (Gold Part)", kind: "text" },
         { k: "heroText", label: "Intro Paragraph", kind: "textarea", full: true },
         { k: "heroBullets", label: "Check-Mark Bullets", kind: "list", itemLabel: "Bullet", full: true },
+        { k: "orbit", label: "Cards Floating Around The Lion (First 4 Show)", kind: "tiles", itemLabel: "Card", full: true },
+      ] },
+      { title: "Scrolling Band", hint: "The slow-moving row of words just under the top banner. Leave empty to hide it.", fields: [
+        { k: "tickerWords", label: "Words", kind: "list", itemLabel: "Word", full: true },
       ] },
       { title: "Sound Familiar?", hint: "The problems your ideal client recognizes.", fields: [
         { k: "painsEyebrow", label: "Small Gold Label", kind: "text" },
@@ -171,6 +176,10 @@ export const SERVICE_SECTIONS: SectionSpec[] = [
     { k: "bestFor", label: "Best For", kind: "textarea", full: true },
     { k: "outcomes", label: "What You Get", kind: "list", itemLabel: "Outcome", full: true },
     { k: "deliverables", label: "Deliverables", kind: "list", itemLabel: "Deliverable", full: true },
+    { k: "tag", label: "Photo Label (Home Page Card)", kind: "text" },
+    { k: "photo", label: "Photo (Home Page Card)", kind: "text", hint: "A photo file on the website, e.g. /photos/bills.jpg" },
+    { k: "lookAt", label: "What We Look At (Home Page Card)", kind: "list", itemLabel: "Item", full: true },
+    { k: "howItWorks", label: "How It Works (Home Page Card)", kind: "list", itemLabel: "Step", full: true },
     { k: "visible", label: "Show On Website", kind: "bool" },
   ] },
   { title: "Service Page Article", hint: "The main text on this service's own page. Aim for 300+ words using the phrases people search for.", fields: [
