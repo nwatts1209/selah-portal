@@ -9,6 +9,8 @@ import { Tiles } from "@/components/ui/Tiles";
 import { Icon } from "@/components/ui/Icon";
 import { ContactForm, RoleChip } from "@/components/crm/ContactForm";
 import { CompanyLogo } from "@/components/crm/CompanyLogo";
+import { ActionMenu } from "@/components/ui/ActionMenu";
+import { PortalAccessTile, usePortalAccess } from "@/components/portal-admin/PortalAccess";
 import { CommunicationsPanel, type CommsEngagement } from "@/components/crm/CommunicationsPanel";
 import { STATUS_PILL } from "@/lib/forms";
 import { toDirectory } from "@/lib/commsMatch";
@@ -45,6 +47,8 @@ export function ContactView({ contact: c, allContacts, roles, pickLists, compani
   const field = (k: string, v: React.ReactNode) => v ? (
     <div className="field" key={k}><div className="k">{k}</div><div className="v" title={typeof v === "string" ? v : undefined}>{v}</div></div>
   ) : null;
+  const who = { id: c.id, name: fullName(c), email: c.email, company_id: c.company_id, portal_access: c.portal_access };
+  const portal = usePortalAccess(who, !!company?.is_example);
   const anyInfo = [c.email, c.phone_mobile, c.phone_office, c.preferred_contact_method, c.department, c.linkedin_url].some(Boolean);
 
   const tiles = [
@@ -74,10 +78,7 @@ export function ContactView({ contact: c, allContacts, roles, pickLists, compani
         <Link href={`/companies/${company.id}?tab=org`} className="btn sm" style={{ alignSelf: "flex-start" }}>View Org Chart</Link>
       </div> : <p className="note">Not linked to a {co.inSentence}. Use Edit {ct.singular} to link one.</p> },
     { id: "portal", title: "Client Portal", w: 8, color: "var(--sl-lime)",
-      body: <div className="fields">
-        {field("Access", c.portal_access ? <span className="pill p-done">Active</span> : <span className="pill p-mute">No Login</span>)}
-        {field(`Portal ${roleWord}`, c.portal_role)}
-      </div> },
+      body: <><PortalAccessTile c={who} isExample={!!company?.is_example} />{c.portal_role && <div className="fields" style={{ marginTop: 10 }}>{field(`Portal ${roleWord}`, c.portal_role)}</div>}</> },
     { id: "coworkers", title: `Others At This ${co.singular}`, w: 8, color: "var(--sl-blue-soft)", action: c.company_id ? <button className="kebab" onClick={() => setNewFor({ company_id: c.company_id, status: "Active" })} title={`Add Someone At This ${co.singular}`} aria-label={`Add Someone At This ${co.singular}`}><Icon name="plus" /></button> : undefined,
       body: coworkers.length ? <div className="list">{coworkers.map((x) => person(x))}</div> : <p className="note">No one else yet.</p> },
     { id: "notes", title: "Notes", w: 8,
@@ -102,6 +103,7 @@ export function ContactView({ contact: c, allContacts, roles, pickLists, compani
         <div className="acts">
           {tab === "overview" && !editing && <span className="tilebtn"><button className="btn" onClick={() => setEditing(true)}><Icon name="edit" />Rearrange Tiles</button></span>}
           <button className="btn primary shimmer" onClick={() => setEdit(true)}><Icon name="edit" />Edit {ct.singular}</button>
+          <ActionMenu label={`More ${ct.singular} Actions`} items={portal.items} />
         </div>
       </div>
       <div className="tabs" role="tablist">
@@ -109,6 +111,7 @@ export function ContactView({ contact: c, allContacts, roles, pickLists, compani
       </div>
       {tab === "overview" && <Tiles pageKey="contact-detail" tiles={tiles} editing={editing} setEditing={setEditing} />}
       {tab === "communications" && <CommunicationsPanel emails={c.email ? [c.email] : []} directory={directory} companyId={c.company_id} contactId={c.id} engagements={engagements} folders={folders} who="this person" />}
+      {portal.dialog}
       {newFor && <ContactForm contact={null} defaults={newFor} roles={roles} ctx={{ pickLists, companies, contacts: allContacts }} allContacts={allContacts} onClose={() => setNewFor(null)} />}
       {edit && <ContactForm contact={c} roles={roles} ctx={{ pickLists, companies, contacts: allContacts }} allContacts={allContacts} hideOpenLink
         onClose={() => setEdit(false)} onOpen={(id) => router.push(`/contacts/${id}`)} />}

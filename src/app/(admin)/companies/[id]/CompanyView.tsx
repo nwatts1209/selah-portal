@@ -23,6 +23,7 @@ import { OrgChart } from "@/components/crm/OrgChart";
 import { ProfileCard } from "@/components/crm/ProfileCard";
 import { FileBrowser } from "@/components/crm/FileBrowser";
 import { CommunicationsPanel } from "@/components/crm/CommunicationsPanel";
+import { PortalMessages, type PortalMessage } from "@/components/portal-admin/PortalPanels";
 import { intakePct } from "../CompaniesView";
 import { FORMS, STATUS_PILL } from "@/lib/forms";
 import { term } from "@/lib/terms";
@@ -39,6 +40,8 @@ type Props = {
   engagements: Engagement[]; engTypes: EngagementType[]; docsRollup?: React.ReactNode;
   /** Calculator results saved to this company (Recommended Solutions = leads). */
   calcs: SavedCalc[];
+  /** Client Portal messages with this company. */
+  messages: PortalMessage[];
 };
 type FormState = { table: string; title: string; initial?: Record<string, unknown> & { id?: string } } | null;
 
@@ -67,7 +70,9 @@ export function CompanyView(p: Props) {
     ["services", svc.plural, services.length], ["engagements", eng.plural, p.engagements.length],
     ["billing", `${term("document").plural} & Billing`, undefined], ["research", note.plural, notes.length], ["files", term("file").plural, companyFiles.length],
     ["communications", `Recent ${term("communication").plural}`, undefined],
+    ["messages", term("message").plural, undefined],
   ];
+  const unreadMsgs = p.messages.filter((m) => m.sender !== "selah" && !m.admin_read_at).length;
   const tab = TABS.some((t) => t[0] === p.tab) ? p.tab : "overview";
   const commEmails = useMemo(() => Array.from(new Set([...contacts].sort((a, b) => Number(a.status === "Former") - Number(b.status === "Former")).map((x) => x.email?.trim().toLowerCase()).filter(Boolean) as string[])), [contacts]);
   const commDomains = useMemo(() => companyDomains(domains.map((d) => d.domain), c.website), [domains, c.website]);
@@ -181,7 +186,7 @@ export function CompanyView(p: Props) {
       <div className="tabs" role="tablist">
         {TABS.map(([k, l, n]) => (
           <Link key={k} href={`/companies/${c.id}?tab=${k}`} scroll={false} role="tab" aria-selected={tab === k} className={`tab ${tab === k ? "on" : ""}`}>
-            {l}{n === "soon" ? <span className="soon-t">Soon</span> : n !== undefined ? <span className="cnt">{n}</span> : null}
+            {l}{n === "soon" ? <span className="soon-t">Soon</span> : k === "messages" ? (unreadMsgs > 0 && <span className="pill p-gold" aria-label={`${unreadMsgs} Unread`}>{unreadMsgs} New</span>) : n !== undefined ? <span className="cnt">{n}</span> : null}
           </Link>
         ))}
       </div>
@@ -267,6 +272,8 @@ export function CompanyView(p: Props) {
 
       {tab === "communications" && <CommunicationsPanel emails={commEmails} domains={commDomains} directory={directory} highlightCompany onAddContact={setAddFrom}
         companyId={c.id} engagements={p.engagements} folders={p.folders.filter((f) => f.company_id === c.id)} who={`anyone at this ${co.inSentence}`} />}
+
+      {tab === "messages" && <PortalMessages companyId={c.id} messages={p.messages} clientName={c.name} engagements={p.engagements.map((x) => ({ id: x.id, name: x.name }))} />}
 
       {tab === "files" && <FileBrowser folders={p.folders} files={p.files} pickLists={p.pickLists} companies={p.companies} companyId={c.id} userName={p.userName} />}
 

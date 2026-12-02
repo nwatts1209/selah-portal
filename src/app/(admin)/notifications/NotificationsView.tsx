@@ -37,7 +37,7 @@ export function NotificationsView({ prefs: initial }: { prefs: NotifyPrefs }) {
             <button role="tab" aria-selected={tab === "all"} className={`tab ${tab === "all" ? "on" : ""}`} onClick={() => setTab("all")}>All <span className="cnt">{items.length}</span></button>
           </div>
           {!loaded ? <p className="note">Loading…</p>
-            : shown.length === 0 ? <p className="note">{tab === "unread" ? "You're all caught up." : "No notifications yet. New website leads and signing activity show up here."}</p>
+            : shown.length === 0 ? <p className="note">{tab === "unread" ? "You're all caught up." : "No notifications yet. Website leads, signing and Client Portal activity show up here."}</p>
             : <ul className="nlist notif-list">{shown.map((n) => (
               <NotificationRow key={n.id} n={n} onOpen={openN} extra={
                 <button className="btn icon sm ghost nitem-x" title={n.read_at ? "Mark Unread" : "Mark Read"} aria-label={n.read_at ? "Mark Unread" : "Mark Read"}

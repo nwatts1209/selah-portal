@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { getSessionProfile } from "@/lib/supabase/server";
 
-const KEYS = ["website_lead", "doc_opened", "doc_signed", "doc_completed", "link_expired", "email_failed", "email_me"];
+const KEYS = ["website_lead", "doc_opened", "doc_signed", "doc_completed", "link_expired", "email_failed", "portal_message", "portal_answer", "portal_approval", "portal_upload", "email_me"];
 
 /** Saves which alerts show up in Notifications (and whether each is also emailed). */
 export async function saveNotifyPrefs(prefs: Record<string, boolean>): Promise<{ ok: boolean; error?: string }> {
