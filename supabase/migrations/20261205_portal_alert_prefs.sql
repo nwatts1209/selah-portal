@@ -1,4 +1,4 @@
--- NOT APPLIED YET. Client Portal alerts follow "What Alerts Me" (Notifications page).
+-- Client Portal alerts follow "What Alerts Me" (Notifications page).
 -- The client_* functions (20261204_client_portal.sql) insert notifications directly, so they skipped the on/off
 -- switches and the "Also email me about each alert" setting that add_notification() honours. These two triggers
 -- apply both to the portal_* kinds only (every other kind already goes through add_notification()).
