@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { refreshWebsite } from "@/lib/websiteRefresh";
+import { keepSourceNumbers } from "@/lib/docs/linkServer";
 import { BULK_REFUSED, bulkAllowed, docTier, type DocFacts } from "@/lib/deletePolicy";
 import { BULK_TABLES, bulkFields, bulkWritable, friendlyBulkError, requiredFields, summarize, type BulkFailure } from "@/lib/bulk";
 
@@ -146,6 +147,8 @@ export async function bulkDelete(table: string, ids: string[]): Promise<BulkResu
         if (!bulkAllowed(docTier({ ...d, requests: reqs.get(id) ?? [] }))) { failures.push({ id, reason: BULK_REFUSED }); return false; }
         return true;
       });
+      // Documents made from these keep a note of the number (their link clears itself when the parent goes).
+      await keepSourceNumbers(sb, todo);
     }
 
     // Question Library: questions already used on an engagement are archived (taken out of every starting set), not deleted.

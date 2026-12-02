@@ -43,10 +43,12 @@ export function DocumentsList({ rows, names, today, tableKey, showCompany = true
     { key: "number", label: "Number", width: 1, text: (r) => r.number, render: (r) => <span className="mono">{r.number}</span> },
     ...(showCompany ? [{ key: "company", label: co.singular, width: 1.8, text: (r: DocRow) => coName(names, r), render: (r: DocRow) => <span className="co-deleted"><span className="ell">{coName(names, r) || "—"}</span>{r.company_id && names.deletedCompanies?.[r.company_id] && <DeletedPill />}</span> }] : []),
     ...(showEngagement ? [{ key: "eng", label: eng.singular, width: 2, text: (r: DocRow) => (r.engagement_id ? names.engagements[r.engagement_id] ?? eng.singular : "Account"), render: (r: DocRow) => <span className="ell">{r.engagement_id ? names.engagements[r.engagement_id] ?? eng.singular : "Account"}</span> }] : []),
+    { key: "from", label: "From", width: 0.95, text: (r) => r.source_number ?? "", sortValue: (r) => r.source_number ?? "",
+      render: (r) => (r.source_number ? <span className="from-n" title={`Made From ${r.source_number}`}>{r.source_number}</span> : <span className="note">—</span>) },
     { key: "date", label: "Date", width: 1.35, text: (r) => fmtDate(r.issue_date), sortValue: (r) => r.issue_date, render: (r) => <span className="mono">{fmtDate(r.issue_date)}</span> },
     { key: "amount", label: "Amount", width: 1.1, numeric: true, text: (r) => (r.doc_type === "document" ? "—" : m2(r.total)), sortValue: (r) => r.total },
     { key: "balance", label: "Balance", width: 1.1, numeric: true, text: (r) => (r.doc_type === "invoice" ? m2(r.balance_due) : "—"), sortValue: (r) => (r.doc_type === "invoice" ? r.balance_due : -1) },
-    { key: "status", label: "Status", width: 1.2, text: (r) => statusOf(r, today), render: (r) => { const s = statusOf(r, today); return <span className={`pill ${STATUS_PILL[s] ?? "p-mute"}`}>{s}</span>; } },
+    { key: "status", label: "Status", width: 1.45, text: (r) => statusOf(r, today), render: (r) => { const s = statusOf(r, today); return <span className={`pill ${STATUS_PILL[s] ?? "p-mute"}`}>{s}</span>; } },
   ];
   return (
     <div>

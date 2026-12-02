@@ -21,6 +21,10 @@ import { CO_REASONS, DOC_TYPES, FILL_FIELDS, LETTERHEADS, STATUS_PILL, newId, ty
 import { letterheadOf } from "./DocTemplate";
 import type { DocClause, DocFull, DocLine, DocLookups, DocRow, LibraryClause, OrgSettings } from "@/lib/docs/types";
 import { DocPreview, PrintCopy } from "./DocPreview";
+import { ActionMenu } from "@/components/ui/ActionMenu";
+import { InvoicedCard, LinkPicker, RelatedDocs, useRelated } from "./RelatedDocs";
+import { deleteNote, invoicedAgainst, liveContractFrom } from "@/lib/docs/links";
+import { linkDocument } from "@/lib/docs/linkActions";
 import { SendDialog } from "@/components/esign/SendDialog";
 import { SigningPanel, type SigRequest } from "@/components/esign/SigningPanel";
 import type { SavedSignature } from "@/lib/esignTypes";
@@ -116,10 +120,53 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
     toast(`${info.label} Deleted`); router.push(backHref); router.refresh();
   }
 
-  async function goConvert(target: "invoice" | "contract") {
+  async function goConvert(target: "invoice" | "contract" | "change_order", remaining = false) {
     const s = await ensureSaved(); if (!s?.id) return;
-    router.push(`/documents?new=${target}&from=${s.id}`);
+    router.push(`/documents?new=${target}&from=${s.id}${remaining ? "&remaining=1" : ""}`);
   }
+
+  // ---------- Related documents ----------
+  const related = useRelated(doc, rows, lookups, today);
+  const liveContract = doc.doc_type === "proposal" ? liveContractFrom(rows, doc.id) : null;
+  const billed = doc.doc_type === "proposal" ? invoicedAgainst(rows, doc.id, t.total) : null;
+  const [linking, setLinking] = useState(false);
+  /** Saves a new "made from" link (or clears it) and keeps unsaved edits unsaved. */
+  async function setLink(sourceId: string | null) {
+    if (!doc.id) return;
+    const r = await linkDocument(doc.id, sourceId);
+    if (!r.ok) { toast(r.error, true); return; }
+    const patch = (d: DocFull): DocFull => { const { source_number: _x, ...extras } = d.extras; void _x; return { ...d, source_doc_id: sourceId, extras }; };
+    setDoc((d) => patch(d));
+    setSaved((s) => (s ? JSON.stringify(patch(JSON.parse(s) as DocFull)) : s));
+    setLinking(false);
+    toast(sourceId ? `Linked To ${rows.find((x) => x.id === sourceId)?.number ?? "Document"}` : "Link Removed");
+    router.refresh();
+  }
+  /** The convert buttons, smart about what already exists (used in the side column and the Actions card). */
+  const can = {
+    contract: doc.doc_type === "proposal" && !liveContract,               // gone once a non-void contract was made from it
+    invoice: !!billed && billed.count === 0,                               // no invoices yet: the normal conversion
+    remaining: !!billed && billed.count > 0 && !billed.full,               // some invoiced: bill what's left
+    changeOrder: doc.doc_type === "contract" && !!doc.id,
+  };
+  /** `skipMain` leaves out the ones already shown as the header's main action. */
+  const convertButtons = (skipMain: boolean) => (
+    <>
+      {can.contract && <button className="btn sm" onClick={() => goConvert("contract")}>Convert To {ctr.singular}</button>}
+      {can.invoice && <button className="btn sm" onClick={() => goConvert("invoice")}>Convert To {inv.singular}</button>}
+      {can.remaining && !skipMain && <button className="btn sm" onClick={() => goConvert("invoice", true)}>{inv.singular} Remaining {m2(billed!.remaining)}</button>}
+      {can.changeOrder && !skipMain && <button className="btn sm" onClick={() => goConvert("change_order")}><Icon name="plus" />New {cos.singular}</button>}
+    </>
+  );
+  /** The one main action in the view header (approved mockup): bill what's left on a proposal, or change a contract. */
+  const mainAction = can.remaining && billed
+    ? <button className="btn primary shimmer" onClick={() => goConvert("invoice", true)}><Icon name="money" />{inv.singular} Remaining {m2(billed.remaining)}</button>
+    : can.changeOrder ? <button className="btn primary shimmer" onClick={() => goConvert("change_order")}><Icon name="plus" />New {cos.singular}</button> : null;
+  const delNote = deleteNote(rows, doc.id, doc.number);
+  const companyNames = useMemo(() => Object.fromEntries(lookups.companies.map((c) => [c.id, c.name])), [lookups.companies]);
+  const linkModal = linking && doc.id && <LinkPicker docId={doc.id} companyId={doc.company_id} current={doc.source_doc_id} rows={rows} names={companyNames} onPick={(v) => setLink(v)} onClose={() => setLinking(false)} />;
+  const deleteModal = confirmDel && doc.id && <DeleteConfirm table="documents" id={doc.id} name={[doc.number, info.label].filter(Boolean).join(" · ")} note={delNote ?? undefined}
+    onClose={() => setConfirmDel(false)} onDeleted={deleted} />;
   async function goDuplicate() {
     const s = await ensureSaved(); if (!s?.id) return;
     router.push(`/documents?new=${doc.doc_type}&dup=${s.id}`);
@@ -231,13 +278,21 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
           <div className="grow">
             <button className="backlink" onClick={() => router.push(backHref)}>← Back To {doc_.plural}</button>
             <h1><span className={`typepill ${info.pill}`}>{info.label}</span>{doc.number}<span className={`pill ${STATUS_PILL[status] ?? "p-mute"}`}>{status}</span></h1>
-            {(doc.title || company) && <div className="dview-sub ell">{[company?.name, doc.title].filter(Boolean).join(" · ")}</div>}
+            {(doc.title || company) && <div className="dview-sub ell" title={[company?.name, doc.title].filter(Boolean).join(" · ")}>{[company?.name, doc.title].filter(Boolean).join(" · ")}</div>}
           </div>
           <div className="acts">
+            {billed?.full && <span className="pill p-done acts-pill">Fully Invoiced</span>}
+            {mainAction}
             <button className="btn" onClick={print}><Icon name="download" />Print / PDF</button>
             <button className="btn" onClick={() => setSending("email")}><Icon name="mail" />Email</button>
             {canSign && <button className="btn" onClick={() => setSending("sign")}><Icon name="edit" />Send For Signature</button>}
-            <button className="btn primary" onClick={() => setMode("edit")}><Icon name="edit" />Edit</button>
+            <button className={`btn ${mainAction ? "" : "primary"}`} onClick={() => setMode("edit")}><Icon name="edit" />Edit</button>
+            <ActionMenu label={`More ${doc_.singular} Actions`} items={[
+              { label: "Duplicate", icon: <Icon name="copy" />, onSelect: goDuplicate },
+              { label: "Link To…", icon: <Icon name="pin" />, onSelect: () => setLinking(true), title: "Choose the document this one was made from" },
+              ...(doc.source_doc_id || doc.extras.source_number ? [{ label: "Remove Link", icon: <Icon name="close" />, onSelect: () => setLink(null) }] : []),
+              { label: `Delete ${info.label}`, icon: <Icon name="trash" />, danger: true, onSelect: del },
+            ]} />
             <ThemeToggle />
           </div>
         </div>
@@ -255,6 +310,8 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
               </div>}
               <dl className="dview-facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className="ell" title={typeof v === "string" ? v : undefined}>{v}</dd></div>)}</dl>
             </section>
+            <RelatedDocs items={related} />
+            {billed && billed.count > 0 && <InvoicedCard invoiced={billed.invoiced} total={t.total} full={billed.full} />}
             {doc.doc_type === "invoice" && (
               <section className="card" style={{ "--c": "var(--sl-lime)" } as React.CSSProperties}>
                 <div className="c-h"><span className="dot" /><h3>Payments</h3><span className="meta">{doc.payments.length}</span></div>
@@ -286,20 +343,17 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
               <div><a className="btn sm" href="/api/microsoft/connect"><Icon name="mail" />Allow Sending</a></div>
             </section>}
             {esign && <SigningPanel requests={esign.requests} />}
-            <section className="card">
+            {(gen || can.contract || can.invoice) && <section className="card">
               <div className="c-h"><span className="dot" /><h3>More</h3></div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                {doc.doc_type === "proposal" && <>
-                  <button className="btn sm" onClick={() => goConvert("contract")}>Convert To {ctr.singular}</button>
-                  <button className="btn sm" onClick={() => goConvert("invoice")}>Convert To {inv.singular}</button>
-                </>}
-                <button className="btn sm" onClick={goDuplicate}><Icon name="copy" />Duplicate</button>
+                {convertButtons(!!mainAction)}
                 {gen && <button className="btn sm" onClick={() => setTplName(doc.title ?? "")}><Icon name="layers" />Save As Template</button>}
               </div>
               {tplName !== null && <TemplateNameForm initial={tplName} onCancel={() => setTplName(null)} onSave={saveAsTemplate} />}
-            </section>
+            </section>}
           </aside>
         </div>
+        {linkModal}{deleteModal}
         <PrintCopy {...previewProps} />
         {sending && <SendDialog kind={sending} doc={doc} totals={t} lookups={lookups} saved={esign?.saved ?? null} canSign={canSign} onClose={() => setSending(null)} />}
       </div>
@@ -579,6 +633,10 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
             <p className="note">Change the default in Settings → Document Defaults.</p>
           </Card>
 
+          {/* ---------- Related (where it came from, what was made from it) ---------- */}
+          <RelatedDocs items={related} />
+          {billed && billed.count > 0 && <InvoicedCard invoiced={billed.invoiced} total={t.total} full={billed.full} />}
+
           {/* ---------- Actions ---------- */}
           <Card title="Actions" color="var(--sl-yellow)">
             {doc.doc_type === "invoice" && <>
@@ -596,11 +654,10 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
                 : <div><button className="btn sm" onClick={() => setPayOpen(true)}><Icon name="plus" />Record Payment</button></div>}
             </>}
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              {doc.doc_type === "proposal" && <>
-                <button className="btn sm" onClick={() => goConvert("contract")}>Convert To {ctr.singular}</button>
-                <button className="btn sm" onClick={() => goConvert("invoice")}>Convert To {inv.singular}</button>
-              </>}
+              {convertButtons(false)}
               <button className="btn sm" onClick={goDuplicate}><Icon name="copy" />Duplicate</button>
+              {doc.id && <button className="btn sm" onClick={() => setLinking(true)} title="Choose the document this one was made from"><Icon name="pin" />Link To…</button>}
+              {doc.id && (doc.source_doc_id || doc.extras.source_number) && <button className="btn sm ghost" onClick={() => setLink(null)}><Icon name="close" />Remove Link</button>}
               {gen && <button className="btn sm" onClick={() => setTplName(doc.title ?? "")}><Icon name="layers" />Save As Template</button>}
               {tplName !== null && <TemplateNameForm initial={tplName} onCancel={() => setTplName(null)} onSave={saveAsTemplate} />}
               <button className="btn sm" onClick={print}><Icon name="download" />Print / PDF</button>
@@ -611,8 +668,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
             </div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
               <button className="btn sm danger" onClick={del} disabled={!!busy}><Icon name="trash" />Delete {info.label}</button>
-              {confirmDel && doc.id && <DeleteConfirm table="documents" id={doc.id} name={[doc.number, info.label].filter(Boolean).join(" · ")}
-                onClose={() => setConfirmDel(false)} onDeleted={deleted} />}
+              {deleteModal}{linkModal}
             </div>
           </Card>
         </div>

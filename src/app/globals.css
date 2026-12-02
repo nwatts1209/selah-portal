@@ -221,6 +221,7 @@ body.tdragging,body.tdragging *{cursor:grabbing!important;user-select:none!impor
 .cgrip::after{content:"";position:absolute;top:24%;bottom:24%;right:3px;width:2px;border-radius:2px;background:color-mix(in srgb,var(--sl-yellow) 30%,transparent)}
 .cgrip:hover::after,.cgrip.on::after{background:var(--sl-yellow);box-shadow:0 0 8px var(--sl-yellow)}
 .tbl td{padding:10px;border-bottom:1px solid var(--sl-line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.tbl td .pill,.tbl td .typepill{max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle} /* narrow columns: pills end in "…" (the cell hover shows the full text) */
 .tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums}
 .tbl tbody tr.click{cursor:pointer}
 .tbl tbody tr:hover td{background:color-mix(in srgb,var(--sl-yellow) 6%,transparent)}

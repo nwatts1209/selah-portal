@@ -28,13 +28,21 @@ export async function getDocTemplates(includeInactive = false): Promise<DocTempl
 
 export async function getDocRows(scope: { companyId?: string; engagementId?: string } = {}): Promise<DocRow[]> {
   const sb = await supabaseServer();
-  let q = sb.from("documents").select("id, number, doc_type, status, title, company_id, engagement_id, issue_date, due_date, valid_until, total, amount_paid, balance_due, retainage_amount, source_doc_id, is_example, document_payments(paid_on, amount)")
+  let q = sb.from("documents").select("id, number, doc_type, status, title, company_id, engagement_id, issue_date, due_date, valid_until, total, amount_paid, balance_due, retainage_amount, source_doc_id, is_example, deposit:extras->deposit, kept_source:extras->>source_number, document_payments(paid_on, amount)")
     .order("issue_date", { ascending: false }).order("number", { ascending: false });
   if (scope.companyId) q = q.eq("company_id", scope.companyId);
   if (scope.engagementId) q = q.eq("engagement_id", scope.engagementId);
   const { data } = await q;
-  return (data ?? []).map(({ document_payments, ...d }) => ({
+  // "From" numbers: parents in this list, plus parents outside it (another engagement) looked up in one go.
+  const nums = new Map((data ?? []).map((d) => [d.id as string, d.number as string]));
+  const missing = [...new Set((data ?? []).map((d) => d.source_doc_id as string | null).filter((x): x is string => !!x && !nums.has(x)))];
+  if (missing.length) {
+    const { data: more } = await sb.from("documents").select("id, number").in("id", missing);
+    for (const m of more ?? []) nums.set(m.id, m.number);
+  }
+  return (data ?? []).map(({ document_payments, deposit, kept_source, ...d }) => ({
     ...d, total: n(d.total), amount_paid: n(d.amount_paid), balance_due: n(d.balance_due), retainage_amount: n(d.retainage_amount),
+    deposit: deposit === true, source_number: (d.source_doc_id ? nums.get(d.source_doc_id) : null) ?? (kept_source as string | null) ?? null,
     payments: (document_payments ?? []).map((p: { paid_on: string; amount: number }) => ({ paid_on: p.paid_on, amount: n(p.amount) })),
   })) as DocRow[];
 }
@@ -61,8 +69,8 @@ export async function getDocFull(id: string): Promise<DocFull | null> {
 export async function getDocLookups(): Promise<DocLookups> {
   const sb = await supabaseServer();
   const [co, en, ct, lo, sv, pl, st] = await Promise.all([
-    sb.from("companies").select("id, name, dba, aliases, website, main_phone, payment_terms, billing_email, legal_name, deleted_at").order("name"),
-    sb.from("engagements").select("id, company_id, name, fee_type, fee_amount, scope_summary, engagement_types(name)").order("name"),
+    sb.from("companies").select("id, name, dba, aliases, website, main_phone, payment_terms, billing_email, legal_name, deleted_at, status").order("name"),
+    sb.from("engagements").select("id, company_id, name, stage, fee_type, fee_amount, scope_summary, engagement_types(name)").order("name"),
     sb.from("contacts").select("id, company_id, first_name, last_name, email, job_title, phone_office, contact_role_assignments(contact_roles(name))").order("first_name").order("last_name"),
     sb.from("company_locations").select("company_id, address1, address2, city, state, postal_code, is_primary"),
     sb.from("services").select(SERVICE_COLUMNS).eq("active", true).order("sort_order"),
