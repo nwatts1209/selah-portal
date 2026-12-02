@@ -40,3 +40,4 @@ Later migrations:
 | (applied) | client_portal_org | `client_org_info()`: the business's public details (name, website, email, phone, consultant name/title) for signed-in clients only (SQL saved in this folder) |
 | (applied) | portal_alert_prefs | Client portal alerts follow the Notifications on/off switches and "Also email me" (triggers on `notifications` for `portal_*` kinds only) (SQL saved in this folder) |
 | (applied) | engagement_flow | `engagement_services` (an engagement can cover several services; backfilled from `engagements.service_id`), `org_settings.process_steps` (Your Process SOP; null = built-in default), `engagement_checklist` (done/skipped Next Step items per engagement); admin-only (SQL saved in this folder) |
+| (applied) | service_starting_files | `services.starting_files` ("Files To Request" per service; merged into file requests by the Start Engagement guide) (SQL saved in this folder) |
