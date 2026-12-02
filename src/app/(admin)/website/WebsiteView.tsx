@@ -136,7 +136,7 @@ function useLeaveWarning(dirty: boolean) {
 
 /* ---------- Services ---------- */
 const blankService = (): WebService => ({
-  slug: "", visible: true, name: "New Service", icon: "compass", summary: "", bestFor: "", outcomes: [], deliverables: [],
+  slug: "", visible: true, name: "New Service", icon: "compass", summary: "", bestFor: "", tag: "", photo: "", lookAt: [], howItWorks: [], outcomes: [], deliverables: [],
   duration: "", pricing: "", body: "", faqs: [], seoTitle: "", seoDescription: "",
 });
 
