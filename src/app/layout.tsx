@@ -1,13 +1,19 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/Toast";
+import { company } from "@/lib/company";
+import { APP_COLORS } from "@/theme/app";
 
 export const metadata: Metadata = {
   title: "Selah Portal",
   description: "Selah Consulting business portal",
   robots: { index: false, follow: false }, // private app; the public site is selahimpact.com
+  // Installed app (Add To Home Screen / Install): opens full screen with its own icon.
+  applicationName: `${company().name.split(/\s+/)[0]} Portal`,
+  appleWebApp: { capable: true, title: company().name.split(/\s+/)[0], statusBarStyle: "black-translucent" },
+  formatDetection: { telephone: false },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: APP_COLORS.navy };
 
 const themeInit = `try{var t=localStorage.getItem('sl-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`;
 
