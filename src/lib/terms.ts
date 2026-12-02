@@ -58,6 +58,8 @@ export const DEFAULT_TERMS = {
   contract: t("Contract", "Contracts", "documents.contract", "An engagement agreement or statement of work."),
   changeOrder: t("Change Order", "Change Orders", "documents.change_order", "A signed change to a contract's scope, fee or timeline.", "CO"),
   expense: t("Expense", "Expenses", "expenses", "A cost Selah incurs while working for a client."),
+  question: t("Question", "Questions", "engagement_questions", "Something Selah asks a client to answer in the Client Portal. The Question Library holds the standard ones."),
+  message: t("Message", "Messages", "portal_messages", "A note between Selah and a client in the Client Portal."),
   role: t("Contact Role", "Contact Roles", "contact_roles", "A label that says what a contact does in the relationship.", "Role"),
 } as const;
 

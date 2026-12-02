@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { getCompanyLites, getContacts, getEngagementTypes, getPickLists } from "@/lib/data";
-import type { Company, Engagement, FileRow, Finding, Meeting, Question, Task } from "@/lib/types";
+import type { Company, Engagement, FileRow, Finding, Meeting, Task } from "@/lib/types";
+import { getEngagementQuestions, getQuestionLibrary } from "@/lib/questionData";
+import type { FileRequest } from "@/components/portal-admin/PortalPanels";
 import { EngagementView } from "./EngagementView";
 import type { LoggedComm } from "@/components/crm/EngagementComms";
 import { DocumentsRollup } from "@/components/docs/DocumentsRollup";
@@ -18,11 +20,13 @@ export default async function EngagementPage({ params, searchParams }: { params:
   const { data: e } = await sb.from("engagements").select("*").eq("id", id).maybeSingle();
   if (!e) notFound();
   const eng = e as Engagement;
-  const [{ data: company }, types, companies, contacts, pickLists, qs, ans, fnd, tsk, mtg, fls, hist, comms, svT, svV, svI, org, calcs] = await Promise.all([
+  const [{ data: company }, types, companies, contacts, pickLists, qs, lib, freq, svc, fnd, tsk, mtg, fls, hist, comms, svT, svV, svI, org, calcs] = await Promise.all([
     sb.from("companies").select("*").eq("id", eng.company_id).maybeSingle(),
     getEngagementTypes(), getCompanyLites(), getContacts(), getPickLists(),
-    eng.engagement_type_id ? sb.from("discovery_questions").select("*").eq("engagement_type_id", eng.engagement_type_id).order("sort_order") : Promise.resolve({ data: [] }),
-    sb.from("discovery_answers").select("question_id, value, updated_at").eq("engagement_id", id),
+    getEngagementQuestions(id),
+    tab === "discovery" ? getQuestionLibrary() : Promise.resolve({ questions: [], links: [] }),
+    sb.from("file_requests").select("*").eq("engagement_id", id).order("sort").order("created_at"),
+    eng.service_id ? sb.from("services").select("name").eq("id", eng.service_id).maybeSingle() : Promise.resolve({ data: null }),
     sb.from("findings").select("*").eq("engagement_id", id).order("sort_order").order("created_at"),
     sb.from("engagement_tasks").select("*").eq("engagement_id", id).order("sort_order").order("created_at"),
     sb.from("engagement_meetings").select("*").eq("engagement_id", id).order("scheduled_at", { ascending: false }),
@@ -44,7 +48,7 @@ export default async function EngagementPage({ params, searchParams }: { params:
     ? <SavingsPanel engagementId={id} saved={svT.data ? cleanTerms(svT.data) : null} defaults={defaultTerms(id, org)} vendors={vendors} invoices={invoices} /> : null;
   return (
     <EngagementView engagement={eng} company={company as Company} types={types} companies={companies} contacts={contacts} pickLists={pickLists}
-      questions={(qs.data ?? []) as Question[]} answers={(ans.data ?? []) as { question_id: string; value: unknown; updated_at: string }[]}
+      questions={qs} library={lib.questions} fileRequests={(freq.data ?? []) as FileRequest[]} serviceName={(svc.data as { name: string } | null)?.name ?? null}
       stageHistory={(hist.data ?? []) as { stage: string; entered_at: string }[]} findings={(fnd.data ?? []) as Finding[]} tasks={(tsk.data ?? []) as Task[]} meetings={(mtg.data ?? []) as Meeting[]} files={(fls.data ?? []) as FileRow[]}
       comms={(comms.data ?? []) as LoggedComm[]} tab={tab ?? "overview"} userName={profile?.full_name || profile?.email || ""}
       docsRollup={tab === "documents" ? <DocumentsRollup engagementId={id} /> : null}

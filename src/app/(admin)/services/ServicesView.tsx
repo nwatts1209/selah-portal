@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { KpiTile } from "@/components/ui/KpiTile";
@@ -41,7 +42,7 @@ export function ServicesView({ services, types, pickLists, usedThisYear, openNew
     <>
       <PageHeader eyebrow="Work" title={T.plural}
         sub={`Everything Selah offers: what it is, what's included, how long it takes and what it costs. Pick these when you build ${term("proposal").inSentencePlural}, ${term("invoice").inSentencePlural} and ${term("engagement").inSentencePlural}.`}
-        actions={<button className="btn primary shimmer" onClick={() => setAdding(true)}><Icon name="plus" />New {T.singular}</button>} />
+        actions={<><Link className="btn" href="/services/questions"><Icon name="edit" />{term("question").singular} Library</Link><button className="btn primary shimmer" onClick={() => setAdding(true)}><Icon name="plus" />New {T.singular}</button></>} />
       <div className="kpis">
         <KpiTile title={`Core ${T.plural}`} value={core.length} back="Your main offers clients can buy." />
         <KpiTile title="Add-Ons" value={live.filter((s) => s.kind === "Add-On").length} back={`Extras you can add to any ${term("proposal").inSentence} or ${term("invoice").inSentence}.`} />

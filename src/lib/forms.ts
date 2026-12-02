@@ -148,7 +148,7 @@ function buildForms(): Record<string, FieldDef[]> {
     { name: "status", label: "Status", type: "select", options: ["Identified", "Recommended", "Approved", "Implemented", "Declined"], required: true },
     { name: "annual_impact", label: "Annual $ Impact", type: "money", help: "Yearly savings or added profit if implemented." },
     { name: "one_time_cost", label: "One-Time Cost To Implement", type: "money" },
-    { name: "client_visible", label: "Show In Client Portal", type: "check" },
+    { name: "client_visible", label: "Show To Client", type: "check", help: "Shows in their Client Portal, where they can approve it." },
     { name: "description", label: "What We Found", type: "textarea", full: true },
     { name: "recommendation", label: "Recommendation", type: "textarea", full: true },
   ],
@@ -199,11 +199,14 @@ function buildForms(): Record<string, FieldDef[]> {
     { name: "internal_notes", label: "Internal Notes", type: "textarea", full: true, help: "Never shown to clients." },
   ],
   discovery_questions: [
-    { name: "section", label: "Section", type: "text", required: true, placeholder: "e.g. Scope" },
+    { name: "section", label: "Topic", type: "text", required: true, placeholder: "e.g. Telecom" },
     { name: "field_type", label: "Answer Type", type: "select", options: ["text", "textarea", "number", "money", "percent", "date", "select", "multiselect", "yes_no", "file"], required: true },
     { name: "prompt", label: "Question", type: "text", required: true, full: true },
     { name: "help", label: "Help Text", type: "text", full: true },
     { name: "options", label: "Choices (For Pick Lists)", type: "tags", help: "Comma separated. Used for select and multiselect." },
+    { name: "unit", label: "Unit (For Numbers)", type: "text", placeholder: "lines, users, locations…" },
+    { name: "min_value", label: "Must Be At Least", type: "number" },
+    { name: "saves_to", label: "Answer Saves To", type: "text", placeholder: "e.g. Vendor › Verizon › Lines Billed", help: "Where the answer lands on the client's record." },
     { name: "sort_order", label: "Sort Order", type: "number" },
     { name: "required", label: "Required", type: "check" },
   ],
@@ -242,7 +245,9 @@ WRITABLE.files = ["name", "folder_id", "company_id", "engagement_id", "meeting_i
 WRITABLE.findings.push("engagement_id");
 WRITABLE.engagement_tasks.push("engagement_id");
 WRITABLE.engagement_meetings.push("engagement_id", "company_id");
-WRITABLE.discovery_questions.push("engagement_type_id");
+WRITABLE.discovery_questions.push("engagement_type_id", "archived");
+WRITABLE.engagements.push("client_now", "client_next");
+WRITABLE.file_requests = ["label", "status", "engagement_id", "company_id", "sort"];
 WRITABLE.services.push("sort_order");
 WRITABLE.pick_list_items = ["list_key", "value", "sort_order"];
 

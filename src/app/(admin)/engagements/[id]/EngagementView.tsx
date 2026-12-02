@@ -13,7 +13,9 @@ import { RecordForm } from "@/components/ui/RecordForm";
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
 import { EngagementForm } from "@/components/crm/EngagementForm";
-import { DiscoveryForm } from "@/components/crm/DiscoveryForm";
+import { EngagementQuestions } from "@/components/portal-admin/EngagementQuestions";
+import { ClientStatusBox, FileRequests, SharedFiles, type FileRequest } from "@/components/portal-admin/PortalPanels";
+import type { EngagementQuestion, LibraryQuestion } from "@/lib/questions";
 import { MeetingsPanel } from "@/components/crm/MeetingsPanel";
 import { AttachmentList } from "@/components/crm/AttachmentList";
 import { EngagementComms, type LoggedComm } from "@/components/crm/EngagementComms";
@@ -24,12 +26,15 @@ import { FORMS } from "@/lib/forms";
 import { term } from "@/lib/terms";
 import { saveRecord } from "@/lib/actions";
 import { uploadFiles } from "@/lib/upload";
-import type { Company, CompanyLite, Contact, Engagement, EngagementType, FileRow, Finding, Meeting, PickLists, Question, Task } from "@/lib/types";
+import type { Company, CompanyLite, Contact, Engagement, EngagementType, FileRow, Finding, Meeting, PickLists, Task } from "@/lib/types";
 import { STAGES, fmtDate, fmtDateTime, fullName, initials, money } from "@/lib/types";
 
 type Props = {
   engagement: Engagement; company: Company; types: EngagementType[]; companies: CompanyLite[]; contacts: Contact[]; pickLists: PickLists;
-  questions: Question[]; answers: { question_id: string; value: unknown; updated_at: string }[];
+  /** This client's questions (Client Portal) and the Question Library for + Add Question. */
+  questions: EngagementQuestion[]; library: LibraryQuestion[];
+  /** Files asked of the client, and the engagement's service name (where starting questions come from). */
+  fileRequests: FileRequest[]; serviceName: string | null;
   findings: Finding[]; tasks: Task[]; meetings: Meeting[]; files: FileRow[]; tab: string; userName: string; docsRollup?: React.ReactNode;
   stageHistory: { stage: string; entered_at: string }[]; comms: LoggedComm[];
   /** Bill audit Savings tab (only for cost-review engagements or ones already tracking savings). */
@@ -40,6 +45,12 @@ type Props = {
 const PRI: Record<string, string> = { High: "p-bad", Medium: "p-att", Low: "p-info" };
 const FST: Record<string, string> = { Identified: "p-info", Recommended: "p-att", Approved: "p-att", Implemented: "p-done", Declined: "p-mute" };
 const TST: Record<string, string> = { "To Do": "p-info", "In Progress": "p-att", "Waiting On Client": "p-att", Done: "p-done" };
+
+const approvedText = (f: Finding) => f.client_decision === "approved" ? `Approved By Client${f.client_decided_by ? ` · ${f.client_decided_by}` : ""}${f.client_decided_at ? ` · ${fmtDate(f.client_decided_at)}` : ""}` : "";
+/** "✓ Approved By Client · Marcus Reyes · Dec 02, 2026" (set when the client approves it in the portal). */
+function ApprovedBadge({ f }: { f: Finding }) {
+  return <span className="pill p-done ell" style={{ alignSelf: "flex-start", maxWidth: "100%" }} title={approvedText(f)}>✓ {approvedText(f)}</span>;
+}
 
 export function EngagementView(p: Props) {
   const { engagement: e, company: c, findings, tasks, meetings, files } = p;
@@ -59,7 +70,10 @@ export function EngagementView(p: Props) {
   const now = new Date().toISOString();
   const next = [...meetings].filter((m) => m.status === "Scheduled" && m.scheduled_at && m.scheduled_at >= now).sort((a, b) => a.scheduled_at!.localeCompare(b.scheduled_at!))[0];
   const lastSummary = meetings.find((m) => m.summary);
-  const answered = p.answers.filter((a) => a.value !== null && a.value !== "" && !(Array.isArray(a.value) && !a.value.length)).length;
+  const asked = p.questions.filter((q) => q.status === "sent" || q.status === "answered").length;
+  const answered = p.questions.filter((q) => q.status === "answered").length;
+  const waitingQs = p.questions.filter((q) => q.status === "sent").length;
+  const Qw = term("question");
   const stageIdx = STAGES.indexOf(e.stage as typeof STAGES[number]);
   // Tracker: when each stage was entered (latest entry), estimates for future stages spread to the target end date.
   const entered: Record<string, string> = {};
@@ -86,7 +100,7 @@ export function EngagementView(p: Props) {
   const finishCls = e.stage === "Closed" ? "ok" : overdue ? "bad" : "";
 
   const TABS: [string, string, number | undefined][] = [
-    ["overview", "Overview", undefined], ["discovery", "Discovery", p.questions.length ? answered : undefined], ["meetings", `${mt.plural} & Transcripts`, meetings.length], ["communications", term("communication").plural, p.comms.length],
+    ["overview", "Overview", undefined], ["discovery", Qw.plural, p.questions.length ? (waitingQs || p.questions.length) : undefined], ["meetings", `${mt.plural} & Transcripts`, meetings.length], ["communications", term("communication").plural, p.comms.length],
     ["findings", fnd.plural, findings.length], ...(p.savings ? [["savings", "Savings", p.savings.count] as [string, string, number]] : []),
     ["tasks", tk.plural, tasks.length], ["documents", term("document").plural, undefined], ["files", fl.plural, files.length],
   ];
@@ -96,6 +110,11 @@ export function EngagementView(p: Props) {
     const r = await saveRecord("engagements", e.id, { stage: s, ...(s === "Closed" && !e.closed_date ? { closed_date: new Date().toISOString().slice(0, 10) } : {}) } as Record<string, unknown>);
     if (!r.ok) return toast(r.error, true);
     toast(`Moved To ${s}`); router.refresh();
+  }
+  async function toggleShow(f: Finding) {
+    const r = await saveRecord("findings", f.id, { client_visible: !f.client_visible });
+    if (!r.ok) return toast(r.error, true);
+    toast(f.client_visible ? "Hidden From Client" : "Shown To Client"); router.refresh();
   }
   async function toggleTask(t: Task) {
     const r = await saveRecord("engagement_tasks", t.id, { status: t.status === "Done" ? "To Do" : "Done" });
@@ -128,9 +147,11 @@ export function EngagementView(p: Props) {
         : <p className="note">No primary {ct.inSentence}. <button className="linkbtn" onClick={() => setEdit(true)}>Choose One</button></p> },
     { id: "progress", title: "Progress", w: 8,
       body: <div className="list" style={{ gap: 12 }}>
-        <div><div className="krow"><span>Discovery Answered</span><b className="mono">{answered}/{p.questions.length}</b></div><div className="progress" style={{ marginTop: 6 }}><i style={{ width: `${p.questions.length ? (answered / p.questions.length) * 100 : 0}%` }} /></div></div>
+        <div><div className="krow"><span>{Qw.plural} Answered</span><b className="mono">{answered}/{asked}</b></div><div className="progress" style={{ marginTop: 6 }}><i style={{ width: `${asked ? (answered / asked) * 100 : 0}%` }} /></div></div>
         <div><div className="krow"><span>{tk.plural} Done</span><b className="mono">{done}/{tasks.length}</b></div><div className="progress" style={{ marginTop: 6, "--c": "var(--sl-lime)" } as React.CSSProperties}><i style={{ width: `${tasks.length ? (done / tasks.length) * 100 : 0}%` }} /></div></div>
       </div> },
+    { id: "client-sees", title: "What The Client Sees", w: 8, color: "var(--sl-yellow)", meta: "Client Portal",
+      body: <ClientStatusBox engagementId={e.id} now={e.client_now ?? null} next={e.client_next ?? null} /> },
     { id: "tasks", title: `Open ${tk.plural}`, w: 12, action: plus(() => add("engagement_tasks", `Add ${tk.singular}`, { status: "To Do" }), `Add ${tk.singular}`),
       body: tasks.filter((t) => t.status !== "Done").length ? <div>{tasks.filter((t) => t.status !== "Done").slice(0, 6).map((t) => (
         <div key={t.id} className="need"><input type="checkbox" checked={false} onChange={() => toggleTask(t)} aria-label={`Mark ${t.title} done`} />
@@ -188,7 +209,8 @@ export function EngagementView(p: Props) {
 
       {tab === "overview" && <Tiles pageKey="engagement-overview" tiles={tiles} editing={editing} setEditing={setEditing} />}
 
-      {tab === "discovery" && <DiscoveryForm engagementId={e.id} companyId={c.id} questions={p.questions} answers={p.answers} files={files} userName={p.userName} typeName={type?.name ?? eng.singular} />}
+      {tab === "discovery" && <EngagementQuestions engagementId={e.id} clientName={poc ? fullName(poc) : c.name} sourceName={p.serviceName ?? type?.name ?? null}
+        questions={p.questions} library={p.library} />}
 
       {tab === "meetings" && <MeetingsPanel meetings={meetings} files={files} engagementId={e.id} companyId={c.id} pickLists={p.pickLists} userName={p.userName} />}
 
@@ -196,17 +218,20 @@ export function EngagementView(p: Props) {
 
       {tab === "findings" && <>
         <div className="toolbar" style={{ alignItems: "center" }}>
-          <p className="note grow" style={{ margin: 0 }}>Everything you find, with its yearly $ impact. {fnd.plural} marked &quot;Show In Client Portal&quot; will appear for the client later.</p>
+          <span className="grow note">{findings.filter((f) => f.client_visible).length} Shown To Client · {findings.filter((f) => f.client_decision === "approved").length} Approved By Client</span>
           <button className="btn primary shimmer" onClick={() => add("findings", `Add ${fnd.singular}`, { status: "Identified", priority: "Medium" })}><Icon name="plus" />Add {fnd.singular}</button>
         </div>
         <DataTable tableKey="findings" rows={findings} bulk={{ table: "findings", noun: "finding", nameOf: (f) => f.title, ctx: { pickLists: p.pickLists } }} onRowClick={(f) => add("findings", `Edit ${fnd.singular}`, f as unknown as Record<string, unknown>)} empty={`No ${fnd.inSentencePlural} yet.`} columns={[
-          { key: "title", label: fnd.singular, width: 3, render: (f) => <b className="ell">{f.title}</b>, text: (f) => f.title },
+          { key: "title", label: fnd.singular, width: 3, text: (f) => [f.title, approvedText(f)].filter(Boolean).join(" · "),
+            render: (f) => <span className="ql-q"><b>{f.title}</b>{f.client_decision === "approved" && <ApprovedBadge f={f} />}</span> },
           { key: "category", label: "Category", width: 1.6, text: (f) => f.category ?? "" },
           { key: "priority", label: "Priority", width: 1, sortValue: (f) => ["High", "Medium", "Low"].indexOf(f.priority), render: (f) => <span className={`pill ${PRI[f.priority]}`}>{f.priority}</span> },
           { key: "effort", label: "Effort", width: 1.3, text: (f) => f.effort ?? "" },
           { key: "status", label: "Status", width: 1.3, render: (f) => <span className={`pill ${FST[f.status]}`}>{f.status}</span> },
           { key: "annual_impact", label: "Annual Impact", width: 1.3, numeric: true, text: (f) => money(f.annual_impact), sortValue: (f) => Number(f.annual_impact ?? 0) },
           { key: "one_time_cost", label: "One-Time Cost", width: 1.2, numeric: true, text: (f) => money(f.one_time_cost), sortValue: (f) => Number(f.one_time_cost ?? 0) },
+          { key: "client_visible", label: "Show To Client", width: 1.1, text: (f) => (f.client_visible ? "Yes" : "No"), sortValue: (f) => (f.client_visible ? 1 : 0),
+            render: (f) => <span onClick={(ev) => ev.stopPropagation()} onKeyDown={(ev) => ev.stopPropagation()}><button type="button" className={`switch ${f.client_visible ? "on" : ""}`} role="switch" aria-checked={f.client_visible} aria-label={`Show ${f.title} To Client`} onClick={() => toggleShow(f)} /></span> },
         ]} />
       </>}
 
@@ -232,10 +257,19 @@ export function EngagementView(p: Props) {
           <input ref={fileInput} type="file" multiple hidden onChange={(ev) => { uploadGeneral(ev.target.files); ev.target.value = ""; }} />
           <button className="btn primary shimmer" onClick={() => fileInput.current?.click()} disabled={!!busy}><Icon name="upload" />{busy || `Upload ${fl.plural}`}</button>
         </div>
+        <div className="grid" style={{ marginBottom: 14 }}>
+          <section className="card size-l" style={{ "--c": "var(--sl-amber)" } as React.CSSProperties}><div className="c-h"><span className="dot" /><h3>Request {fl.plural} From Client</h3>
+            <span className="meta">{p.fileRequests.filter((r) => r.status === "open").length} Waiting</span></div>
+            <FileRequests companyId={c.id} engagementId={e.id} requests={p.fileRequests} files={files} /></section>
+          <section className="card size-l" style={{ "--c": "var(--sl-blue-soft)" } as React.CSSProperties}><div className="c-h"><span className="dot" /><h3>Shared With Client</h3>
+            <span className="meta">{files.filter((f) => f.visibility === "Shared With Client").length} Of {files.length}</span></div>
+            <SharedFiles files={files} /></section>
+        </div>
         <AttachmentList files={files} empty={`No ${fl.inSentencePlural} yet.`} />
       </>}
 
       {form && <RecordForm table={form.table} title={form.title} fields={FORMS[form.table]} initial={form.initial} ctx={{ pickLists: p.pickLists }}
+        headerExtra={form.table === "findings" && form.initial?.client_decision === "approved" ? <ApprovedBadge f={form.initial as unknown as Finding} /> : undefined}
         fixed={{ engagement_id: e.id }} deletable={!!form.initial?.id} onClose={() => setForm(null)} />}
       {edit && <EngagementForm engagement={e} types={p.types} companies={p.companies} contacts={p.contacts} pickLists={p.pickLists} onClose={() => setEdit(false)} />}
     </>
