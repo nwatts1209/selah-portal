@@ -7,10 +7,10 @@ import { KpiTile } from "@/components/ui/KpiTile";
 import { DataTable } from "@/components/ui/DataTable";
 import { Pipeline } from "@/components/ui/Pipeline";
 import { Icon } from "@/components/ui/Icon";
-import { EngagementForm } from "@/components/crm/EngagementForm";
+import { StartEngagement } from "@/components/engagement-flow/StartEngagement";
 import { linkCalculation } from "@/lib/tools/actions";
 import { term } from "@/lib/terms";
-import type { CompanyLite, Contact, Engagement, EngagementType, PickLists } from "@/lib/types";
+import type { CompanyLite, Contact, Engagement, EngagementType, PickLists, Role } from "@/lib/types";
 import { STAGES, money, fmtDate } from "@/lib/types";
 
 export const STATUS_PILL_E: Record<string, string> = { Active: "p-info", "On Hold": "p-att", Complete: "p-done", Lost: "p-mute" };
@@ -27,8 +27,8 @@ export function expectedValue(e: Engagement) {
   return e.fee_amount ?? 0;
 }
 
-export function EngagementsView({ engagements, types, companies, contacts, pickLists, findings, tasks, initialStage, openNew, newCompany, newType = null, fromCalc = null }: {
-  engagements: Engagement[]; types: EngagementType[]; companies: CompanyLite[]; contacts: Contact[]; pickLists: PickLists;
+export function EngagementsView({ engagements, types, companies, contacts, roles = [], pickLists, findings, tasks, initialStage, openNew, newCompany, newType = null, fromCalc = null }: {
+  engagements: Engagement[]; types: EngagementType[]; companies: CompanyLite[]; contacts: Contact[]; roles?: Role[]; pickLists: PickLists;
   findings: { engagement_id: string; annual_impact: number | null; status: string }[]; tasks: { engagement_id: string; status: string; due_date: string | null }[];
   initialStage: string | null; openNew: boolean; newCompany: string | null;
   /** From a Recommended Solution: preselect the engagement type and link the calculation once saved. */
@@ -86,8 +86,11 @@ export function EngagementsView({ engagements, types, companies, contacts, pickL
           { key: "savings", label: "Savings Found", width: 1.4, numeric: true, text: (e) => money(savings(e.id) || null), sortValue: (e) => savings(e.id) },
           { key: "target_end_date", label: "Target End", width: 1.4, text: (e) => fmtDate(e.target_end_date), sortValue: (e) => e.target_end_date ?? "9", render: (e) => <span className="mono">{fmtDate(e.target_end_date)}</span> },
         ]} />
-      {adding && <EngagementForm engagement={null} defaults={{ company_id: newCompany ?? undefined, engagement_type_id: newType ?? undefined }} types={types} companies={companies} contacts={contacts} pickLists={pickLists}
-        onClose={() => setAdding(false)} onSaved={async (id) => { if (fromCalc) await linkCalculation(fromCalc, id); router.push(`/engagements/${id}`); }} />}
+      {adding && <StartEngagement initialCompanyId={newCompany} companies={companies} contacts={contacts} roles={roles} pickLists={pickLists} presetTypeId={newType}
+        onClose={() => setAdding(false)} onCreated={async (list) => {
+          if (fromCalc && list[0]) await linkCalculation(fromCalc, list[0].id);
+          if (list.length === 1) router.push(`/engagements/${list[0].id}`); else { setAdding(false); router.refresh(); }
+        }} />}
     </>
   );
 }

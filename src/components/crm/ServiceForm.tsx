@@ -10,8 +10,11 @@ export function ServiceForm({ service, services, types, pickLists, onClose, onSa
   onClose: () => void; onSaved?: (id: string) => void;
 }) {
   const isNew = !service?.id;
+  // Files To Request needs the 20261207 migration; hide it until the column exists so saves never fail.
+  const hasFiles = services.some((x) => x.starting_files !== undefined);
+  const fields = hasFiles ? FORMS.services : FORMS.services.filter((f) => f.name !== "starting_files");
   return (
-    <RecordForm table="services" title={isNew ? `New ${term("catalogService").singular}` : `Edit: ${service?.name}`} fields={FORMS.services}
+    <RecordForm table="services" title={isNew ? `New ${term("catalogService").singular}` : `Edit: ${service?.name}`} fields={fields}
       initial={(service ?? { kind: "Core Service", unit: "Each", active: true, client_visible: true, pricing_model: "Fixed Fee", sort_order: 200 }) as unknown as Record<string, unknown> & { id?: string }}
       ctx={{ pickLists, options: {
         engagement_type_id: types.map((t) => ({ value: t.id, label: t.name })),

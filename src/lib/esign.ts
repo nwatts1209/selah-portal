@@ -5,6 +5,7 @@ import { renderPdf } from "@/lib/pdf";
 import { emailHtml, textToHtml } from "@/lib/emailHtml";
 import { sendBox, sendMail, type Graph } from "@/lib/microsoft";
 import { fileName } from "@/lib/docs/convert";
+import { draftDepositOnSign } from "@/lib/depositOnSign";
 import type { DocFull, DocLookups, OrgSettings } from "@/lib/docs/types";
 import type { Snapshot } from "@/lib/esignTypes";
 
@@ -150,6 +151,12 @@ export async function finishRequest(sb: SupabaseClient, requestId: string): Prom
     const { data: cur } = await sb.from("documents").select("extras").eq("id", r.document_id).maybeSingle();
     const extras = { ...(cur?.extras ?? {}), signatures: { ...(cur?.extras?.signatures ?? {}), client_name: c?.name, client_title: c?.title ?? undefined, selah_name: me?.name, selah_title: me?.title ?? undefined, signed_on: (r.completed_at ?? new Date().toISOString()).slice(0, 10) } };
     await sb.from("documents").update({ status: SIGNED_STATUS[doc.doc_type] ?? "Signed", extras }).eq("id", r.document_id);
+    // Start Engagement asked for a deposit invoice after signing: draft it now (never sent automatically).
+    if (doc.doc_type === "proposal" && extras.deposit_on_sign) {
+      const dep = await draftDepositOnSign(sb, r.document_id);
+      if (dep.id) await sb.from("signature_events").insert({ request_id: r.id, action: "Deposit Invoice Drafted", detail: "Draft created; not sent" });
+      else if (!dep.ok) await sb.from("signature_events").insert({ request_id: r.id, action: "Deposit Invoice Not Drafted", detail: dep.error ?? "" });
+    }
   }
   const box = await sendBox(sb);
   if (box.ok) {

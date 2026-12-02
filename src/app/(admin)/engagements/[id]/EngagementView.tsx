@@ -21,6 +21,8 @@ import { MeetingsPanel } from "@/components/crm/MeetingsPanel";
 import { AttachmentList } from "@/components/crm/AttachmentList";
 import { EngagementComms, type LoggedComm } from "@/components/crm/EngagementComms";
 import { RecommendedSolutions } from "@/components/tools/RecommendedSolutions";
+import { NextStep, type NextStepCtx } from "@/components/engagement-flow/NextStep";
+import type { CheckRow, ProcessFacts, ProcessStep } from "@/lib/process";
 import type { SavedCalc } from "@/lib/tools/data";
 import { feeText, STATUS_PILL_E } from "../EngagementsView";
 import { FORMS } from "@/lib/forms";
@@ -42,6 +44,8 @@ type Props = {
   savings?: { node: React.ReactNode; count: number };
   /** Tools calculations attached to this engagement. */
   calcs?: SavedCalc[];
+  /** Next Step card (Your Process). */
+  process?: { steps: ProcessStep[]; facts: ProcessFacts; checks: CheckRow[]; ctx: NextStepCtx };
 };
 const PRI: Record<string, string> = { High: "p-bad", Medium: "p-att", Low: "p-info" };
 const FST: Record<string, string> = { Identified: "p-info", Recommended: "p-att", Approved: "p-att", Implemented: "p-done", Declined: "p-mute" };
@@ -144,7 +148,7 @@ export function EngagementView(p: Props) {
       body: next ? <div className="list"><Link href="?tab=meetings" className="li" style={{ textDecoration: "none" }}><div className="when" style={{ width: 48, minWidth: 48, height: 48 }}><span>{new Date(next.scheduled_at!).toLocaleDateString("en-US", { month: "short" })}</span><b style={{ fontSize: 17 }}>{new Date(next.scheduled_at!).getDate()}</b></div>
         <div className="grow"><div className="t ell">{next.title}</div><div className="s ell">{fmtDateTime(next.scheduled_at)} · {next.location ?? "No location"}</div></div></Link></div> : <p className="note">Nothing scheduled.</p> },
     { id: "contact", title: `Primary ${ct.singular}`, w: 8, color: "var(--sl-blue-soft)",
-      body: poc ? <Link href={`/contacts/${poc.id}`} className="li" style={{ textDecoration: "none" }}><span className="avatar">{initials(poc)}</span><div className="grow"><div className="t ell">{fullName(poc)}</div><div className="s ell">{[poc.job_title, poc.email].filter(Boolean).join(" · ")}</div></div></Link>
+      body: poc ? <Link href={`/contacts/${poc.id}`} className="li" style={{ textDecoration: "none" }}><span className="avatar">{initials(poc)}</span><div className="grow"><div className="t wrap">{fullName(poc)}</div><div className="s wrap">{[poc.job_title, poc.email].filter(Boolean).join(" · ")}</div></div></Link>
         : <p className="note">No primary {ct.inSentence}. <button className="linkbtn" onClick={() => setEdit(true)}>Choose One</button></p> },
     { id: "progress", title: "Progress", w: 8,
       body: <div className="list" style={{ gap: 12 }}>
@@ -170,7 +174,7 @@ export function EngagementView(p: Props) {
 
   return (
     <>
-      <PageHeader crumb={<div className="crumb"><Link href="/engagements">{eng.plural}</Link><span>/</span><Link href={`/companies/${c.id}?tab=engagements`} className="ell">{c.name}</Link></div>} />
+      <PageHeader crumb={<div className="crumb"><Link href="/engagements">{eng.plural}</Link><span>/</span><Link href={`/companies/${c.id}?tab=engagements`} className="ell" title={c.name}>{c.name}</Link></div>} />
       <div className="chead">
         <div className="info">
           <h1>{e.name}</h1>
@@ -208,6 +212,7 @@ export function EngagementView(p: Props) {
         {TABS.map(([k, l, n]) => <Link key={k} href={`/engagements/${e.id}?tab=${k}`} scroll={false} role="tab" aria-selected={tab === k} className={`tab ${tab === k ? "on" : ""}`}>{l}{n !== undefined && <span className="cnt">{n}</span>}</Link>)}
       </div>
 
+      {tab === "overview" && p.process && <NextStep steps={p.process.steps} facts={p.process.facts} checks={p.process.checks} ctx={p.process.ctx} pickLists={p.pickLists} />}
       {tab === "overview" && <Tiles pageKey="engagement-overview" tiles={tiles} editing={editing} setEditing={setEditing} />}
 
       {tab === "discovery" && <EngagementQuestions engagementId={e.id} clientName={poc ? fullName(poc) : c.name} sourceName={p.serviceName ?? type?.name ?? null}

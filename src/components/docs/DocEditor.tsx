@@ -10,7 +10,7 @@ import { ThemeToggle } from "@/components/ui/Shell";
 import { useLayoutStore } from "@/lib/useLayout";
 import { term, withArticle } from "@/lib/terms";
 import { computeTotals, contractSummary, dueDateFromTerms, effectiveStatus, lineAmount, milestoneAmounts, round2 } from "@/lib/docs/pricing";
-import { applyCompany, applyEngagement, blankLine, fileName, lineFromService, withServiceScope } from "@/lib/docs/convert";
+import { applyCompany, applyEngagement, blankLine, defaultClauses, fileName, lineFromService, withServiceScope } from "@/lib/docs/convert";
 import { priceShort } from "@/lib/services";
 import { contractedValue } from "@/lib/docs/rollup";
 import { saveDocument, templateFromDoc } from "@/lib/docs/actions";
@@ -488,7 +488,10 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
           )}
 
           {/* ---------- Contract clauses ---------- */}
-          {(doc.doc_type === "contract" || gen) && <ClausesCard clauses={doc.clauses} library={library} onChange={(clauses) => set({ clauses })} Switch={Switch} general={gen} />}
+          {doc.doc_type === "proposal" && <Card title="Also The Agreement">
+            <div className="swrow"><Switch on={!!doc.settings.as_agreement} label="Use As The Agreement" onClick={() => { const on = !doc.settings.as_agreement; setDoc((d) => ({ ...d, settings: { ...d.settings, as_agreement: on }, clauses: on && !d.clauses.length ? defaultClauses(library) : d.clauses })); }} /><span>Use As The Agreement (Adds {ctr.singular} Terms, One Signature)</span></div>
+          </Card>}
+          {(doc.doc_type === "contract" || gen || (doc.doc_type === "proposal" && doc.settings.as_agreement)) && <ClausesCard clauses={doc.clauses} library={library} onChange={(clauses) => set({ clauses })} Switch={Switch} general={gen} />}
 
           {/* ---------- Change order impact ---------- */}
           {doc.doc_type === "change_order" && (

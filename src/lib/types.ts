@@ -63,6 +63,8 @@ export type CatalogService = {
   duration_min_weeks: number | null; duration_max_weeks: number | null; duration_label: string | null;
   phases: ServicePhase[]; deliverables: string[]; not_included: string[]; client_responsibilities: string[];
   addon_ids: string[]; client_visible: boolean; internal_notes: string | null;
+  /** Files to ask the client for when an engagement starts. Undefined until the 20261207 migration is applied. */
+  starting_files?: string[];
 };
 export const fmtDateTime = (d: string | null | undefined) => d ? new Date(d).toLocaleString("en-US", { month: "short", day: "2-digit", hour: "numeric", minute: "2-digit" }) : "—";
 export const fmtTime = (d: string | null | undefined) => d ? new Date(d).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "—";

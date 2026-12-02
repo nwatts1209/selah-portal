@@ -51,8 +51,8 @@ export function Picker({ id, value, options, onChange, placeholder = "Search…"
             <button type="button" key={o.value || "_none"} role="option" aria-selected={o.value === (value ?? "")}
               onMouseDown={(e) => e.preventDefault()} onClick={() => pick(o.value)} onMouseEnter={() => setHi(i)}
               style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 1, padding: "8px 10px", borderRadius: 8, border: 0, textAlign: "left", background: i === hi ? "color-mix(in srgb, var(--sl-yellow) 12%, transparent)" : "transparent", color: "var(--sl-text)" }}>
-              <span className="ell" style={{ maxWidth: "100%", fontWeight: 600, color: o.value === "__create__" ? "var(--sl-yellow-ink)" : undefined }}>{o.label}</span>
-              {o.sub && <span className="note ell" style={{ maxWidth: "100%" }}>{o.sub}</span>}
+              <span className="ell" title={o.label} style={{ maxWidth: "100%", fontWeight: 600, color: o.value === "__create__" ? "var(--sl-yellow-ink)" : undefined }}>{o.label}</span>
+              {o.sub && <span className="note ell" title={o.sub} style={{ maxWidth: "100%" }}>{o.sub}</span>}
             </button>
           ))}
         </div>

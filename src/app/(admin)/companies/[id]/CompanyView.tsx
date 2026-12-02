@@ -25,6 +25,8 @@ import { ProfileCard } from "@/components/crm/ProfileCard";
 import { FileBrowser } from "@/components/crm/FileBrowser";
 import { CommunicationsPanel } from "@/components/crm/CommunicationsPanel";
 import { PortalMessages, type PortalMessage } from "@/components/portal-admin/PortalPanels";
+import { CreatedBar, StartEngagement } from "@/components/engagement-flow/StartEngagement";
+import type { Created } from "@/lib/engagementFlowActions";
 import { intakePct } from "../CompaniesView";
 import { FORMS, STATUS_PILL } from "@/lib/forms";
 import { term } from "@/lib/terms";
@@ -54,6 +56,8 @@ export function CompanyView(p: Props) {
   const [contactOpen, setContactOpenRaw] = useState<string | "new" | null>(null);
   const [addFrom, setAddFrom] = useState<{ name: string; email: string } | null>(null);
   const [noteCat, setNoteCat] = useState("");
+  const [starting, setStarting] = useState(false);
+  const [created, setCreated] = useState<Created[]>([]);
   const logoInput = useRef<HTMLInputElement>(null);
   const router = useRouter(); const toast = useToast();
   const co = term("company"), ct = term("contact"), loc = term("location"), dom = term("domain"), svc = term("service"), note = term("note"), eng = term("engagement"), ven = term("vendor");
@@ -116,7 +120,7 @@ export function CompanyView(p: Props) {
       body: !contacts.some((x) => x.role_ids.some((r) => roleById[r]?.is_key)) ? <p className="note">No key {ct.inSentencePlural} yet.</p> : <div className="list">
         {contacts.filter((x) => x.role_ids.some((r) => roleById[r]?.is_key)).map((x) => (
           <button key={x.id} className="li" onClick={() => setContactOpen(x.id)}><span className="avatar">{initials(x)}</span>
-            <div className="grow"><div className="t ell">{fullName(x)} <span className="s">· {x.job_title}</span></div>
+            <div className="grow"><div className="t wrap">{fullName(x)} <span className="s">· {x.job_title}</span></div>
               <div className="chips" style={{ marginTop: 4 }}>{x.role_ids.map((r) => roleById[r]).filter((r) => r?.is_key).map((r) => <RoleChip key={r.id} role={r} />)}</div></div></button>
         ))}
       </div> },
@@ -157,7 +161,7 @@ export function CompanyView(p: Props) {
 
   return (
     <>
-      <PageHeader crumb={<div className="crumb"><Link href="/companies">{co.plural}</Link><span>/</span><span className="ell">{c.name}</span></div>} />
+      <PageHeader crumb={<div className="crumb"><Link href="/companies">{co.plural}</Link><span>/</span><span className="ell" title={c.name}>{c.name}</span></div>} />
       {gone && <div className="co-gone" role="status">
         <span className="grow">This {co.inSentence} was deleted on {fmtDate(c.deleted_at!)}. Everything linked to it is kept.</span>
         <button className="btn primary" onClick={restore} disabled={restoring}><Icon name="refresh" />{restoring ? "Restoring…" : `Restore ${co.singular}`}</button>
@@ -168,7 +172,7 @@ export function CompanyView(p: Props) {
         </button>
         <input ref={logoInput} type="file" accept="image/*" hidden onChange={(e) => uploadLogo(e.target.files?.[0])} />
         <div className="info">
-          <h1 className="ell">{c.name}{gone && <> <DeletedPill /></>}</h1>
+          <h1>{c.name}{gone && <> <DeletedPill /></>}</h1>
           <div className="line2">
             <span className={`pill ${STATUS_PILL[c.status]}`}>{c.status}</span>
             {c.dba && <><span>DBA {c.dba}</span><span>·</span></>}
@@ -180,9 +184,13 @@ export function CompanyView(p: Props) {
         </div>
         {!gone && <div className="acts">
           {tab === "overview" && !editing && <RearrangeButton onClick={() => setEditing(true)} />}
-          <button className="btn" onClick={() => add("companies", `Edit ${co.singular}`, c as unknown as Record<string, unknown>)}><Icon name="edit" />Edit Details</button>
-          <button className="btn primary shimmer" onClick={() => setContactOpen("new")}><Icon name="plus" />Add {ct.singular}</button>
-          <ActionMenu label={`More ${co.singular} Actions`} items={[{ label: `Delete ${co.singular}`, icon: <Icon name="trash" />, danger: true, onSelect: () => setDelOpen(true) }]} />
+          <button className="btn" onClick={() => setContactOpen("new")}><Icon name="plus" />Add {ct.singular}</button>
+          <button className="btn primary shimmer" onClick={() => setStarting(true)}><Icon name="plus" />New {eng.singular}</button>
+          <ActionMenu label={`More ${co.singular} Actions`} items={[
+            { label: `New ${eng.singular}`, icon: <Icon name="handshake" />, onSelect: () => setStarting(true) },
+            { label: `New ${term("document").singular}`, icon: <Icon name="doc" />, onSelect: () => router.push(`/documents?new=invoice&company=${c.id}`) },
+            { label: `Edit ${co.singular} Details`, icon: <Icon name="edit" />, onSelect: editCompany },
+            { label: `Delete ${co.singular}`, icon: <Icon name="trash" />, danger: true, onSelect: () => setDelOpen(true) }]} />
         </div>}
       </div>
       <div className="tabs" role="tablist">
@@ -193,6 +201,7 @@ export function CompanyView(p: Props) {
         ))}
       </div>
 
+      <CreatedBar created={created} onDismiss={() => setCreated([])} />
       {tab === "overview" && <Tiles pageKey="company-overview" tiles={tiles} editing={editing} setEditing={setEditing} />}
 
       {tab === "contacts" && <ContactsTable tableKey="company-contacts" contacts={contacts} allContacts={p.allContacts} roles={roles} pickCompanies={p.companies} onOpen={setContactOpen} />}
@@ -243,7 +252,7 @@ export function CompanyView(p: Props) {
       {tab === "engagements" && <>
         <div className="toolbar" style={{ alignItems: "center" }}>
           <p className="note grow" style={{ margin: 0 }}>Every {term("catalogService").inSentence} this {co.inSentence} has bought or is considering.</p>
-          <Link className="btn primary shimmer" href={`/engagements?new=1&company=${c.id}`}><Icon name="plus" />New {eng.singular}</Link>
+          <button className="btn primary shimmer" onClick={() => (gone ? readOnly() : setStarting(true))}><Icon name="plus" />New {eng.singular}</button>
         </div>
         <DataTable tableKey="company-engagements" rows={p.engagements} bulk={{ table: "engagements", noun: "engagement", nameOf: (x) => x.name, ctx: { ...ctx, options: { engagement_type_id: p.engTypes.map((t) => ({ value: t.id, label: t.name })) } } }} onRowClick={(x) => router.push(`/engagements/${x.id}`)} empty={`No ${eng.inSentencePlural} yet.`} columns={[
           { key: "name", label: eng.singular, width: 3, render: (x) => <b className="ell">{x.name}</b>, text: (x) => x.name },
@@ -287,6 +296,8 @@ export function CompanyView(p: Props) {
         <ContactForm key={`add-${addFrom.email}`} contact={null} defaults={{ ...splitName(addFrom.name, addFrom.email), email: addFrom.email, company_id: c.id, status: "Active" }} roles={roles} ctx={ctx}
           allContacts={p.allContacts} onClose={() => setAddFrom(null)} onOpen={(id) => { setAddFrom(null); setContactOpen(id); }} />
       )}
+      {starting && !gone && <StartEngagement company={c} companies={p.companies} contacts={p.allContacts} roles={roles} pickLists={p.pickLists} onClose={() => setStarting(false)}
+        onCreated={(list) => { setStarting(false); if (list.length === 1) router.push(`/engagements/${list[0].id}`); else { setCreated(list); router.refresh(); } }} />}
       {delOpen && <DeleteConfirm table="companies" id={c.id} name={c.name} note={cascadeNote("companies", true) ?? undefined} onClose={() => setDelOpen(false)}
         onDeleted={() => { setDelOpen(false); toast(`${co.singular} Deleted`); router.push("/companies"); router.refresh(); }} />}
       {contactOpen && !gone && (

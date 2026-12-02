@@ -192,6 +192,7 @@ function buildForms(): Record<string, FieldDef[]> {
     { name: "deliverables", label: "Deliverables (One Per Line)", type: "lines", full: true },
     { name: "not_included", label: "Not Included (One Per Line)", type: "lines", full: true },
     { name: "client_responsibilities", label: "Client Does (One Per Line)", type: "lines", full: true },
+    { name: "starting_files", label: "Files To Request (One Per Line)", type: "lines", full: true, help: `Asked of the client when a new ${eng.inSentence} starts, e.g. Last 3 phone bills.` },
     { name: "addon_ids", label: "Suggested Add-Ons", type: "multi", full: true },
     { name: "description", label: "Line Item Detail", type: "textarea", full: true, help: `The gray line under the item on ${term("proposal").inSentencePlural} and ${term("invoice").inSentencePlural}.` },
     { name: "client_visible", label: "Shown To Clients", type: "check" },

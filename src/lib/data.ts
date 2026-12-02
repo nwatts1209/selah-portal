@@ -1,7 +1,7 @@
 import "server-only";
 import { supabaseServer } from "@/lib/supabase/server";
 import type { Company, Contact, Role, PickLists, Folder, FileRow, CompanyLite, Engagement, EngagementType, CatalogService } from "@/lib/types";
-import { SERVICE_COLUMNS, toService } from "@/lib/services";
+import { toService } from "@/lib/services";
 
 export async function getPickLists(): Promise<PickLists> {
   const sb = await supabaseServer();
@@ -92,7 +92,7 @@ export async function getDocumentTotals(): Promise<{ doc_type: string; status: s
 /** The services portfolio, in display order. */
 export async function getServices(): Promise<CatalogService[]> {
   const sb = await supabaseServer();
-  const { data } = await sb.from("services").select(SERVICE_COLUMNS).order("sort_order").order("name");
+  const { data } = await sb.from("services").select("*").order("sort_order").order("name"); // * so starting_files comes along once its migration is applied
   return (data ?? []).map((r) => toService(r as Record<string, unknown>));
 }
 
