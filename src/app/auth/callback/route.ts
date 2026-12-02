@@ -4,8 +4,9 @@ import { supabaseServer } from "@/lib/supabase/server";
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
-  const next = url.searchParams.get("next") || "/home";
-  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/home";
+  // "/" picks the right home by role (admins → /home, clients → /portal).
+  const next = url.searchParams.get("next") || "/";
+  const safeNext = next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/";
   if (code) {
     const sb = await supabaseServer();
     const { error } = await sb.auth.exchangeCodeForSession(code);

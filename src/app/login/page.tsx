@@ -13,7 +13,7 @@ function LoginForm() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setState("sending");
-    const next = params.get("next") || "/companies";
+    const next = params.get("next") || "/"; // "/" sends admins to Home and clients to their portal
     const { error } = await supabaseBrowser().auth.signInWithOtp({
       email: email.trim(),
       options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
