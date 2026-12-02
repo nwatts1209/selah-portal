@@ -9,6 +9,7 @@ import { getSessionProfile } from "@/lib/supabase/server";
 import { WRITABLE } from "@/lib/forms";
 import { friendlyBulkError } from "@/lib/bulk";
 import { DOC_TYPES, isDocType, type DocType } from "@/lib/docs/types";
+import { keepSourceNumbers } from "@/lib/docs/linkServer";
 import { cleanCode, confirmMatches, docTier, friendlyCodeError, isCode, isReason, logLabel, type DocFacts, type Tier } from "@/lib/deletePolicy";
 
 type Ok = { ok: true; message?: string };
@@ -107,6 +108,8 @@ export async function protectedDelete(input: DeleteInput): Promise<Ok | Fail> {
       }
       // The signed PDFs stay in storage (signed-documents) and the e-signature records stay too (their link to the
       // document is simply cleared), so /verify keeps working. The log records where they are.
+      // Documents made from this one keep a note of its number (their link clears itself when it goes).
+      await keepSourceNumbers(sb, [id]);
       const kept = d.requests.filter((r) => r.signed_pdf_path).map((r) => ({ bucket: "signed-documents", path: r.signed_pdf_path, request: r.code, sha256: r.signed_pdf_sha256 }));
       if (d.tier === 1) {
         const { data, error } = await sb.from("documents").delete().eq("id", id).select("id");

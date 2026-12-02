@@ -3,6 +3,7 @@ import { addDays, computeTotals, dueDateFromTerms } from "./pricing";
 import { DOC_TYPES, newId } from "./types";
 import type { DocFull, DocLookups, DocTemplateRow, DocType, LibraryClause, OrgSettings } from "./types";
 import { scopeHtml } from "../services";
+import { term } from "../terms";
 
 const FIRST_SECTION: Record<DocType, string> = { invoice: "Services Provided", proposal: "Scope & Fees", contract: "Fee Schedule", change_order: "Changes", document: "Items" };
 
@@ -165,6 +166,38 @@ export function convertProposal(src: DocFull, target: "invoice" | "contract", or
       signatures: { ...(doc.extras.signatures ?? {}), ...(src.extras.signatures ?? {}), signed_on: undefined } };
   }
   return doc;
+}
+
+/** The parts every document made from another one copies: the link, and the same company, engagement and contact. */
+export const linkFields = (src: Pick<DocFull, "id" | "company_id" | "engagement_id" | "contact_id">) =>
+  ({ source_doc_id: src.id, company_id: src.company_id, engagement_id: src.engagement_id, contact_id: src.contact_id });
+
+/**
+ * A new document of any type made from another one (New Change Order from a contract, an invoice or report from a
+ * proposal…): blank, but on the same company, engagement and contact, and linked back to it.
+ */
+export function linkedDoc(type: DocType, src: DocFull, org: OrgSettings, library: LibraryClause[], lk: DocLookups, today: string): DocFull {
+  let d = blankDoc(type, org, library, today);
+  if (src.company_id) d = applyCompany(d, src.company_id, lk);
+  if (src.engagement_id) d = applyEngagement(d, src.engagement_id, lk, library);
+  d = { ...d, ...linkFields(src), contact_id: src.contact_id ?? d.contact_id, bill_to_address: src.bill_to_address ?? d.bill_to_address, title: d.title ?? src.title };
+  if (type === "change_order" && src.doc_type === "contract") {
+    d.extras = { ...d.extras, contract: { original: computeTotals(src).total, prior_cos: 0, previously_billed: 0 } };
+  }
+  return d;
+}
+
+/** "Invoice Remaining": one line for what's left to bill on a proposal, linked to it. */
+export function remainingInvoice(src: DocFull, amount: number, org: OrgSettings, today: string, invoiced = 0): DocFull {
+  const inv = blankDoc("invoice", org, [], today);
+  const sid = inv.sections[0]?.id ?? newId();
+  return {
+    ...inv, ...linkFields(src), title: src.title, bill_to_address: src.bill_to_address, tax_rate: 0,
+    settings: { ...inv.settings, show_contract_summary: true },
+    extras: { ...inv.extras, contract: { original: computeTotals(src).total, prior_cos: 0, previously_billed: invoiced } },
+    sections: [{ id: sid, title: inv.sections[0]?.title ?? "Services Provided", sort: 0 }],
+    lines: [{ ...blankLine(sid, 0), description: `Remaining Balance${src.title ? ` — ${src.title}` : ""}`, detail: src.number ? `Per ${term("proposal").singular} ${src.number}` : null, rate: amount }],
+  };
 }
 
 export const fileName = (companyName: string, doc: Pick<DocFull, "doc_type" | "number">) =>

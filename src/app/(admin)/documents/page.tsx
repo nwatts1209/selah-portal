@@ -1,5 +1,7 @@
 import { getClauseLibrary, getDocFull, getDocLookups, getDocRows, getDocTemplates, getOrgSettings } from "@/lib/docs/data";
-import { applyCompany, applyEngagement, applyService, blankDoc, blankLine, convertProposal, docFromTemplate, duplicateDoc } from "@/lib/docs/convert";
+import { applyCompany, applyEngagement, applyService, blankDoc, blankLine, convertProposal, docFromTemplate, duplicateDoc, linkFields, linkedDoc, remainingInvoice } from "@/lib/docs/convert";
+import { computeTotals } from "@/lib/docs/pricing";
+import { invoicedAgainst } from "@/lib/docs/links";
 import { isDocType, type DocFull } from "@/lib/docs/types";
 import { todayIso } from "@/components/docs/format";
 import { DocumentsView } from "./DocumentsView";
@@ -11,7 +13,7 @@ import type { SavedSignature } from "@/lib/esignTypes";
 
 export const dynamic = "force-dynamic";
 
-type SP = { doc?: string; new?: string; company?: string; engagement?: string; from?: string; dup?: string; service?: string; edit?: string; template?: string; deposit?: string };
+type SP = { doc?: string; new?: string; company?: string; engagement?: string; from?: string; link?: string; remaining?: string; dup?: string; service?: string; edit?: string; template?: string; deposit?: string };
 
 export default async function DocumentsPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
@@ -24,24 +26,37 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
     initial = await getDocFull(sp.doc);
     if (!initial) notFound = true;
   } else if (sp.new === "invoice" && Number(sp.deposit) > 0) {
-    // Next Step "Create Invoice" for the deposit: one line, due on receipt, linked to the proposal.
+    // Next Step "Create Invoice" for the deposit: one line, due on receipt, linked to the proposal (same company, engagement, contact).
     const amount = Math.round(Number(sp.deposit) * 100) / 100;
+    const src = sp.from ? await getDocFull(sp.from) : null;
     let inv = blankDoc("invoice", org, library, today);
-    if (sp.company) inv = applyCompany(inv, sp.company, lookups);
-    if (sp.engagement) inv = applyEngagement(inv, sp.engagement, lookups, library);
-    const src = sp.from ? rows.find((r) => r.id === sp.from && r.doc_type === "proposal") : undefined;
+    const coId = src?.company_id ?? sp.company, engId = src?.engagement_id ?? sp.engagement;
+    if (coId) inv = applyCompany(inv, coId, lookups);
+    if (engId) inv = applyEngagement(inv, engId, lookups, library);
+    if (src) inv = { ...inv, ...linkFields(src), contact_id: src.contact_id ?? inv.contact_id, bill_to_address: src.bill_to_address ?? inv.bill_to_address };
     const sid = inv.sections[0]?.id ?? null;
-    initial = { ...inv, terms: "Due On Receipt", due_date: today, source_doc_id: src?.id ?? null, extras: { ...inv.extras, deposit: true },
-      lines: [{ ...blankLine(sid ?? "", 0), section_id: sid, description: `50% Deposit${src?.title ? ` — ${src.title}` : ""}`, detail: src ? `Per ${term("proposal").singular} ${src.number}` : null, rate: amount }] };
+    initial = { ...inv, terms: "Due On Receipt", due_date: today, extras: { ...inv.extras, deposit: true },
+      lines: [{ ...blankLine(sid ?? "", 0), section_id: sid, description: `50% Deposit${src?.title ? ` — ${src.title}` : ""}`, detail: src?.number ? `Per ${term(src.doc_type === "change_order" ? "changeOrder" : src.doc_type).singular} ${src.number}` : null, rate: amount }] };
     banner = `Deposit ${term("invoice").inSentence} filled in for you. Review it, then save.`;
   } else if (isDocType(sp.new)) {
-    const src = sp.from || sp.dup ? await getDocFull((sp.from || sp.dup)!) : null;
+    const srcId = sp.from || sp.link || sp.dup;
+    const src = srcId ? await getDocFull(srcId) : null;
     if (src && sp.dup) {
+      // A copy, not a conversion: no link back (duplicateDoc clears source_doc_id).
       initial = duplicateDoc(src, today);
       banner = `Copy of ${src.number}. It gets its own number when you save. Payments were not copied.`;
+    } else if (src && sp.from && sp.remaining && src.doc_type === "proposal" && sp.new === "invoice") {
+      const left = invoicedAgainst(rows, src.id, computeTotals(src).total);
+      initial = remainingInvoice(src, left.remaining, org, today, left.invoiced);
+      if (src.company_id) initial = { ...applyCompany(initial, src.company_id, lookups), ...linkFields(src), bill_to_address: src.bill_to_address ?? null };
+      banner = `Remaining balance of ${term("proposal").inSentence} ${src.number}. Review it, then save to keep it.`;
     } else if (src && sp.from && src.doc_type === "proposal" && (sp.new === "invoice" || sp.new === "contract")) {
       initial = convertProposal(src, sp.new, org, library, today);
       banner = `Made from ${term("proposal").inSentence} ${src.number}. Review it, then save to keep it.`;
+    } else if (src && (sp.from || sp.link)) {
+      initial = linkedDoc(sp.new, src, org, library, lookups, today);
+      if (sp.service) initial = applyService(initial, sp.service, lookups);
+      banner = `Linked to ${src.number}. Review it, then save to keep it.`;
     } else {
       const tpl = sp.new === "document" && sp.template ? (await getDocTemplates(true)).find((t) => t.id === sp.template) : undefined;
       initial = tpl ? docFromTemplate(tpl, org, today) : blankDoc(sp.new, org, library, today);

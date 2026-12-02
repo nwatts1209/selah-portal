@@ -42,6 +42,8 @@ export type DocExtras = {
   deposit_on_sign?: { pct: number; service_ids: string[] };
   /** Invoice: this is the deposit invoice made from a signed proposal. */
   deposit?: boolean;
+  /** Number of the document this one was made from, kept when that document is deleted (source_doc_id then clears). */
+  source_number?: string;
 };
 
 export type DocHeader = {
@@ -61,6 +63,10 @@ export type DocRow = {
   company_id: string | null; engagement_id: string | null; issue_date: string; due_date: string | null; valid_until: string | null;
   total: number; amount_paid: number; balance_due: number; retainage_amount: number; source_doc_id: string | null;
   is_example: boolean; payments: { paid_on: string; amount: number }[];
+  /** Deposit invoice (extras.deposit). */
+  deposit?: boolean;
+  /** Number of the document it was made from (still shown after that document is deleted). */
+  source_number?: string | null;
 };
 
 export type OrgSettings = {
@@ -77,8 +83,8 @@ export type LibraryClause = { id: string; title: string; category: string | null
 
 /** Lookup data the editor needs. */
 export type DocLookups = {
-  companies: { id: string; name: string; dba: string | null; aliases: string[] | null; website: string | null; main_phone: string | null; payment_terms: string | null; billing_email: string | null; legal_name: string | null; deleted_at?: string | null }[];
-  engagements: { id: string; company_id: string; name: string; fee_type: string | null; fee_amount: number | null; scope_summary: string | null; type_name: string | null }[];
+  companies: { id: string; name: string; dba: string | null; aliases: string[] | null; website: string | null; main_phone: string | null; payment_terms: string | null; billing_email: string | null; legal_name: string | null; deleted_at?: string | null; status?: string | null }[];
+  engagements: { id: string; company_id: string; name: string; stage?: string | null; fee_type: string | null; fee_amount: number | null; scope_summary: string | null; type_name: string | null }[];
   contacts: { id: string; company_id: string | null; first_name: string; last_name: string | null; email: string | null; job_title: string | null; phone_office: string | null; is_billing: boolean; is_signer: boolean }[];
   locations: { company_id: string; address1: string | null; address2: string | null; city: string | null; state: string | null; postal_code: string | null; is_primary: boolean }[];
   services: CatalogService[];

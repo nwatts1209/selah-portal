@@ -36,7 +36,7 @@ export function Picker({ id, value, options, onChange, placeholder = "Search…"
   return (
     <div ref={box} style={{ position: "relative" }}>
       <input id={id} className="inp" role="combobox" aria-expanded={open} aria-controls={`${id}-list`} autoComplete="off"
-        value={open ? q : current?.label ?? ""} placeholder={current ? current.label : placeholder}
+        value={open ? q : current?.label ?? ""} placeholder={current ? current.label : placeholder} title={!open && current ? current.label : undefined} style={{ textOverflow: "ellipsis" }}
         onFocus={() => { setOpen(true); setHi(0); }} onChange={(e) => { setQ(e.target.value); setOpen(true); setHi(0); }}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown") { e.preventDefault(); setHi((h) => Math.min(h + 1, list.length - 1)); }

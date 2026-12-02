@@ -51,6 +51,8 @@ export function NextStep({ steps, facts, checks: saved, ctx, pickLists }: {
   const E = term("engagement"), Q = term("question"), F = term("finding"), M = term("meeting"), I = term("invoice"), P = term("proposal");
   const cur = st.steps[st.current];
   const docs = (q: string) => `/documents?${q}&company=${ctx.companyId}&engagement=${ctx.engagementId}`;
+  /** New invoices and reports from here are linked to the proposal (same company, engagement and contact). */
+  const fromProposal = ctx.proposal ? `&link=${ctx.proposal.id}` : "";
 
   async function tick(x: ItemState) {
     if (x.auto) return;
@@ -92,7 +94,7 @@ export function NextStep({ steps, facts, checks: saved, ctx, pickLists }: {
       case "depositInvoice": return ctx.depositInvoice
         ? { label: "Review & Send", sub: `${ctx.depositInvoice.number ?? "Draft"} · Deposit ${I.singular} Ready`, href: `/documents?doc=${ctx.depositInvoice.id}` }
         : ctx.depositAmount > 0 ? { label: `Create ${I.singular}`, sub: `50% Deposit · ${money(ctx.depositAmount)}, Due On Receipt`, href: docs(`new=invoice&deposit=${ctx.depositAmount}${ctx.proposal ? `&from=${ctx.proposal.id}` : ""}`) }
-        : { label: `Create ${I.singular}`, href: docs("new=invoice") };
+        : { label: `Create ${I.singular}`, href: docs(`new=invoice${fromProposal}`) };
       case "invite":
         if (!c) return null;
         if (!c.email) return { label: `Add ${c.first_name}'s Email`, href: `/contacts/${c.id}` };
@@ -111,9 +113,9 @@ export function NextStep({ steps, facts, checks: saved, ctx, pickLists }: {
       case "findingsMeeting": return { label: "Schedule", run: meeting(`${F.plural} ${M.singular}`, "Presentation") };
       case "shareFindings": return ctx.findings ? { label: `Share ${F.plural}`, run: () => setAsk({ title: `Share ${F.plural}`, label: "Share", body: `Show all ${ctx.findings} ${ctx.findings === 1 ? F.inSentence : F.inSentencePlural} (except declined ones) to the client so they can approve them in the portal?`,
         go: async () => { const r = await shareFindings(ctx.engagementId); if (!r.ok) return toast(r.error, true); toast(`${r.count} Shown To Client`); router.refresh(); } }) } : null;
-      case "phaseInvoice": case "contingencyInvoice": return { label: `Create ${I.singular}`, href: docs("new=invoice") };
+      case "phaseInvoice": case "contingencyInvoice": return { label: `Create ${I.singular}`, href: docs(`new=invoice${fromProposal}`) };
       case "openSavings": return ctx.hasSavings ? { label: "Open Savings", href: `/engagements/${ctx.engagementId}?tab=savings` } : null;
-      case "finalReport": return { label: "Create Report", href: docs("new=document") };
+      case "finalReport": return { label: "Create Report", href: docs(`new=document${fromProposal}`) };
       case "askReview": return { label: "Send Request", sub: "Opens Messages", href: `/companies/${ctx.companyId}?tab=messages` };
       case "checkIn": return { label: "Set Reminder", run: () => setForm({ table: "engagement_tasks", title: `Add ${term("task").singular}`, initial: { title: "6-Month Check-In", status: "To Do", due_date: months(6) } }) };
       default: return null;
