@@ -41,3 +41,6 @@ yarn-error.log*
 next-env.d.ts
 shots/
 .claude/worktrees/
+
+# Mockup with a snapshot of real client data: keep it out of the repo (published as an artifact instead)
+design/mockups/template-c.html
