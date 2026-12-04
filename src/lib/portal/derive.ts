@@ -4,6 +4,7 @@
  */
 import { STAGES } from "@/lib/types";
 import { term } from "@/lib/terms";
+import { choiceTopic, chosenName, openChoices } from "./choices";
 import type { Portal, PortalDocument, PortalEngagement, PortalFinding, PortalMeeting, PortalMessage, PortalQuestion } from "./types";
 
 /* ---------- formatting ---------- */
@@ -162,7 +163,7 @@ export function invoicePill(d: PortalDocument): { text: string; cls: string } {
 }
 
 /* ---------- To-Do ---------- */
-export type TodoKind = "sign" | "pay" | "questions" | "upload" | "savings";
+export type TodoKind = "sign" | "pay" | "questions" | "upload" | "savings" | "choice";
 export type Todo = { id: string; kind: TodoKind; title: string; sub: string; action: string; href: string; external?: boolean };
 export type DoneItem = { id: string; kind: TodoKind; title: string; sub: string };
 
@@ -181,6 +182,10 @@ export function todos(p: Portal): Todo[] {
   }
   for (const r of p.file_requests.filter((x) => x.status === "open")) {
     out.push({ id: `up-${r.id}`, kind: "upload", title: `Upload ${r.label}`, sub: "Photos or PDFs are fine", action: "Upload", href: `/portal/files#req-${r.id}` });
+  }
+  for (const c of openChoices(p.choices ?? [])) {
+    const n = c.options?.length ?? 0;
+    out.push({ id: `choice-${c.id}`, kind: "choice", title: `Pick Your ${choiceTopic(c)}`, sub: `${n} options side by side${c.title ? ` · ${c.title}` : ""}`, action: "Choose", href: `/portal/choices#c-${c.id}` });
   }
   const waiting = p.findings.filter(isWaiting);
   if (waiting.length) {
@@ -204,6 +209,7 @@ export function doneItems(p: Portal): DoneItem[] {
   const answered = p.questions.filter((q) => q.status === "answered");
   if (answered.length && !openQuestions(p.questions).length) out.push({ id: "answered", kind: "questions", title: `Answered ${answered.length} Quick ${answered.length === 1 ? "Question" : "Questions"}`, sub: "Thank you" });
   for (const r of p.file_requests.filter((x) => x.status === "received")) out.push({ id: `got-${r.id}`, kind: "upload", title: `Uploaded ${r.label}`, sub: shortDate(r.received_at) });
+  for (const c of (p.choices ?? []).filter((x) => x.chosen_id)) out.push({ id: `chose-${c.id}`, kind: "choice", title: `Picked ${chosenName(c) ?? `Your ${choiceTopic(c)}`}`, sub: shortDate(c.chosen_at) });
   for (const f of p.findings.filter((x) => x.client_decision === "approved")) out.push({ id: `ok-${f.id}`, kind: "savings", title: `Approved ${f.title}`, sub: shortDate(f.client_decided_at) });
   for (const d of p.documents.filter((x) => isInvoice(x) && !invoiceOpen(x) && /^paid/i.test(x.status))) out.push({ id: `paid-${d.id}`, kind: "pay", title: `Paid ${term("invoice").singular} ${d.number ?? ""}`.trim(), sub: money(d.total, true) });
   return out;

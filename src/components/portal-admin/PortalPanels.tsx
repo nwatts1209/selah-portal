@@ -10,7 +10,9 @@ import { saveClientStatus } from "@/lib/questionActions";
 import { addFileRequest, fileLink, markPortalMessagesRead, sendPortalMessage, setFileRequestStatus, setFileShared } from "@/lib/portalAdminActions";
 import "./portal-admin.css";
 
-export type FileRequest = { id: string; engagement_id: string | null; company_id: string; label: string; status: "open" | "received" | "cancelled"; file_id: string | null; sort: number; created_at: string; received_at: string | null };
+export type FileRequest = { id: string; engagement_id: string | null; company_id: string; label: string; status: "not_sent" | "open" | "received" | "cancelled"; file_id: string | null; sort: number; created_at: string; received_at: string | null;
+  /** Who it is for, when it went to the client, and the last reminder. */
+  contact_id?: string | null; sent_at?: string | null; reminded_at?: string | null };
 export type PortalMessage = { id: string; company_id: string; engagement_id: string | null; sender: "client" | "selah" | "system"; author_name: string | null; body: string; file_ids: string[]; client_read_at: string | null; admin_read_at: string | null; created_at: string };
 
 export const SHARED = "Shared With Client";
@@ -54,11 +56,12 @@ export function FileRequests({ companyId, engagementId, requests, files }: { com
     setLabel(""); toast("Requested. It shows on the client's To-Do."); router.refresh();
   }
   async function set(id: string, s: "open" | "cancelled") {
+    const sending = s === "open" && requests.find((x) => x.id === id)?.status === "not_sent";
     setBusy(id);
     const r = await setFileRequestStatus(id, s);
     setBusy("");
     if (!r.ok) return toast(r.error, true);
-    toast(s === "cancelled" ? "Request Cancelled" : "Request Reopened"); router.refresh();
+    toast(s === "cancelled" ? "Request Cancelled" : sending ? "Request Sent" : "Request Reopened"); router.refresh();
   }
   async function open(fileId: string) {
     const r = await fileLink(fileId);
@@ -75,8 +78,8 @@ export function FileRequests({ companyId, engagementId, requests, files }: { com
               <div className="t" title={r.label} style={r.status === "cancelled" ? { textDecoration: "line-through", opacity: 0.6 } : undefined}>{r.label}</div>
               <div className="s">{r.status === "received" ? <>Received {fmtDate(r.received_at)}{r.file_id && <> · <button type="button" className="linkbtn" onClick={() => open(r.file_id!)}>{f?.name ?? `Open ${F.singular}`}</button></>}</> : `Asked ${fmtDate(r.created_at)}`}</div>
             </div>
-            <span className={`pill ${r.status === "received" ? "p-done" : r.status === "open" ? "p-att" : "p-mute"}`}>{r.status === "received" ? "Received" : r.status === "open" ? "Waiting" : "Cancelled"}</span>
-            {r.status === "received" ? <span /> : <button type="button" className="btn sm ghost" disabled={busy === r.id} onClick={() => set(r.id, r.status === "open" ? "cancelled" : "open")}>{r.status === "open" ? "Cancel" : "Reopen"}</button>}
+            <span className={`pill ${r.status === "received" ? "p-done" : r.status === "open" ? "p-att" : r.status === "not_sent" ? "p-info" : "p-mute"}`}>{r.status === "received" ? "Received" : r.status === "open" ? "Waiting" : r.status === "not_sent" ? "Not Sent" : "Cancelled"}</span>
+            {r.status === "received" ? <span /> : <button type="button" className="btn sm ghost" disabled={busy === r.id} onClick={() => set(r.id, r.status === "open" ? "cancelled" : "open")}>{r.status === "open" ? "Cancel" : r.status === "not_sent" ? "Send" : "Reopen"}</button>}
           </div>
         ); })}
       </div>}

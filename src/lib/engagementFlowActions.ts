@@ -179,6 +179,9 @@ export async function sendStartingRequests(engagementId: string): Promise<{ ok: 
   const now = new Date().toISOString();
   const { data, error } = await a.sb.from("engagement_questions").update({ status: "sent", sent_at: now, updated_at: now }).eq("engagement_id", e.id).eq("status", "draft").select("id");
   if (error) return { ok: false, error: friendly(error.message) };
+  // File requests saved for later go out with them.
+  const { error: fe } = await a.sb.from("file_requests").update({ status: "open", sent_at: now }).eq("engagement_id", e.id).eq("status", "not_sent");
+  if (fe) return { ok: false, error: friendly(fe.message) };
   revalidatePath(`/engagements/${e.id}`);
   return { ok: true, questions: data?.length ?? 0, files: q.files };
 }

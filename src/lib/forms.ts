@@ -128,6 +128,7 @@ function buildForms(): Record<string, FieldDef[]> {
     { name: "stage", label: "Stage", type: "select", options: ["Lead", "Proposal", "Discovery", "Audit", "Recommendations", "Implementation", "Closed"], required: true },
     { name: "status", label: "Status", type: "select", options: ["Active", "On Hold", "Complete", "Lost"], required: true },
     { name: "primary_contact_id", label: `Primary ${term("contact").singular}`, type: "contact" },
+    { name: "owner_id", label: "Owner", type: "select", help: `Who runs this ${eng.inSentence}.` },
     { name: "fee_type", label: "Fee Type", type: "select", options: ["Fixed Fee", "Hourly", "Contingency", "Retainer", "Hybrid"] },
     { name: "fee_amount", label: "Fixed Fee / Retainer Amount", type: "money" },
     { name: "hourly_rate", label: "Hourly Rate", type: "money" },
@@ -201,6 +202,7 @@ function buildForms(): Record<string, FieldDef[]> {
   ],
   discovery_questions: [
     { name: "section", label: "Topic", type: "text", required: true, placeholder: "e.g. Telecom" },
+    { name: "audience", label: "Who Answers", type: "select", pickList: "question_audience", help: "Who at the client usually knows the answer (Owner, Office Manager, IT…)." },
     { name: "field_type", label: "Answer Type", type: "select", options: ["text", "textarea", "number", "money", "percent", "date", "select", "multiselect", "yes_no", "file"], required: true },
     { name: "prompt", label: "Question", type: "text", required: true, full: true },
     { name: "help", label: "Help Text", type: "text", full: true },
@@ -239,7 +241,7 @@ export const WRITABLE: Record<string, string[]> = Object.fromEntries(
 WRITABLE.company_locations.push("company_id");
 WRITABLE.company_domains.push("company_id");
 WRITABLE.company_services.push("company_id");
-WRITABLE.research_notes.push("company_id");
+WRITABLE.research_notes.push("company_id", "engagement_id");
 WRITABLE.folders.push("parent_id", "company_id");
 WRITABLE.companies.push("logo_path");
 WRITABLE.files = ["name", "folder_id", "company_id", "engagement_id", "meeting_id", "file_role", "tags", "visibility", "storage_path", "mime_type", "size_bytes", "uploaded_by_name"];
@@ -248,7 +250,7 @@ WRITABLE.engagement_tasks.push("engagement_id");
 WRITABLE.engagement_meetings.push("engagement_id", "company_id");
 WRITABLE.discovery_questions.push("engagement_type_id", "archived");
 WRITABLE.engagements.push("client_now", "client_next");
-WRITABLE.file_requests = ["label", "status", "engagement_id", "company_id", "sort"];
+WRITABLE.file_requests = ["label", "status", "engagement_id", "company_id", "sort", "contact_id"];
 WRITABLE.services.push("sort_order");
 WRITABLE.pick_list_items = ["list_key", "value", "sort_order"];
 

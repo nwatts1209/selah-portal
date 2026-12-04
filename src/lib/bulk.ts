@@ -122,7 +122,11 @@ const EXTRA_FIELDS: Record<string, () => FieldDef[]> = {
     { name: "active", label: "Active", type: "check" },
   ],
   documents: () => [],
-  engagement_questions: () => [],
+  file_requests: () => [],
+  engagement_questions: () => [
+    { name: "section", label: "Topic", type: "select" },
+    { name: "audience", label: "Who Answers", type: "select" },
+  ],
 };
 
 /** Field names allowed in bulk edit, per table. Picked to be safe to set on many records at once. */
@@ -139,14 +143,16 @@ export const BULK_EDIT: Record<string, string[]> = {
   engagement_tasks: ["status", "due_date", "assigned_to", "client_action"],
   contact_roles: ["is_key", "is_internal"],
   engagement_types: ["default_fee_type", "active"],
-  discovery_questions: ["section", "saves_to", "required"],
-  engagement_questions: [],
+  discovery_questions: ["section", "audience", "saves_to", "required"],
+  engagement_questions: ["section", "audience"],
+  file_requests: [],
   files: ["folder_id", "tags", "visibility"],
   savings_vendors: ["status", "category"],
   website_inquiries: ["status"],
   blog_posts: ["category"],
   document_templates: ["category", "active"],
   documents: [],
+  calculations: [],
 };
 
 /** Every table a bulk action may touch. */

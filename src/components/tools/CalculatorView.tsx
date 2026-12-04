@@ -12,7 +12,8 @@ import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
 import { useLayoutStore } from "@/lib/useLayout";
 import { term } from "@/lib/terms";
-import { GROUPS, allInputs, calcById, startValues, type CalcDefaults, type CalcInput, type Vals } from "@/lib/calculators";
+import { NumberField } from "@/components/ui/NumberField";
+import { GROUPS, allInputs, calcById, inputBox, startValues, type CalcDefaults, type CalcInput, type Vals } from "@/lib/calculators";
 import { saveCalculation } from "@/lib/tools/actions";
 
 export type EngLite = { id: string; company_id: string; name: string; type_name: string | null; stage: string | null };
@@ -106,15 +107,13 @@ export function CalculatorView({ calcId, defaults, companies, engagements, saved
       <div className="field-row" key={i.key}>{label}
         <select id={id} className="sel" value={raw[i.key]} onChange={(e) => setVal(i.key, e.target.value, true)}>{i.options!.map((o) => <option key={o}>{o}</option>)}</select></div>
     );
-    const money = i.unit === "$";
     const max = i.key === "pays" ? Number(calc.fix?.({ ...vals, pays: 1e9 }, "probe").pays ?? 0) : null;
+    const box = inputBox(i, max);
     return (
       <div className="field-row" key={i.key}>{label}
-        <div className={`taff ${money ? "hp" : "hs"}`}>
-          {money ? <span className="pre">$</span> : <span className="suf">{max ? `of ${max}` : i.unit}</span>}
-          <input id={id} className="inp" type="number" inputMode="decimal" step={i.step ?? "any"} min={0} value={raw[i.key]}
-            onChange={(e) => setVal(i.key, e.target.value, false)} onBlur={() => commit(i.key)} />
-        </div></div>
+        <NumberField id={id} value={raw[i.key]} prefix={box.prefix} suffix={box.suffix} size={box.size} step={i.step} min={0}
+          onChange={(x) => setVal(i.key, x, false)} onBlur={() => commit(i.key)} />
+      </div>
     );
   };
 

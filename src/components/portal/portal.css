@@ -110,6 +110,7 @@
 .ic-upload{background:color-mix(in srgb,var(--sl-blue) 16%,transparent)}
 .ic-questions{background:color-mix(in srgb,var(--sl-violet) 18%,transparent)}
 .ic-pay,.ic-savings{background:color-mix(in srgb,var(--sl-lime) 16%,transparent)}
+.ic-choice{background:color-mix(in srgb,var(--sl-yellow) 16%,transparent)}
 .cp-td b{display:block;overflow-wrap:anywhere}
 .cp-td small{color:var(--sl-faint);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cp-td.done{opacity:.7}

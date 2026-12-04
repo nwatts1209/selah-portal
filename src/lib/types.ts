@@ -25,7 +25,7 @@ export type Contact = {
 export type Location = { id: string; company_id: string; name: string; location_type: string | null; address1: string | null; address2: string | null; city: string | null; state: string | null; postal_code: string | null; phone: string | null; is_primary: boolean; employee_count: number | null; notes: string | null };
 export type Domain = { id: string; company_id: string; domain: string; used_for: string | null; registrar: string | null; dns_host: string | null; email_provider: string | null; renewal_date: string | null; auto_renew: boolean | null; notes: string | null };
 export type Service = { id: string; company_id: string; kind: string; category: string | null; name: string; vendor: string | null; account_ref: string | null; users_count: number | null; monthly_cost: number | null; billing_frequency: string | null; contract_end: string | null; auto_renew: boolean | null; notes: string | null };
-export type Note = { id: string; company_id: string; category: string | null; label: string; value: string | null; source: string | null; noted_on: string | null };
+export type Note = { id: string; company_id: string; engagement_id?: string | null; category: string | null; label: string; value: string | null; source: string | null; noted_on: string | null };
 export type Folder = { id: string; name: string; parent_id: string | null; company_id: string | null; default_tags: string[]; default_visibility: string; sort_order: number };
 export type FileRow = { id: string; folder_id: string | null; company_id: string | null; engagement_id?: string | null; meeting_id?: string | null; file_role?: string | null; name: string; storage_path: string | null; mime_type: string | null; size_bytes: number | null; tags: string[]; visibility: string; uploaded_by_name: string | null; created_at: string };
 export type PickLists = Record<string, string[]>;
@@ -47,6 +47,8 @@ export type Engagement = {
   scope_summary: string | null; goals: string | null; internal_notes: string | null; is_example: boolean; service_id?: string | null; created_at: string; updated_at: string;
   /** What the client reads under their tracker in the Client Portal. */
   client_now?: string | null; client_next?: string | null;
+  /** Who runs it (a profile id) and its human number, e.g. ENG-1001 (filled in by the database). */
+  owner_id?: string | null; number?: string | null;
 };
 export type Question = { id: string; engagement_type_id: string; section: string; prompt: string; help: string | null; field_type: string; options: string[]; required: boolean; sort_order: number };
 export type Finding = { id: string; engagement_id: string; title: string; category: string | null; description: string | null; recommendation: string | null; annual_impact: number | null; one_time_cost: number | null; priority: string; effort: string | null; status: string; client_visible: boolean; sort_order: number;

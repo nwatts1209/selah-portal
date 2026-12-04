@@ -26,7 +26,7 @@ export function AttachmentList({ files, empty = `No ${term("file").inSentencePlu
         {files.map((f) => (
           <button key={f.id} type="button" className="mfile" onClick={() => setOpen(f)} title={`Preview ${f.name}`}>
             <span className={`fi ${roleCls(f.file_role)}`}><Icon name={roleIcon(f)} /></span>
-            <span style={{ minWidth: 0, flex: 1 }}><span className="ell" style={{ display: "block", fontWeight: 600 }}>{f.name}</span><span className="note ell" style={{ display: "block" }}>{f.file_role ?? term("file").singular} · {fmtDate(f.created_at)}{f.visibility === "Shared With Client" ? " · Shared" : ""}</span></span>
+            <span style={{ minWidth: 0, flex: 1 }}><span className="ell" style={{ display: "block", fontWeight: 600 }} title={f.name}>{f.name}</span><span className="note ell" style={{ display: "block" }} title={`${f.file_role ?? term("file").singular} · ${fmtDate(f.created_at)}`}>{f.file_role ?? term("file").singular} · {fmtDate(f.created_at)}{f.visibility === "Shared With Client" ? " · Shared" : ""}</span></span>
             <Icon name="eye" />
           </button>
         ))}

@@ -19,6 +19,8 @@ export function StageFlow(p: {
   values?: Record<string, number>;        // pipeline
   active?: string | null;                 // pipeline: selected filter
   onPick?: (stage: string, i: number) => void;
+  /** Hover text for a dot (default: "Move to …" for a track, counts for a pipeline). */
+  titleOf?: (stage: string, i: number) => string;
   label: string;
 }) {
   const host = useRef<HTMLDivElement>(null);
@@ -77,7 +79,7 @@ export function StageFlow(p: {
         const n = p.counts?.[s] ?? 0;
         const state = p.mode === "track" ? (i < cur ? "done" : i === cur ? "now" : "") : (p.active === s ? "now on" : n ? "has" : "");
         const sub = p.sub?.(s, i) ?? (p.mode === "pipeline" && p.values ? (p.values[s] ? money(p.values[s]) : "—") : null);
-        const title = p.mode === "track" ? (i === cur ? `${s} (current stage)` : `Move to ${s}`) : `${s}: ${n} ${n === 1 ? "engagement" : "engagements"}${p.values?.[s] ? ` · ${money(p.values[s])}` : ""}`;
+        const title = p.titleOf ? p.titleOf(s, i) : p.mode === "track" ? (i === cur ? `${s} (current stage)` : `Move to ${s}`) : `${s}: ${n} ${n === 1 ? "engagement" : "engagements"}${p.values?.[s] ? ` · ${money(p.values[s])}` : ""}`;
         return (
           <button key={s} type="button" role="listitem" className={`sf-st ${state}`} title={title}
             aria-current={p.mode === "track" && i === cur ? "step" : undefined} aria-pressed={p.mode === "pipeline" ? p.active === s : undefined}
@@ -85,7 +87,7 @@ export function StageFlow(p: {
             <span className="sf-dot" ref={(el) => { dots.current[i] = el; }}>
               {p.mode === "track" ? (i < cur ? "✓" : i + 1) : n}
             </span>
-            <span className="sf-txt"><b>{s}</b>{sub && <small>{sub}</small>}</span>
+            <span className="sf-txt"><b title={s}>{s}</b>{sub && <small>{sub}</small>}</span>
           </button>
         );
       })}

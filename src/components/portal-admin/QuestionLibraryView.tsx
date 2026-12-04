@@ -12,7 +12,7 @@ import { useToast } from "@/components/ui/Toast";
 import { useLayoutStore } from "@/lib/useLayout";
 import { toCsv } from "@/lib/bulk";
 import { term, withArticle } from "@/lib/terms";
-import { TYPE_INFO, typeLabel, yesNo, type LibraryQuestion, type ServiceQuestion } from "@/lib/questions";
+import { TYPE_INFO, audienceOptions, typeLabel, yesNo, type LibraryQuestion, type ServiceQuestion } from "@/lib/questions";
 import { addQuestionsToService, deleteQuestion, duplicateQuestion, restoreQuestion, saveQuestion } from "@/lib/questionActions";
 import { QuestionEditor, blankQuestion, type EditorValue } from "./QuestionEditor";
 import { ServiceQuestionSets } from "./ServiceQuestionSets";
@@ -28,7 +28,11 @@ function download(name: string, csv: string) {
 }
 
 /** Question Library page: the library (table + editor beside it) and Question Sets By Service. */
-export function QuestionLibraryView({ questions, services, links, view }: { questions: LibraryQuestion[]; services: Svc[]; links: ServiceQuestion[]; view: "library" | "sets" }) {
+export function QuestionLibraryView({ questions, services, links, view, audienceChoices = [] }: {
+  questions: LibraryQuestion[]; services: Svc[]; links: ServiceQuestion[]; view: "library" | "sets";
+  /** Saved Who Answers pick list (the defaults and values in use are added). */
+  audienceChoices?: string[];
+}) {
   const Q = term("question"), S = term("catalogService");
   const router = useRouter(); const toast = useToast();
   const [topic, setTopic] = useState("All");
@@ -45,8 +49,9 @@ export function QuestionLibraryView({ questions, services, links, view }: { ques
   const archivedOn = topic === "Archived";
   const topics = useMemo(() => [...new Set(questions.filter((q) => !q.archived).map((q) => q.section || "General"))].sort(), [questions]);
   const saves = useMemo(() => [...new Set(questions.map((q) => q.saves_to ?? "").filter(Boolean))], [questions]);
+  const audiences = useMemo(() => audienceOptions(audienceChoices, questions.map((q) => q.audience)), [audienceChoices, questions]);
   const rows = questions.filter((q) => (archivedOn ? q.archived : !q.archived) && (topic === "All" || archivedOn || (q.section || "General") === topic)
-    && (!search || `${q.prompt} ${q.saves_to ?? ""} ${q.section}`.toLowerCase().includes(search.toLowerCase())));
+    && (!search || `${q.prompt} ${q.saves_to ?? ""} ${q.section} ${q.audience ?? ""}`.toLowerCase().includes(search.toLowerCase())));
   const current = cur && cur !== "new" ? questions.find((q) => q.id === cur) ?? null : null;
   const svcText = (q: LibraryQuestion) => (setsOf.get(q.id) ?? []).map((s) => svcName.get(s)).join(", ");
 
@@ -72,8 +77,8 @@ export function QuestionLibraryView({ questions, services, links, view }: { ques
     toast("Restored To The Library"); router.refresh();
   }
   function exportRows(list: LibraryQuestion[]) {
-    download("question-library.csv", toCsv(["Question", "Topic", "Answer Type", "Unit", "Choices", "Help", "Saves To", S.plural, "Required"],
-      list.map((q) => [q.prompt, q.section, typeLabel(q.field_type), q.unit ?? "", q.options.join("; "), q.help ?? "", q.saves_to ?? "", svcText(q), yesNo(q.required)])));
+    download("question-library.csv", toCsv(["Question", "Topic", "Who Answers", "Answer Type", "Unit", "Choices", "Help", "Saves To", S.plural, "Required"],
+      list.map((q) => [q.prompt, q.section, q.audience ?? "", typeLabel(q.field_type), q.unit ?? "", q.options.join("; "), q.help ?? "", q.saves_to ?? "", svcText(q), yesNo(q.required)])));
   }
   function startDrag(e: React.PointerEvent<HTMLDivElement>) {
     e.preventDefault(); const bar = e.currentTarget; bar.setPointerCapture(e.pointerId); bar.classList.add("on");
@@ -84,7 +89,7 @@ export function QuestionLibraryView({ questions, services, links, view }: { ques
   }
 
   const editing = cur === "new" || !!current;
-  const initial: EditorValue = current ? { prompt: current.prompt, help: current.help ?? "", section: current.section, field_type: current.field_type, options: current.options ?? [], unit: current.unit ?? "", min_value: current.min_value ?? "", saves_to: current.saves_to ?? "", required: current.required } : blankQuestion();
+  const initial: EditorValue = current ? { prompt: current.prompt, help: current.help ?? "", section: current.section, field_type: current.field_type, options: current.options ?? [], unit: current.unit ?? "", min_value: current.min_value ?? "", saves_to: current.saves_to ?? "", required: current.required, audience: current.audience ?? "" } : blankQuestion();
 
   return (
     <>
@@ -109,10 +114,11 @@ export function QuestionLibraryView({ questions, services, links, view }: { ques
           <div style={{ minWidth: 0 }}>
             <DataTable tableKey="question-library" rows={rows} onRowClick={(q) => open(q.id)} rowClass={(q) => (q.id === cur ? "ql-cur" : "")}
               empty={archivedOn ? `No archived ${Q.inSentencePlural}.` : questions.length ? `No ${Q.inSentencePlural} match.` : `No ${Q.inSentencePlural} yet. Use New ${Q.singular} to add one.`}
-              bulk={{ table: "discovery_questions", noun: "question", nameOf: (q) => q.prompt, fields: ["section", "saves_to", "required"],
+              bulk={{ table: "discovery_questions", noun: "question", nameOf: (q) => q.prompt, fields: ["section", "audience", "saves_to", "required"], ctx: { pickLists: {}, options: { audience: audiences.map((x) => ({ value: x, label: x })) } },
                 actions: (h) => [{ label: `Add To ${withArticle(S.singular, true)}…`, icon: <Icon name="layers" />, onSelect: () => setAddTo(h.rows) }] }}
               columns={[
                 { key: "prompt", label: Q.singular, width: 3, text: (q) => q.prompt, render: (q) => <span className="ql-q"><b>{q.prompt}</b><small>{q.section || "General"}</small></span> },
+                { key: "audience", label: "Who Answers", width: 1.3, text: (q) => q.audience ?? "", render: (q) => q.audience ? <span className="pill p-mute" title={q.audience}>{q.audience}</span> : <span className="note">Anyone</span> },
                 { key: "field_type", label: "Answer Type", width: 1.7, text: (q) => typeLabel(q.field_type), sortValue: (q) => TYPE_INFO[q.field_type]?.label ?? "", render: (q) => <TypePill type={q.field_type} /> },
                 { key: "saves_to", label: "Saves To", width: 2, text: (q) => q.saves_to ?? "" },
                 { key: "services", label: S.plural, width: 0.9, numeric: true, text: (q) => svcText(q) || "None", sortValue: (q) => setsOf.get(q.id)?.length ?? 0,
@@ -122,7 +128,7 @@ export function QuestionLibraryView({ questions, services, links, view }: { ques
           {editing && <div className="dragbar" onPointerDown={startDrag} title="Drag To Resize" role="separator" aria-orientation="vertical" />}
           {editing && <div ref={pane} style={{ minWidth: 0 }}>
             <QuestionEditor key={cur ?? ""} title={current ? `Edit ${Q.singular}` : `New ${Q.singular}`} initial={initial} archived={current?.archived}
-              services={services} chosen={current ? setsOf.get(current.id) ?? [] : []} topics={topics} saves={saves} onSave={onSave} onClose={() => setCur(null)}
+              services={services} chosen={current ? setsOf.get(current.id) ?? [] : []} topics={topics} saves={saves} audiences={audiences} onSave={onSave} onClose={() => setCur(null)}
               onDuplicate={current ? dup : undefined} onRestore={current?.archived ? restore : undefined} onDelete={current && !current.archived ? () => setDel(current) : undefined} />
           </div>}
         </div>

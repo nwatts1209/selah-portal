@@ -20,10 +20,7 @@
 .tgrp .inp:focus,.tgrp .sel:focus{border-color:var(--g);box-shadow:0 0 0 1px var(--g)}
 .tlab{display:flex;align-items:center;gap:6px;min-width:0;margin-bottom:6px}
 .tlab .fl{margin:0}
-.taff{position:relative}
-.taff .pre,.taff .suf{position:absolute;top:50%;transform:translateY(-50%);color:var(--sl-faint);font-size:12.5px;pointer-events:none;white-space:nowrap}
-.taff .pre{left:10px}.taff .suf{right:10px}
-.taff.hp .inp{padding-left:22px}.taff.hs .inp{padding-right:72px}
+.tgrp .nf:focus-within{border-color:var(--g);box-shadow:0 0 0 1px var(--g)}
 .tkpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:var(--sl-gap)}
 @media (max-width:520px){.tkpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 .tkpis .kpi{margin:0}

@@ -31,7 +31,8 @@ export function MeetingsPanel({ meetings, files, engagementId, companyId, pickLi
   );
 }
 
-function MeetingCard({ m, files, onEdit, engagementId, companyId, userName }: { m: Meeting; files: FileRow[]; onEdit: () => void; engagementId: string | null; companyId: string; userName: string }) {
+/** One meeting: details, summary, and its recording / transcript files (upload or drop). */
+export function MeetingCard({ m, files, onEdit, engagementId, companyId, userName }: { m: Meeting; files: FileRow[]; onEdit: () => void; engagementId: string | null; companyId: string; userName: string }) {
   const [role, setRole] = useState("Auto-Detect");
   const [busy, setBusy] = useState("");
   const [over, setOver] = useState(false);

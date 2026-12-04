@@ -18,12 +18,16 @@ export type Result = {
   /** For saving: one-line summary and the yearly dollar opportunity. */
   summary: string; annualValue: number | null;
   compare?: { title: string; note?: string; cols: CompareCol[] };
+  /** Monthly cost today and after the change (Today vs After chart, comparisons of saved options). */
+  monthly?: { now: number; after: number };
 };
 export type Calculator = {
   id: string; cat: "Bill Audits" | "Operations" | "Pricing"; icon: string; color: string; name: string; blurb: string; example: string;
   /** Engagement type that would deliver this result (for Recommended Solutions). Null = internal only. */
   suggests: string | null;
   info: { what: string; where: string; read: string };
+  /** One-line "How It's Figured" formula. */
+  formula?: string;
   groups: CalcGroup[];
   run: (v: Vals, d: CalcDefaults) => Result;
   /** Keep dependent inputs sensible after an input changes. */
@@ -133,6 +137,7 @@ export const CALCULATORS: Calculator[] = [
   /* ---------------- Merchant processing ---------------- */
   {
     id: "merchant", cat: "Bill Audits", icon: "money", color: "var(--sl-blue-soft)", name: "Merchant Processing Check", suggests: BILL_AUDIT,
+    formula: "Fees Now − Fees At The Compare Rate (Sales × Rate + Per-Sale Fees + Monthly Fees)",
     blurb: "What a business really pays to take cards, compared with the national average or a processor's quote.", example: "3.41% effective vs 2.75% average → $1,188/yr",
     info: {
       what: "Shows what a business really pays to accept cards, and how much they'd save at the national average rate or with a specific processor's quote.",
@@ -184,7 +189,7 @@ export const CALCULATORS: Calculator[] = [
         how: quote ? "Comparing to a real quote, so the yearly difference is what switching would actually save (before any cancellation fee on their current contract)."
           : "Comparing to the national average gives a quick estimate. Got a quote from a new processor? Switch Compare Against to “a processor's quote” and enter its rate, per-sale fee and monthly fees.",
         summary: over > 0 ? `Card processing: ${pct(eff)} effective vs ${pct(eff2)} ${quote ? "quote" : "average"}, overpaying ≈ ${money(over * 12)}/yr` : `Card processing: ${pct(eff)} effective, already at or below ${quote ? "the quote" : "average"}`,
-        annualValue: Math.max(0, over * 12),
+        annualValue: Math.max(0, over * 12), monthly: { now, after: Math.min(now, other) },
         compare: { title: "Compare Side By Side", note: "Click National Average or The Quote to compare against it in the results above.",
           cols: lowestBest([col("Today", now, "What they pay now", undefined, false), col("National Average", nat, `At ${pct(N(v, "nat"))}`, { cmpMode: "national average" }, !quote),
             col("The Quote", q, `${pct(N(v, "qPct"))} + ${money2(N(v, "qPer"))} + ${money(N(v, "qMo"))}/mo`, { cmpMode: "a processor's quote" }, quote)]) },
@@ -195,6 +200,7 @@ export const CALCULATORS: Calculator[] = [
   /* ---------------- Software seat waste ---------------- */
   {
     id: "seats", cat: "Bill Audits", icon: "layers", color: "var(--sl-violet)", name: "Software Seat Waste", suggests: BILL_AUDIT,
+    formula: "(Seats Paid − Seats Used) × Price × Tools + Other Idle Licenses",
     blurb: "Licenses paid for but not used.", example: "25 seats, 18 used → $2,016/yr",
     info: { what: "Finds money spent on software licenses nobody uses.", where: "The software's billing page (seats paid) and its admin or user list (who logged in recently).", read: "Idle seats × price = waste. Removing them is usually the fastest win in an audit." },
     groups: [{ kind: "soft", inputs: [
@@ -202,21 +208,84 @@ export const CALCULATORS: Calculator[] = [
       { key: "used", label: "Seats Actually Used", unit: "#", def: 18, step: "1", help: "How many people actually use it. Count anyone who logged in within the last 60 days." },
       { key: "price", label: "Price Per Seat / Month", unit: "$", def: 24, help: "Cost per license per month." },
       { key: "tools", label: "Number Of Tools Like This", unit: "#", def: 1, step: "1", help: "If several tools have the same problem, enter how many to multiply the result." },
+      { key: "other", label: "Other Idle Licenses / Mo", unit: "$", def: 0, help: "Monthly cost of other licenses nobody uses (e.g. 2 Adobe seats). Enter 0 if none." },
     ] }],
     run(v) {
-      const idle = Math.max(0, N(v, "seats") - N(v, "used")), t = N(v, "tools"), mo = idle * N(v, "price") * t, now = N(v, "seats") * N(v, "price") * t, rs = N(v, "used") * N(v, "price") * t;
+      const idle = Math.max(0, N(v, "seats") - N(v, "used")), t = N(v, "tools"), oth = N(v, "other");
+      const mo = idle * N(v, "price") * t + oth, now = N(v, "seats") * N(v, "price") * t + oth, rs = Math.min(now, N(v, "used") * N(v, "price") * t);
       return {
         kpis: [
           { title: "Idle Seats", value: num(idle * t, 0), color: "var(--sl-amber)", sub: `${pct(idle / Math.max(1, N(v, "seats")) * 100, 0)} unused`, back: "Seats paid minus seats used, across tools." },
           { title: "Waste / Mo", value: money(mo), color: "var(--sl-red)", back: "Idle seats × price." },
           { title: "Waste / Yr", value: money(mo * 12), color: "var(--sl-yellow-ink)", back: "Monthly waste × 12." },
         ],
-        rows: [["Seats paid", num(N(v, "seats") * t, 0)], ["Seats used", num(N(v, "used") * t, 0)], ["Monthly cost now", money2(now)], ["Monthly cost right-sized", money2(rs)], ["Yearly savings", money2(mo * 12), true]],
+        rows: [["Seats paid", num(N(v, "seats") * t, 0)], ["Seats used", num(N(v, "used") * t, 0)], ...(oth ? [["Other idle licenses / mo", money2(oth)]] as [string, string][] : []), ["Monthly cost now", money2(now)], ["Monthly cost right-sized", money2(rs)], ["Yearly savings", money2(mo * 12), true]],
         how: "Check admin consoles for last-login dates; anyone inactive 60+ days is usually safe to remove.",
-        summary: `Software: ${num(idle * t, 0)} idle seats ≈ ${money(mo * 12)}/yr`, annualValue: mo * 12,
+        summary: `Software: ${num(idle * t, 0)} idle seats ≈ ${money(mo * 12)}/yr`, annualValue: mo * 12, monthly: { now, after: rs },
         compare: { title: "Today Vs Right-Sized", cols: lowestBest([
           { name: "Today", head: `${money(now)}/mo`, sub: `${num(N(v, "seats") * t, 0)} seats`, total: now, rows: [["Per year", money(now * 12)], ["Idle seats", num(idle * t, 0)]] },
           { name: "Right-Sized", head: `${money(rs)}/mo`, sub: `${num(N(v, "used") * t, 0)} seats`, total: rs, rows: [["Per year", money(rs * 12)], ["Saves / yr", money((now - rs) * 12)]] }]) },
+      };
+    },
+  },
+
+  /* ---------------- Telecom line audit ---------------- */
+  {
+    id: "telecom", cat: "Bill Audits", icon: "phone", color: "var(--sl-yellow)", name: "Telecom Line Audit", suggests: BILL_AUDIT,
+    blurb: "Lines paid for vs. lines used, plus unused add-ons.", example: "14 lines paid, 8 used → $3,804/yr",
+    formula: "(Lines Paid − Lines In Use) × Cost Per Line + Unused Add-Ons",
+    info: { what: "Finds phone and wireless lines (and add-ons) the business pays for but doesn't use.", where: "The phone bill (lines and add-ons billed) and a quick count of who actually uses a line.",
+      read: "Idle lines × cost per line, plus add-ons nobody uses, is what they can drop each month. Save a carrier quote as its own calculation to compare carriers." },
+    groups: [
+      { kind: "them", inputs: [
+        { key: "paid", label: "Lines Paid For", unit: "#", def: 14, step: "1", help: "Lines on the bill, including tablets, hotspots and old numbers." },
+        { key: "cost", label: "Cost Per Line / Mo", unit: "$", def: 42, help: "Average monthly cost of one line (bill total for lines ÷ number of lines)." },
+        { key: "feat", label: "Unused Add-Ons / Mo", unit: "$", def: 65, help: "Monthly add-ons nobody uses (voicemail-to-text, insurance, international). Enter 0 if none." },
+      ] },
+      { kind: "after", inputs: [{ key: "used", label: "Lines In Use", unit: "#", def: 8, step: "1", help: "Lines someone actually uses. The rest can usually be cancelled or suspended." }] },
+    ],
+    run(v) {
+      const paid = N(v, "paid"), used = Math.min(N(v, "used"), paid), cost = N(v, "cost"), feat = N(v, "feat");
+      const now = paid * cost + feat, after = used * cost, mo = Math.max(0, now - after), idle = Math.max(0, paid - used);
+      return {
+        kpis: [
+          { title: "Idle Lines", value: num(idle, 0), color: "var(--sl-amber)", sub: `${num(paid, 0)} paid, ${num(used, 0)} used`, back: "Lines paid for minus lines in use." },
+          { title: "Savings / Mo", value: money(mo), color: "var(--sl-lime)", back: "Idle lines × cost per line + unused add-ons." },
+          { title: "Savings / Yr", value: money(mo * 12), color: "var(--sl-yellow-ink)", back: "Monthly savings × 12." },
+        ],
+        rows: [["Idle lines", num(idle, 0)], ["Per month", money2(mo)], ["Today / mo", money2(now)], ["Yearly savings", money2(mo * 12), true]],
+        how: "Check for lines tied to former staff, old tablets and hotspots. Suspending a line is often cheaper than cancelling mid-contract.",
+        summary: `Telecom: ${num(idle, 0)} idle lines ≈ ${money(mo * 12)}/yr`, annualValue: mo * 12, monthly: { now, after },
+      };
+    },
+  },
+
+  /* ---------------- Vendor contract renewal ---------------- */
+  {
+    id: "renewal", cat: "Bill Audits", icon: "refresh", color: "var(--sl-amber)", name: "Vendor Contract Renewal", suggests: BILL_AUDIT,
+    blurb: "Auto-renew price vs. a renegotiated market price.", example: "$9,600/yr + 8% vs $7,740 market → $2,628/yr",
+    formula: "Current Cost × (1 + Renewal Increase) − Market Price",
+    info: { what: "Shows what letting a contract auto-renew costs compared with renegotiating or switching at market price.", where: "The contract (current yearly cost, renewal increase, renewal date) and a competing quote or market price.",
+      read: "The difference is what renegotiating saves each year. Decide By is when notice is usually due (about a month before renewal)." },
+    groups: [
+      { kind: "them", inputs: [
+        { key: "cur", label: "Current Cost / Yr", unit: "$", def: 9600, help: "What the contract costs per year today." },
+        { key: "inc", label: "Renewal Increase", unit: "%", def: 8, help: "The price increase written into the contract at renewal. Enter 0 if none." },
+        { key: "mo", label: "Months Until Renewal", unit: "mo", def: 3, step: "1", help: "How many months until the contract renews on its own." },
+      ] },
+      { kind: "cmp", inputs: [{ key: "mkt", label: "Market Price / Yr", unit: "$", def: 7740, help: "A competing quote, or what similar businesses pay per year." }] },
+    ],
+    run(v) {
+      const renew = N(v, "cur") * (1 + N(v, "inc") / 100), mkt = N(v, "mkt"), yr = Math.max(0, renew - mkt), m = Math.round(N(v, "mo"));
+      return {
+        kpis: [
+          { title: "Auto-Renew Price", value: money(renew), color: "var(--sl-red)", sub: "Per year", back: "Current cost × (1 + renewal increase)." },
+          { title: "Savings / Yr", value: money(yr), color: "var(--sl-yellow-ink)", sub: `Vs ${money(mkt)} market`, back: "Auto-renew price minus market price." },
+          { title: "Decide By", value: m > 1 ? `${m - 1} Mo` : "Now", color: "var(--sl-amber)", sub: `Renews in ${m} months`, back: "Notice is usually due about a month before renewal." },
+        ],
+        rows: [["Auto-renew price", `${money(renew)}/yr`], ["Decide by", m > 1 ? `${m - 1} months` : "Now"], ["Per month", money2(yr / 12)], ["Yearly savings", money2(yr), true]],
+        how: "Put the notice date on the calendar. Many contracts need written notice 30–90 days before they renew.",
+        summary: `Contract renewal: ${money(renew)}/yr on auto-renew vs ${money(mkt)} market ≈ ${money(yr)}/yr`, annualValue: yr, monthly: { now: renew / 12, after: Math.min(renew, mkt) / 12 },
       };
     },
   },
@@ -254,6 +323,7 @@ export const CALCULATORS: Calculator[] = [
   /* ---------------- Time lost to a process ---------------- */
   {
     id: "waste", cat: "Operations", icon: "clock", color: "var(--sl-amber)", name: "Time Lost To A Process", suggests: OPS_AUDIT,
+    formula: "People × Hours / Week × Weeks × Loaded Cost × Time Cut",
     blurb: "What a slow or manual task really costs per year.", example: "6 people × 3 hrs/wk → $31,104/yr",
     info: { what: "Puts a dollar figure on a slow, manual or repeated task.", where: "Ask on the discovery call: who does this task, how many hours a week it takes, and how many people do it.", read: "Cost / Yr is what the task costs today. Savings If Fixed is what a better process would give back." },
     groups: [
@@ -263,7 +333,10 @@ export const CALCULATORS: Calculator[] = [
         { key: "rate", label: "Loaded Cost Per Hour", unit: "$", def: 36, help: "Loaded cost per hour. Get it from the True Cost Of An Employee calculator, not just the wage." },
         { key: "weeks", label: "Working Weeks Per Year", unit: "wks", def: 48, step: "1", help: "Weeks worked per year after vacation and holidays. About 48 is typical." },
       ] },
-      { kind: "est", inputs: [{ key: "cut", label: "Time We Can Cut", unit: "%", def: 60, help: "How much of that time a better process or tool would remove. Be conservative: 40–60%." }] },
+      { kind: "est", inputs: [
+        { key: "cut", label: "Time We Can Cut", unit: "%", def: 60, help: "How much of that time a better process or tool would remove. Be conservative: 40–60%." },
+        { key: "fixCost", label: "One-Time Cost To Fix", unit: "$", def: 0, help: "What the fix costs once (software setup, training). Used for payback. Enter 0 if none." },
+      ] },
     ],
     run(v) {
       const hrs = N(v, "people") * N(v, "hrs") * N(v, "weeks"), cost = hrs * N(v, "rate"), sv = cost * N(v, "cut") / 100, after = cost - sv;
@@ -274,9 +347,11 @@ export const CALCULATORS: Calculator[] = [
           { title: "Savings If Fixed", value: money(sv), color: "var(--sl-lime)", sub: `Cut ${pct(N(v, "cut"), 0)}`, back: "Cost × share of time a better process removes.", group: "est" },
           { title: "Hours Freed / Wk", value: num(N(v, "people") * N(v, "hrs") * N(v, "cut") / 100, 1), color: "var(--sl-blue-soft)", sub: "Across the team", back: "Weekly hours given back.", group: "est" },
         ],
-        rows: [["Weekly hours", num(N(v, "people") * N(v, "hrs"), 1)], ["Yearly hours", num(hrs, 0)], ["Yearly cost", money2(cost)], [`Savings at ${pct(N(v, "cut"), 0)} reduction`, money2(sv), true]],
+        rows: [["Weekly hours", num(N(v, "people") * N(v, "hrs"), 1)], ["Yearly hours", num(hrs, 0)], ["Yearly cost", money2(cost)],
+          ...(N(v, "fixCost") > 0 ? [["One-time cost to fix", money2(N(v, "fixCost"))], ["Payback", sv > 0 ? `${Math.max(1, Math.ceil(N(v, "fixCost") / (sv / 12)))} months` : "Never"], ["First-year net", money2(sv - N(v, "fixCost"))]] as [string, string][] : []),
+          [`Savings at ${pct(N(v, "cut"), 0)} reduction`, money2(sv), true]],
         how: "Great for discovery calls: ask how long a task takes, how often, and who does it.",
-        summary: `Manual process: ${num(hrs, 0)} hrs/yr (${money(cost)}/yr); fixing it ≈ ${money(sv)}/yr`, annualValue: sv,
+        summary: `Manual process: ${num(hrs, 0)} hrs/yr (${money(cost)}/yr); fixing it ≈ ${money(sv)}/yr`, annualValue: sv, monthly: { now: cost / 12, after: after / 12 },
         compare: { title: "Today Vs After The Fix", cols: lowestBest([
           { name: "Today", head: `${money(cost)}/yr`, sub: `${num(hrs, 0)} hours a year`, total: cost, rows: [["Hours / week", num(N(v, "people") * N(v, "hrs"), 1)], ["Per month", money(cost / 12)]] },
           { name: "After The Fix", head: `${money(after)}/yr`, sub: `${num(hrs * (1 - N(v, "cut") / 100), 0)} hours a year`, total: after, rows: [["Hours / week", num(N(v, "people") * N(v, "hrs") * (1 - N(v, "cut") / 100), 1)], ["Saves / yr", money(sv)]] }]) },
@@ -380,6 +455,16 @@ export const CALCULATORS: Calculator[] = [
 export const CALC_CATS = ["Bill Audits", "Operations", "Pricing"] as const;
 export const calcById = (id: string) => CALCULATORS.find((c) => c.id === id);
 export const allInputs = (c: Calculator) => c.groups.flatMap((g) => g.inputs);
+
+/** How a number input is drawn (NumberField): $ in a tab on the left, other units on the right, box sized for the figure. */
+export function inputBox(i: CalcInput, ofMax?: number | null): { prefix?: "$"; suffix?: string; size: "count" | "pct" | "money" | "big" } {
+  const def = typeof i.def === "number" ? i.def : 0;
+  if (i.unit === "$") return { prefix: "$", size: def >= 10000 || /^(vol|cur|mkt|one|over|was|now|fees)$/.test(i.key) ? "big" : "money" };
+  if (i.unit === "%") return { suffix: "%", size: "pct" };
+  if (ofMax) return { suffix: `of ${ofMax}`, size: "count" };
+  if (i.unit === "#") return { size: "count" };
+  return { suffix: i.unit, size: "count" };
+}
 
 /** Starting values for a calculator, using the company defaults from Settings. */
 export function startValues(c: Calculator, d: CalcDefaults, saved?: Vals | null): Vals {
