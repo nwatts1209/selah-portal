@@ -6,7 +6,7 @@ This repo is the Selah business portal: one web app with an **Admin side** (Nath
 
 Stack: Next.js (App Router) + TypeScript + Tailwind, Supabase (auth, Postgres, storage), Stripe (later), Vercel. Owner/admin login: nathan@selahimpact.com.
 
-Before designing or building ANY page or component, read `design/DESIGN.md`, skim `design/research/consulting-client-portal.md` (how consulting client portals are organized; Nathan wants it considered), and open `design/reference-mockup.html` (the layout and behavior reference; colors come from DESIGN.md, not from that file).
+Before designing or building ANY page or component, read `design/DESIGN.md`, skim `design/research/` (consulting client portals; how expense-audit firms run each service — Nathan wants both considered), and open `design/reference-mockup.html` (the layout and behavior reference; colors come from DESIGN.md, not from that file).
 
 Every new page must:
 1. Start as a clickable mockup with sample data (in `design/mockups/`). Wait for Nathan's approval before building it for real.
