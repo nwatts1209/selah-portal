@@ -21,10 +21,12 @@ const SEL_W = 44;
  * Glow Rail table: sortable, resizable columns (saved per user), rows become cards on phones.
  * Pass `bulk` to add row checkboxes (select all shown, shift-click ranges) and the bulk bar (DESIGN rule 20).
  */
-export function DataTable<T extends { id?: string }>({ tableKey, columns, rows, onRowClick, empty = "Nothing here yet.", bulk, rowClass }: {
+export function DataTable<T extends { id?: string }>({ tableKey, columns, rows, onRowClick, empty = "Nothing here yet.", bulk, rowClass, groups }: {
   tableKey: string; columns: Column<T>[]; rows: T[]; onRowClick?: (row: T) => void; empty?: React.ReactNode; bulk?: BulkOptions<T>;
   /** Extra class for a row (e.g. the row open in a side editor). */
   rowClass?: (row: T) => string;
+  /** Group rows under heading rows (e.g. document families). Groups keep the order they first appear in `rows`; sorting happens inside each group. */
+  groups?: { of: (row: T) => string; label: (key: string) => React.ReactNode };
 }) {
   const [saved, save] = useLayoutStore<{ widths: number[] | null; sort: { key: string; dir: 1 | -1 } | null }>(`table:${tableKey}`, { widths: null, sort: null });
   const [widths, setWidths] = useState<number[] | null>(null);
@@ -51,17 +53,19 @@ export function DataTable<T extends { id?: string }>({ tableKey, columns, rows, 
     return typeof v === "string" ? v.toLowerCase() : (v as number | null);
   };
   const sorted = useMemo(() => {
-    if (!sort) return rows;
-    const c = columns.find((x) => x.key === sort.key);
-    if (!c) return rows;
-    return [...rows].sort((a, b) => {
+    const c = sort ? columns.find((x) => x.key === sort.key) : undefined;
+    const out = !c ? rows : [...rows].sort((a, b) => {
       const va = val(c, a), vb = val(c, b);
       if (va == null || va === "") return 1;
       if (vb == null || vb === "") return -1;
-      return (va > vb ? 1 : va < vb ? -1 : 0) * sort.dir;
+      return (va > vb ? 1 : va < vb ? -1 : 0) * sort!.dir;
     });
+    if (!groups) return out;
+    const rank = new Map<string, number>();
+    rows.forEach((r) => { const g = groups.of(r); if (!rank.has(g)) rank.set(g, rank.size); });
+    return out.map((r, i) => ({ r, i })).sort((a, b) => rank.get(groups.of(a.r))! - rank.get(groups.of(b.r))! || a.i - b.i).map((x) => x.r);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rows, sort, columns]);
+  }, [rows, sort, columns, groups]);
 
   // ---------- Selection (only when `bulk` is passed; shared with the Cards view) ----------
   const plain = (c: Column<T>, r: T) => c.text ? c.text(r) : String((r as Record<string, unknown>)[c.key] ?? "");
@@ -124,7 +128,10 @@ export function DataTable<T extends { id?: string }>({ tableKey, columns, rows, 
           {sorted.map((r, ri) => {
             const isOn = bs.isOn(r);
             const name = sel ? bulk!.nameOf(r) || "Row" : "";
-            return (
+            const g = groups?.of(r);
+            const head = g !== undefined && (ri === 0 || groups!.of(sorted[ri - 1]) !== g)
+              ? <tr key={`grp-${g}`} className="grp"><td colSpan={columns.length + (sel ? 1 : 0)} data-l="">{groups!.label(g)}</td></tr> : null;
+            return [head, (
               <tr key={r.id ?? ri} className={`${onRowClick ? "click" : ""} ${isOn ? "sel" : ""} ${rowClass?.(r) ?? ""}`} tabIndex={onRowClick ? 0 : undefined} aria-selected={sel ? isOn : undefined}
                 onClick={() => onRowClick?.(r)} onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) onRowClick?.(r); }}>
                 {sel && (
@@ -139,7 +146,7 @@ export function DataTable<T extends { id?: string }>({ tableKey, columns, rows, 
                   </td>
                 ))}
               </tr>
-            );
+            )];
           })}
         </tbody>
       </table>
