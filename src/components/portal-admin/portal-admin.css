@@ -62,7 +62,9 @@
 .ql-sq.over{box-shadow:inset 0 2px 0 var(--sl-yellow)}
 .ql-sq .grip{color:var(--sl-faint);cursor:grab;display:grid;place-items:center;touch-action:none}
 .ql-sq .n{font-family:var(--sl-font-mono);font-size:11px;color:var(--sl-faint)}
-.ql-sq .q{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.ql-sq .q{display:flex;flex-direction:column;min-width:0;font-weight:500}
+.ql-sq .q>span,.ql-sq .q>small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ql-sq .q>small{font-size:12px;font-weight:600;color:var(--sl-faint)}
 .ql-sq .mv{display:flex;gap:2px}
 .ql-sq .mv .btn{width:30px;min-height:30px;padding:0}
 .ql-set footer{padding:10px 14px;border-top:1px solid var(--sl-line);display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}

@@ -6,14 +6,29 @@ import { ActionMenu } from "@/components/ui/ActionMenu";
 import { Icon } from "@/components/ui/Icon";
 import { ClientPreview } from "./QuestionBits";
 import { EXACT_NUMBER_RULE, TYPE_BUTTONS, TYPE_INFO, hasChoices, isNumeric, isTyped, mustBeExactNumber, type FieldType } from "@/lib/questions";
-import type { QuestionInput } from "@/lib/questionActions";
+import { addAudienceChoice, type QuestionInput } from "@/lib/questionActions";
+import { useToast } from "@/components/ui/Toast";
 import { term } from "@/lib/terms";
 
 export type EditorValue = QuestionInput & { field_type: FieldType; options: string[] };
 
-/** The question fields (wording, answer type, unit/minimum, choices, help, saves-to, topic). Shared by the library and one-off questions. */
-export function QuestionFields({ v, set, idBase, topics, saves, compact }: {
+/** Who Answers: pick list (Owner, Office Manager, IT…) with "Add New" (saved to the pick list for next time). */
+export function AudiencePicker({ id, value, choices, onChange }: { id: string; value: string | null; choices: string[]; onChange: (v: string) => void }) {
+  const toast = useToast();
+  const [extra, setExtra] = useState<string[]>([]);
+  const all = [...new Set([...choices, ...extra, value ?? ""].filter(Boolean))];
+  return (
+    <Picker id={id} value={value || null} options={all.map((x) => ({ value: x, label: x }))} onChange={(x) => onChange(x ?? "")}
+      placeholder="Search or type a new one…" emptyLabel="— Anyone —" createHint="Adds it to the Who Answers list"
+      onCreate={async (l) => { const r = await addAudienceChoice(l); if (!r.ok) { toast(r.error, true); return null; } const nv = r.message ?? l; setExtra((p) => [...p, nv]); return nv; }} />
+  );
+}
+
+/** The question fields (wording, answer type, unit/minimum, choices, help, who answers, saves-to, topic). Shared by the library and one-off questions. */
+export function QuestionFields({ v, set, idBase, topics, saves, audiences, compact }: {
   v: EditorValue; set: (patch: Partial<EditorValue>) => void; idBase: string; topics: string[]; saves: string[];
+  /** Who Answers choices (see audienceOptions). */
+  audiences: string[];
   /** Hide Saves To / Topic (e.g. a quick one-off question). */
   compact?: boolean;
 }) {
@@ -61,27 +76,31 @@ export function QuestionFields({ v, set, idBase, topics, saves, compact }: {
         <label className="fl" htmlFor={`${idBase}-h`}>Help Text (The ⓘ)</label>
         <input id={`${idBase}-h`} className="inp" value={v.help ?? ""} onChange={(e) => set({ help: e.target.value })} placeholder="Why you're asking, in one sentence" />
       </div>
-      {!compact && <div className="form-grid">
+      <div className="form-grid">
         <div className="field-row">
+          <label className="fl" htmlFor={`${idBase}-a`}>Who Answers <Help label="About Who Answers">The person at the client who usually knows this (Owner, Office Manager, IT…). Discovery can group {term("question").inSentencePlural} by it.</Help></label>
+          <AudiencePicker id={`${idBase}-a`} value={v.audience ?? null} choices={audiences} onChange={(x) => set({ audience: x })} />
+        </div>
+        {!compact && <div className="field-row">
           <label className="fl" htmlFor={`${idBase}-s`}>Answer Saves To <Help label="About Saves To">Where the answer lands on the client&apos;s record, so you never type it twice. Use › between levels, e.g. Vendor › Verizon › Lines Billed.</Help></label>
           <Picker id={`${idBase}-s`} value={v.saves_to || null} options={opts([...saves, ...extraSaves, v.saves_to ?? ""])} onChange={(x) => set({ saves_to: x ?? "" })}
             placeholder="Search or type a new place…" emptyLabel="— Nowhere Yet —" onCreate={(l) => { setExtraSaves((p) => [...p, l]); return l; }} createHint="A new place on the client's record" />
-        </div>
-        <div className="field-row">
+        </div>}
+        {!compact && <div className="field-row">
           <label className="fl" htmlFor={`${idBase}-t`}>Topic</label>
           <Picker id={`${idBase}-t`} value={v.section || null} options={opts([...topics, ...extraTopics, v.section ?? ""])} onChange={(x) => set({ section: x ?? "" })}
             placeholder="Search or type a new topic…" emptyLabel="General" onCreate={(l) => { setExtraTopics((p) => [...p, l]); return l; }} />
-        </div>
-      </div>}
+        </div>}
+      </div>
     </>
   );
 }
 
-export const blankQuestion = (): EditorValue => ({ prompt: "", help: "", section: "General", field_type: "number", options: [], unit: "", min_value: "", saves_to: "", required: false });
+export const blankQuestion = (): EditorValue => ({ prompt: "", help: "", section: "General", field_type: "number", options: [], unit: "", min_value: "", saves_to: "", required: false, audience: "" });
 
 /** Editor pane beside the Question Library table. */
-export function QuestionEditor({ title, initial, services, chosen, topics, saves, onSave, onDuplicate, onDelete, onRestore, onClose, archived }: {
-  title: string; initial: EditorValue; services: { id: string; name: string }[]; chosen: string[]; topics: string[]; saves: string[];
+export function QuestionEditor({ title, initial, services, chosen, topics, saves, audiences, onSave, onDuplicate, onDelete, onRestore, onClose, archived }: {
+  title: string; initial: EditorValue; services: { id: string; name: string }[]; chosen: string[]; topics: string[]; saves: string[]; audiences: string[];
   onSave: (v: EditorValue, serviceIds: string[]) => Promise<boolean>; onDuplicate?: () => void; onDelete?: () => void; onRestore?: () => void; onClose: () => void; archived?: boolean;
 }) {
   const [v, setV] = useState<EditorValue>(initial);
@@ -100,7 +119,7 @@ export function QuestionEditor({ title, initial, services, chosen, topics, saves
       <div className="c-h"><span className="dot" /><h3 title={title}>{title}</h3>{archived && <span className="pill p-mute">Archived</span>}
         {menu.length > 0 && <ActionMenu items={menu} label="More Question Actions" />}
         <button type="button" className="kebab" onClick={onClose} aria-label="Close Editor" title="Close Editor"><Icon name="close" /></button></div>
-      <QuestionFields v={v} set={set} idBase="qe" topics={topics} saves={saves} />
+      <QuestionFields v={v} set={set} idBase="qe" topics={topics} saves={saves} audiences={audiences} />
       {v.saves_to && <div className="ql-saves"><span className="ql-phase">DISCOVERY</span>Answers save to <b>{v.saves_to}</b> on the client&apos;s record.</div>}
       <div className="field-row">
         <span className="fl">Included Automatically In <Help label="About Starting Sets">New {term("engagement").inSentencePlural} for these {svcWord.inSentencePlural} start with this question. You can still change it for one client.</Help></span>

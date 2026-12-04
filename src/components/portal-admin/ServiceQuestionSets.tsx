@@ -83,7 +83,7 @@ export function ServiceQuestionSet({ service, questions, links, bare }: {
           onDragOver={(e) => { e.preventDefault(); setOver(id); }} onDrop={(e) => { e.preventDefault(); drop(id); }}>
           <span className="grip" title="Drag To Reorder" aria-hidden="true"><Icon name="grip" size={16} /></span>
           <span className="n">{i + 1}</span>
-          <span className="q" title={q.prompt}>{q.prompt}</span>
+          <span className="q"><span title={q.prompt}>{q.prompt}</span>{q.audience && <small title={`Who Answers: ${q.audience}`}>{q.audience}</small>}</span>
           <TypePill type={q.field_type} />
           <span className="mv">
             <button type="button" className="btn ghost" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move "${q.prompt}" Up`} title="Move Up"><Icon name="chevUp" size={16} /></button>

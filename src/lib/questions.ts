@@ -31,6 +31,8 @@ export type LibraryQuestion = {
   id: string; prompt: string; help: string | null; section: string; field_type: FieldType; options: string[];
   unit: string | null; saves_to: string | null; min_value: number | null; required: boolean; sort_order: number;
   archived: boolean; engagement_type_id: string | null; created_at?: string;
+  /** Who usually answers it (Owner, Office Manager, IT…). The engagement copy can change it for one client. */
+  audience: string | null;
 };
 export type ServiceQuestion = { service_id: string; question_id: string; sort: number };
 
@@ -39,6 +41,8 @@ export type QStatus = "draft" | "sent" | "answered" | "not_needed";
 export type EngagementQuestion = {
   id: string; engagement_id: string; question_id: string | null; prompt: string; help: string | null; section: string | null;
   field_type: FieldType; options: string[]; unit: string | null; min_value: number | null; saves_to: string | null; custom: boolean;
+  /** Who answers it for this client (copied from the library, can be changed per client). */
+  audience: string | null;
   status: QStatus; value: unknown; answered_at: string | null; answered_by_name: string | null; sent_at: string | null; reminded_at: string | null;
   sort: number; created_at: string;
 };
@@ -48,6 +52,19 @@ export const STATUS_INFO: Record<QStatus, { label: string; pill: string }> = {
   answered: { label: "Answered", pill: "p-done" },
   not_needed: { label: "Not Needed", pill: "p-mute" },
 };
+
+/** "Who Answers" pick list (pick_list_items list key) and the choices it starts with. */
+export const AUDIENCE_LIST = "question_audience";
+export const DEFAULT_AUDIENCES = ["Owner", "Office Manager", "IT", "Accounting"];
+/** Every Who Answers choice: the defaults, the saved pick list, then any value already in use. No blanks or repeats (case-insensitive). */
+export function audienceOptions(...lists: (readonly (string | null | undefined)[] | undefined)[]): string[] {
+  const out: string[] = [], seen = new Set<string>();
+  for (const v of [DEFAULT_AUDIENCES, ...lists].flatMap((l) => l ?? [])) {
+    const t = String(v ?? "").trim();
+    if (t && !seen.has(t.toLowerCase())) { seen.add(t.toLowerCase()); out.push(t); }
+  }
+  return out;
+}
 
 /** Questions about lines, users, seats or licenses must always be Exact Number. */
 const COUNT_WORDS = /\b(lines?|users?|seats?|licen[cs]es?)\b/i;
@@ -92,14 +109,13 @@ export const savesParts = (s: string | null | undefined) => (s ?? "").split(/\s*
 const USED = /\b(in use|active|used|using)\b/i;
 const BILLED = /\b(billed|paid|pay for|licen[cs]es?|purchased|on the bill)\b/i;
 
+type CountQ = Pick<EngagementQuestion, "id" | "field_type" | "saves_to" | "value" | "unit" | "status">;
 /**
- * "Things To Look At": a simple, generic check. When two number answers save to the same place
- * (e.g. Vendor › Verizon) and one is a "…In Use / Active" count and the other a "…Billed / Paid / Licenses" count,
- * flag them if they differ. Returns a short note per question id.
+ * Pairs of number answers that save to the same place (e.g. Vendor › Verizon): an "…In Use / Active" count and a
+ * "…Billed / Paid / Licenses" count. Used by "Things To Look At" and the Discovery flags.
  */
-export function lookOff(qs: Pick<EngagementQuestion, "id" | "field_type" | "saves_to" | "value" | "unit" | "status">[]): Record<string, string> {
-  const out: Record<string, string> = {};
-  const groups = new Map<string, { used?: typeof qs[number]; billed?: typeof qs[number] }>();
+export function usedVsBilled<T extends CountQ>(qs: T[]): { used: T; billed: T; key: string }[] {
+  const groups = new Map<string, { used?: T; billed?: T }>();
   for (const q of qs) {
     if (q.field_type !== "number" || q.status === "not_needed" || !hasAnswer(q.value) || !Number.isFinite(Number(q.value))) continue;
     const parts = savesParts(q.saves_to);
@@ -109,8 +125,16 @@ export function lookOff(qs: Pick<EngagementQuestion, "id" | "field_type" | "save
     if (USED.test(last)) g.used ??= q; else if (BILLED.test(last)) g.billed ??= q; else continue;
     groups.set(key, g);
   }
-  for (const { used, billed } of groups.values()) {
-    if (!used || !billed) continue;
+  return [...groups.entries()].filter(([, g]) => g.used && g.billed).map(([key, g]) => ({ key, used: g.used!, billed: g.billed! }));
+}
+
+/**
+ * "Things To Look At": a simple, generic check. When an in-use count and a billed count for the same place differ,
+ * flag the in-use question with a short note. Returns a note per question id.
+ */
+export function lookOff(qs: CountQ[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const { used, billed } of usedVsBilled(qs)) {
     const u = Number(used.value), b = Number(billed.value);
     if (u === b) continue;
     const unit = used.unit || billed.unit || "";

@@ -201,6 +201,7 @@ function buildForms(): Record<string, FieldDef[]> {
   ],
   discovery_questions: [
     { name: "section", label: "Topic", type: "text", required: true, placeholder: "e.g. Telecom" },
+    { name: "audience", label: "Who Answers", type: "select", pickList: "question_audience", help: "Who at the client usually knows the answer (Owner, Office Manager, IT…)." },
     { name: "field_type", label: "Answer Type", type: "select", options: ["text", "textarea", "number", "money", "percent", "date", "select", "multiselect", "yes_no", "file"], required: true },
     { name: "prompt", label: "Question", type: "text", required: true, full: true },
     { name: "help", label: "Help Text", type: "text", full: true },
