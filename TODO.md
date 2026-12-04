@@ -2,7 +2,7 @@
 
 ## Waiting On Nathan (Claude reminds him; remove items as they're done)
 - [ ] **Review Document Studio** (invoices, proposals, contracts, change orders) and send feedback.
-- [ ] **Confirm delete rule:** a contract marked "Signed" by hand counts as fully signed (top protection level) — OK?
+- [x] **Delete rule confirmed (Dec 4):** a contract marked "Signed" by hand gets the same top protection as one signed through the portal.
 - [ ] **When you buy selahconsult.com:** tell Claude to start the domain-change checklist (email, website, portal address, sign-in settings).
 - [x] **Sign In With Microsoft** is on and linked to nathan@selahimpact.com (Dec 4). Renew the Entra client secret about a month before it expires (24 months).
 
