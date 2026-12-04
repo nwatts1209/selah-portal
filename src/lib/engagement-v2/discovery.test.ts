@@ -73,5 +73,7 @@ describe("discovery", () => {
     expect(cardDate({ ...waiting, reminded_at: "2026-12-01T15:00:00Z" })).toBe("Sent Nov 25 · Reminded Dec 01");
     expect(cardDate(draft)).toBe("");
     expect(fileReqState({ status: "open" })).toBe("waiting");
+    expect(fileReqState({ status: "not_sent" })).toBe("notSent");
+    expect(fileReqState({ status: "cancelled" })).toBe("cancelled");
   });
 });

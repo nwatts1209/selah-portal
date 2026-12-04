@@ -48,9 +48,11 @@ export default async function EngagementPage({ params, searchParams }: { params:
     sb.from("documents").select("id, number, doc_type, status, sent_at, title, total, extras, created_at, document_lines(service_id, qty, rate)").eq("engagement_id", id).order("created_at", { ascending: false }),
     sb.from("engagement_checklist").select("item_key, done_at, skipped").eq("engagement_id", id),
     getDocRows({ engagementId: id }),
-    sb.from("research_notes").select("*").eq("company_id", eng.company_id).order("noted_on", { ascending: false }),
+    sb.from("research_notes").select("*").eq("company_id", eng.company_id).or(`engagement_id.is.null,engagement_id.eq.${id}`).order("noted_on", { ascending: false }),
     sb.from("portal_messages").select("*").eq("engagement_id", id).order("created_at", { ascending: false }).limit(200),
   ]);
+  const { data: ownerRow } = eng.owner_id ? await sb.from("profiles").select("full_name, email").eq("id", eng.owner_id).maybeSingle() : { data: null };
+  const ownerName = (ownerRow?.full_name as string) || (ownerRow?.email as string) || "";
   const typeName = types.find((t) => t.id === eng.engagement_type_id)?.name ?? "";
   const vendors = (svV.data ?? []).map((v) => cleanVendor(v));
   const showSavings = /bill|vendor|cost/i.test(typeName) || !!svT.data || vendors.length > 0;
@@ -83,7 +85,7 @@ export default async function EngagementPage({ params, searchParams }: { params:
     depositInvoice: dep ? { id: dep.id, number: dep.number } : null,
     depositAmount: fromProposal || depositOf(engServices.map((x) => fixedFee(x))),
     serviceId: eng.service_id ?? null, draftQuestions: qs.filter((q) => q.status === "draft").length,
-    fileRequests: ((freq.data ?? []) as FileRequest[]).filter((r) => r.status === "open").length, findings: facts.findings.total, hasSavings: showSavings,
+    fileRequests: ((freq.data ?? []) as FileRequest[]).filter((r) => r.status === "open" || r.status === "not_sent").length, findings: facts.findings.total, hasSavings: showSavings,
   };
   const steps = cleanSteps((org as unknown as { process_steps?: unknown }).process_steps);
   const savings = showSavings && tab === "savings"
@@ -98,7 +100,7 @@ export default async function EngagementPage({ params, searchParams }: { params:
       docs={docRows} docEvents={docList.map(({ id: did, number, doc_type, title, total, sent_at }) => ({ id: did, number, doc_type, title, total: Number(total) || 0, sent_at })) as DocEvent[]}
       sigs={sigs} savingsDocIds={invoices.map((i) => i.document_id).filter((x): x is string => !!x)} vendors={vendors}
       services={engServices.map((s) => s.name).filter(Boolean)}
-      tab={tab ?? "overview"} filter={f ?? "all"} userName={userName} today={todayIso()} now={new Date().toISOString()}
+      owner={ownerName} tab={tab ?? "overview"} filter={f ?? "all"} userName={userName} today={todayIso()} now={new Date().toISOString()}
       savings={showSavings ? { node: savings, count: vendors.length } : undefined}
       process={{ steps, facts, checks: (chk.data ?? []) as CheckRow[], ctx: nextCtx }}
       dashboard={tab === "dashboard" ? <DashboardTab {...tabProps} /> : null}

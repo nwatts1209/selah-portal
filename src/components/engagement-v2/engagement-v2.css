@@ -7,6 +7,7 @@
 .ev-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;min-width:0}
 .ev-co{display:flex;gap:14px;align-items:center;min-width:0;flex:1 1 520px}
 .ev-co .bigLogo{width:52px;height:52px;font-size:20px;border-radius:14px}
+.ev-num{display:inline-block;vertical-align:middle;margin-left:10px;font-family:var(--sl-font-mono);font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--sl-muted);border:1px solid var(--sl-line-strong);border-radius:99px;padding:2px 9px;white-space:nowrap}
 .ev-co h1{margin:0;font-family:var(--sl-font-display);font-weight:600;font-size:clamp(21px,3vw,28px);letter-spacing:.03em;line-height:1.15;overflow-wrap:anywhere}
 .ev-sub{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px;min-width:0}
 .ev-sub .co{color:var(--sl-yellow-ink);font-weight:600;text-decoration:none;overflow-wrap:anywhere}

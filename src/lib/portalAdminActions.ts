@@ -53,29 +53,59 @@ export async function markPortalMessagesRead(companyId: string): Promise<Ok | Fa
 /* ---------- File requests and sharing ---------- */
 
 /** Asks the client for a file (shows on their To-Do). */
-export async function addFileRequest(companyId: string, engagementId: string | null, label: string): Promise<Ok | Fail> {
+export async function addFileRequest(companyId: string, engagementId: string | null, label: string, opts: { send?: boolean; contactId?: string | null } = {}): Promise<Ok | Fail> {
   const a = await admin(); if (!a) return NOPE;
   const text = String(label ?? "").trim();
   if (!text) return { ok: false, error: "Say what you need, e.g. \"Last 3 Verizon bills\"." };
   if (text.length > 200) return { ok: false, error: "Keep it under 200 characters." };
+  const send = opts.send !== false;
+  const contactId = opts.contactId && UUID.test(opts.contactId) ? opts.contactId : null;
   const { data: last } = await a.sb.from("file_requests").select("sort").eq("company_id", companyId).order("sort", { ascending: false }).limit(1).maybeSingle();
-  const { data, error } = await a.sb.from("file_requests").insert({ company_id: companyId, engagement_id: engagementId, label: text, sort: (Number(last?.sort) || 0) + 10 }).select("id").single();
+  const { data, error } = await a.sb.from("file_requests").insert({ company_id: companyId, engagement_id: engagementId, label: text, sort: (Number(last?.sort) || 0) + 10,
+    contact_id: contactId, status: send ? "open" : "not_sent", sent_at: send ? new Date().toISOString() : null }).select("id").single();
   if (error) return { ok: false, error: friendly(error.message) };
   if (engagementId) revalidatePath(`/engagements/${engagementId}`);
   revalidatePath(`/companies/${companyId}`);
   return { ok: true, id: data.id as string };
 }
 
-/** Cancels an open request, or opens a cancelled one again. */
+/** Sends a saved request (it shows on the client's To-Do), cancels one, or opens a cancelled one again. Received requests can't change. */
 export async function setFileRequestStatus(id: string, status: "open" | "cancelled"): Promise<Ok | Fail> {
   const a = await admin(); if (!a) return NOPE;
   if (!["open", "cancelled"].includes(status)) return { ok: false, error: "That status isn't allowed." };
-  const { data, error } = await a.sb.from("file_requests").update({ status }).eq("id", id).neq("status", "received").select("engagement_id, company_id").maybeSingle();
+  const { data: cur } = await a.sb.from("file_requests").select("sent_at").eq("id", id).maybeSingle();
+  const patch: Record<string, unknown> = { status };
+  if (status === "open" && !cur?.sent_at) patch.sent_at = new Date().toISOString();
+  const { data, error } = await a.sb.from("file_requests").update(patch).eq("id", id).neq("status", "received").select("engagement_id, company_id").maybeSingle();
   if (error) return { ok: false, error: friendly(error.message) };
   if (!data) return { ok: false, error: "Received requests can't be changed." };
   if (data.engagement_id) revalidatePath(`/engagements/${data.engagement_id}`);
   revalidatePath(`/companies/${data.company_id}`);
   return { ok: true };
+}
+
+/** Reminds the client about waiting requests: one portal message listing them, and the reminder date on each. */
+export async function remindFileRequests(ids: string[]): Promise<{ ok: true; count: number } | Fail> {
+  const a = await admin(); if (!a) return NOPE;
+  const list = ids.filter((x) => UUID.test(x));
+  if (!list.length) return { ok: false, error: "Pick at least one waiting request." };
+  const { data: rows, error } = await a.sb.from("file_requests").select("id, label, company_id, engagement_id").in("id", list).eq("status", "open");
+  if (error) return { ok: false, error: friendly(error.message) };
+  if (!rows?.length) return { ok: false, error: "Only waiting requests can be reminded." };
+  const byCo = new Map<string, typeof rows>();
+  for (const r of rows) byCo.set(r.company_id as string, [...(byCo.get(r.company_id as string) ?? []), r]);
+  const now = new Date().toISOString();
+  for (const [companyId, rs] of byCo) {
+    const body = `Friendly reminder: we're still waiting on ${rs.length === 1 ? "this" : "these"}:\n${rs.map((r) => `• ${r.label}`).join("\n")}\nYou can upload ${rs.length === 1 ? "it" : "them"} from your To-Do.`;
+    const { error: me } = await a.sb.from("portal_messages").insert({ company_id: companyId, engagement_id: (rs[0].engagement_id as string) ?? null, sender: "selah",
+      author_id: a.user.id, author_name: a.name, body, admin_read_at: now });
+    if (me) return { ok: false, error: friendly(me.message) };
+  }
+  const { error: ue } = await a.sb.from("file_requests").update({ reminded_at: now }).in("id", rows.map((r) => r.id as string));
+  if (ue) return { ok: false, error: friendly(ue.message) };
+  for (const r of rows) if (r.engagement_id) revalidatePath(`/engagements/${r.engagement_id}`);
+  for (const c of byCo.keys()) revalidatePath(`/companies/${c}`);
+  return { ok: true, count: rows.length };
 }
 
 /** Shares a file with the client (or makes it internal again). */

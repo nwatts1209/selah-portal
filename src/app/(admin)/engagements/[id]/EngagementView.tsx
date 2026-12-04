@@ -34,7 +34,7 @@ type Props = {
   questions: EngagementQuestion[]; fileRequests: FileRequest[];
   findings: Finding[]; tasks: Task[]; meetings: Meeting[]; files: FileRow[]; comms: LoggedComm[]; notes: Note[]; messages: PortalMessage[];
   docs: DocRow[]; docEvents: DocEvent[]; sigs: SigRow[]; savingsDocIds: string[]; vendors: SavingsVendor[]; services: string[];
-  tab: string; filter: string; userName: string; today: string; now: string;
+  tab: string; filter: string; userName: string; owner: string; today: string; now: string;
   /** Bill audit Savings tab (only for cost-review engagements or ones already tracking savings). */
   savings?: { node: React.ReactNode; count: number };
   /** Next Step card (Your Process). */
@@ -109,7 +109,7 @@ export function EngagementView(p: Props) {
 
   return (
     <div className="ev">
-      <EngagementHeader e={e} c={c} logoUrl={p.logoUrl} type={type} services={p.services} primary={primary} owner={p.userName} health={health} tabs={tabs} tab={tab}
+      <EngagementHeader e={e} c={c} logoUrl={p.logoUrl} type={type} services={p.services} primary={primary} owner={p.owner} health={health} tabs={tabs} tab={tab}
         onAddFinding={addFinding} onEdit={() => setEdit(true)} onMessage={() => setMsg(true)} />
 
       {tab === "overview" && <OverviewTab e={e} userName={p.userName} primary={primary} contacts={companyContacts} money={m} savings={sv} timeline={tl}

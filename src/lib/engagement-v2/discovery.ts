@@ -136,8 +136,8 @@ export function answerLine(q: Pick<EngagementQuestion, "status" | "value" | "fie
 }
 
 /** A file request's state in the Requested Files table. */
-export type FileReqState = "received" | "waiting" | "cancelled";
+export type FileReqState = "received" | "waiting" | "notSent" | "cancelled";
 export const FILE_STATE: Record<FileReqState, { label: string; pill: string }> = {
-  received: { label: "Received", pill: "p-done" }, waiting: { label: "Waiting", pill: "p-att" }, cancelled: { label: "Cancelled", pill: "p-mute" },
+  received: { label: "Received", pill: "p-done" }, waiting: { label: "Waiting", pill: "p-att" }, notSent: { label: "Not Sent", pill: "p-info" }, cancelled: { label: "Cancelled", pill: "p-mute" },
 };
-export const fileReqState = (r: { status: string }): FileReqState => (r.status === "received" ? "received" : r.status === "cancelled" ? "cancelled" : "waiting");
+export const fileReqState = (r: { status: string }): FileReqState => (r.status === "received" ? "received" : r.status === "cancelled" ? "cancelled" : r.status === "not_sent" ? "notSent" : "waiting");

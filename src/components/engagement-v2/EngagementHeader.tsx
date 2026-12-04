@@ -49,7 +49,7 @@ export function EngagementHeader(p: Props) {
         <div className="ev-co">
           <CompanyLogo company={c} url={p.logoUrl} big />
           <div style={{ minWidth: 0 }}>
-            <h1>{e.name}</h1>
+            <h1>{e.name}{e.number && <span className="ev-num" title={`${eng.singular} Number`}>{e.number}</span>}</h1>
             <div className="ev-sub">
               <Link className="co" href={`/companies/${c.id}`}>{c.name}</Link>{isDeleted(c) && <DeletedPill />}
               {(p.services.length ? p.services : p.type ? [p.type.name] : []).map((s) => <span key={s} className="pill p-gold" title={s}>{s}</span>)}

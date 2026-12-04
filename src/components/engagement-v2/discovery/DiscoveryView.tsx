@@ -35,6 +35,8 @@ export type DiscoveryData = {
   sourceName: string | null;
   questions: EngagementQuestion[]; library: LibraryQuestion[]; audienceChoices: string[];
   fileRequests: FileRequest[]; files: { id: string; name: string }[];
+  /** Who a file request can be for (this company's active contacts), and the primary contact (the default). */
+  askable: { id: string; name: string; portal: boolean }[]; primaryId: string | null;
   people: Person[]; pickLists: PickLists;
 };
 
@@ -131,7 +133,7 @@ export function DiscoveryView({ data }: { data: DiscoveryData }) {
     {finding && <RecordForm table="findings" title={`Make A ${F.singular}`} fields={FORMS.findings} initial={finding} ctx={{ pickLists: data.pickLists }}
       fixed={{ engagement_id: engagementId }} onClose={() => setFinding(null)} afterSave={() => { toast(`${F.singular} Saved`); router.refresh(); }} />}
   </>;
-  const files = <RequestedFiles engagementId={engagementId} companyId={companyId} requests={data.fileRequests} files={data.files} asking={asking} setAsking={setAsking} />;
+  const files = <RequestedFiles engagementId={engagementId} companyId={companyId} requests={data.fileRequests} files={data.files} askable={data.askable} primaryId={data.primaryId} asking={asking} setAsking={setAsking} />;
 
   if (!questions.length) return (
     <div className="dv">

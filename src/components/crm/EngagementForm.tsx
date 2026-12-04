@@ -16,6 +16,7 @@ export function EngagementForm({ engagement, defaults, types, companies, contact
   const [services, setServices] = useState<CatalogService[]>(given ?? []);
   const [picked, setPicked] = useState<{ serviceId: string | null; start: string | null }>({ serviceId: engagement?.service_id ?? defaults?.service_id ?? null, start: engagement?.start_date ?? defaults?.start_date ?? null });
   const [makeTasks, setMakeTasks] = useState(true);
+  const [owners, setOwners] = useState<{ value: string; label: string }[]>([]);
   const toast = useToast();
   useEffect(() => {
     if (given) return;
@@ -25,6 +26,14 @@ export function EngagementForm({ engagement, defaults, types, companies, contact
     });
     return () => { cancel = true; };
   }, [given]);
+  // Owner choices: the people who run engagements (admin logins).
+  useEffect(() => {
+    let cancel = false;
+    supabaseBrowser().from("profiles").select("id, full_name, email").eq("role", "admin").order("full_name").then(({ data }) => {
+      if (!cancel) setOwners((data ?? []).map((r) => ({ value: r.id as string, label: (r.full_name as string) || (r.email as string) || "—" })));
+    });
+    return () => { cancel = true; };
+  }, []);
   const svc = services.find((s) => s.id === picked.serviceId);
   const canMakeTasks = !engagement && !!svc && svc.phases.length > 0;
 
@@ -34,6 +43,7 @@ export function EngagementForm({ engagement, defaults, types, companies, contact
       ctx={{ pickLists, companies, contacts, options: {
         engagement_type_id: types.filter((t) => t.active).map((t) => ({ value: t.id, label: t.name })),
         service_id: services.map((s) => ({ value: s.id, label: s.name })),
+        owner_id: owners,
       } }}
       onFieldChange={(name, value, v) => {
         if (name === "service_id") {

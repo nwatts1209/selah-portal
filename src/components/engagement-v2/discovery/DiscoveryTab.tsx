@@ -34,6 +34,8 @@ export async function DiscoveryTab({ engagementId, companyId, userName }: { enga
     questions, library: lib.questions, audienceChoices,
     fileRequests: (freq.data ?? []) as FileRequest[],
     files: (files.data ?? []) as { id: string; name: string }[],
+    askable: contacts.filter((c) => c.status !== "Inactive").map((c) => ({ id: c.id, name: c.full_name || [c.first_name, c.last_name].filter(Boolean).join(" "), portal: !!c.portal_access })),
+    primaryId: eng.data?.primary_contact_id ?? null,
     people: contacts.map((c) => ({ first_name: c.first_name, last_name: c.last_name, full_name: c.full_name, job_title: c.job_title })),
     pickLists,
   };

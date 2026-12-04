@@ -126,7 +126,7 @@ export function ActivityTab(p: Props) {
       })}
 
       {form && <RecordForm table={form.table} title={form.title} fields={FORMS[form.table]} initial={form.initial} ctx={{ pickLists: p.pickLists }}
-        fixed={form.table === "research_notes" ? { company_id: p.companyId } : form.table === "engagement_meetings" ? { engagement_id: p.engagementId, company_id: p.companyId } : { engagement_id: p.engagementId }}
+        fixed={form.table === "research_notes" ? { company_id: p.companyId, ...(form.initial?.id ? {} : { engagement_id: p.engagementId }) } : form.table === "engagement_meetings" ? { engagement_id: p.engagementId, company_id: p.companyId } : { engagement_id: p.engagementId }}
         deletable={!!form.initial?.id} onClose={() => setForm(null)} />}
       {comm && <CommDrawer row={comm} engagementId={p.engagementId} onClose={() => setComm(null)} />}
       {mtg && <Drawer title={mtg.title} onClose={() => setMtg(null)} footer={<Link className="btn sm" href={`/engagements/${p.engagementId}?tab=files`}>All {term("file").plural}</Link>}>
