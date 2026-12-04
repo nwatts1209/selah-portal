@@ -102,6 +102,7 @@ Chart/series palette order: gold, blue-soft, blue, lime, faint, red (red only wh
 - Under ~620px, rows become labeled cards.
 
 ## 7. Rearrange Tiles — `Tiles` system (one shared component)
+- **Resizing never moves other tiles.** A side edge works like a splitter: widening a tile takes room from the tile beside it in the same row (free space first) and gives it back when narrowed; it stops at the neighbor's minimum instead of wrapping. Tiles only shift when you *move* a tile. Edge handles stay visible for a moment after the pointer leaves the tile so they can be reached.
 - **The way in stays small:** a quiet icon-only button (`RearrangeButton`, layers icon, "Rearrange Tiles" tooltip) at the end of the page header or tab row. Never a full-size labeled button. Hidden on phones.
 - `useTiles(pageKey, defaultLayout)` + `<TileTools/>` (Rearrange / Reset / Cancel / Save) + `<TileBoard>` with `<Tile id name>` children + `<TileGroup>` for small tiles inside a tile.
 - Main grid: 24 columns, 4px rows, 16px gaps. Small-tile grid: 26px rows, 10px gaps.
