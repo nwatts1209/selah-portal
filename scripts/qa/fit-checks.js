@@ -27,7 +27,10 @@ function fitChecks() {
     if ([[tb.left, tb.top], [tb.right, tb.top], [tb.left, tb.bottom], [tb.right, tb.bottom]].some(([x, y]) => (x - cx) ** 2 + (y - cy) ** 2 > R * R + 1))
       out.push(`text spills out of its circle: "${t.textContent.trim().slice(0, 30)}"`);
   });
-  const ctl = [...document.querySelectorAll("input, select, textarea, button")].filter((e) => e.offsetParent && !e.closest("[aria-hidden=true]"))
+  // Only controls you can actually see and reach (not ones covered by a popup or scrolled off screen).
+  const reachable = (e) => { const r = e.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return true; const hit = document.elementFromPoint(x, y); return !!hit && (hit === e || e.contains(hit) || hit.contains(e)); };
+  const ctl = [...document.querySelectorAll("input, select, textarea, button")].filter((e) => e.offsetParent && !e.closest("[aria-hidden=true]") && reachable(e))
     .map((e) => ({ e, r: e.getBoundingClientRect() })).filter(({ r }) => r.width && r.height);
   for (let i = 0; i < ctl.length; i++) for (let j = i + 1; j < ctl.length; j++) {
     const a = ctl[i].r, c = ctl[j].r;

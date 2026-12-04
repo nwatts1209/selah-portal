@@ -261,6 +261,50 @@ td small{color:var(--faint)}
 .calc.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),var(--glow);background:color-mix(in srgb,var(--gold) 8%,var(--panel))}
 .calc b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.calc small{color:var(--faint);overflow-wrap:anywhere}
 .calc .top{display:flex;justify-content:space-between;gap:6px;align-items:center}
+/* compare: phone cards + client view */
+.cmpcards{display:none;flex-direction:column;gap:10px}
+.cc{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--panel2)}
+.cc.pick{border-color:var(--gold);box-shadow:var(--glow)}
+.cc-h{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cc-h b{flex:1 1 100%;overflow-wrap:anywhere}
+.cc-r{display:flex;justify-content:space-between;gap:10px;font-size:13px}.cc-r span{color:var(--muted)}.cc-r b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cc-r.strong span{color:var(--text);font-weight:700}
+.cc-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.cmp-sent{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--ok) 40%,transparent);background:color-mix(in srgb,var(--ok) 8%,transparent);font-size:13px}
+.cmp-sent>span:nth-child(2){flex:1 1 220px;min-width:0}
+.dotlive{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 20%,transparent);flex:none}
+.cmp .ch{flex-wrap:wrap}
+.cview{width:min(900px,100%);padding:18px 20px;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 32px);overflow:auto}
+.cv-in{display:flex;flex-direction:column;gap:12px;padding:6px 2px}
+.cv-t{font-family:var(--serif);font-size:22px;margin:0;letter-spacing:.03em}
+.cv-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
+.cv{border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px;background:var(--panel);min-width:0}
+.cv.rec{border-color:var(--gold);box-shadow:var(--glow)}.cv.chosen{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}
+.cv .pill{align-self:flex-start}.cv-n{font-size:18px}.cv-big{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}.cv-big small{font-size:13px;color:var(--faint);font-weight:600}
+.cv-save{color:var(--ok);font-weight:700;min-height:1.4em}.cv .btn{min-height:44px;justify-content:center;margin-top:auto}
+@media (max-width:620px){.cmpgrid{display:none}.cmpcards{display:flex}}
+/* compare */
+.cmp{margin:12px 0;display:flex;flex-direction:column;gap:14px;border-color:color-mix(in srgb,var(--gold) 55%,var(--line))}
+.cmpbars{display:flex;flex-direction:column;gap:8px}
+.cb-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto;gap:12px;align-items:center;padding:6px 8px;border-radius:12px}
+.cb-row.pick{background:color-mix(in srgb,var(--gold) 9%,transparent)}
+.cb-l{font-weight:600;min-width:0;overflow-wrap:anywhere}.cb-l .pill{margin-left:4px}
+.cb-t{height:12px;border-radius:99px;background:var(--track);overflow:hidden}.cb-t i{display:block;height:100%;border-radius:99px;background:var(--c);box-shadow:0 0 10px color-mix(in srgb,var(--c) 50%,transparent);animation:grow .8s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
+@keyframes grow{from{transform:scaleX(0)}}
+.cb-row b{font-variant-numeric:tabular-nums;white-space:nowrap}.cb-row b small{color:var(--faint);font-weight:500}
+.cmpgrid{display:grid;grid-template-columns:minmax(120px,1fr) repeat(var(--cols),minmax(0,1fr));border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.cmpgrid .cg-btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:100%}.cmpgrid .btn,.cmpgrid .chip{max-width:100%;white-space:normal;text-align:center}
+.cmpgrid>div{padding:9px 12px;border-top:1px solid var(--line);min-width:0;overflow-wrap:anywhere}
+.cmpgrid .cg-h{border-top:0;background:var(--panel2);display:flex;flex-direction:column;gap:6px}
+.cmpgrid .cg-l{color:var(--muted);font-size:13px;font-weight:600}
+.cmpgrid .cg-v{text-align:right;font-variant-numeric:tabular-nums}
+.cmpgrid .cg-h:not(:first-child){text-align:right;align-items:flex-end}
+.cmpgrid .pick{background:color-mix(in srgb,var(--gold) 9%,transparent)}
+.cmpgrid .cg-h.pick{box-shadow:inset 0 3px 0 var(--gold)}
+.cmpgrid .diff{color:var(--gold-ink);font-weight:600}
+.cmpgrid .strong{font-weight:700;color:var(--text)}.cmpgrid .big{font-weight:800;font-size:16px}
+.cmp-act{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+@media (max-width:620px){.cb-row{grid-template-columns:minmax(0,1fr) auto}.cb-t{grid-column:1/-1;order:3}
+ .cmpgrid{grid-template-columns:minmax(92px,1fr) repeat(var(--cols),minmax(0,1fr));font-size:12.5px}.cmpgrid>div{padding:8px 7px}.cmpgrid .big{font-size:14px}}
 @media (max-width:620px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.calc small{display:none}.calc b{white-space:normal;font-size:13px}.calc{padding:10px}}
 .res{display:flex;flex-direction:column;gap:14px;container-type:inline-size}
 .yr{font-size:clamp(30px,13cqw,52px);font-weight:700;color:var(--gold-ink);text-shadow:0 0 20px rgba(197,160,89,.4);font-variant-numeric:tabular-nums;line-height:1.05;overflow-wrap:anywhere}
@@ -575,7 +619,9 @@ const CALCS={
   inp:[['cur','Current Cost / Yr',9600,'From Discovery: Ricoh lease'],['inc','Renewal Increase %',8,'From Contract: §4.2'],['mkt','Market Price / Yr',7740,''],['mo','Months Until Renewal',3,'From Discovery: Mar 2027']],
   calc:v=>{const now=v.cur*(1+v.inc/100)/12,after=v.mkt/12;return {now,after,rows:[['Auto-Renew Price',money(v.cur*(1+v.inc/100))+'/yr'],['Decide By',v.mo>1?(v.mo-1)+' months':'Now'],['Per Month',money(now-after)]]}}},
 };
-const SAVED=[{t:'AT&T Line Audit',k:'telecom',v:4752,d:'Nov 20',to:'Finding F-01'},{t:'Heartland Rate Check',k:'merchant',v:8268,d:'Dec 02',to:'Proposal PRO-1009'},{t:'Microsoft 365 Seats',k:'seats',v:3552,d:'Dec 03',to:'Finding F-07'}];
+const SAVED=[{t:'AT&T · Current Plan',k:'telecom',v:4752,d:'Nov 20',to:'Finding F-01',cur:true,in:{paid:14,used:8,cost:42,feat:65}},{t:'Verizon · Business Unlimited Quote',k:'telecom',v:0,d:'Dec 01',to:'—',in:{paid:8,used:8,cost:35,feat:0}},{t:'T-Mobile · Business Quote',k:'telecom',v:0,d:'Dec 02',to:'—',in:{paid:8,used:8,cost:30,feat:24}},{t:'Heartland Rate Check',k:'merchant',v:8268,d:'Dec 02',to:'Proposal PRO-1009'},{t:'Microsoft 365 Seats',k:'seats',v:3552,d:'Dec 03',to:'Finding F-07'}];
+// Yearly savings for carrier quotes is figured against the current plan.
+SAVED.forEach(x=>{if(x.k==='telecom'&&!x.cur&&x.in){const c=CALCS.telecom.calc,b=SAVED.find(y=>y.k==='telecom'&&y.cur);x.v=Math.round((c(b.in).now-c(x.in).now)*12)}});
 
 /* ================= STATE ================= */
 const DEFAULT_TILES=[['kpi-found','S'],['kpi-verified','S'],['kpi-fee','S'],['kpi-days','S'],['orbit','L'],['funnel','L'],['catbar','M'],['billed','M'],['qring','M'],['monthly','W'],['goal','M'],['activity','M'],['fstatus','M'],['invdonut','M']].map(([t,s],i)=>({id:'t'+i,t,s}));
@@ -698,9 +744,49 @@ function calculators(){const c=CALCS[st.calc];const v=st.cv[st.calc];
   <section class="card pb res anim" id="cres">${calcRes()}</section>
  </div>
  <section class="sec"><div class="bar"><div class="ch"><span class="dot"></span><h2>Saved Calculations</h2></div></div>
-  ${st.fSel.size?`<div class="bulk"><b>${st.fSel.size} Selected</b><button class="btn sm" data-toast="Added to PRO-1009">Add To Proposal</button><button class="btn sm danger" data-toast="Asks you to type DELETE first">Delete</button><button class="btn sm ghost" data-clear="fSel">Clear</button></div>`:''}
+  ${st.fSel.size?(()=>{const ks=[...new Set([...st.fSel].map(i=>SAVED[i].k))];const n=st.fSel.size;const ok=ks.length===1&&n>=2&&n<=4;
+   const why=ks.length>1?'Compare works with calculations from the same calculator':n<2?'Pick 2 to 4 calculations to compare':'Compare up to 4 at a time';
+   return `<div class="bulk"><b>${n} Selected</b>${ok?`<button class="btn sm p" data-compare>⇆ Compare ${n}</button>`:`<button class="btn sm" disabled aria-disabled="true" title="${why}" style="opacity:.5;cursor:not-allowed">⇆ Compare</button><span class="muted" style="font-size:12px">${why}</span>`}<button class="btn sm" data-toast="Added to PRO-1009">Add To Proposal</button><button class="btn sm danger" data-toast="Asks you to type DELETE first">Delete</button><button class="btn sm ghost" data-clear="fSel">Clear</button></div>`})():''}
+  ${st.cmp?compareView():''}
   <div class="tbl"><table data-t="saved"><colgroup><col style="width:44px"><col><col style="width:22%"><col style="width:16%"><col style="width:20%"><col style="width:90px"><col style="width:52px"></colgroup><thead><tr><th><input type="checkbox" class="cb" data-all="fSel" aria-label="Select All"></th>${thg('Calculation')}${thg('Calculator')}${thg('Savings / Yr','sorted')}${thg('Used In')}${thg('Saved')}<th></th></tr></thead><tbody>
   ${SAVED.map((s,i)=>`<tr class="${st.fSel.has(i)?'sel':''}"><td class="cbc"><input type="checkbox" class="cb" data-sel="fSel:${i}" ${st.fSel.has(i)?'checked':''} aria-label="Select"></td><td data-l="Calculation" title="${esc(s.t)}"><b>${esc(s.t)}</b></td><td data-l="Calculator" title="${esc(CALCS[s.k].n)}">${esc(CALCS[s.k].n)}</td><td data-l="Savings / Yr" class="num" style="color:var(--gold-ink);font-weight:700">${money(s.v)}</td><td data-l="Used In" title="${esc(s.to)}">${esc(s.to)}</td><td data-l="Saved" class="mono" style="font-size:12px">${s.d}</td><td class="act">${menu([['Open','Opened in the calculator'],['Duplicate','Duplicated'],['Delete','Asks you to type DELETE first',1]])}</td></tr>`).join('')}</tbody></table></div></section>`}
+/* ---------- Compare saved calculations (same calculator only) ---------- */
+function compareView(){const cm=st.cmp,C=CALCS[cm.k],items=cm.ids.map(i=>SAVED[i]);
+ const res=items.map(x=>C.calc(x.in||{}));const base=res[cm.base];
+ // Yearly cost of each option as quoted, and savings vs the option marked Current.
+ const yrCost=res.map(r=>r.now*12),sav=res.map(r=>Math.round((base.now-r.now)*12));
+ const best=sav.indexOf(Math.max(...sav));const pick=cm.pick??best;const mx=Math.max(...yrCost,1);
+ const cols=items.length;
+ return `<section class="card cmp anim" id="cmp" style="--cols:${cols}"><div class="ch"><span class="ico" style="--c:${C.c}">${C.ic}</span><h2>Compare · ${esc(C.n)}</h2>${help('Savings are figured against the option marked Current. Pick the option you recommend; it becomes the finding and the proposal line.')}<button class="btn sm ghost" style="margin-left:auto" data-cmpclose>Close</button></div>
+ <div class="cmpbars">${items.map((x,i)=>`<div class="cb-row ${i===pick?'pick':''}"><span class="cb-l" title="${esc(x.t)}">${esc(x.t)}${i===cm.base?' <span class="pill p-mute">Current</span>':''}${i===best&&sav[i]>0?' <span class="pill p-gold">Best Savings</span>':''}</span><span class="cb-t"><i style="width:${(yrCost[i]/mx*100).toFixed(1)}%;--c:${i===cm.base?'var(--bad)':i===pick?'var(--gold)':'var(--info)'}"></i></span><b class="num">${money(yrCost[i])}<small>/yr</small></b></div>`).join('')}</div>
+ <div class="cmpgrid">
+  <div class="cg-h"></div>${items.map((x,i)=>`<div class="cg-h ${i===pick?'pick':''}"><b title="${esc(x.t)}">${esc(x.t)}</b><div class="cg-btns">${i===cm.base?'<span class="pill p-mute">Current</span>':`<button class="chip" data-cmpbase="${i}" title="Use as the current plan">Set As Current</button>`}</div></div>`).join('')}
+  ${C.inp.map(([id,l])=>`<div class="cg-l">${l}</div>${items.map((x,i)=>{const val=(x.in||{})[id];const diff=i!==cm.base&&val!==(items[cm.base].in||{})[id];return `<div class="cg-v ${i===pick?'pick':''} ${diff?'diff':''}">${val==null?'—':(/cost|vol|cur|mkt|fees|feat|other/.test(id)?money(val):val)}</div>`}).join('')}`).join('')}
+  <div class="cg-l strong">Monthly Cost</div>${res.map((rr,i)=>`<div class="cg-v strong ${i===pick?'pick':''}">${money(rr.now)}</div>`).join('')}
+  <div class="cg-l strong">Yearly Cost</div>${yrCost.map((v,i)=>`<div class="cg-v strong ${i===pick?'pick':''}">${money(v)}</div>`).join('')}
+  <div class="cg-l strong">Saves vs Current / Yr</div>${sav.map((v,i)=>`<div class="cg-v big ${i===pick?'pick':''}" style="color:${i===cm.base?'var(--faint)':v>0?'var(--ok)':'var(--bad)'}">${i===cm.base?'—':money(v)}</div>`).join('')}
+  <div class="cg-l"></div>${items.map((x,i)=>`<div class="cg-v ${i===pick?'pick':''}">${i===cm.base?'':`<button class="btn sm ${i===pick?'p':''}" data-cmppick="${i}">${i===pick?'✓ Recommended':'Recommend This'}</button>`}</div>`).join('')}
+ </div>
+<div class="cmpcards">${items.map((x,i)=>`<div class="cc ${i===pick?'pick':''}"><div class="cc-h"><b>${esc(x.t)}</b>${i===cm.base?'<span class="pill p-mute">Current</span>':''}${i===best&&sav[i]>0?'<span class="pill p-gold">Best Savings</span>':''}</div>
+  ${C.inp.map(([id,l])=>{const val=(x.in||{})[id];return `<div class="cc-r"><span>${l}</span><b>${val==null?'—':(/cost|vol|cur|mkt|fees|feat|other/.test(id)?money(val):val)}</b></div>`}).join('')}
+  <div class="cc-r strong"><span>Monthly Cost</span><b>${money(res[i].now)}</b></div><div class="cc-r strong"><span>Saves vs Current / Yr</span><b style="color:${i===cm.base?'var(--faint)':sav[i]>0?'var(--ok)':'var(--bad)'}">${i===cm.base?'—':money(sav[i])}</b></div>
+  <div class="cc-b">${i===cm.base?'':`<button class="btn sm ${i===pick?'p':''}" data-cmppick="${i}">${i===pick?'✓ Recommended':'Recommend This'}</button><button class="btn sm ghost" data-cmpbase="${i}">Set As Current</button>`}</div></div>`).join('')}</div>
+ ${cm.sent?`<div class="cmp-sent"><span class="dotlive"></span><span><b>Sent to Marcus to choose</b> · ${cm.chosen!=null?`<b style="color:var(--ok)">Marcus chose ${esc(items[cm.chosen].t.split(' · ')[0])}</b> · finding approved`:'waiting on his pick · shows on his portal To-Do'}</span><button class="btn sm ghost" data-cmpclient>View What Marcus Sees</button></div>`:''}
+ <div class="cmp-act"><span class="muted" style="font-size:13px">Recommending <b style="color:var(--text)">${esc(items[pick].t)}</b> · saves <b style="color:var(--ok)">${money(Math.max(0,sav[pick]))}/yr</b></span>
+  <span class="btns">${cm.sent?'':`<button class="btn p" data-cmpsend>Send To Client To Choose</button>`}<button class="btn ${cm.sent?'p':''}" data-cmpfind>Save As Finding</button><button class="btn ghost" data-cmpclient>Preview Client View</button><button class="btn" data-toast="Added a comparison table to PRO-1009 with ${esc(items[pick].t)} recommended">Add Comparison To Proposal</button>${menu([['Save Comparison Only','Saved to Saved Comparisons'],['Show Client Version','Opens the client-friendly table (no internal notes or your fee)'],['Export','Comparison exported to a spreadsheet']])}</span></div>
+ </section>`}
+function clientChoice(){const cm=st.cmp,C=CALCS[cm.k],items=cm.ids.map(i=>SAVED[i]),res=items.map(x=>C.calc(x.in||{}));const base=res[cm.base];
+ const sav=res.map(r=>Math.round((base.now-r.now)*12));const pick=cm.pick??sav.indexOf(Math.max(...sav));
+ return `<div class="scrim center cvscrim"><div class="modal cview" role="dialog" aria-modal="true" aria-label="Client view of the comparison">
+ <div class="ch"><h2>What Marcus Sees</h2><span class="pill p-mute">Client Portal Preview</span><button class="btn sm ghost" style="margin-left:auto" data-cvx>Close</button></div>
+ <div class="cv-in"><div class="eyebrow">Your Phone Options</div><h3 class="cv-t">Pick The Plan You Want</h3><p class="muted" style="margin:0">We compared your current plan with two quotes. Nathan recommends the highlighted one.</p>
+ <div class="cv-cards">${items.map((x,i)=>`<div class="cv ${i===pick?'rec':''} ${cm.chosen===i?'chosen':''}">${i===pick?'<span class="pill p-gold">Nathan Recommends</span>':i===cm.base?'<span class="pill p-mute">Your Plan Today</span>':'<span class="pill" style="visibility:hidden">·</span>'}
+  <b class="cv-n">${esc(x.t.split(' · ')[0])}</b><span class="muted" style="font-size:12.5px">${esc(x.t.split(' · ')[1]||'')}</span>
+  <div class="cv-big">${money(res[i].now)}<small>/mo</small></div>
+  <div class="muted" style="font-size:13px">${(x.in||{}).paid??'—'} lines · ${money((x.in||{}).cost||0)}/line</div>
+  <div class="cv-save">${i===cm.base?'&nbsp;':`Saves ${money(sav[i])} a year`}</div>
+  ${i===cm.base?`<button class="btn" data-cvchoose="${i}">Keep My Current Plan</button>`:`<button class="btn ${i===pick?'p':''}" data-cvchoose="${i}">${cm.chosen===i?'✓ Chosen':'Choose This One'}</button>`}</div>`).join('')}</div>
+ <p class="muted" style="font-size:12.5px;margin:0">Not sure? <a href="#" data-toast="Opens Messages with “Question about your phone options:”">Ask Nathan a question</a>. Nothing changes until we confirm with you.</p></div></div></div>`}
 const yrOf=()=>{const r=CALCS[st.calc].calc(st.cv[st.calc]);return Math.max(0,r.now-r.after)*12};
 function calcRes(){TSIZE='L';const c=CALCS[st.calc],v=st.cv[st.calc];const r=c.calc(v);const mo=Math.max(0,r.now-r.after),yr=mo*12;
  return `<div class="ch"><span class="dot" style="--c:var(--ok)"></span><h2>Results</h2><span class="meta">Live</span></div>
@@ -819,6 +905,15 @@ document.addEventListener('click',e=>{const t=e.target;
  // calculators
  const cl=t.closest('[data-calc]');if(cl){st.calc=cl.dataset.calc;st.pane='a';render(true);return}
  if(t.closest('[data-creset]')){CALCS[st.calc].inp.forEach(([id,,v])=>{st.cv[st.calc][id]=v;delete st.cvEdited[st.calc+id]});render(true);return}
+ if(t.closest('[data-compare]')){const ids=[...st.fSel].sort((a,b)=>a-b);const k=SAVED[ids[0]].k;const b=Math.max(0,ids.findIndex(i=>SAVED[i].cur));st.cmp={k,ids,base:b,pick:null};render();setTimeout(()=>document.getElementById('cmp')?.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}),60);return}
+ {const sc=t.closest('.cvscrim');if(sc&&(t===sc||t.closest('[data-cvx]'))){sc.remove();return}}
+ if(t.closest('[data-cmpsend]')){st.cmp.sent=true;st.cmp.chosen=null;render();toast('Sent to Marcus. It’s on his portal To-Do: “Pick your phone plan.”');return}
+ if(t.closest('[data-cmpclient]')){document.body.insertAdjacentHTML('beforeend',clientChoice());return}
+ const cvc=t.closest('[data-cvchoose]');if(cvc){st.cmp.chosen=+cvc.dataset.cvchoose;st.cmp.sent=true;document.querySelector('.cvscrim')?.remove();render();toast(`Marcus chose ${esc(SAVED[st.cmp.ids[st.cmp.chosen]].t.split(' · ')[0])}. The finding is approved and you got an alert.`);return}
+ if(t.closest('[data-cmpclose]')){st.cmp=null;render();return}
+ const cbs=t.closest('[data-cmpbase]');if(cbs){st.cmp.base=+cbs.dataset.cmpbase;st.cmp.pick=null;render();return}
+ const cpk=t.closest('[data-cmppick]');if(cpk){st.cmp.pick=+cpk.dataset.cmppick;render();return}
+ if(t.closest('[data-cmpfind]')){const cm=st.cmp,C=CALCS[cm.k],it=cm.ids.map(i=>SAVED[i]),rs=it.map(x=>C.calc(x.in)),sv=rs.map(r=>Math.round((rs[cm.base].now-r.now)*12));const pk=cm.pick??sv.indexOf(Math.max(...sv));toast(`Saved Finding F-11: Switch to ${esc(it[pk].t.split(' · ')[0])} · ${money(Math.max(0,sv[pk]))}/yr, with the ${it.length}-way comparison attached`);return}
  if(t.closest('[data-calcsave]')){const c=CALCS[st.calc],r=c.calc(st.cv[st.calc]);SAVED.unshift({t:c.n.replace(' Audit','')+' · Ridgeline',k:st.calc,v:Math.round((r.now-r.after)*12),d:'Dec 04',to:'Finding F-11'});render();toast('Saved as Finding F-11 and to Saved Calculations');return}
  // selection + bulk (tables)
  const sl=t.closest('[data-sel]');if(sl){const [k,i]=sl.dataset.sel.split(':');const s=k==='fSel'?st.fSel:S(k);s.has(+i)?s.delete(+i):s.add(+i);render();return}
