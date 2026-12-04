@@ -304,7 +304,7 @@ td small{color:var(--faint)}
 .empty{color:var(--faint);text-align:center;padding:20px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<div class="topbar"><button data-nav aria-label="Open Menu">☰</button><b>Selah</b><button data-theme aria-label="Switch Light Or Dark"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg></button></div>
+<div class="topbar"><button data-nav aria-label="Open Menu">☰</button><b>Selah</b><button data-themebtn aria-label="Switch Light Or Dark"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg></button></div>
 <div class="app">
 <aside class="side" id="side"><div class="brand"><span class="lion">S</span>Selah</div>
  <div class="nav">Home</div><div class="navlab">CRM</div><div class="nav">Companies</div><div class="nav">Contacts</div>
@@ -579,7 +579,7 @@ function header(){return `<div class="crumb"><a href="#">Engagements</a> › <a 
 <div class="head"><div class="cohead"><span class="logo">RH</span><div style="min-width:0"><h1>Vendor &amp; Telecom Cost Review</h1>
  <div class="sub"><span class="faint" style="font-weight:600">Ridgeline HVAC Services</span><span class="pill p-gold">Vendor &amp; Telecom Review</span><span class="pill p-gold">Merchant Processing</span><span class="pill p-ok" title="On Track">● On Track</span>${help('On Track because: no overdue invoices, the client answers within 3 days, and 35% of the time is used with 5 of 8 steps reached.')}</div>
  <div class="who"><span>Owner <b>Nathan Watts</b></span><span>Primary Contact <b>Marcus Reyes</b> · Operations Manager</span><span class="mono" style="font-size:12px">ENG-1004</span></div></div></div>
- <div class="btns"><button class="btn" data-toast="Opens a message to Marcus in the portal">Message Client</button><button class="btn p shimmer" data-toast="Opens Add Finding with this engagement filled in">+ Add Finding</button>${menu([['Edit Engagement','Opens the engagement form'],['Change Stage','Pick any stage'],['View As Client','Opens the client portal as Marcus sees it'],['Copy Link','Link copied'],'-',['Archive','Archived (can be restored)'],['Delete','Asks you to type DELETE first',1]])}<button class="tbtn" data-theme title="Switch Light Or Dark" aria-label="Switch Light Or Dark"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg></button></div></div>
+ <div class="btns"><button class="btn" data-toast="Opens a message to Marcus in the portal">Message Client</button><button class="btn p shimmer" data-toast="Opens Add Finding with this engagement filled in">+ Add Finding</button>${menu([['Edit Engagement','Opens the engagement form'],['Change Stage','Pick any stage'],['View As Client','Opens the client portal as Marcus sees it'],['Copy Link','Link copied'],'-',['Archive','Archived (can be restored)'],['Delete','Asks you to type DELETE first',1]])}<button class="tbtn" data-themebtn title="Switch Light Or Dark" aria-label="Switch Light Or Dark"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg></button></div></div>
 <nav class="tabs" role="tablist" data-scroll aria-label="Engagement Sections">${TABS.map(([k,l,c])=>`<button role="tab" aria-selected="${k===st.tab}" class="${k===st.tab?'on':''}" data-tab="${k}">${l}${c?`<small>${c()}</small>`:''}</button>`).join('')}</nav>`}
 
 /* ================= OVERVIEW ================= */
@@ -763,7 +763,7 @@ document.addEventListener('click',e=>{const t=e.target;
  const m=t.closest('[data-menu]');closeMenus(m?.parentElement);if(m){m.parentElement.classList.toggle('open');return}
  if(t.closest('[data-nav]')){document.getElementById('side').classList.toggle('open');return}
  if(document.getElementById('side').classList.contains('open')&&!t.closest('.side')){document.getElementById('side').classList.remove('open')}
- if(t.closest('[data-theme]')){const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';return}
+ if(t.closest('[data-themebtn]')){const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';return}
  const tb=t.closest('[data-tab]');if(tb){const c=tb.dataset.calc;st.tab=tb.dataset.tab;if(c)st.calc=c;st.pane='a';history.replaceState(null,'','#'+st.tab);render(true);scrollTo({top:0});return}
  const hp=t.closest('.help');if(hp&&matchMedia('(hover: none)').matches){hp.classList.add('show');setTimeout(()=>hp.classList.remove('show'),4000);return}
  const fl=t.closest('[data-flip]');if(fl&&!st.edit){fl.classList.toggle('on');return}
