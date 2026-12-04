@@ -1,0 +1,308 @@
+<title>Selah How It Works</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* VOICE occasion: the How It Works page of a calm, expert firm, cinematic but literal
+   IDEA one sample phone bill, scrubbed by your scroll: lifted, read, gold-circled, flipped into the client portal, proven on the next bill
+   PICTURE the bill in a pinned stage; every frame is tied to scroll position, so scrolling back rewinds it
+   COLOUR fixed night world: deep navy room, warm paper, gold pen and light, red only on overcharges, green only on verified savings
+   TYPE Cinzel (the Selah wordmark) for headlines, Inter for text, JetBrains Mono for the bill's printed numbers
+   LAYOUT pinned story: copy left with a 4-step rail, bill right; phone: bill on top, copy below, both pinned. Then tight, dense sections */
+:root{color-scheme:dark;--bg:#080D1A;--navy:#111A2E;--ink:#F1EEE6;--muted:#B4BAC6;--faint:#8C96AA;--gold:#C5A059;--champ:#E3C88E;--red:#D9574A;--green:#4FA97A;--line:rgba(227,200,142,.16);--paper:#FBF9F3;--pink:#1D2333;--pmuted:#6B7080;--nav:62px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.gut{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+nav{position:sticky;top:0;z-index:20;height:calc(var(--nav) + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:22px;padding-top:env(safe-area-inset-top,0px);background:rgba(8,13,26,.9);backdrop-filter:blur(10px);border-bottom:1px solid rgba(227,200,142,.08)}
+.brand{font:600 19px/1 Cinzel,Georgia,serif;letter-spacing:.16em;color:var(--champ);text-decoration:none}
+.brand small{display:block;font:500 9px/1 Inter,sans-serif;letter-spacing:.34em;color:var(--faint);margin-top:4px}
+.links{display:flex;gap:22px;margin-left:auto}
+.links a{color:var(--muted);text-decoration:none;font-size:14px;padding-block:4px;border-bottom:1.5px solid transparent}
+.links a.on{color:var(--ink);border-color:var(--gold)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:10px;font:600 15px/1 Inter,sans-serif;text-decoration:none;white-space:nowrap;border:1px solid var(--line);color:var(--ink);background:rgba(17,26,46,.6)}
+.btn:hover{border-color:var(--champ)}
+.btn.gold{background:var(--gold);color:var(--navy);border-color:var(--gold);box-shadow:0 0 26px rgba(197,160,89,.3)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(34px,4.2vw,58px);margin-bottom:16px}
+h2{font-size:clamp(28px,3.2vw,42px);margin-bottom:12px}
+.lead{font-size:clamp(16.5px,1.3vw,18.5px);color:var(--muted);margin:0;max-width:32em}
+
+/* ===== pinned story ===== */
+.intro{padding-block:44px 8px}
+.intro .lead{margin-bottom:6px}
+.pin{height:460vh;position:relative}
+.frame{position:sticky;top:calc(var(--nav) + env(safe-area-inset-top,0px));height:calc(100svh - var(--nav) - env(safe-area-inset-top,0px));display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:3vw;align-items:center}
+.side{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);gap:22px;align-items:center}
+.rail{position:relative;height:300px;display:flex;flex-direction:column;justify-content:space-between;align-items:center}
+.rail::before{content:"";position:absolute;top:6px;bottom:6px;width:2px;background:rgba(227,200,142,.15);left:13px}
+.rail .fill{position:absolute;top:6px;left:13px;width:2px;background:var(--gold);box-shadow:0 0 10px var(--gold);height:0}
+.rail .dot{position:relative;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid rgba(227,200,142,.35);transition:background .3s,border-color .3s,box-shadow .3s}
+.rail .dot.on{background:var(--gold);border-color:var(--gold);box-shadow:0 0 12px var(--gold)}
+.texts{position:relative;min-height:300px}
+.tx{position:absolute;inset:0;display:grid;align-content:center;opacity:0;transform:translateY(14px);pointer-events:none}
+.tx .num{color:var(--gold);font-size:14px;font-weight:600;margin-bottom:10px}
+.tx .facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.tx .facts span{padding:5px 11px;border-radius:99px;border:1px solid var(--line);font-size:13.5px;color:var(--champ)}
+.stage{position:relative;height:100%;perspective:1400px;overflow:hidden}
+.stage::before{content:"";position:absolute;inset:-10%;background:radial-gradient(40% 46% at 50% 44%,rgba(227,200,142,.20),rgba(227,200,142,.05) 45%,transparent 70%)}
+.desk{position:absolute;left:-10%;right:-10%;bottom:-6%;height:36%;background:linear-gradient(#141c30,#0b1120);transform:perspective(800px) rotateX(58deg);transform-origin:bottom;border-top:1px solid rgba(227,200,142,.12)}
+.world{position:absolute;left:50%;top:50%;width:340px;height:470px;margin:-235px 0 0 -170px;transform-style:preserve-3d}
+.bill{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.face{position:absolute;inset:0;border-radius:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.paper{background:var(--paper);color:var(--pink);padding:22px 22px 18px;box-shadow:0 30px 60px rgba(0,0,0,.55);font:11.5px/1.45 Inter,sans-serif}
+.paper .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding-bottom:12px;border-bottom:2px solid var(--pink)}
+.paper .vn{font:700 17px/1.1 Inter,sans-serif;letter-spacing:-.01em}
+.paper .vn small{display:block;font:500 10px/1.4 Inter,sans-serif;color:var(--pmuted);margin-top:3px}
+.paper .acct{text-align:right;font:500 10px/1.5 "JetBrains Mono",monospace;color:var(--pmuted);white-space:nowrap}
+.paper .sub{display:flex;justify-content:space-between;margin:10px 0 6px;font-size:10px;color:var(--pmuted);text-transform:uppercase;letter-spacing:.06em}
+.li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:5.5px 6px;margin:0 -6px;border-bottom:1px dotted #d6d3ca;border-radius:3px}
+.li span:last-child{font:500 11.5px/1.45 "JetBrains Mono",monospace;white-space:nowrap}
+.li.read{background:rgba(197,160,89,.07)}
+.li.flag.read{background:rgba(217,87,74,.12)}
+.paper .tot{display:flex;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:2px solid var(--pink);font:700 14px/1 Inter,sans-serif}
+.paper .tot span:last-child{font-family:"JetBrains Mono",monospace}
+.paper .fine{margin-top:12px;font-size:9px;color:#9a9da8;line-height:1.4}
+.mark{position:absolute;left:-8px;top:-4px;width:calc(100% + 16px);height:calc(100% + 8px);pointer-events:none;overflow:visible}
+.mark ellipse{fill:none;stroke:var(--gold);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:300;stroke-dashoffset:300}
+.scan{position:absolute;left:0;right:0;height:70px;top:0;background:linear-gradient(transparent,rgba(197,160,89,.32),transparent);mix-blend-mode:multiply;opacity:0}
+.notes{position:absolute;inset:0;pointer-events:none}
+.note{position:absolute;left:calc(100% + 18px);width:190px;font-size:13px;line-height:1.35;color:var(--champ);opacity:0}
+.note b{display:block;color:var(--ink);font-weight:600}
+.note::before{content:"";position:absolute;right:calc(100% + 4px);top:9px;width:16px;height:1px;background:var(--gold)}
+.found{position:absolute;left:50%;bottom:-58px;transform:translateX(-50%);white-space:nowrap;padding:8px 16px;border-radius:99px;background:var(--navy);border:1px solid var(--gold);font-weight:600;font-size:14.5px;color:var(--champ);box-shadow:0 0 30px rgba(197,160,89,.3);opacity:0}
+.found b{color:var(--ink);font-variant-numeric:tabular-nums}
+.back{transform:rotateY(180deg);background:#0E1628;border:1px solid rgba(227,200,142,.28);box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 50px rgba(197,160,89,.14);padding:20px;font-size:13px;display:flex;flex-direction:column;gap:12px}
+.pt{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.pt .lg{font:600 12px/1 Cinzel,serif;letter-spacing:.14em;color:var(--champ)}
+.pt .who{margin-left:auto;font-size:11.5px;color:var(--faint)}
+.pc h4{margin:0;font:600 17px/1.25 Cinzel,serif}
+.pc .sum{display:flex;align-items:baseline;gap:8px;margin-top:6px}
+.pc .sum b{font-size:30px;color:var(--champ);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.pc .sum span{color:var(--muted);font-size:12.5px}
+.fi{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:start;padding:9px 0;border-top:1px solid rgba(227,200,142,.1)}
+.fi i{width:16px;height:16px;border-radius:5px;border:1.5px solid var(--gold);margin-top:2px;display:grid;place-items:center;font-style:normal;font-size:11px;color:transparent}
+.fi.ok i{background:var(--gold);color:var(--navy)}
+.fi small{display:block;color:var(--faint);font-size:11.5px}
+.fi span{font-variant-numeric:tabular-nums;color:var(--champ);white-space:nowrap}
+.proof{display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+.bar{display:grid;grid-template-columns:58px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:12.5px;color:var(--muted)}
+.bar .tr{height:12px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden}
+.bar .fl{height:100%;border-radius:6px;background:var(--faint);width:0}
+.bar.new .fl{background:var(--green)}
+.bar b{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+.ver{color:var(--green);font-weight:600;font-size:12.5px;opacity:0}
+.approve{margin-top:auto;display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:10px;background:var(--gold);color:var(--navy);font-weight:700}
+.approve.done{background:rgba(79,169,122,.15);color:var(--green)}
+
+/* ===== tight sections after the story ===== */
+.sec{padding-block:clamp(40px,5vw,64px)}
+.sec+.sec{padding-top:0}
+.split{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:4vw;align-items:start}
+.cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cat{border:1px solid var(--line);border-radius:14px;background:#0D1426;padding:14px 16px}
+.cat b{display:block;font-weight:600}
+.cat span{font-size:13.5px;color:var(--faint)}
+.send{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.send div{border-top:2px solid var(--gold);padding-top:10px}
+.send b{display:block;font-weight:600}
+.send span{font-size:14px;color:var(--muted)}
+.qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px;margin-top:14px}
+.qa details{border-bottom:1px solid var(--line);padding-block:12px}
+.qa summary{cursor:pointer;font-weight:600;list-style:none}
+.qa summary::after{content:"+";float:right;color:var(--gold)}
+.qa details[open] summary::after{content:"–"}
+.qa p{margin:8px 0 0;color:var(--muted);font-size:15px}
+.cta{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:20px;padding:26px 28px;background:linear-gradient(120deg,#111A2E,#0B1222)}
+.cta h2{margin:0}
+footer{border-top:1px solid var(--line);padding-block:26px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:14px 34px;align-items:center;color:var(--faint);font-size:14px}
+footer .sp{margin-left:auto}
+footer a{color:var(--muted);text-decoration:none}
+.sample{font-size:12.5px;color:var(--faint)}
+
+@media(max-width:1100px){.note{width:140px;font-size:12px}.cats{grid-template-columns:repeat(2,minmax(0,1fr))}.send{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.links{display:none}nav .btn{margin-left:auto}.split,.qa{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ .frame{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:0;align-items:stretch}
+ .stage{order:-1}
+ .side{grid-template-columns:minmax(0,1fr);align-items:start;padding-top:6px}
+ .rail{flex-direction:row;height:auto;width:100%;padding:0 4px 10px}
+ .rail::before{top:5px;bottom:auto;left:6px;right:6px;width:auto;height:2px}
+ .rail .fill{top:5px;left:6px;height:2px!important}
+ .texts{min-height:0;height:100%}
+ .tx{align-content:start}
+ .tx .lead{font-size:15px;line-height:1.5}
+ .tx h2{font-size:25px;margin-bottom:8px}
+ .tx .facts{display:none}
+ .note{display:none}
+ .found{bottom:-46px}
+ .cats,.send{grid-template-columns:minmax(0,1fr)}
+ nav .btn{padding:0 14px;font-size:14px}
+}
+</style>
+
+<nav class="gut">
+ <a class="brand" href="#top">SELAH<small>CONSULTING</small></a>
+ <div class="links"><a href="#top">Home</a><a class="on" href="#top">How It Works</a><a href="#what">Services</a><a href="#top">Client Login</a></div>
+ <a class="btn gold" href="#start">Book A Diagnostic</a>
+</nav>
+
+<main id="top">
+<header class="intro gut">
+ <h1>How a Selah audit works.</h1>
+ <p class="lead">Follow one sample phone bill from your desk to a lower bill. Scroll to move through it, and scroll back to rewind.</p>
+</header>
+
+<section class="pin gut" id="pin">
+ <div class="frame">
+  <div class="side">
+   <div class="rail" aria-hidden="true"><div class="fill" id="fill"></div><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+   <div class="texts">
+    <div class="tx"><div class="num">1 · Pause</div><h2>We stop and read every line.</h2><p class="lead">Most owners pay the same bills every month without reading them. We read each one against your contract and what the market pays today.</p><div class="facts"><span>Last 3 bills</span><span>Your contract</span><span>About an hour of your time</span></div></div>
+    <div class="tx"><div class="num">2 · Look Closer</div><h2>Then we mark what doesn't belong.</h2><p class="lead">Lines nobody uses, fees nobody agreed to, discounts that quietly ended. Each one gets a plain note and its cost for a full year.</p><div class="facts"><span>Unused services</span><span>Fees not in contract</span><span>Expired credits</span></div></div>
+    <div class="tx"><div class="num">3 · Act</div><h2>You decide. We make the calls.</h2><p class="lead">Every finding lands in your Selah client portal. Approve what you want and we handle the vendor. Often the fix is a better deal with the vendor you already have.</p><div class="facts"><span>Approve in one click</span><span>We call the vendor</span><span>Keep or switch, your call</span></div></div>
+    <div class="tx"><div class="num">4 · Prove</div><h2>Then we show you the new bill.</h2><p class="lead">We check your next statements against the old ones, so the savings are real money in your account, not a promise in a slide deck.</p><div class="facts"><span>Old bill vs new bill</span><span>Monthly checks</span><span>Refunds tracked</span></div></div>
+   </div>
+  </div>
+  <div class="stage" id="stage" aria-label="A sample phone bill being audited">
+   <div class="desk"></div>
+   <div class="world" id="world">
+    <div class="bill" id="b3"><div class="face paper"><div class="hd"><div class="vn">Cloudline Software<small>Monthly subscription</small></div><div class="acct">INV 88-2041<br>Feb 2026</div></div><div class="sub"><span>Item</span><span>Amount</span></div><div class="li"><span>Team plan · 26 seats</span><span>$1,014.00</span></div><div class="li"><span>Storage add-on</span><span>$120.00</span></div><div class="li"><span>Premium support</span><span>$249.00</span></div><div class="tot"><span>Total</span><span>$1,383.00</span></div></div></div>
+    <div class="bill" id="b2"><div class="face paper"><div class="hd"><div class="vn">Keystone Payments<small>Merchant statement</small></div><div class="acct">MID 4410-7720<br>Feb 2026</div></div><div class="sub"><span>Fee</span><span>Amount</span></div><div class="li"><span>Tiered discount · qualified</span><span>$1,102.40</span></div><div class="li"><span>Non-qualified surcharge</span><span>$486.15</span></div><div class="li"><span>PCI non-compliance</span><span>$39.95</span></div><div class="tot"><span>Total fees</span><span>$1,744.20</span></div></div></div>
+    <div class="bill" id="b1">
+     <div class="face paper" id="front">
+      <div class="hd"><div class="vn">Northline Wireless<small>Business account statement</small></div><div class="acct">ACCT 7720-4418<br>Bill date Feb 08, 2026</div></div>
+      <div class="sub"><span>Service</span><span>Amount</span></div>
+      <div class="li"><span>Lines 1–14 · Unlimited Pro</span><span>$630.00</span></div>
+      <div class="li flag"><span>Lines 15–20 · Unlimited Pro</span><span>$270.00</span><svg class="mark" viewBox="0 0 100 24" preserveAspectRatio="none"><ellipse cx="50" cy="12" rx="49" ry="11"/></svg></div>
+      <div class="li"><span>Device protection × 20</span><span>$260.00</span></div>
+      <div class="li"><span>Device payments × 8</span><span>$248.00</span></div>
+      <div class="li flag"><span>Admin &amp; network surcharge</span><span>$62.10</span><svg class="mark" viewBox="0 0 100 24" preserveAspectRatio="none"><ellipse cx="50" cy="12" rx="49" ry="11"/></svg></div>
+      <div class="li"><span>Regulatory recovery fee</span><span>$38.40</span></div>
+      <div class="li flag"><span>Loyalty credit</span><span>$0.00</span><svg class="mark" viewBox="0 0 100 24" preserveAspectRatio="none"><ellipse cx="50" cy="12" rx="49" ry="11"/></svg></div>
+      <div class="li"><span>Taxes &amp; government fees</span><span>$133.68</span></div>
+      <div class="tot"><span>Total due</span><span>$1,642.18</span></div>
+      <div class="fine">Auto-pay on. Questions? Call 1-800-555-0199. Your plan renews automatically each year unless cancelled 30 days before renewal.</div>
+      <div class="scan" id="scan"></div>
+     </div>
+     <div class="face back">
+      <div class="pt"><span class="lg">SELAH</span><span>Client Portal</span><span class="who">Sample Client Co.</span></div>
+      <div class="pc"><h4>Northline Wireless</h4><div class="sum"><b>$5,425</b><span>a year · 3 findings</span></div></div>
+      <div>
+       <div class="fi"><i>✓</i><div>Cancel 6 unused lines<small>No calls or data since March</small></div><span>$3,240</span></div>
+       <div class="fi"><i>✓</i><div>Remove admin surcharge<small>Not in your contract</small></div><span>$745</span></div>
+       <div class="fi"><i>✓</i><div>Restore loyalty credit<small>$120/mo ended in January</small></div><span>$1,440</span></div>
+      </div>
+      <div class="proof">
+       <div class="bar"><span>Feb bill</span><div class="tr"><div class="fl" id="barOld"></div></div><b>$1,642</b></div>
+       <div class="bar new"><span>May bill</span><div class="tr"><div class="fl" id="barNew"></div></div><b>$1,190</b></div>
+       <div class="ver" id="ver">✓ Verified on the May statement · $452 less a month</div>
+      </div>
+      <div class="approve" id="approve">Approve All 3</div>
+     </div>
+     <div class="notes" id="notes">
+      <div class="note" style="top:96px"><b>6 lines unused</b>No calls or data since March. $3,240 a year.</div>
+      <div class="note" style="top:190px"><b>Fee not in your contract</b>$745 a year.</div>
+      <div class="note" style="top:250px"><b>Credit quietly ended</b>Was −$120 a month. $1,440 a year.</div>
+     </div>
+     <div class="found" id="found">Found on this one bill: <b id="foundN">$0</b> a year</div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="sec gut" id="what">
+ <div class="split">
+  <div><h2>What we read.</h2><p class="lead">Phones are just the example. The same four steps run on every recurring bill and every process that eats your team's time.</p></div>
+  <div class="cats">
+   <div class="cat"><b>Phones &amp; Internet</b><span>Unused lines, expired promos</span></div>
+   <div class="cat"><b>Card Processing</b><span>Tiered pricing, padded fees</span></div>
+   <div class="cat"><b>Software &amp; Seats</b><span>Licenses for people who left</span></div>
+   <div class="cat"><b>Waste &amp; Recycling</b><span>Surcharges, extra pickups</span></div>
+   <div class="cat"><b>Uniforms &amp; Linen</b><span>Auto price increases</span></div>
+   <div class="cat"><b>Workflow &amp; Dispatch</b><span>Hours typed twice</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="sec gut">
+ <h2>What you send us.</h2>
+ <div class="send">
+  <div><b>Recent bills</b><span>Usually the last 3 months. Upload them in your portal.</span></div>
+  <div><b>Your contracts</b><span>If you can find them. If not, we ask the vendor.</span></div>
+  <div><b>A signed letter</b><span>So vendors will talk to us on your behalf.</span></div>
+  <div><b>A few answers</b><span>Short questions in your portal, about 20 minutes.</span></div>
+ </div>
+</section>
+
+<section class="sec gut">
+ <h2>Common questions.</h2>
+ <div class="qa">
+  <details open><summary>Do we have to switch vendors?</summary><p>No. Most savings come from fixing the account you already have. Switching is only on the table when it clearly wins.</p></details>
+  <details><summary>Does any vendor pay Selah?</summary><p>Never. No referral fees, no commissions. It's written into every agreement.</p></details>
+  <details><summary>How long does it take?</summary><p>First findings in a few weeks. The new bills that prove the savings follow one or two billing cycles later.</p></details>
+  <details><summary>How much of my time does it take?</summary><p>Usually a kickoff call, a few portal questions and approving the fixes you want.</p></details>
+ </div>
+</section>
+
+<section class="sec gut" id="start">
+ <div class="cta"><div><h2>Bring us one bill.</h2><p class="lead">A free 30-minute diagnostic call. We'll tell you honestly whether an audit is worth it.</p></div><a class="btn gold" href="#start">Book A Free Diagnostic</a></div>
+ <p class="sample" style="margin-top:12px">Sample names and numbers throughout this mockup.</p>
+</section>
+</main>
+
+<footer class="gut">
+ <span class="brand">SELAH<small>CONSULTING</small></span><span>Turn insight into action.</span>
+ <span class="sp"><a href="#top">selahimpact.com</a></span><span><a href="#start">nathan@selahimpact.com</a></span>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const pin=$('pin'),stage=$('stage'),world=$('world'),b1=$('b1'),b2=$('b2'),b3=$('b3'),scan=$('scan');
+const txs=[...document.querySelectorAll('.tx')],dots=[...document.querySelectorAll('.rail .dot')],fill=$('fill');
+const rows=[...document.querySelectorAll('#front .li')],marks=[...document.querySelectorAll('#front .mark ellipse')],notes=[...document.querySelectorAll('.note')];
+const fis=[...document.querySelectorAll('.fi')];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(p,a,b)=>cl((p-a)/(b-a)),mix=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+let tiltX=0,tiltY=0,P=-1;
+function fit(){const r=stage.getBoundingClientRect(),wide=innerWidth>760,needW=wide?340+2*215:380,needH=wide?590:560;world.dataset.sc=Math.min(1.12,r.width/needW,r.height/needH).toFixed(3)}
+function render(){
+ const r=pin.getBoundingClientRect(),span=r.height-innerHeight;const p=cl(-r.top/span)*4; // 0..4, one unit per step
+ if(Math.abs(p-P)<.0005&&!render.force)return;P=p;render.force=false;
+ const sc=world.dataset.sc||1;
+ world.style.transform=`scale(${sc}) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+ // step 1 (0→1): the bill lifts off the stack into the light
+ const lift=ease(seg(p,.05,.75)),flip=ease(seg(p,2.15,2.85));
+ b1.style.transform=`translate3d(${mix(0,-50,lift)*(1-flip)}px,0,${mix(0,80,lift)}px) rotateX(${mix(58,0,lift)}deg) rotateZ(${mix(10,0,lift)}deg) rotateY(${flip*180}deg)`;
+ b2.style.transform=`translate3d(${mix(30,40,lift)}px,${mix(20,340,lift)}px,${mix(-60,-160,lift)}px) rotateX(${mix(58,70,lift)}deg) rotateZ(${mix(-8,-6,lift)}deg)`;
+ b3.style.transform=`translate3d(${mix(-60,-80,lift)}px,${mix(40,380,lift)}px,${mix(-120,-240,lift)}px) rotateX(${mix(58,70,lift)}deg) rotateZ(${mix(-24,-20,lift)}deg)`;
+ b2.style.opacity=mix(1,.35,lift);b3.style.opacity=mix(1,.2,lift);
+ // step 1 (0.75→1.45): the scan light reads down the page, rows light up as it passes
+ const sp=seg(p,.75,1.45),H=470;scan.style.top=(sp*H-40)+'px';scan.style.opacity=sp>0&&sp<1?1:0;
+ rows.forEach(el=>{el.classList.toggle('read',sp*H>el.offsetTop+10&&p<2.6)});
+ // step 2 (1.45→2.1): gold circles draw, notes appear, the running total counts up
+ marks.forEach((m,i)=>{m.style.strokeDashoffset=300*(1-seg(p,1.45+i*.15,1.7+i*.15))});
+ notes.forEach((n,i)=>{const o=seg(p,1.55+i*.15,1.75+i*.15)*(1-seg(p,2.15,2.35));n.style.opacity=o;n.style.transform=`translateX(${(1-o)*-8}px)`});
+ const fd=seg(p,1.5,2.05);$('found').style.opacity=fd*(1-seg(p,2.15,2.35));$('foundN').textContent='$'+Math.round(5425*fd).toLocaleString();
+ // step 3 (2.15→3.3): flip to the portal card, findings tick one by one, approve
+ fis.forEach((f,i)=>f.classList.toggle('ok',p>2.9+i*.12));
+ const ap=$('approve');ap.classList.toggle('done',p>3.3);ap.textContent=p>3.3?'✓ Approved Apr 12':'Approve All 3';
+ // step 4 (3.3→4): old and new bill bars grow, verified line appears
+ $('barOld').style.width=seg(p,3.35,3.6)*100+'%';$('barNew').style.width=seg(p,3.55,3.85)*72.5+'%';$('ver').style.opacity=seg(p,3.8,3.95);
+ // copy: each step's words fade in and out on the same timeline
+ const step=Math.min(3,Math.floor(p));
+ txs.forEach((t,i)=>{const fin=i===0?1:cl((p-i+.12)/.24),fout=i===3?1:cl((i+1+.12-p)/.24);const v=fin*fout;t.style.opacity=v;t.style.transform=`translateY(${(1-v)*14}px)`;t.style.pointerEvents=v>.5?'auto':'none'});
+ dots.forEach((d,i)=>d.classList.toggle('on',i<=step));
+ const vertical=innerWidth>760;const railLen=vertical?288:fill.parentElement.clientWidth-12;
+ if(vertical){fill.style.height=(p/3>1?1:p/3)*railLen+'px';fill.style.width='2px'}else{fill.style.width=Math.min(1,p/3)*railLen+'px';fill.style.height='2px'}
+}
+let ticking=false;const req=()=>{if(!ticking){ticking=true;requestAnimationFrame(()=>{ticking=false;render()})}};
+addEventListener('scroll',req,{passive:true});
+const ro=new ResizeObserver(()=>{fit();render.force=true;req()});ro.observe(stage);
+if(!RM)stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();tiltY=((e.clientX-r.left)/r.width-.5)*10;tiltX=-((e.clientY-r.top)/r.height-.5)*8;render.force=true;req()});
+stage.addEventListener('pointerleave',()=>{tiltX=tiltY=0;render.force=true;req()});
+fit();render.force=true;render();
+}
+</script>
