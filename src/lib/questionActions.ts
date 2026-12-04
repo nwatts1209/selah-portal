@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { getSessionProfile } from "@/lib/supabase/server";
-import { EXACT_NUMBER_RULE, FIELD_TYPES, cleanNumber, hasAnswer, hasChoices, isNumeric, mustBeExactNumber, type FieldType, type QStatus } from "@/lib/questions";
+import { AUDIENCE_LIST, EXACT_NUMBER_RULE, FIELD_TYPES, cleanNumber, hasAnswer, hasChoices, isNumeric, mustBeExactNumber, type FieldType, type QStatus } from "@/lib/questions";
 
 type Ok = { ok: true; id?: string; count?: number; archived?: boolean; message?: string };
 type Fail = { ok: false; error: string };
@@ -28,6 +28,8 @@ function after(engagementId?: string) {
 export type QuestionInput = {
   prompt: string; help?: string | null; section?: string | null; field_type: string; options?: string[];
   unit?: string | null; min_value?: number | string | null; saves_to?: string | null; required?: boolean;
+  /** Who Answers (Owner, Office Manager, IT…). */
+  audience?: string | null;
 };
 
 /** Checks and tidies a question's wording, type, choices, unit and minimum. */
@@ -53,6 +55,7 @@ function tidy(input: QuestionInput): { data: Record<string, unknown> } | { error
     section: String(input.section ?? "").trim() || "General",
     saves_to: String(input.saves_to ?? "").trim() || null,
     required: Boolean(input.required),
+    audience: String(input.audience ?? "").trim().slice(0, 80) || null,
   } };
 }
 
@@ -183,43 +186,59 @@ export async function reorderService(serviceId: string, orderedIds: string[]): P
 
 /* ------------------------------------------------------------------ A client's questions (one engagement) -------- */
 
-const COPY = "id, prompt, help, section, field_type, options, unit, min_value, saves_to";
-type LibRow = { id: string; prompt: string; help: string | null; section: string | null; field_type: string; options: string[] | null; unit: string | null; min_value: number | null; saves_to: string | null };
+const COPY = "id, prompt, help, section, field_type, options, unit, min_value, saves_to, audience";
+type LibRow = { id: string; prompt: string; help: string | null; section: string | null; field_type: string; options: string[] | null; unit: string | null; min_value: number | null; saves_to: string | null; audience: string | null };
+/** An engagement's copy of a library question (Who Answers comes along and can then be changed for this client). */
 const copyOf = (engagementId: string, q: LibRow, sort: number) => ({
   engagement_id: engagementId, question_id: q.id, prompt: q.prompt, help: q.help, section: q.section, field_type: q.field_type,
-  options: q.options ?? [], unit: q.unit, min_value: q.min_value, saves_to: q.saves_to, custom: false, status: "draft", sort,
+  options: q.options ?? [], unit: q.unit, min_value: q.min_value, saves_to: q.saves_to, audience: q.audience ?? null, custom: false, status: "draft", sort,
 });
 async function nextSort(sb: Sb, engagementId: string) {
   const { data } = await sb.from("engagement_questions").select("sort").eq("engagement_id", engagementId).order("sort", { ascending: false }).limit(1).maybeSingle();
   return Number(data?.sort) || 0;
 }
 
+/** The library questions an engagement starts with: every service on it (in order, no repeats), else its engagement type's. */
+async function startingSet(sb: Sb, e: { id: string; service_id: string | null; engagement_type_id: string | null }): Promise<LibRow[]> {
+  const { data: es } = await sb.from("engagement_services").select("service_id, sort").eq("engagement_id", e.id).order("sort");
+  const svcIds = [...new Set([...(es ?? []).map((r) => r.service_id as string), ...(e.service_id ? [e.service_id] : [])].filter(Boolean))];
+  let lib: LibRow[] = [];
+  if (svcIds.length) {
+    const { data } = await sb.from("service_questions").select(`service_id, sort, discovery_questions!inner(${COPY}, archived)`).in("service_id", svcIds).order("sort");
+    const rank = new Map(svcIds.map((x, i) => [x, i]));
+    const seen = new Set<string>();
+    lib = (data ?? []).sort((x, y) => (rank.get(x.service_id as string) ?? 0) - (rank.get(y.service_id as string) ?? 0) || Number(x.sort) - Number(y.sort))
+      .map((r) => (Array.isArray(r.discovery_questions) ? r.discovery_questions[0] : r.discovery_questions) as unknown as LibRow & { archived: boolean })
+      .filter((q) => { if (!q || q.archived || seen.has(q.id)) return false; seen.add(q.id); return true; });
+  }
+  if (!lib.length && e.engagement_type_id) {
+    const { data } = await sb.from("discovery_questions").select(COPY).eq("engagement_type_id", e.engagement_type_id).eq("archived", false).order("sort_order");
+    lib = (data ?? []) as LibRow[];
+  }
+  return lib;
+}
+
 /**
- * Copies the starting questions into an engagement as drafts: the service's set, or (no service) the engagement
- * type's questions. Answers already typed on the old Discovery tab come along.
+ * Copies the starting questions into an engagement as drafts: the questions of every service on the engagement, or
+ * (no services) the engagement type's questions. Ones already on the engagement are skipped, so it can be run again
+ * after a service is added. Answers already typed on the old Discovery tab come along.
  */
 export async function loadStartingQuestions(engagementId: string): Promise<Ok | Fail> {
   const a = await admin(); if (!a) return NOPE;
   const { sb } = a;
   const { data: e } = await sb.from("engagements").select("id, service_id, engagement_type_id").eq("id", engagementId).maybeSingle();
   if (!e) return { ok: false, error: "That engagement could not be found." };
-  const { count } = await sb.from("engagement_questions").select("id", { count: "exact", head: true }).eq("engagement_id", engagementId);
-  if (count) return { ok: false, error: "The starting questions are already loaded. Use Add Question for more." };
-  let lib: LibRow[] = [];
-  if (e.service_id) {
-    const { data } = await sb.from("service_questions").select(`sort, discovery_questions!inner(${COPY}, archived)`).eq("service_id", e.service_id).order("sort");
-    lib = (data ?? []).map((r) => (Array.isArray(r.discovery_questions) ? r.discovery_questions[0] : r.discovery_questions) as unknown as LibRow & { archived: boolean })
-      .filter((q) => q && !q.archived);
-  }
-  if (!lib.length && e.engagement_type_id) {
-    const { data } = await sb.from("discovery_questions").select(COPY).eq("engagement_type_id", e.engagement_type_id).eq("archived", false).order("sort_order");
-    lib = (data ?? []) as LibRow[];
-  }
+  const lib = await startingSet(sb, e);
   if (!lib.length) return { ok: false, error: "There are no starting questions for this service yet. Add some in the Question Library, or use Add Question." };
+  const { data: have } = await sb.from("engagement_questions").select("question_id").eq("engagement_id", engagementId);
+  const there = new Set((have ?? []).map((r) => r.question_id as string | null).filter(Boolean));
+  const todo = lib.filter((q) => !there.has(q.id));
+  if (!todo.length) return { ok: true, count: 0 };
   const { data: old } = await sb.from("discovery_answers").select("question_id, value, updated_at").eq("engagement_id", engagementId);
   const prev = new Map((old ?? []).filter((x) => hasAnswer(x.value)).map((x) => [x.question_id as string, x]));
-  const rows = lib.map((q, i) => {
-    const base = copyOf(engagementId, q, (i + 1) * 10);
+  let sort = await nextSort(sb, engagementId);
+  const rows = todo.map((q) => {
+    const base = copyOf(engagementId, q, (sort += 10));
     const p = prev.get(q.id);
     return p ? { ...base, status: "answered", value: p.value, answered_at: p.updated_at } : base;
   });
@@ -262,18 +281,20 @@ export async function addOneOff(engagementId: string, input: QuestionInput, also
   const d = t.data;
   const { data, error } = await sb.from("engagement_questions").insert({
     engagement_id: engagementId, question_id: qid, prompt: d.prompt, help: d.help, section: d.section, field_type: d.field_type, options: d.options,
-    unit: d.unit, min_value: d.min_value, saves_to: d.saves_to, custom: !qid, status: "draft", sort: (await nextSort(sb, engagementId)) + 10,
+    unit: d.unit, min_value: d.min_value, saves_to: d.saves_to, audience: d.audience, custom: !qid, status: "draft", sort: (await nextSort(sb, engagementId)) + 10,
   }).select("id").single();
   if (error) return { ok: false, error: friendly(error.message) };
   after(engagementId);
   return { ok: true, id: data.id as string };
 }
 
-/** Sends every draft question to the client (they show on the client's To-Do). */
-export async function sendDraftQuestions(engagementId: string): Promise<Ok | Fail> {
+/** Sends draft questions to the client (all of them, or just the ones picked). They show on the client's To-Do. */
+export async function sendDraftQuestions(engagementId: string, only?: string[]): Promise<Ok | Fail> {
   const a = await admin(); if (!a) return NOPE;
-  const { data, error } = await a.sb.from("engagement_questions").update({ status: "sent", sent_at: new Date().toISOString(), updated_at: new Date().toISOString() })
-    .eq("engagement_id", engagementId).eq("status", "draft").select("id");
+  let q = a.sb.from("engagement_questions").update({ status: "sent", sent_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+    .eq("engagement_id", engagementId).eq("status", "draft");
+  if (only) q = q.in("id", ids(only));
+  const { data, error } = await q.select("id");
   if (error) return { ok: false, error: friendly(error.message) };
   after(engagementId);
   return { ok: true, count: data?.length ?? 0 };
@@ -308,7 +329,7 @@ export async function updateEngagementQuestion(engagementId: string, id: string,
   const t = tidy(input); if ("error" in t) return { ok: false, error: t.error };
   const d = t.data;
   const { error } = await a.sb.from("engagement_questions").update({
-    prompt: d.prompt, help: d.help, section: d.section, field_type: d.field_type, options: d.options, unit: d.unit, min_value: d.min_value, saves_to: d.saves_to, updated_at: new Date().toISOString(),
+    prompt: d.prompt, help: d.help, section: d.section, field_type: d.field_type, options: d.options, unit: d.unit, min_value: d.min_value, saves_to: d.saves_to, audience: d.audience, updated_at: new Date().toISOString(),
   }).eq("id", id).eq("engagement_id", engagementId);
   if (error) return { ok: false, error: friendly(error.message) };
   after(engagementId);
@@ -350,7 +371,7 @@ export async function saveToLibrary(engagementId: string, id: string): Promise<O
   const { data: q } = await sb.from("engagement_questions").select("*").eq("id", id).eq("engagement_id", engagementId).maybeSingle();
   if (!q) return { ok: false, error: "That question could not be found." };
   if (q.question_id) return { ok: false, error: "It's already in the Question Library." };
-  const r = await saveQuestion(null, { prompt: q.prompt, help: q.help, section: q.section, field_type: q.field_type, options: q.options, unit: q.unit, min_value: q.min_value, saves_to: q.saves_to }, []);
+  const r = await saveQuestion(null, { prompt: q.prompt, help: q.help, section: q.section, field_type: q.field_type, options: q.options, unit: q.unit, min_value: q.min_value, saves_to: q.saves_to, audience: q.audience }, []);
   if (!r.ok) return r;
   await sb.from("engagement_questions").update({ question_id: r.id, custom: false }).eq("id", id);
   after(engagementId);
@@ -363,6 +384,20 @@ export async function removeEngagementQuestion(engagementId: string, id: string)
   if (error) return { ok: false, error: friendly(error.message) };
   after(engagementId);
   return { ok: true };
+}
+
+/** Adds a new choice to the Who Answers pick list (Settings → Pick Lists keeps it). Returns the value to select in `message`. */
+export async function addAudienceChoice(label: string): Promise<Ok | Fail> {
+  const a = await admin(); if (!a) return NOPE;
+  const value = String(label ?? "").trim().slice(0, 80);
+  if (!value) return { ok: false, error: "Type who answers, e.g. Office Manager." };
+  const { data: have } = await a.sb.from("pick_list_items").select("value").eq("list_key", AUDIENCE_LIST);
+  const same = (have ?? []).find((r) => String(r.value).toLowerCase() === value.toLowerCase());
+  if (same) return { ok: true, message: String(same.value) };
+  const { error } = await a.sb.from("pick_list_items").insert({ list_key: AUDIENCE_LIST, value, sort_order: 999 });
+  if (error) return { ok: false, error: friendly(error.message) };
+  after();
+  return { ok: true, message: value };
 }
 
 /** What the client reads under the tracker ("Now: …", "Next: …"). */

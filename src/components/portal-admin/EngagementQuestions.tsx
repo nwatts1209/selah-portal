@@ -4,8 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { DataTable } from "@/components/ui/DataTable";
 import { KpiTile } from "@/components/ui/KpiTile";
-import { Modal } from "@/components/ui/Modal";
-import { Drawer } from "@/components/ui/Drawer";
 import { ActionMenu, type ActionItem } from "@/components/ui/ActionMenu";
 import { DeleteConfirm } from "@/components/ui/DeleteConfirm";
 import { Help } from "@/components/ui/Help";
@@ -13,13 +11,11 @@ import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
 import { term } from "@/lib/terms";
 import { fmtDate } from "@/lib/types";
-import { STATUS_INFO, answerText, hasAnswer, lookOff, typeLabel, type EngagementQuestion, type LibraryQuestion } from "@/lib/questions";
-import {
-  addFromLibrary, addOneOff, answerForClient, loadStartingQuestions, remindQuestions, removeEngagementQuestion, saveToLibrary,
-  sendDraftQuestions, setQuestionStatus, updateEngagementQuestion,
-} from "@/lib/questionActions";
-import { AnswerInput, ClientPreview, TypePill } from "./QuestionBits";
-import { QuestionFields, blankQuestion, type EditorValue } from "./QuestionEditor";
+import { STATUS_INFO, answerText, audienceOptions, hasAnswer, lookOff, typeLabel, type EngagementQuestion, type LibraryQuestion } from "@/lib/questions";
+import { removeEngagementQuestion } from "@/lib/questionActions";
+import { TypePill } from "./QuestionBits";
+import { AddQuestionModal, EditForClient } from "./QuestionDialogs";
+import { useQuestionActions } from "./useQuestionActions";
 import "./portal-admin.css";
 
 const lastDate = (list: (string | null)[]) => list.filter(Boolean).sort().pop() ?? null;
@@ -38,10 +34,12 @@ export function EngagementQuestions({ engagementId, clientName, sourceName, ques
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<EngagementQuestion | null>(null);
   const [removing, setRemoving] = useState<EngagementQuestion | null>(null);
-  const [busy, setBusy] = useState("");
+  const { busy, load, send: sendSome, remind, status, toLibrary } = useQuestionActions(engagementId, clientName);
+  const send = () => sendSome();
   const flags = useMemo(() => lookOff(questions), [questions]);
   const topics = useMemo(() => [...new Set([...library.map((q) => q.section), ...questions.map((q) => q.section ?? "")].filter(Boolean))], [library, questions]);
   const saves = useMemo(() => [...new Set([...library.map((q) => q.saves_to ?? ""), ...questions.map((q) => q.saves_to ?? "")].filter(Boolean))], [library, questions]);
+  const audiences = useMemo(() => audienceOptions(library.map((q) => q.audience), questions.map((q) => q.audience)), [library, questions]);
 
   const ok = questions.filter((q) => q.status === "answered").length;
   const waiting = questions.filter((q) => q.status === "sent");
@@ -50,23 +48,11 @@ export function EngagementQuestions({ engagementId, clientName, sourceName, ques
   const lastRemind = lastDate(waiting.map((q) => q.reminded_at));
   const lastAnswer = lastDate(questions.map((q) => q.answered_at));
 
-  async function run(key: string, fn: () => Promise<{ ok: true; count?: number } | { ok: false; error: string }>, done: (count: number) => string) {
-    setBusy(key);
-    const r = await fn();
-    setBusy("");
-    if (!r.ok) { toast(r.error, true); return false; }
-    toast(done(r.count ?? 0)); router.refresh(); return true;
-  }
-  const load = () => run("load", () => loadStartingQuestions(engagementId), (n) => `Loaded ${n} ${Q.plural}. Press Send when ready.`);
-  const send = () => run("send", () => sendDraftQuestions(engagementId), (n) => `Sent ${n}. They show on ${clientName}'s To-Do.`);
-  const remind = (only?: string[]) => run("remind", () => remindQuestions(engagementId, only), (n) => n ? `Reminder recorded for ${n} waiting ${n === 1 ? Q.inSentence : Q.inSentencePlural}.` : "Nothing is waiting on the client.");
-  const status = (ids: string[], s: "sent" | "not_needed", msg: string) => run("status", () => setQuestionStatus(engagementId, ids, s), () => msg);
-
   const rowMenu = (q: EngagementQuestion): ActionItem[] => [
     { label: "Edit For This Client", icon: <Icon name="edit" />, onSelect: () => setEditing(q) },
     ...(q.status === "answered" || q.status === "not_needed" ? [{ label: "Ask Again", icon: <Icon name="refresh" />, onSelect: () => status([q.id], "sent", "Sent again. The client can update their answer.") }] : []),
     ...(q.status !== "not_needed" ? [{ label: "Mark Not Needed", icon: <Icon name="hide" />, onSelect: () => status([q.id], "not_needed", "Marked Not Needed") }] : []),
-    ...(!q.question_id ? [{ label: `Save To ${Q.singular} Library`, icon: <Icon name="plus" />, onSelect: () => run("lib", () => saveToLibrary(engagementId, q.id), () => `Added To The ${Q.singular} Library`) }] : []),
+    ...(!q.question_id ? [{ label: `Save To ${Q.singular} Library`, icon: <Icon name="plus" />, onSelect: () => toLibrary(q.id) }] : []),
     { label: "Remove", icon: <Icon name="trash" />, danger: true, onSelect: () => setRemoving(q) },
   ];
 
@@ -81,7 +67,7 @@ export function EngagementQuestions({ engagementId, clientName, sourceName, ques
           <Link className="btn ghost" href="/services/questions">Open {Q.singular} Library</Link>
         </div></div>
       </div>
-      {adding && <AddQuestionModal engagementId={engagementId} clientName={clientName} library={library} have={new Set()} topics={topics} saves={saves} onClose={() => setAdding(false)} />}
+      {adding && <AddQuestionModal engagementId={engagementId} clientName={clientName} library={library} have={new Set()} topics={topics} saves={saves} audiences={audiences} onClose={() => setAdding(false)} />}
     </>
   );
 
@@ -118,96 +104,12 @@ export function EngagementQuestions({ engagementId, clientName, sourceName, ques
           { key: "acts", label: "More", width: 0.55, text: () => "",
             render: (q) => <span className="eq-acts" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}><ActionMenu items={rowMenu(q)} label={`More Actions For "${q.prompt}"`} /></span> },
         ]} />
-      {adding && <AddQuestionModal engagementId={engagementId} clientName={clientName} library={library} have={new Set(questions.map((q) => q.question_id ?? ""))} topics={topics} saves={saves} onClose={() => setAdding(false)} />}
-      {editing && <EditForClient key={editing.id} engagementId={engagementId} q={questions.find((x) => x.id === editing.id) ?? editing} topics={topics} saves={saves} onClose={() => setEditing(null)} />}
+      {adding && <AddQuestionModal engagementId={engagementId} clientName={clientName} library={library} have={new Set(questions.map((q) => q.question_id ?? ""))} topics={topics} saves={saves} audiences={audiences} onClose={() => setAdding(false)} />}
+      {editing && <EditForClient key={editing.id} engagementId={engagementId} q={questions.find((x) => x.id === editing.id) ?? editing} topics={topics} saves={saves} audiences={audiences} onClose={() => setEditing(null)} />}
       {removing && <DeleteConfirm table="engagement_questions" id={removing.id} name={`"${removing.prompt}"`} verb="Remove"
         note={`Removes it from this ${term("engagement").inSentence} only. Any answer is removed too.`}
         onConfirm={() => removeEngagementQuestion(engagementId, removing.id)} onClose={() => setRemoving(null)}
         onDeleted={() => { setRemoving(null); toast("Removed"); router.refresh(); }} />}
     </>
-  );
-}
-
-/** + Add Question: from the library, or a one-off just for this client. */
-function AddQuestionModal({ engagementId, clientName, library, have, topics, saves, onClose }: {
-  engagementId: string; clientName: string; library: LibraryQuestion[]; have: Set<string>; topics: string[]; saves: string[]; onClose: () => void;
-}) {
-  const router = useRouter(); const toast = useToast(); const Q = term("question");
-  const [mode, setMode] = useState<"lib" | "one">("lib");
-  const [q, setQ] = useState("");
-  const [picked, setPicked] = useState<string[]>([]);
-  const [v, setV] = useState<EditorValue>({ ...blankQuestion(), field_type: "yes_no" });
-  const [alsoLib, setAlsoLib] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const rest = library.filter((x) => !x.archived && !have.has(x.id) && (!q || `${x.prompt} ${x.section}`.toLowerCase().includes(q.toLowerCase())));
-  async function go() {
-    setBusy(true);
-    const r = mode === "lib" ? await addFromLibrary(engagementId, picked) : await addOneOff(engagementId, v, alsoLib);
-    setBusy(false);
-    if (!r.ok) return toast(r.error, true);
-    toast("Added. Press Send when ready."); router.refresh(); onClose();
-  }
-  const can = mode === "lib" ? picked.length > 0 : v.prompt.trim().length > 0;
-  return (
-    <Modal title={`Add ${Q.plural} For ${clientName}`} onClose={onClose} footer={<>
-      <button type="button" className="btn" onClick={onClose}>Cancel</button>
-      <button type="button" className="btn primary" onClick={go} disabled={!can || busy}>{busy ? "Adding…" : mode === "lib" && picked.length ? `Add ${picked.length}` : "Add"}</button></>}>
-      <div className="tabs" role="tablist">
-        <button type="button" role="tab" aria-selected={mode === "lib"} className={`tab ${mode === "lib" ? "on" : ""}`} onClick={() => setMode("lib")}>From Library</button>
-        <button type="button" role="tab" aria-selected={mode === "one"} className={`tab ${mode === "one" ? "on" : ""}`} onClick={() => setMode("one")}>Write A New One</button>
-      </div>
-      {mode === "lib" ? <>
-        <div className="field-row"><label className="fl" htmlFor="aq-search">Search {Q.plural}</label><input id="aq-search" className="inp" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Wording or topic" /></div>
-        <div className="ql-pick">
-          {rest.length === 0 && <p className="note">Nothing left to add{q ? " for that search" : ""}.</p>}
-          {rest.map((x) => <label key={x.id}><input type="checkbox" className="selbox" checked={picked.includes(x.id)} onChange={(e) => setPicked((p) => e.target.checked ? [...p, x.id] : p.filter((y) => y !== x.id))} /><span title={x.prompt}>{x.prompt}</span><TypePill type={x.field_type} /></label>)}
-        </div>
-      </> : <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        <QuestionFields v={v} set={(p) => setV((c) => ({ ...c, ...p }))} idBase="aq" topics={topics} saves={saves} compact={!alsoLib} />
-        <label className="check"><input type="checkbox" className="selbox" checked={alsoLib} onChange={(e) => setAlsoLib(e.target.checked)} />Also Save It To The {Q.singular} Library</label>
-        <ClientPreview q={v} />
-      </div>}
-    </Modal>
-  );
-}
-
-/** Row click / Edit For This Client: change the wording for this client only, and type an answer for them. */
-function EditForClient({ engagementId, q, topics, saves, onClose }: { engagementId: string; q: EngagementQuestion; topics: string[]; saves: string[]; onClose: () => void }) {
-  const router = useRouter(); const toast = useToast(); const Q = term("question");
-  const [v, setV] = useState<EditorValue>({ prompt: q.prompt, help: q.help ?? "", section: q.section ?? "", field_type: q.field_type, options: q.options, unit: q.unit ?? "", min_value: q.min_value ?? "", saves_to: q.saves_to ?? "", required: false });
-  const [busy, setBusy] = useState(false);
-  const wordingChanged = v.prompt !== q.prompt || (v.help ?? "") !== (q.help ?? "") || v.field_type !== q.field_type || v.options.join("|") !== q.options.join("|") || String(v.unit ?? "") !== String(q.unit ?? "")
-    || String(v.min_value ?? "") !== String(q.min_value ?? "") || (v.saves_to ?? "") !== (q.saves_to ?? "") || (v.section ?? "") !== (q.section ?? "");
-  async function saveWording() {
-    setBusy(true);
-    const r = await updateEngagementQuestion(engagementId, q.id, v);
-    setBusy(false);
-    if (!r.ok) return toast(r.error, true);
-    toast("Saved For This Client"); router.refresh(); onClose();
-  }
-  async function answer(val: unknown) {
-    setBusy(true);
-    const r = await answerForClient(engagementId, q.id, val);
-    setBusy(false);
-    if (!r.ok) return toast(r.error, true);
-    toast("Answer Saved"); router.refresh();
-  }
-  return (
-    <Drawer title={`Edit For This Client`} onClose={onClose} footer={<>
-      <button type="button" className="btn" onClick={onClose}>Close</button>
-      <button type="button" className="btn primary" onClick={saveWording} disabled={busy || !wordingChanged || !v.prompt.trim()}>{busy ? "Saving…" : "Save Wording"}</button></>}>
-      <section className="card" style={{ "--c": "var(--sl-lime)" } as React.CSSProperties}>
-        <div className="c-h"><span className="dot" /><h3 id="efc-ans">Answer</h3><span className={`pill ${STATUS_INFO[q.status].pill}`}>{STATUS_INFO[q.status].label}</span></div>
-        <div className="eq-answer">
-          <AnswerInput key={JSON.stringify(q.value)} id="efc-input" q={q} value={q.value} onCommit={answer} busy={busy} />
-          <span className="note">{q.answered_at ? `Answered ${fmtDate(q.answered_at)}${q.answered_by_name ? ` by ${q.answered_by_name}` : ""}.` : "You can type the answer for the client, e.g. from a call."}</span>
-        </div>
-      </section>
-      <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 14 }}>
-        <div className="c-h" style={{ margin: 0 }}><h3>Wording For This Client</h3><Help label={`About Changing A ${Q.singular}`}>Changes here only affect this {term("engagement").inSentence}. The {Q.singular} Library stays the same.</Help></div>
-        <QuestionFields v={v} set={(p) => setV((c) => ({ ...c, ...p }))} idBase="efc" topics={topics} saves={saves} />
-        <ClientPreview q={v} />
-      </div>
-    </Drawer>
   );
 }
