@@ -4,7 +4,7 @@
 - [ ] **Review Document Studio** (invoices, proposals, contracts, change orders) and send feedback.
 - [ ] **Confirm delete rule:** a contract marked "Signed" by hand counts as fully signed (top protection level) — OK?
 - [ ] **When you buy selahconsult.com:** tell Claude to start the domain-change checklist (email, website, portal address, sign-in settings).
-- [ ] **Turn on "Sign In With Microsoft"** (about 15 minutes; steps below). Until then the button just says it isn't turned on yet.
+- [x] **Sign In With Microsoft** is on and linked to nathan@selahimpact.com (Dec 4). Renew the Entra client secret about a month before it expires (24 months).
 
 ### Sign In With Microsoft — Steps For Nathan
 Who can use it: you, and any client whose company uses Microsoft 365 / Outlook for work. It only signs people in to an account that **already exists** (made by Invite To Portal or an emailed code). It can never create an account or make anyone an admin. Personal Outlook.com / Hotmail accounts are not allowed.
