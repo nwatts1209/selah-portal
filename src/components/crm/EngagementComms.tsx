@@ -20,17 +20,13 @@ const fmtWhen = (iso: string | null) => (iso ? new Date(iso).toLocaleString("en-
 /** Engagement → Communications tab: the emails and meetings logged here, with the saved copy. */
 export function EngagementComms({ rows, engagementId }: { rows: LoggedComm[]; engagementId: string }) {
   const [open, setOpen] = useState<LoggedComm | null>(null);
-  const router = useRouter(); const toast = useToast();
   const eng = term("engagement"), comm = term("communication"), mt = term("meeting"), ct = term("contact");
   const list = rows.map((r) => ({ ...r, at: r.occurred_at ?? r.created_at }));
-
-  const [confirm, setConfirm] = useState(false);
-  const remove = (r: LoggedComm) => fetch(`/api/microsoft/log?id=${encodeURIComponent(r.id)}`, { method: "DELETE" }).then((x) => x.json() as Promise<{ ok: boolean; error?: string }>).catch(() => ({ ok: false, error: "Network error." }));
 
   return (
     <>
       <div className="toolbar" style={{ alignItems: "center" }}>
-        <p className="note grow" style={{ margin: 0 }}>Emails and {mt.inSentencePlural} logged to this {eng.inSentence} from a {ct.inSentence}&apos;s Recent {comm.plural}. Logged {mt.inSentencePlural} also show under {mt.plural} &amp; Transcripts. Copies stay here even if they&apos;re deleted from Outlook.</p>
+        <p className="note grow" style={{ margin: 0 }}>Emails and {mt.inSentencePlural} logged to this {eng.inSentence} from a {ct.inSentence}&apos;s Recent {comm.plural}. Copies stay here even if they&apos;re deleted from Outlook.</p>
       </div>
       {!list.length ? <div className="empty-state"><b>Nothing logged yet</b><span>Open a {ct.inSentence} or {term("company").inSentence}, go to Recent {comm.plural}, pick an email or {mt.inSentence}, and use Log To {eng.singular}.</span></div> : (
         <section className="card"><div className="cm-list">
@@ -55,29 +51,38 @@ export function EngagementComms({ rows, engagementId }: { rows: LoggedComm[]; en
           ))}
         </div></section>
       )}
-      {open && (
-        <Drawer title={open.subject || "(No Subject)"} onClose={() => setOpen(null)}
-          headerExtra={<span className={`pill ${open.kind === "meeting" ? "p-vio" : "p-info"}`}>{open.kind === "meeting" ? mt.singular : "Email"}</span>}
-          footer={<div className="cm-foot"><div className="cm-acts">
-            {open.kind === "meeting" && open.meeting_id && <Link className="btn sm" href={`/engagements/${engagementId}?tab=meetings`}>Open In {mt.plural} &amp; Transcripts</Link>}
-            {open.web_link && <a className="btn sm" href={open.web_link} target="_blank" rel="noreferrer">Open In Outlook ↗</a>}
-            <button className="btn sm" onClick={() => setConfirm(true)}>Remove From {eng.singular}</button>
-          </div></div>}>
-          <div className="cm-meta">
-            <span>{open.kind === "meeting" ? "Organizer" : "From"}</span><b>{[open.from_name, open.from_email && `<${open.from_email}>`].filter(Boolean).join(" ") || "—"}</b>
-            <span>{open.kind === "meeting" ? "Who" : "To"}</span><b>{open.to_text || "—"}</b>
-            <span>{open.kind === "meeting" ? "When" : "Date"}</span><b>{fmtWhen(open.occurred_at)}</b>
-          </div>
-          {open.body_html ? <EmailFrame html={open.body_html} title={open.subject ?? "Email"} />
-            : open.preview ? <><div className="paper cm-paper"><iframe title="Preview" sandbox="" srcDoc={`<body style="font:14px/1.55 Arial,sans-serif;padding:16px;margin:0">${textToHtml(open.preview)}</body>`} /></div>
-              <p className="note">Only a short preview was kept{open.kind === "email" ? " (\"Keep a copy of the text\" was off)" : ""}.</p></>
-            : <p className="note">No text was kept.</p>}
-          {confirm && <DeleteConfirm table="logged_communications" id={open.id} name={open.subject || "(No Subject)"} verb="Remove"
-            note={`It stays in Outlook. Only the copy kept on this ${eng.inSentence}${open.kind === "meeting" ? ` (and its ${mt.inSentence} record)` : ""} is removed.`}
-            onConfirm={() => remove(open)} onClose={() => setConfirm(false)}
-            onDeleted={() => { setConfirm(false); toast(`Removed From ${eng.singular}`); setOpen(null); router.refresh(); }} />}
-        </Drawer>
-      )}
+      {open && <CommDrawer row={open} engagementId={engagementId} onClose={() => setOpen(null)} />}
     </>
+  );
+}
+
+/** The saved copy of one logged email or meeting, with Open In Outlook and Remove From Engagement. */
+export function CommDrawer({ row, engagementId, onClose }: { row: LoggedComm; engagementId: string; onClose: () => void }) {
+  const router = useRouter(); const toast = useToast();
+  const [confirm, setConfirm] = useState(false);
+  const eng = term("engagement"), mt = term("meeting");
+  const remove = (r: LoggedComm) => fetch(`/api/microsoft/log?id=${encodeURIComponent(r.id)}`, { method: "DELETE" }).then((x) => x.json() as Promise<{ ok: boolean; error?: string }>).catch(() => ({ ok: false, error: "Network error." }));
+  return (
+    <Drawer title={row.subject || "(No Subject)"} onClose={onClose}
+      headerExtra={<span className={`pill ${row.kind === "meeting" ? "p-vio" : "p-info"}`}>{row.kind === "meeting" ? mt.singular : "Email"}</span>}
+      footer={<div className="cm-foot"><div className="cm-acts">
+        {row.kind === "meeting" && row.meeting_id && <Link className="btn sm" href={`/engagements/${engagementId}?tab=activity&f=meeting`}>Open {mt.singular}</Link>}
+        {row.web_link && <a className="btn sm" href={row.web_link} target="_blank" rel="noreferrer">Open In Outlook ↗</a>}
+        <button className="btn sm" onClick={() => setConfirm(true)}>Remove From {eng.singular}</button>
+      </div></div>}>
+      <div className="cm-meta">
+        <span>{row.kind === "meeting" ? "Organizer" : "From"}</span><b>{[row.from_name, row.from_email && `<${row.from_email}>`].filter(Boolean).join(" ") || "—"}</b>
+        <span>{row.kind === "meeting" ? "Who" : "To"}</span><b>{row.to_text || "—"}</b>
+        <span>{row.kind === "meeting" ? "When" : "Date"}</span><b>{fmtWhen(row.occurred_at)}</b>
+      </div>
+      {row.body_html ? <EmailFrame html={row.body_html} title={row.subject ?? "Email"} />
+        : row.preview ? <><div className="paper cm-paper"><iframe title="Preview" sandbox="" srcDoc={`<body style="font:14px/1.55 Arial,sans-serif;padding:16px;margin:0">${textToHtml(row.preview)}</body>`} /></div>
+          <p className="note">Only a short preview was kept{row.kind === "email" ? " (\"Keep a copy of the text\" was off)" : ""}.</p></>
+        : <p className="note">No text was kept.</p>}
+      {confirm && <DeleteConfirm table="logged_communications" id={row.id} name={row.subject || "(No Subject)"} verb="Remove"
+        note={`It stays in Outlook. Only the copy kept on this ${eng.inSentence}${row.kind === "meeting" ? ` (and its ${mt.inSentence} record)` : ""} is removed.`}
+        onConfirm={() => remove(row)} onClose={() => setConfirm(false)}
+        onDeleted={() => { setConfirm(false); toast(`Removed From ${eng.singular}`); onClose(); router.refresh(); }} />}
+    </Drawer>
   );
 }

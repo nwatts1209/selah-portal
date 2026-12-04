@@ -22,3 +22,38 @@ export function KpiTile({ title, value, delta, sub, back, color = "var(--sl-yell
     </button>
   );
 }
+
+/** One number in a KpiTrio. `strong` = the card's key number (gold glow). */
+export type TrioItem = { label: string; value: string; color?: string; strong?: boolean; title?: string };
+
+/**
+ * Flip summary card with three numbers side by side (e.g. Money: Fee · Billed · Collected), an optional stacked bar
+ * and a short line under it. Tap flips it to the back, which says what each number means (DESIGN rule 9).
+ */
+export function KpiTrio({ title, eyebrow, items, bar, foot, back, help, color = "var(--sl-yellow)" }: {
+  title: string; eyebrow?: string; items: TrioItem[]; back: React.ReactNode; color?: string;
+  /** An ⓘ (Help) beside the title; pointing at it doesn't flip the card. */
+  help?: React.ReactNode;
+  /** Stacked bar segments, widths in % of the whole. */
+  bar?: { w: number; color: string; label: string }[];
+  foot?: React.ReactNode;
+}) {
+  const [flip, setFlip] = useState(false);
+  return (
+    <div role="button" tabIndex={0} className={`kpi ktrio ${flip ? "flipped" : ""}`} style={{ "--c": color } as React.CSSProperties} onClick={() => setFlip(!flip)}
+      onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && e.target === e.currentTarget) { e.preventDefault(); setFlip(!flip); } }} aria-pressed={flip} aria-label={`${title}. Tap to see what these mean.`}>
+      <div className="kpi-in">
+        <div className="face">
+          <div className="kt-h"><span className="dot" /><span className="ell" title={title}>{title}</span>{help}{eyebrow && <span className="kt-eye ell" title={eyebrow}>{eyebrow}</span>}</div>
+          <div className="kt-trio">{items.map((x) => (
+            <div key={x.label}><span className="ell" title={x.label}>{x.label}</span>
+              <b className={`ell ${x.strong ? "strong" : ""}`} style={x.color ? { color: x.color } : undefined} title={x.title ?? `${x.label}: ${x.value}`}>{x.value}</b></div>
+          ))}</div>
+          {bar && <div className="kt-bar" title={bar.map((b) => b.label).join(" · ")}>{bar.map((b) => <i key={b.label} style={{ width: `${Math.max(0, Math.min(100, b.w))}%`, background: b.color }} />)}</div>}
+          {foot && <div className="kt-foot">{foot}</div>}
+        </div>
+        <div className="face back"><b>{title}</b>{back}</div>
+      </div>
+    </div>
+  );
+}

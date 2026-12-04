@@ -215,6 +215,20 @@ body.tdragging,body.tdragging *{cursor:grabbing!important;user-select:none!impor
 .krow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .delta{font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap}
 .delta.up{color:var(--sl-lime);background:color-mix(in srgb,var(--sl-lime) 14%,transparent)}
+/* KpiTrio: three numbers on one flip card */
+.ktrio .face{justify-content:flex-start;gap:8px}
+.ktrio .face.back{justify-content:center;gap:6px}
+.kt-h{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--sl-muted);min-width:0}
+.kt-h .dot{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);flex:none}
+.kt-eye{margin-left:auto;font-family:var(--sl-font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--sl-yellow-ink);flex:0 1 auto}
+.kt-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.kt-trio>div{min-width:0;display:flex;flex-direction:column}
+.kt-trio span{display:block;font-size:12px;color:var(--sl-faint);font-weight:600}
+.kt-trio b{display:block;font-size:clamp(13px,7.2cqw,24px);font-weight:600;font-variant-numeric:tabular-nums;color:var(--sl-text);line-height:1.2}
+.kt-trio b.strong{color:var(--sl-yellow-ink);text-shadow:0 0 14px color-mix(in srgb,var(--sl-yellow) 30%,transparent)}
+.kt-bar{height:6px;border-radius:6px;background:var(--sl-line);overflow:hidden;display:flex}
+.kt-bar i{display:block;height:100%}
+.kt-foot{font-size:12px;color:var(--sl-muted);overflow-wrap:anywhere;line-height:1.4}
 
 /* ---------- Glow Rail DataTable ---------- */
 .tblwrap{min-width:0}
@@ -230,6 +244,9 @@ body.tdragging,body.tdragging *{cursor:grabbing!important;user-select:none!impor
 .tbl td{padding:10px;border-bottom:1px solid var(--sl-line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
 .tbl td .pill,.tbl td .typepill{max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle} /* narrow columns: pills end in "…" (the cell hover shows the full text) */
 .tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums}
+/* Group heading rows (DataTable `groups`, e.g. document families). */
+.tbl tr.grp td{background:color-mix(in srgb,var(--sl-yellow) 7%,var(--sl-surface-2));font-family:var(--sl-font-display);font-weight:600;font-size:13px;letter-spacing:.04em;color:var(--sl-yellow-ink);white-space:normal;overflow-wrap:anywhere;padding:8px 10px}
+.tbl tbody tr.grp:hover td{background:color-mix(in srgb,var(--sl-yellow) 7%,var(--sl-surface-2))}
 .tbl tbody tr.click{cursor:pointer}
 .tbl tbody tr:hover td{background:color-mix(in srgb,var(--sl-yellow) 6%,transparent)}
 .tbl td .chips{flex-wrap:nowrap;overflow:hidden}
@@ -246,6 +263,9 @@ body.tdragging,body.tdragging *{cursor:grabbing!important;user-select:none!impor
   .tbl td{border:0;padding:5px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:right}
   .tbl td::before{content:attr(data-l);color:var(--sl-muted);font-weight:600;text-align:left;flex:none}
   .tbl td>*{min-width:0}
+  .tbl tr.grp{border:0;background:none;padding:0;margin:12px 0 6px}
+  .tbl tr.grp td{display:block;text-align:left;border-radius:10px}
+  .tbl tr.grp td::before{content:none}
 }
 
 /* ---------- Select many, act once (DESIGN rule 20) ---------- */

@@ -36,8 +36,10 @@ type Ask = { title: string; body: string; go: () => Promise<void>; label: string
 const months = (n: number) => { const d = new Date(); d.setMonth(d.getMonth() + n); return d.toISOString().slice(0, 10); };
 
 /** Next Step card on the engagement Overview (above the tiles): where it is in Your Process and what to do now. */
-export function NextStep({ steps, facts, checks: saved, ctx, pickLists }: {
+export function NextStep({ steps, facts, checks: saved, ctx, pickLists, hideTrack }: {
   steps: ProcessStep[]; facts: ProcessFacts; checks: CheckRow[]; ctx: NextStepCtx; pickLists: PickLists;
+  /** Leave out the small step bar (the page already shows the full step tracker above the card). */
+  hideTrack?: boolean;
 }) {
   const router = useRouter(); const toast = useToast();
   const [checks, setChecks] = useState<CheckRow[]>(saved);
@@ -141,10 +143,10 @@ export function NextStep({ steps, facts, checks: saved, ctx, pickLists }: {
           ]} />
         </div>
       </div>
-      <div className="ns-track" style={{ "--n": n } as React.CSSProperties} role="list" aria-label={`Where this ${E.inSentence} is in your process`}>
+      {!hideTrack && <div className="ns-track" style={{ "--n": n } as React.CSSProperties} role="list" aria-label={`Where this ${E.inSentence} is in your process`}>
         {st.steps.map((s) => <div key={s.step.key} role="listitem" className={s.index < st.current ? "done" : s.index === st.current ? "now" : ""} title={s.step.name}
           aria-current={s.index === st.current ? "step" : undefined}><i /><span>{s.step.name}</span></div>)}
-      </div>
+      </div>}
       {cur && <div className="ns-todo">
         {cur.items.map((x) => {
           const a = x.done ? null : action(x.action);
