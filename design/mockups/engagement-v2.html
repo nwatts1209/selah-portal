@@ -472,9 +472,14 @@ function orbitSVG(){const cx=290,cy=150;const rings=[['Verified',100,40,'var(--o
  <defs><radialGradient id="sun"><stop offset="0" stop-color="#F4E2B4"/><stop offset=".55" stop-color="#C5A059"/><stop offset="1" stop-color="#C5A059" stop-opacity="0"/></radialGradient></defs>
  ${rings.map(([n,rx,ry,c])=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="${c}" stroke-opacity=".35" stroke-dasharray="2 5"/><text x="${cx}" y="${cy-ry-5}" text-anchor="middle" style="fill:${c};font-size:9.5px">${n.toUpperCase()}</text>`).join('')}
  <circle cx="${cx}" cy="${cy}" r="52" fill="url(#sun)" opacity=".55"><animate attributeName="r" values="48;56;48" dur="5s" repeatCount="indefinite"/></circle>
- <circle cx="${cx}" cy="${cy}" r="30" fill="#C5A059" style="filter:drop-shadow(0 0 14px rgba(197,160,89,.8))"/>
- <text x="${cx}" y="${cy-2}" text-anchor="middle" style="font:700 12px var(--sans);fill:#111A2E">${money(S_VER)}</text><text x="${cx}" y="${cy+11}" text-anchor="middle" style="font:600 7.5px var(--mono);fill:#111A2E">VERIFIED / YR</text>
+ <circle cx="${cx}" cy="${cy}" r="34" fill="#C5A059" style="filter:drop-shadow(0 0 14px rgba(197,160,89,.8))"/>
+ <text data-fit-cx="${cx}" data-fit-cy="${cy}" data-fit-r="34" x="${cx}" y="${cy+1}" text-anchor="middle" style="font:700 14px var(--sans);fill:#111A2E">${money(S_VER)}</text><text data-fit-cx="${cx}" data-fit-cy="${cy}" data-fit-r="34" x="${cx}" y="${cy+13}" text-anchor="middle" style="font:600 7px var(--mono);letter-spacing:.06em;fill:#111A2E">VERIFIED</text>
  ${pl.map((p,i)=>`<g class="planet" data-l="${p.L}" data-a="${p.a0}" data-sp="${p.sp}"><title>${esc(p.f.t)} · ${esc(p.f.vendor)} · ${money(p.f.amount)}/yr · ${p.f.status}</title><circle r="${p.r}" fill="${CATC[p.f.category]}" style="filter:drop-shadow(0 0 6px ${CATC[p.f.category]})"/><circle r="${p.r}" fill="none" stroke="var(--panel)" stroke-opacity=".6"/></g>`).join('')}</svg>`}
+/* Text inside a circle (sun labels, ring centers): shrink the font until the text's box fits inside the circle. */
+function fitInCircles(root=document){root.querySelectorAll('text[data-fit-r]').forEach(t=>{const cx=+t.dataset.fitCx,cy=+t.dataset.fitCy,R=+t.dataset.fitR-3;
+  let fs=parseFloat(getComputedStyle(t).fontSize)||12;for(let i=0;i<30;i++){const b=t.getBBox();const dx=Math.max(Math.abs(b.x-cx),Math.abs(b.x+b.width-cx)),dy=Math.max(Math.abs(b.y-cy),Math.abs(b.y+b.height-cy));
+  if(dx*dx+dy*dy<=R*R||fs<=5)break;fs-=.5;t.style.fontSize=fs+'px'}})}
+new MutationObserver(()=>fitInCircles()).observe(document.body,{childList:true,subtree:true});
 const ORB=[[100,40],[175,72],[255,112]];TSIZE='M';
 function placePlanets(t){const svg=document.getElementById('orbit');if(!svg)return;svg.querySelectorAll('.planet').forEach(g=>{const L=+g.dataset.l,a=+g.dataset.a+(RM?0:t*+g.dataset.sp);const [rx,ry]=ORB[L];g.setAttribute('transform',`translate(${(290+Math.cos(a)*rx).toFixed(1)} ${(150+Math.sin(a)*ry).toFixed(1)})`)})}
 (function loop(t){placePlanets(t||0);if(!RM)requestAnimationFrame(loop)})();
