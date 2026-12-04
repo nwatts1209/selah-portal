@@ -147,6 +147,7 @@ export const BULK_EDIT: Record<string, string[]> = {
   blog_posts: ["category"],
   document_templates: ["category", "active"],
   documents: [],
+  calculations: [],
 };
 
 /** Every table a bulk action may touch. */

@@ -81,7 +81,7 @@ export function EngagementCard({ e }: { e: PortalEngagement }) {
   );
 }
 
-const TODO_ICON: Record<string, string> = { sign: "edit", pay: "money", questions: "list", upload: "upload", savings: "target" };
+const TODO_ICON: Record<string, string> = { sign: "edit", pay: "money", questions: "list", upload: "upload", savings: "target", choice: "layers" };
 
 export function TodoList({ items, done = [], empty = "You're all caught up. Nice!" }: { items: Todo[]; done?: DoneItem[]; empty?: string }) {
   return (

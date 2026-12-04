@@ -9,7 +9,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 export type PortalResult = { ok: true; id?: string } | { ok: false; error: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const SAFE_DB_MESSAGE = /^(Please |That |The upload|Write a message|Not signed in)/;
+const SAFE_DB_MESSAGE = /^(Please |That |The upload|Write a message|Not signed in|Pick one)/;
 
 function friendly(message: string | undefined): string {
   if (message && SAFE_DB_MESSAGE.test(message)) return message.replace(/^Not signed in to the client portal\.?/, "Your sign-in has expired. Please sign in again.");
@@ -40,6 +40,12 @@ export async function answerQuestion(id: string, value: unknown): Promise<Portal
 export async function approveSaving(id: string): Promise<PortalResult> {
   if (!UUID.test(id)) return { ok: false, error: "That saving can no longer be approved." };
   return call("client_approve_finding", { p_id: id });
+}
+
+/** Records which option the client picked in a comparison Nathan sent (client_choose_option checks it's theirs). */
+export async function chooseOption(comparisonId: string, optionId: string): Promise<PortalResult> {
+  if (!UUID.test(comparisonId) || !UUID.test(optionId)) return { ok: false, error: "That choice can no longer be made." };
+  return call("client_choose_option", { p_comparison: comparisonId, p_choice: optionId });
 }
 
 export async function sendMessage(body: string, engagementId: string | null, fileIds: string[]): Promise<PortalResult> {

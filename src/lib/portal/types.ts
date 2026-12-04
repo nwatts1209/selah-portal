@@ -32,6 +32,14 @@ export type PortalFile = { id: string; name: string; mime_type: string | null; s
 export type PortalMeeting = { id: string; title: string; meeting_type: string | null; scheduled_at: string | null; duration_minutes: number | null; location: string | null };
 export type PortalMessage = { id: string; sender: "client" | "selah" | "system"; author_name: string | null; body: string; file_ids: string[] | null; created_at: string; read: boolean };
 
+/** One option in a comparison sent to the client to choose (from client_comparisons(); client-safe: no fees, no internal notes). */
+export type PortalChoiceOption = { id: string; label: string; inputs: Record<string, number | string>; annual_value: number | null; features: string[] | null };
+/** A comparison the client is asked to choose from ("Pick Your Phone Plan"). */
+export type PortalChoice = {
+  id: string; title: string | null; calc_key: string; engagement_id: string; base_id: string | null; recommended_id: string | null;
+  chosen_id: string | null; chosen_at: string | null; sent_at: string | null; options: PortalChoiceOption[] | null;
+};
+
 export type RawPortal = {
   contact: { id: string; first_name: string | null; full_name: string | null; email: string | null } | null;
   company: { id: string; name: string } | null;
@@ -53,4 +61,4 @@ export type PortalDocument = Omit<RawDocument, "request"> & {
 /** The consultant and business details the client sees. */
 export type PortalOrg = { consultantName: string; consultantTitle: string | null; phone: string | null; email: string | null };
 
-export type Portal = Omit<RawPortal, "documents"> & { documents: PortalDocument[]; org: PortalOrg };
+export type Portal = Omit<RawPortal, "documents"> & { documents: PortalDocument[]; org: PortalOrg; choices: PortalChoice[] };

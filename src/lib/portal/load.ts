@@ -3,7 +3,7 @@ import { cache } from "react";
 import { supabaseServer } from "@/lib/supabase/server";
 import { appUrl, buildCompanyInfo, setCompanyInfo, type CompanyInfo, type CompanyInput } from "@/lib/company";
 import { unsealText } from "@/lib/esign";
-import type { Portal, PortalDocument, PortalOrg, RawDocument, RawPortal } from "./types";
+import type { Portal, PortalChoice, PortalChoiceOption, PortalDocument, PortalOrg, RawDocument, RawPortal } from "./types";
 
 type OrgRow = CompanyInput & { consultant_name?: string | null; consultant_title?: string | null };
 
@@ -32,13 +32,23 @@ function safeDoc(d: RawDocument): PortalDocument {
   };
 }
 
+/** Comparisons sent to this client to choose. Only what the cards need leaves the server (the saved results are dropped). */
+function safeChoices(data: unknown): PortalChoice[] {
+  if (!Array.isArray(data)) return [];
+  return (data as (PortalChoice & { options: (PortalChoiceOption & { results?: unknown })[] | null })[]).map((c) => ({
+    id: c.id, title: c.title, calc_key: c.calc_key, engagement_id: c.engagement_id, base_id: c.base_id, recommended_id: c.recommended_id,
+    chosen_id: c.chosen_id, chosen_at: c.chosen_at, sent_at: c.sent_at,
+    options: (c.options ?? []).map((o) => ({ id: o.id, label: o.label, inputs: o.inputs ?? {}, annual_value: o.annual_value == null ? null : Number(o.annual_value), features: o.features ?? [] })),
+  }));
+}
+
 /**
  * Everything the signed-in client may see, loaded once per request.
  * Returns null when this login has no portal access (not a client, or Portal Access is off).
  */
 export const loadPortal = cache(async (): Promise<{ portal: Portal | null; company: CompanyInfo }> => {
   const sb = await supabaseServer();
-  const [{ data }, org] = await Promise.all([sb.rpc("client_portal"), loadOrg()]);
+  const [{ data }, org, cmp] = await Promise.all([sb.rpc("client_portal"), loadOrg(), sb.rpc("client_comparisons")]);
   if (!data) return { portal: null, company: org.info };
   const raw = data as RawPortal;
   const lastSelah = [...(raw.messages ?? [])].reverse().find((m) => m.sender === "selah" && m.author_name)?.author_name;
@@ -53,6 +63,7 @@ export const loadPortal = cache(async (): Promise<{ portal: Portal | null; compa
     file_requests: raw.file_requests ?? [], files: raw.files ?? [], meetings: raw.meetings ?? [], messages: raw.messages ?? [],
     documents: (raw.documents ?? []).map(safeDoc),
     org: orgOut,
+    choices: cmp.error ? [] : safeChoices(cmp.data),
   };
   return { portal, company: org.info };
 });
