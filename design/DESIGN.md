@@ -102,7 +102,7 @@ Chart/series palette order: gold, blue-soft, blue, lime, faint, red (red only wh
 - Under ~620px, rows become labeled cards.
 
 ## 7. Rearrange Tiles — `Tiles` system (one shared component)
-- **Fit checks are part of done.** Every new screen runs `scripts/qa/fit-checks.js` at 1440/1024/768/390, light and dark: no sideways scroll, no clipped boxes, and no text spilling out of a circle or shape it sits in (chart centers, rings, orbit "suns"). Text inside a shape shrinks to fit.
+- **Fit checks are part of done.** Every new screen runs `scripts/qa/fit-checks.js` at 1440/1024/768/390, light and dark: no sideways scroll, no clipped boxes, no fields or buttons running into each other, and no text spilling out of a circle or shape it sits in (chart centers, rings, orbit "suns"). Text inside a shape shrinks to fit. Number inputs are sized for numbers (about 170px max), not stretched across a column.
 - **Resizing never moves other tiles.** A side edge works like a splitter: widening a tile takes room from the tile beside it in the same row (free space first) and gives it back when narrowed; it stops at the neighbor's minimum instead of wrapping. Tiles only shift when you *move* a tile. Edge handles stay visible for a moment after the pointer leaves the tile so they can be reached.
 - **The way in stays small:** a quiet icon-only button (`RearrangeButton`, layers icon, "Rearrange Tiles" tooltip) at the end of the page header or tab row. Never a full-size labeled button. Hidden on phones.
 - `useTiles(pageKey, defaultLayout)` + `<TileTools/>` (Rearrange / Reset / Cancel / Save) + `<TileBoard>` with `<Tile id name>` children + `<TileGroup>` for small tiles inside a tile.

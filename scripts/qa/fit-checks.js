@@ -3,6 +3,7 @@
  * Returns a list of problems. Run on every new screen at 1440, 1024, 768 and 390, light and dark.
  *  1. Page scrolls sideways.
  *  2. A box whose content is wider than it (except "…" text that has a hover title, and strips meant to scroll).
+ *  4. Two form fields or buttons that overlap / run into each other.
  *  3. Text drawn over a solid circle (chart centers, rings, the savings "sun") that pokes outside that circle.
  */
 function fitChecks() {
@@ -26,6 +27,14 @@ function fitChecks() {
     if ([[tb.left, tb.top], [tb.right, tb.top], [tb.left, tb.bottom], [tb.right, tb.bottom]].some(([x, y]) => (x - cx) ** 2 + (y - cy) ** 2 > R * R + 1))
       out.push(`text spills out of its circle: "${t.textContent.trim().slice(0, 30)}"`);
   });
+  const ctl = [...document.querySelectorAll("input, select, textarea, button")].filter((e) => e.offsetParent && !e.closest("[aria-hidden=true]"))
+    .map((e) => ({ e, r: e.getBoundingClientRect() })).filter(({ r }) => r.width && r.height);
+  for (let i = 0; i < ctl.length; i++) for (let j = i + 1; j < ctl.length; j++) {
+    const a = ctl[i].r, c = ctl[j].r;
+    if (ctl[i].e.contains(ctl[j].e) || ctl[j].e.contains(ctl[i].e)) continue;
+    if (a.left < c.right - 2 && c.left < a.right - 2 && a.top < c.bottom - 2 && c.top < a.bottom - 2)
+      out.push(`controls overlap: ${ctl[i].e.id || ctl[i].e.textContent.trim().slice(0, 20)} × ${ctl[j].e.id || ctl[j].e.textContent.trim().slice(0, 20)}`);
+  }
   return out;
 }
 if (typeof module !== "undefined") module.exports = { fitChecks };
