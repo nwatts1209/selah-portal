@@ -1205,3 +1205,4 @@ textarea.mono-ish{font-family:var(--sl-font-mono);font-size:13px;line-height:1.5
 @media (max-width:620px){.tbl td>span,.tbl td>a{white-space:normal;overflow-wrap:anywhere}}
 .tbl td .cellrow>.wl,.tbl td .cellrow>.pill{white-space:normal;min-width:0;max-width:100%}
 .tbl td .cellrow:has(>.pill,>.wl)>.ell{flex:1 1 0;max-width:max-content}
+@media (max-width:520px){.sv-vcount{display:none}}

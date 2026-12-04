@@ -30,7 +30,8 @@ export function EngagementForm({ engagement, defaults, types, companies, contact
   useEffect(() => {
     let cancel = false;
     supabaseBrowser().from("profiles").select("id, full_name, email").eq("role", "admin").order("full_name").then(({ data }) => {
-      if (!cancel) setOwners((data ?? []).map((r) => ({ value: r.id as string, label: (r.full_name as string) || (r.email as string) || "—" })));
+      // Skip automation logins (e.g. the sync bot); they never run engagements.
+      if (!cancel) setOwners((data ?? []).filter((r) => !/bot@/i.test(String(r.email ?? ""))).map((r) => ({ value: r.id as string, label: (r.full_name as string) || (r.email as string) || "—" })));
     });
     return () => { cancel = true; };
   }, []);
