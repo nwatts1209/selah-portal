@@ -1,0 +1,211 @@
+/* Engagement Dashboard (approved mockup design/mockups/engagement-v2.html → Dashboard). Theme tokens only; everything is
+   scoped to .edb / .edb-* so it can't leak into other pages. Motion respects prefers-reduced-motion (globals.css turns
+   every animation and transition off; the JS count-up and orbit check it too). */
+
+/* ---------- toolbar: dashboard tabs + actions ---------- */
+.edb{display:flex;flex-direction:column;gap:var(--sl-gap);min-width:0}
+.edb-bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;min-width:0}
+.edb-tabs{display:flex;gap:6px;flex-wrap:wrap;min-width:0;flex:1 1 320px}
+.edb-tabs .tab{max-width:min(240px,100%);min-width:0}
+.edb-tabs .tab .ell{max-width:180px}
+.edb-newdash{border-style:dashed!important;color:var(--sl-yellow-ink)!important}
+.edb-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+/* The shimmer sweep is clipped by paint containment (not overflow), so the button never reports hidden overflow. */
+.edb .shimmer{overflow:visible;contain:paint}
+.edb-blank{padding:36px 22px}
+.edb-blank b{font-family:var(--sl-font-display);font-size:17px;color:var(--sl-text)}
+
+/* ---------- tiles: header actions, hover lift + glow, rise in ---------- */
+.edb-tact{display:inline-flex;align-items:center;gap:2px}
+.edb-board .tboard>.tile>.card{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.edb-board .tboard:not(.resizing):not(.moving)>.tile:not(.dragging)>.card:hover{transform:translateY(-3px);box-shadow:var(--sl-shadow),0 0 0 1px color-mix(in srgb,var(--c) 45%,transparent),0 0 22px color-mix(in srgb,var(--c) 16%,transparent)}
+.edb-board .tedit .tboard>.tile>.card:hover{transform:none}
+/* Each tile owns 16px of bottom gap; the lift needs a little room so the shadow isn't cut by the tile above. */
+.edb-board .tboard>.tile>.card{overflow:hidden;animation:edb-rise .55s cubic-bezier(.2,.7,.2,1) backwards}
+.edb-board .tboard>.tile:nth-child(2)>.card{animation-delay:.04s}.edb-board .tboard>.tile:nth-child(3)>.card{animation-delay:.08s}
+.edb-board .tboard>.tile:nth-child(4)>.card{animation-delay:.12s}.edb-board .tboard>.tile:nth-child(5)>.card{animation-delay:.16s}
+.edb-board .tboard>.tile:nth-child(6)>.card{animation-delay:.2s}.edb-board .tboard>.tile:nth-child(7)>.card{animation-delay:.24s}
+.edb-board .tboard>.tile:nth-child(8)>.card{animation-delay:.28s}.edb-board .tboard>.tile:nth-child(n+9)>.card{animation-delay:.32s}
+@keyframes edb-rise{from{opacity:0;transform:translateY(14px)}}
+
+/* KPI tiles: the shared KpiTile sits inside the tile card (the card header already shows the title). */
+.edb-kpi{container-type:inline-size;min-width:0}
+.edb-kpi .kpi{width:100%;background:none;border:0;box-shadow:none;padding:0;border-radius:0}
+.edb-kpi .kt{display:none}
+.edb-kpi .face{min-height:74px}
+.edb-kpi .num{font-size:clamp(20px,14cqw,32px)}
+.edb-kpi .krow{flex-wrap:nowrap;align-items:flex-end;min-height:28px}
+.edb-kpi .ksub{flex:1 1 auto;font-size:12px;font-weight:600;color:var(--sl-muted);padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--sl-muted) 13%,transparent);max-width:max-content;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.edb-spark{flex:0 1 90px;min-width:30px;width:90px;height:28px;overflow:visible}
+.edb-spark path{fill:none;stroke-width:2;stroke-linecap:round}
+
+/* ---------- charts ---------- */
+.edb-chart{width:100%;min-width:0;position:relative}
+.edb-svg{display:block;overflow:hidden;max-width:100%}
+.edb-svg text{font-family:var(--sl-font-mono);font-size:10.5px}
+.edb-lbl{fill:var(--sl-muted)}
+.edb-vl{font-family:var(--sl-font)!important;font-weight:600;font-size:11px!important;fill:var(--sl-text)}
+.edb-grid{stroke:var(--sl-line)}
+.edb-axis{stroke:var(--sl-line-strong)}
+.edb-glowbar{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--c) 55%,transparent))}
+.edb-line{fill:none;stroke-width:2.5;stroke-linecap:round}
+.edb-dash{stroke-width:2;stroke-dasharray:5 5;opacity:.75}
+.edb-goal line{stroke:var(--sl-yellow);stroke-dasharray:5 4;opacity:.85}
+.edb-goal text{fill:var(--sl-yellow-ink);font-weight:600}
+.edb-track{fill:none;stroke:color-mix(in srgb,var(--sl-muted) 18%,transparent)}
+.edb-trackfill{fill:color-mix(in srgb,var(--sl-muted) 18%,transparent)}
+.edb-ringglow{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--sl-yellow) 50%,transparent))}
+.edb-ctr{font-family:var(--sl-font)!important;font-weight:700;fill:var(--sl-text)}
+.edb-ctr-sub{font-weight:600;fill:var(--sl-muted);letter-spacing:.04em}
+.edb-gy{transform-box:fill-box;transform-origin:bottom;animation:edb-grow-y .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0) * 70ms)}
+@keyframes edb-grow-y{from{transform:scaleY(0)}}
+.edb-draw{stroke-dasharray:1;animation:edb-draw 1.3s cubic-bezier(.3,.6,.2,1) both}
+@keyframes edb-draw{from{stroke-dashoffset:1}}
+.edb-fade{animation:edb-fadein .8s .35s both}
+@keyframes edb-fadein{from{opacity:0}}
+.edb-ring{animation:edb-ringin 1.2s cubic-bezier(.2,.7,.2,1) both}
+@keyframes edb-ringin{from{stroke-dashoffset:var(--full)}}
+.edb-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--sl-muted);margin-top:8px;min-width:0}
+.edb-legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.edb-legend i{width:9px;height:9px;border-radius:3px;flex:none}
+.edb-empty{display:flex;align-items:center;gap:10px;padding:16px 14px;border:1px dashed var(--sl-line-strong);border-radius:12px;color:var(--sl-muted);font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.edb-empty-ico{color:var(--sl-yellow-ink);font-size:18px;flex:none;opacity:.8}
+.edb-num{font-variant-numeric:tabular-nums}
+
+/* donut / ring + key-value list */
+.edb-ringwrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0;container-type:inline-size}
+.edb-donut,.edb-ringsvg{width:min(124px,42cqw);min-width:88px;height:auto;flex:none;display:block}
+.edb-kvs{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1 1 140px}
+.edb-kvs>div{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;min-width:0}
+.edb-kvs>div>span{color:var(--sl-muted);min-width:0}
+.edb-kvs b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.edb-kl{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.edb-sw{width:8px;height:8px;border-radius:50%;flex:none}
+.edb-track-bar{display:block;height:6px;border-radius:9px;background:color-mix(in srgb,var(--sl-muted) 16%,transparent);overflow:hidden;grid-column:1/-1}
+.edb-track-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--sl-yellow),var(--sl-champagne));box-shadow:0 0 8px color-mix(in srgb,var(--sl-yellow) 50%,transparent);animation:edb-grow-x .9s cubic-bezier(.2,.7,.2,1) both;transform-origin:left}
+@keyframes edb-grow-x{from{transform:scaleX(0)}}
+
+/* ranked list */
+.edb-rank{display:flex;flex-direction:column;gap:9px;min-width:0}
+.edb-rank>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:13px;min-width:0}
+.edb-rank b{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* funnel */
+.edb-funnel{display:flex;flex-direction:column;gap:6px;min-width:0;container-type:inline-size}
+.edb-fs{display:grid;grid-template-columns:minmax(56px,90px) minmax(0,1fr);gap:10px;align-items:center;min-width:0}
+.edb-fs>span{font-size:12.5px;font-weight:600;color:var(--sl-muted)}
+.edb-fb-track{min-width:0;display:flex;justify-content:center}
+.edb-fb{height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 6px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--sl-on-yellow);width:var(--w);min-width:0;max-width:100%;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--c) 72%,transparent),var(--c));box-shadow:0 0 14px color-mix(in srgb,var(--c) 40%,transparent);animation:edb-grow-w 1s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0) * 120ms)}
+.edb-fb>span{font-size:clamp(11px,4.2cqw,14px)}
+@keyframes edb-grow-w{from{width:0}}
+.edb-fconv{font-family:var(--sl-font-mono);font-size:11px;color:var(--sl-faint);text-align:center;padding-left:min(100px,20%)}
+
+/* big numbers */
+.edb-bignum-wrap{container-type:inline-size;min-width:0;display:flex;flex-direction:column;gap:4px}
+.edb-bignum{font-size:clamp(22px,13cqw,40px);font-weight:600;color:var(--c);text-shadow:0 0 16px color-mix(in srgb,var(--c) 35%,transparent);line-height:1.1;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.edb-days{container-type:inline-size;display:flex;flex-direction:column;gap:10px;min-width:0}
+.edb-count{display:flex;align-items:center;gap:14px;min-width:0}
+.edb-big{font-size:clamp(30px,18cqw,52px);font-weight:700;color:var(--c);text-shadow:0 0 18px color-mix(in srgb,var(--sl-yellow) 40%,transparent);line-height:1;font-variant-numeric:tabular-nums}
+.edb-tl{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--sl-faint);flex-wrap:wrap}
+
+/* activity timeline + meetings */
+.edb-tlist{display:flex;flex-direction:column;min-width:0}
+.edb-te{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;position:relative;padding-bottom:12px;min-width:0}
+.edb-te::before{content:"";position:absolute;left:8px;top:16px;bottom:0;width:2px;background:var(--sl-line)}
+.edb-te:last-child{padding-bottom:0}.edb-te:last-child::before{display:none}
+.edb-te>i{width:12px;height:12px;border-radius:50%;margin:4px 0 0 3px;background:var(--c);box-shadow:0 0 8px var(--c)}
+.edb-te>div{min-width:0;display:flex;flex-direction:column}
+.edb-te b{font-weight:600;font-size:13px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.edb-te small{color:var(--sl-faint);font-family:var(--sl-font-mono);font-size:11px}
+.edb-mlist{display:flex;flex-direction:column;gap:8px;min-width:0}
+.edb-mi{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;min-width:0}
+.edb-dt{display:flex;flex-direction:column;align-items:center;justify-content:center;height:44px;border-radius:10px;border:1px solid var(--sl-line);font-size:10.5px;color:var(--sl-muted);text-transform:uppercase;line-height:1.1}
+.edb-dt b{font-family:var(--sl-font);font-size:16px;color:var(--sl-text)}
+.edb-mt{display:flex;flex-direction:column;min-width:0}
+.edb-mt small{color:var(--sl-faint);font-size:12px}
+
+/* table tile */
+.edb-table{min-width:0}
+
+/* Savings Orbit */
+.edb-orbit{min-width:0}
+.edb-orbit-ring{fill:none;stroke-opacity:.4;stroke-dasharray:2 5}
+.edb-orbit-lbl{font-size:9.5px!important;letter-spacing:.06em}
+.edb-sun{fill:var(--sl-yellow);filter:drop-shadow(0 0 14px color-mix(in srgb,var(--sl-yellow) 80%,transparent))}
+.edb-sunglow{opacity:.5;animation:edb-pulse 5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes edb-pulse{50%{transform:scale(1.12);opacity:.35}}
+.edb-sun-v{font-family:var(--sl-font)!important;font-weight:700;fill:var(--sl-on-yellow)}
+.edb-sun-l{font-weight:600;fill:var(--sl-on-yellow);letter-spacing:.06em}
+.edb-orbit .planet circle{transition:transform .2s ease;transform-box:fill-box;transform-origin:center;cursor:default}
+.edb-orbit .planet:hover circle{transform:scale(1.35)}
+
+/* ---------- Tile Library drawer ---------- */
+.edb-lgrp{display:flex;flex-direction:column;gap:8px}
+.edb-lib{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border:1px solid var(--sl-line);border-radius:12px;background:var(--sl-surface-2);transition:border-color .15s,transform .15s;text-align:left;width:100%;color:var(--sl-text);min-width:0}
+.edb-lib:hover{border-color:var(--sl-yellow);transform:translateX(-2px)}
+.edb-build{background:color-mix(in srgb,var(--sl-yellow) 10%,var(--sl-surface-2));border-color:color-mix(in srgb,var(--sl-yellow) 60%,transparent);cursor:pointer}
+.edb-libic,.edb-libic-wrap .edb-cic{width:44px;height:30px;display:block}
+.edb-libt{display:flex;flex-direction:column;min-width:0}
+.edb-libt b{font-weight:600}
+.edb-libt small{color:var(--sl-muted);font-size:12px}
+.edb-libb{display:flex;gap:4px;align-items:center;flex-wrap:nowrap}
+@media (max-width:420px){.edb-lib{grid-template-columns:34px minmax(0,1fr)}.edb-libic-wrap .edb-cic,.edb-libic{width:34px}.edb-libb{grid-column:2;justify-content:flex-start}.edb-build .pill{display:none}}
+
+/* ---------- Custom Tile Builder modal ---------- */
+.modal.edb-builder{width:min(1180px,calc(100% - 32px));max-height:calc(100dvh - 32px)}
+.modal.edb-builder>.db{padding:0;overflow:hidden;gap:0}
+.split.edb-bsplit{--left:540px;grid-template-columns:minmax(300px,min(var(--left),calc(100% - 312px))) 12px minmax(0,1fr);height:min(72dvh,760px);min-height:0}
+.edb-bpane{overflow-y:auto;overflow-x:hidden;padding:16px 18px;display:flex!important;flex-direction:column;gap:14px;min-height:0}
+.edb-ppane{background:var(--sl-surface-2)}
+.edb-ptabs{gap:6px;padding:12px 16px 0}
+.edb-flab{display:flex;align-items:center;gap:6px}
+.edb-fg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));column-gap:14px}
+.edb-fg>.field-row{padding-bottom:0}
+.edb-numinp{max-width:170px;font-variant-numeric:tabular-nums}
+.edb-seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--sl-line-strong);border-radius:var(--sl-radius-sm);overflow:hidden;max-width:100%;align-self:flex-start}
+.edb-seg button{border:0;background:none;padding:6px 12px;font-weight:600;font-size:13px;min-height:36px;color:var(--sl-text)}
+.edb-seg button+button{border-left:1px solid var(--sl-line)}
+.edb-seg button.on{background:var(--sl-yellow);color:var(--sl-on-yellow)}
+.edb-formula{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.edb-types{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.edb-types button{border:1px solid var(--sl-line);background:var(--sl-surface-2);border-radius:var(--sl-radius-sm);padding:8px 6px;font-weight:600;font-size:12.5px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;color:var(--sl-text);transition:border-color .15s,box-shadow .15s}
+.edb-types button:hover{border-color:var(--sl-yellow)}
+.edb-types button.on{border-color:var(--sl-yellow);box-shadow:inset 0 0 0 1px var(--sl-yellow),var(--sl-glow);background:color-mix(in srgb,var(--sl-yellow) 10%,var(--sl-panel))}
+.edb-types .edb-cic{width:34px;height:22px}
+.edb-types button>span{max-width:100%}
+.edb-filters{display:flex;flex-direction:column;gap:6px;min-width:0}
+.edb-frow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(84px,.8fr) minmax(0,1.2fr) 34px;gap:6px;align-items:center;min-width:0}
+.edb-frow .sel,.edb-frow .inp{min-width:0}
+@media (max-width:520px){.edb-frow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px}.edb-frow>:nth-child(3){grid-column:1/3}.edb-frow>:nth-child(4){grid-row:1;grid-column:3}}
+.edb-addf{align-self:flex-start}
+.edb-row2{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-end}
+.edb-sw{display:flex;gap:8px}
+.edb-sw button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;background:var(--c);padding:0}
+.edb-sw button.on{border-color:var(--sl-text);box-shadow:0 0 10px var(--c)}
+.edb-prev{animation:edb-rise .45s cubic-bezier(.2,.7,.2,1) backwards}
+.edb-back{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px dashed var(--sl-line-strong);border-radius:12px}
+.edb-back p{margin:0}
+@media (max-width:760px){
+  .modal.edb-builder>.db{overflow-y:auto}
+  .split.edb-bsplit{height:auto}
+  .edb-bpane{display:none!important;overflow:visible}
+  .edb-bpane.show{display:flex!important}
+}
+@media (max-width:620px){.modal.edb-builder{width:100%;max-height:none}}
+
+/* ---------- dialogs ---------- */
+.edb-tpls{display:flex;flex-direction:column;gap:6px}
+.edb-tpl{display:flex;align-items:center;gap:6px;border:1px solid var(--sl-line);border-radius:12px;background:var(--sl-surface-2);min-width:0}
+.edb-tpl.on{border-color:var(--sl-yellow);box-shadow:var(--sl-glow)}
+.edb-tpl-b{flex:1;min-width:0;display:flex;flex-direction:column;text-align:left;border:0;background:none;padding:9px 12px;color:var(--sl-text)}
+.edb-tpl-b small{color:var(--sl-muted);font-size:12px}
+.modal.edb-view{width:min(980px,calc(100% - 32px))}
+.edb-vcount{margin-right:auto;align-self:center}
+@media (max-width:620px){.modal.edb-view{width:100%}}
+
+/* Tile header stays on one line: the title shortens with "…" (full title on hover) and the meta chip hides on narrow tiles. */
+.edb-board .tile>.card{container-type:inline-size}
+.edb-board .c-h{flex-wrap:nowrap}
+.edb-board .c-h h3{min-width:0}
+@container (max-width:340px){.edb-board .c-h .meta{display:none}}
