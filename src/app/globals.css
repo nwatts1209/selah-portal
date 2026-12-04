@@ -141,21 +141,28 @@ button.tag.on{border-color:var(--sl-yellow)}
 .tile.fixed .c-b{overflow-y:auto;overflow-x:hidden;min-height:0}
 .tile .thandle{display:none;position:absolute;z-index:5;touch-action:none}
 .tedit .tile.active .thandle{display:block}
-.thandle.e{top:14px;bottom:30px;right:-14px;width:12px;cursor:ew-resize}
-.thandle.w{top:14px;bottom:30px;left:-14px;width:12px;cursor:ew-resize}
-.thandle.s{left:14px;right:14px;bottom:2px;height:12px;cursor:ns-resize}
-.thandle.n{left:14px;right:14px;top:-10px;height:12px;cursor:ns-resize}
+.thandle.e{top:14px;bottom:30px;right:-13px;width:20px;cursor:ew-resize}
+.thandle.w{top:14px;bottom:30px;left:-13px;width:20px;cursor:ew-resize}
+.thandle.s{left:14px;right:14px;bottom:4px;height:20px;cursor:ns-resize}
+.thandle.n{left:40%;right:14px;top:-6px;height:16px;cursor:ns-resize}
 .thandle.se{right:-12px;bottom:0;width:20px;height:20px;cursor:nwse-resize}
 .thandle::before{content:"";position:absolute;background:color-mix(in srgb,var(--sl-yellow) 35%,transparent)}
-.thandle.e::before,.thandle.w::before{left:5px;width:2px;top:0;bottom:0}
-.thandle.s::before,.thandle.n::before{top:5px;height:2px;left:0;right:0}
+.thandle.e::before,.thandle.w::before{left:9px;width:2px;top:0;bottom:0}
+.thandle.s::before{top:13px;height:2px;left:0;right:0}
+.thandle.n::before{top:5px;height:2px;left:0;right:0}
 .thandle::after{content:"";position:absolute;border-radius:999px;background:var(--sl-yellow);box-shadow:0 0 8px color-mix(in srgb,var(--sl-yellow) 60%,transparent)}
-.thandle.e::after,.thandle.w::after{left:2px;width:8px;top:50%;height:44px;margin-top:-22px}
-.thandle.s::after,.thandle.n::after{top:2px;height:8px;left:50%;width:44px;margin-left:-22px}
+.thandle.e::after,.thandle.w::after{left:6px;width:8px;top:50%;height:44px;margin-top:-22px}
+.thandle.s::after{top:10px;height:8px;left:50%;width:44px;margin-left:-22px}
+.thandle.n::after{top:2px;height:8px;left:50%;width:44px;margin-left:-22px}
 .thandle.se::before{display:none}
 .thandle.se::after{inset:3px;border-radius:50%;border:2px solid var(--sl-on-yellow)}
 .thandle:hover::before,.thandle.on::before{background:var(--sl-yellow);box-shadow:0 0 8px var(--sl-yellow)}
 .thandle:hover::after,.thandle.on::after{transform:scale(1.15)}
+.thandle::after,.thandle::before{transition:transform .12s ease,box-shadow .12s ease}
+.thandle.on{z-index:7}
+.tboard.resizing,.tboard.resizing *{user-select:none!important}
+.tboard.resizing .tile{transition:none!important}
+.tile>.card{transition:box-shadow .15s ease,border-color .15s ease}
 /* Edit mode: nothing changes size. Header extras stay in place (just hidden), tools float in a pill on the top edge. */
 .tedit .tile>.card{border-style:dashed;border-color:color-mix(in srgb,var(--sl-yellow) 40%,transparent)}
 .tedit .tile.active>.card{border-style:solid;border-color:var(--sl-yellow);box-shadow:var(--sl-glow)}

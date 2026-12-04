@@ -50,6 +50,10 @@ export function Tiles({ pageKey, tiles, editing, setEditing }: {
   const flip = useRef<Map<string, DOMRect> | null>(null);
   const [active, setActive] = useState<string | null>(null);
   const [resizing, setResizing] = useState<string | null>(null);
+  // Hover intent: keep a tile's handles showing for a moment after the pointer leaves, so you can reach the edge bars.
+  const leaveTimer = useRef<number | null>(null);
+  const hoverTile = (id: string) => { if (leaveTimer.current) { clearTimeout(leaveTimer.current); leaveTimer.current = null; } setActive(id); };
+  const leaveTile = (id: string) => { if (leaveTimer.current) clearTimeout(leaveTimer.current); leaveTimer.current = window.setTimeout(() => { setActive((a) => (a === id ? null : a)); leaveTimer.current = null; }, 450); };
   const toast = useToast();
 
   const savedKey = JSON.stringify(saved);
@@ -99,35 +103,74 @@ export function Tiles({ pageKey, tiles, editing, setEditing }: {
       const dx = was.left - now.left, dy = was.top - now.top;
       if (!dx && !dy) return;
       el.style.transition = "none"; el.style.transform = `translate(${dx}px, ${dy}px)`;
-      requestAnimationFrame(() => { el.style.transition = "transform .2s ease"; el.style.transform = ""; });
+      requestAnimationFrame(() => { el.style.transition = "transform .22s cubic-bezier(.2,.8,.2,1)"; el.style.transform = ""; });
     });
   });
 
-  /* ---------- Resize ---------- */
+  /* ---------- Resize ----------
+   * Side edges work like a splitter: widening a tile takes the room from the tile beside it in the same row (and gives it
+   * back when you narrow it), so nothing ever wraps to the next line while resizing. Free space at the end of the row is
+   * used first. Heights use 4px rows and snap to neighbors' bottoms. The bar you hold follows the pointer exactly; the
+   * tile itself snaps to whole columns. Updates are batched to one per animation frame.
+   */
   function startResize(id: string, dir: "e" | "w" | "s" | "n" | "se", e: React.PointerEvent<HTMLSpanElement>) {
     e.preventDefault(); e.stopPropagation();
-    const handle = e.currentTarget; handle.setPointerCapture(e.pointerId); handle.classList.add("on"); setResizing(id);
+    const handle = e.currentTarget; handle.setPointerCapture(e.pointerId); handle.classList.add("on"); setResizing(id); setActive(id);
     const bw = board.current!.getBoundingClientRect().width;
     const stepX = (bw - GAP * (COLS - 1)) / COLS + GAP;
     const sw = widthOf(id);
     const tileEl = handle.closest(".tile") as HTMLElement; const card = tileEl.querySelector<HTMLElement>(".card")!;
-    const startPx = card.offsetHeight, top = card.getBoundingClientRect().top;
+    const startPx = card.offsetHeight, cr = card.getBoundingClientRect(), top = cr.top;
+    // Row-mates: tiles whose top lines up with this one.
+    const rects = [...board.current!.querySelectorAll<HTMLElement>(".tile[data-tile]")].map((el) => ({ id: el.dataset.tile!, r: el.getBoundingClientRect() }));
+    const me = rects.find((x) => x.id === id)!.r;
+    const row = rects.filter((x) => Math.abs(x.r.top - me.top) < 6);
+    const used = row.reduce((n, x) => n + widthOf(x.id), 0);
+    const free = Math.max(0, COLS - used);
+    const sideDir = dir === "w" ? "w" : "e";
+    const nb = row.filter((x) => (sideDir === "e" ? x.r.left > me.left + 2 : x.r.left < me.left - 2))
+      .sort((x, y) => (sideDir === "e" ? x.r.left - y.r.left : y.r.left - x.r.left))[0];
+    const nbW = nb ? widthOf(nb.id) : 0;
+    const MIN = 4;
     // Bottoms of the other tiles (relative to this tile's top) to snap to.
-    const bottoms = [...board.current!.querySelectorAll<HTMLElement>(".tile[data-tile] > .card")].filter((c) => c !== card).map((c) => c.getBoundingClientRect().bottom - top).filter((b) => b > 60);
+    const bottoms = rects.filter((x) => x.id !== id).map((x) => x.r.bottom - GAP - top).filter((b) => b > 60);
     const sx = e.clientX, sy = e.clientY;
-    const move = (ev: PointerEvent) => {
-      const dx = ev.clientX - sx, dy = ev.clientY - sy;
-      const nw = dir === "e" || dir === "w" || dir === "se" ? Math.min(COLS, Math.max(4, sw + Math.round((dir === "w" ? -dx : dx) / stepX))) : null;
+    let lastX = sx, lastY = sy, frame = 0, lastKey = "";
+    const apply = () => {
+      frame = 0;
+      const dx = lastX - sx, dy = lastY - sy;
+      let nw: number | null = null, nbNew: number | null = null, residual = 0;
+      if (dir === "e" || dir === "w" || dir === "se") {
+        const want = Math.round((dir === "w" ? -dx : dx) / stepX);
+        // Grow: free space first, then take from the neighbor down to its minimum. Shrink: down to MIN; the neighbor gets it back.
+        const maxGrow = free + (nb ? nbW - MIN : 0);
+        const d = Math.max(MIN - sw, Math.min(maxGrow, want));
+        nw = sw + d;
+        if (nb) { const fromNb = Math.max(0, d - free); nbNew = d < 0 ? nbW - d : nbW - fromNb; }
+        residual = ((dir === "w" ? -dx : dx) - d * stepX) * (dir === "w" ? -1 : 1);
+      }
       let px: number | null = null, lined = false;
       if (dir === "s" || dir === "n" || dir === "se") {
         px = Math.max(80, startPx + (dir === "n" ? -dy : dy));
-        const near = bottoms.reduce<number | null>((best, b) => (Math.abs(b - px!) <= SNAP && (best == null || Math.abs(b - px!) < Math.abs(best - px!)) ? b : best), null);
+        const near = bottoms.reduce<number | null>((best, bt) => (Math.abs(bt - px!) <= SNAP && (best == null || Math.abs(bt - px!) < Math.abs(best - px!)) ? bt : best), null);
         if (near != null) { px = near; lined = true; }
       }
-      set((l) => { if (nw != null) l.w[id] = nw; if (px != null) l.h[id] = rowsFor(px); return l; });
-      setHud({ id, text: `${nw ?? sw}/24 Wide · ${Math.round(px ?? card.offsetHeight)}px Tall${lined ? " · Lined Up ✓" : ""}` });
+      // The bar you're holding stays under the pointer between column snaps (side handles only).
+      if (dir === "e" || dir === "w") handle.style.transform = `translateX(${Math.max(-stepX, Math.min(stepX, residual))}px)`;
+      const key = `${nw}|${nbNew}|${px == null ? "" : rowsFor(px)}`;
+      if (key !== lastKey) {
+        lastKey = key;
+        set((l) => { if (nw != null) l.w[id] = nw; if (nb && nbNew != null) l.w[nb.id] = nbNew; if (px != null) l.h[id] = rowsFor(px); return l; });
+      }
+      setHud({ id, text: `${nw ?? sw}/24 Wide · ${Math.round(px ?? card.offsetHeight)}px Tall${lined ? " · Lined Up ✓" : ""}${nb && nbNew != null && nbNew !== nbW ? ` · Next Tile ${nbNew}/24` : ""}` });
     };
-    const up = () => { handle.classList.remove("on"); handle.removeEventListener("pointermove", move); handle.removeEventListener("pointerup", up); handle.removeEventListener("pointercancel", up); setHud(null); setResizing(null); };
+    const move = (ev: PointerEvent) => { lastX = ev.clientX; lastY = ev.clientY; if (!frame) frame = requestAnimationFrame(apply); };
+    const up = () => {
+      if (frame) cancelAnimationFrame(frame);
+      handle.classList.remove("on"); handle.style.transform = "";
+      handle.removeEventListener("pointermove", move); handle.removeEventListener("pointerup", up); handle.removeEventListener("pointercancel", up);
+      setHud(null); setResizing(null);
+    };
     handle.addEventListener("pointermove", move); handle.addEventListener("pointerup", up); handle.addEventListener("pointercancel", up);
   }
 
@@ -148,7 +191,11 @@ export function Tiles({ pageKey, tiles, editing, setEditing }: {
     setDragging(id); setMenu(null);
     document.body.classList.add("tdragging");
 
+    // Calm reordering: after a swap, wait for the tiles to glide (220ms) before deciding again, and only swap once the
+    // pointer is clearly past a tile's middle (35% / 65%) so hovering near the middle never flips back and forth.
+    let calmUntil = 0, frame = 0;
     const place = () => {
+      if (performance.now() < calmUntil) return;
       const el = (document.elementFromPoint(px, py) as HTMLElement | null)?.closest<HTMLElement>(".tile[data-tile]");
       const b = board.current!; const br = b.getBoundingClientRect();
       const cur = orderOf(layoutRef.current);
@@ -157,26 +204,31 @@ export function Tiles({ pageKey, tiles, editing, setEditing }: {
         const tid = el.dataset.tile!; if (tid === id) return;
         const tr = el.getBoundingClientRect();
         const wide = tr.width > br.width * 0.75;
-        const after = wide ? py > tr.top + tr.height / 2 : px > tr.left + tr.width / 2;
+        const f = wide ? (py - tr.top) / tr.height : (px - tr.left) / tr.width;
+        const curIdx = cur.indexOf(id), tIdx = cur.indexOf(tid);
+        // Currently before the target → move after it once past 35%; currently after it → move before it once under 65%.
+        const after = curIdx < tIdx ? f > 0.35 : f > 0.65;
         const o = cur.filter((x) => x !== id); o.splice(o.indexOf(tid) + (after ? 1 : 0), 0, id); next = o;
       } else if (py > br.bottom - 8) { next = [...cur.filter((x) => x !== id), id]; }
       else if (py < br.top + 8 && px > br.left && px < br.right) { next = [id, ...cur.filter((x) => x !== id)]; }
-      if (next && next.join() !== cur.join()) { remember(); set((l) => { l.order = next!; return l; }); }
+      if (next && next.join() !== cur.join()) { remember(); calmUntil = performance.now() + 220; set((l) => { l.order = next!; return l; }); }
     };
     const autoscroll = () => {
       const edge = 70, vh = window.innerHeight;
       const dy = py < edge ? -Math.ceil((edge - py) / 4) : py > vh - edge ? Math.ceil((py - (vh - edge)) / 4) : 0;
       if (dy) { window.scrollBy(0, dy); place(); scrollTimer = requestAnimationFrame(autoscroll); } else scrollTimer = null;
     };
-    const move = (ev: PointerEvent) => {
-      px = ev.clientX; py = ev.clientY;
-      ghost.style.transform = `translate(${px - sx}px, ${py - sy}px) rotate(.6deg) scale(1.01)`;
+    const tick = () => {
+      frame = 0;
+      ghost.style.transform = `translate3d(${px - sx}px, ${py - sy}px, 0) rotate(.6deg) scale(1.01)`;
       place();
       if (scrollTimer == null) scrollTimer = requestAnimationFrame(autoscroll);
     };
+    const move = (ev: PointerEvent) => { px = ev.clientX; py = ev.clientY; if (!frame) frame = requestAnimationFrame(tick); };
     const finish = (cancel: boolean) => {
       window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", onUp); window.removeEventListener("pointercancel", onCancel); window.removeEventListener("keydown", onKey);
       if (scrollTimer != null) cancelAnimationFrame(scrollTimer);
+      if (frame) cancelAnimationFrame(frame);
       document.body.classList.remove("tdragging");
       if (cancel) { remember(); set((l) => { l.order = startOrder.length ? startOrder : l.order; return l; }); }
       // Glide the floating copy into the landing slot, then drop it.
@@ -223,8 +275,8 @@ export function Tiles({ pageKey, tiles, editing, setEditing }: {
           const isActive = !dragging && (resizing ?? active ?? menu) === id;
           return (
             <div key={id} data-tile={id} className={`tile ${fr ? "fixed" : "auto"} ${dragging === id ? "dragging" : ""} ${isActive ? "active" : ""}`}
-              onPointerEnter={() => { if (editing && !resizing && !dragging) setActive(id); }}
-              onPointerLeave={() => { if (!resizing) setActive((a) => (a === id ? null : a)); }}
+              onPointerEnter={() => { if (editing && !resizing && !dragging) hoverTile(id); }}
+              onPointerLeave={() => { if (!resizing) leaveTile(id); }}
               style={{ gridColumn: `span ${w}`, gridRow: `span ${rows}`, "--tile-h": `${pxFor(rows)}px` } as React.CSSProperties}>
               <section className="card" style={{ "--c": t.color ?? "var(--sl-yellow)" } as React.CSSProperties}>
                 <div className="tmeasure" data-measure={fr ? undefined : id}>
@@ -262,7 +314,7 @@ export function Tiles({ pageKey, tiles, editing, setEditing }: {
                   )}
                 </div>
               )}
-              {editing && (["n", "s", "e", "w", "se"] as const).map((d) => <span key={d} className={`thandle ${d}`} onPointerDown={(e) => startResize(id, d, e)} title={d === "e" || d === "w" ? "Drag To Change Width" : d === "se" ? "Drag To Change Width And Height" : "Drag To Change Height"} />)}
+              {editing && (["n", "s", "e", "w", "se"] as const).map((d) => <span key={d} className={`thandle ${d}`} onPointerEnter={() => { if (!resizing && !dragging) hoverTile(id); }} onPointerDown={(e) => startResize(id, d, e)} title={d === "e" || d === "w" ? "Drag To Change Width" : d === "se" ? "Drag To Change Width And Height" : "Drag To Change Height"} />)}
               {hud?.id === id && <span className="sizehud">{hud.text}</span>}
             </div>
           );
