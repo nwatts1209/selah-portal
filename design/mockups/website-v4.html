@@ -1,0 +1,364 @@
+<title>Selah Website Four</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Instrument+Serif:ital@1&family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE occasion: Selah's home page, in the manner of the Relay template Nathan picked, in Selah gold
+   IDEA one live audit: a real bill flows through checks into dollars found, inside a tilted glass window, over living gold ink smoke
+   PICTURE generated ink-smoke background (navy + slate ink, molten gold plume) + the glass audit-flow window in the hero
+   COLOUR near-black navy ground, slate ink, one accent: Selah gold (champagne for light), paper white only on the bill
+   TYPE Inter Tight headlines with an Instrument Serif italic second line, Inter text, JetBrains Mono for live chips, Cinzel only for the wordmark
+   LAYOUT laptop: headline left, glass flow right, one gold light stream down the page; phone: headline, then the flow window, then sections stacked */
+:root{color-scheme:dark;--bg:#06090F;--ink:#F3F1EA;--muted:#A9B0BE;--faint:#7D8698;--gold:#C5A059;--champ:#E3C88E;--line:rgba(255,255,255,.08);--glass:rgba(14,20,34,.55);--paper:#FBF9F3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+#smoke{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;background:radial-gradient(60% 70% at 72% 40%,#3a2c14 0%,#121a2b 45%,#06090F 80%)}
+.shade{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(6,9,15,.82) 0%,rgba(6,9,15,.35) 48%,rgba(6,9,15,.1) 100%)}
+.gut{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+nav{position:fixed;top:0;left:0;right:0;z-index:30;transition:background .3s,border-color .3s;border-bottom:1px solid transparent;display:flex;align-items:center;gap:20px;padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-bottom:14px}
+nav.solid{background:rgba(6,9,15,.82);backdrop-filter:blur(12px);border-color:var(--line)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.ring{width:26px;height:26px}
+.wm{font:600 15px/1 Cinzel,Georgia,serif;letter-spacing:.18em}
+.pillnav{display:flex;gap:2px;margin:0 auto;padding:4px;border-radius:99px;border:1px solid var(--line);background:rgba(10,14,24,.55);backdrop-filter:blur(12px)}
+.pillnav a{padding:7px 14px;border-radius:99px;color:var(--muted);text-decoration:none;font-size:14px}
+.pillnav a:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+.status{font:500 12px/1 "JetBrains Mono",monospace;color:var(--muted);display:flex;gap:8px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:99px;background:rgba(10,14,24,.55);backdrop-filter:blur(12px);white-space:nowrap}
+.status i,.chip i{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:99px;font:600 14.5px/1 Inter,sans-serif;text-decoration:none;white-space:nowrap;border:1px solid var(--line);color:var(--ink);background:rgba(255,255,255,.04);backdrop-filter:blur(8px)}
+.btn:hover{border-color:rgba(227,200,142,.5)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#0B1120;box-shadow:0 0 30px rgba(197,160,89,.35)}
+.btn.sm{min-height:38px;padding:0 16px;font-size:13.5px}
+main{position:relative;z-index:2}
+h1,h2{font:500 clamp(40px,5.4vw,80px)/1.02 "Inter Tight",Inter,sans-serif;letter-spacing:-.035em;margin:0}
+h2{font-size:clamp(32px,3.8vw,54px)}
+em{font:italic 400 1.08em/1 "Instrument Serif",Georgia,serif;letter-spacing:-.01em;color:var(--champ)}
+.lead{color:var(--muted);font-size:clamp(16px,1.25vw,18px);max-width:31em;margin:20px 0 26px}
+.chip{display:inline-flex;gap:8px;align-items:center;font:500 12px/1 "JetBrains Mono",monospace;color:var(--muted);padding:7px 11px;border:1px solid var(--line);border-radius:8px;background:rgba(10,14,24,.5);margin-bottom:22px;white-space:nowrap}
+.mono{font:400 12px/1.4 "JetBrains Mono",monospace;color:var(--faint)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* hero */
+.hero{min-height:100svh;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:3vw;align-items:center;padding-block:110px 60px}
+.win{perspective:1600px}
+.glass{position:relative;border-radius:18px;border:1px solid rgba(255,255,255,.10);background:linear-gradient(160deg,rgba(22,30,48,.72),rgba(8,12,22,.72));backdrop-filter:blur(14px);box-shadow:0 40px 90px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);transform:rotateY(-14deg) rotateX(6deg);transform-origin:left center;transition:transform .4s ease-out;padding:14px 16px 14px}
+.gh{display:flex;align-items:center;gap:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.gh b{font:500 12.5px/1 Inter,sans-serif;color:var(--muted)}
+.gh .mono{color:var(--faint)}
+.gh .pct{margin-left:auto;padding:3px 8px;border:1px solid var(--line);border-radius:6px}
+.flow{position:relative;height:330px;margin-top:6px}
+.flow svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.wire{fill:none;stroke:rgba(227,200,142,.22);stroke-width:1.2}
+.pulse{fill:none;stroke:var(--champ);stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 4px var(--gold));stroke-dasharray:14 400;stroke-dashoffset:414}
+.node{position:absolute;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.09);background:rgba(12,17,29,.9);font-size:12px;line-height:1.3;width:148px;transition:border-color .4s,box-shadow .4s}
+.node b{display:block;font-weight:500;color:var(--ink)}
+.node small{font:400 10.5px/1.3 "JetBrains Mono",monospace;color:var(--faint)}
+.node.lit{border-color:rgba(197,160,89,.7);box-shadow:0 0 22px rgba(197,160,89,.22)}
+.node.sum{width:128px;text-align:left}
+.node.sum b{font:500 20px/1.1 "Inter Tight",sans-serif;color:var(--champ);font-variant-numeric:tabular-nums}
+.bill{position:absolute;left:0;top:28px;width:150px;padding:10px 10px 8px;border-radius:6px;background:var(--paper);color:#1D2333;font:10px/1.35 Inter,sans-serif;box-shadow:0 18px 40px rgba(0,0,0,.5);transform:rotate(-2deg)}
+.bill .v{font-weight:700;font-size:11.5px;padding-bottom:5px;border-bottom:1.5px solid #1D2333;margin-bottom:4px}
+.bill .l{display:flex;justify-content:space-between;gap:6px;padding:2.5px 3px;margin:0 -3px;border-radius:2px;transition:background .4s}
+.bill .l span:last-child{font-family:"JetBrains Mono",monospace;white-space:nowrap}
+.bill .l.hit{background:rgba(197,160,89,.28);box-shadow:inset 0 0 0 1px rgba(197,160,89,.8)}
+.bill .t{display:flex;justify-content:space-between;border-top:1.5px solid #1D2333;margin-top:4px;padding-top:4px;font-weight:700}
+.runs{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:5px}
+.runs div{display:flex;justify-content:space-between;gap:10px}
+.runs div span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.runs .ok{color:var(--champ)}
+
+/* the light stream down the page */
+.stream{position:absolute;left:max(2.2vw,8px);top:100svh;bottom:0;width:24px;z-index:3;pointer-events:none}
+.stream svg{width:100%;height:100%;overflow:visible}
+.stream path{fill:none;stroke:var(--gold);stroke-width:1.6;filter:drop-shadow(0 0 6px var(--gold))}
+.stream .bed{stroke:rgba(197,160,89,.12);filter:none}
+
+/* sections settle into focus */
+.sec{padding-block:clamp(56px,7vw,96px);scroll-margin-top:72px}
+.settle{opacity:.0;filter:blur(10px);transform:scale(.985) translateY(18px);transition:opacity .9s ease,filter .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.settle.in{opacity:1;filter:none;transform:none}
+.kick{font:500 12.5px/1 "JetBrains Mono",monospace;color:var(--gold);margin-bottom:14px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:34px}
+.st{border:1px solid var(--line);border-radius:16px;background:var(--glass);backdrop-filter:blur(10px);padding:18px}
+.st .n{font:500 12px/1 "JetBrains Mono",monospace;color:var(--gold)}
+.st h3{font:500 22px/1.15 "Inter Tight",sans-serif;letter-spacing:-.02em;margin:10px 0 6px}
+.st p{margin:0;color:var(--muted);font-size:14.5px}
+.more{display:inline-block;margin-top:20px;color:var(--champ);text-decoration:none;font-size:15px}
+.split{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:4vw;align-items:center}
+.portal{border-radius:18px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(160deg,rgba(22,30,48,.8),rgba(8,12,22,.8));backdrop-filter:blur(14px);box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden}
+.ptop{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.ptop .wm{font-size:12px;color:var(--champ)}
+.ptop .mono{margin-left:auto}
+.pgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+.pcol{padding:16px;display:grid;gap:10px;align-content:start}
+.pcol+.pcol{border-left:1px solid var(--line)}
+.pcol h4{margin:0;font:500 13px/1 Inter,sans-serif;color:var(--muted)}
+.fnd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:13.5px}
+.fnd small{grid-column:1;color:var(--faint);font-size:12px}
+.fnd span{color:var(--champ);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fnd .ap{grid-column:2;grid-row:2;font-size:11.5px;color:#0B1120;background:var(--gold);border-radius:99px;padding:2px 9px;text-align:center}
+.fnd .ap.ok{background:rgba(111,193,145,.16);color:#7FCFA0}
+.big{font:500 40px/1 "Inter Tight",sans-serif;letter-spacing:-.03em;color:var(--champ);font-variant-numeric:tabular-nums}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px;align-items:center;font:400 11px/1 "JetBrains Mono",monospace;color:var(--faint)}
+.bar i{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--gold),var(--champ))}
+.msg{font-size:13px;color:var(--muted);border-left:2px solid var(--gold);padding-left:10px}
+.meter{border:1px solid var(--line);border-radius:18px;background:var(--glass);backdrop-filter:blur(12px);padding:24px}
+.meter label{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted)}
+.meter label b{font:500 24px/1 "Inter Tight",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:6px 0 4px}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--gold) var(--f,30%),rgba(255,255,255,.1) var(--f,30%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:rgba(255,255,255,.1)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--gold)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--champ);margin-top:-9px;box-shadow:0 0 0 6px rgba(197,160,89,.18),0 0 18px var(--gold)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:var(--champ);box-shadow:0 0 0 6px rgba(197,160,89,.18)}
+input[type=range]:focus-visible{outline:2px solid var(--champ);outline-offset:2px;border-radius:6px}
+.out{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.out b{font:500 clamp(34px,4vw,52px)/1 "Inter Tight",sans-serif;letter-spacing:-.03em;color:var(--champ);font-variant-numeric:tabular-nums;white-space:nowrap}
+.out span{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:30px}
+.card{border:1px solid var(--line);border-radius:16px;background:var(--glass);backdrop-filter:blur(10px);padding:22px;display:flex;flex-direction:column;gap:8px}
+.card h3{font:500 21px/1.2 "Inter Tight",sans-serif;letter-spacing:-.02em;margin:0}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+.card .mono{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);color:var(--champ)}
+.end{min-height:70svh;display:grid;align-content:center;justify-items:start}
+.promise{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:22px}
+.promise span{font:500 13px/1 "JetBrains Mono",monospace;color:var(--champ)}
+footer{position:relative;z-index:2;border-top:1px solid var(--line);padding-block:24px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:12px 30px;align-items:center;color:var(--faint);font-size:14px;background:rgba(6,9,15,.85)}
+footer .sp{margin-left:auto}
+footer a{color:var(--muted);text-decoration:none}
+
+/* intro ring: counts the page in, then folds into the logo */
+.loader{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--bg);transition:opacity .6s .2s}
+.loader svg{width:120px;height:120px;transition:transform .8s cubic-bezier(.7,0,.2,1)}
+.loader circle{fill:none;stroke-width:2}
+.loader .n{position:absolute;font:500 14px/1 "JetBrains Mono",monospace;color:var(--champ)}
+.loader.done{opacity:0;pointer-events:none}
+
+@media(max-width:1000px){.pillnav{display:none}.status{margin-left:auto}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ .hero{grid-template-columns:minmax(0,1fr);padding-block:96px 40px;min-height:0}
+ .glass{transform:none!important}
+ .flow{height:300px}
+ .node{width:118px;font-size:11px}
+ .bill{width:122px;font-size:9px}
+ .status{display:none}
+ nav .btn{margin-left:auto}
+ .cards,.steps{grid-template-columns:minmax(0,1fr)}
+ .pgrid{grid-template-columns:minmax(0,1fr)}.pcol+.pcol{border-left:0;border-top:1px solid var(--line)}
+ .stream{display:none}
+ .shade{background:linear-gradient(180deg,rgba(6,9,15,.55),rgba(6,9,15,.75))}
+}
+@media(prefers-reduced-motion:reduce){.settle{opacity:1;filter:none;transform:none;transition:none}.loader{display:none}.glass{transition:none}}
+</style>
+
+<canvas id="smoke" aria-hidden="true"></canvas>
+<div class="shade"></div>
+<div class="loader" id="loader" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" stroke="rgba(197,160,89,.15)"/><circle id="lring" cx="60" cy="60" r="54" stroke="#C5A059" stroke-dasharray="339.3" stroke-dashoffset="339.3" transform="rotate(-90 60 60)" stroke-linecap="round"/></svg><span class="n" id="lnum">0</span></div>
+
+<nav class="gut">
+ <a class="logo" href="#top"><svg class="ring" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="none" stroke="#C5A059" stroke-width="1.6"/><circle cx="13" cy="13" r="3" fill="#E3C88E"/></svg><span class="wm">SELAH</span></a>
+ <div class="pillnav"><a href="#how">How It Works</a><a href="#portal">Client Portal</a><a href="#meter">Estimate</a><a href="#services">Services</a></div>
+ <span class="status"><i></i>vendor-neutral · no referral fees</span>
+ <a class="btn gold sm" href="#start">Book A Diagnostic</a>
+</nav>
+
+<main id="top">
+ <section class="hero gut">
+  <div>
+   <div class="chip"><i></i><span id="tick">auditing now / 1,284 bill lines read</span></div>
+   <h1>Money hides in<br><em>plain sight.</em></h1>
+   <p class="lead">Selah reads every bill, contract and process your team runs on, finds what's leaking, and fixes it with you. Then we prove it on your next statement.</p>
+   <div class="row"><a class="btn gold" href="#start">Book A Free Diagnostic</a><a class="btn" href="#how">▸ See an audit, 2 minutes</a></div>
+   <p class="mono" style="margin-top:16px">free 30-minute call / no obligation</p>
+  </div>
+  <div class="win"><div class="glass" id="glass">
+   <div class="gh"><b>Northline Wireless</b><span class="mono">1 bill / 3 findings</span><span class="mono pct" id="pct">0%</span></div>
+   <div class="flow" id="flow">
+    <svg id="wires" aria-hidden="true"></svg>
+    <div class="bill" id="bill">
+     <div class="v">Northline Wireless</div>
+     <div class="l"><span>Lines 1–14</span><span>$630.00</span></div>
+     <div class="l" data-k="0"><span>Lines 15–20</span><span>$270.00</span></div>
+     <div class="l"><span>Protection ×20</span><span>$260.00</span></div>
+     <div class="l" data-k="1"><span>Admin surcharge</span><span>$62.10</span></div>
+     <div class="l"><span>Regulatory fee</span><span>$38.40</span></div>
+     <div class="l" data-k="2"><span>Loyalty credit</span><span>$0.00</span></div>
+     <div class="l"><span>Taxes &amp; fees</span><span>$133.68</span></div>
+     <div class="t"><span>Total</span><span>$1,642.18</span></div>
+    </div>
+    <div class="node" id="c0"><b>No usage 90 days</b><small>6 lines</small></div>
+    <div class="node" id="c1"><b>Not in contract</b><small>admin surcharge</small></div>
+    <div class="node" id="c2"><b>Credit ended</b><small>was −$120/mo</small></div>
+    <div class="node sum" id="sum"><small>found / year</small><b id="sumN">$0</b></div>
+   </div>
+   <div class="runs mono" aria-label="Recent audits (sample)">
+    <div><span>✓ keystone payments · tiered pricing</span><span class="ok">$8,700/yr</span></div>
+    <div><span>✓ cloudline software · 11 idle seats</span><span class="ok">$4,140/yr</span></div>
+    <div><span>● dispatch workflow · hours typed twice</span><span>reviewing</span></div>
+   </div>
+  </div></div>
+ </section>
+
+ <div class="stream" aria-hidden="true"><svg id="streamSvg" preserveAspectRatio="none" viewBox="0 0 24 1000"><path class="bed" d="M12 0 C 2 120, 22 260, 12 380 S 2 640, 12 760 S 22 920, 12 1000"/><path id="streamLit" d="M12 0 C 2 120, 22 260, 12 380 S 2 640, 12 760 S 22 920, 12 1000"/></svg></div>
+
+ <section class="sec gut settle" id="how">
+  <div class="kick">how it works / 4 steps</div>
+  <h2>Pause. Look closer.<br><em>Then act.</em></h2>
+  <div class="steps">
+   <div class="st"><span class="n">01</span><h3>Pause</h3><p>Send the last few bills and contracts. Upload them in your portal.</p></div>
+   <div class="st"><span class="n">02</span><h3>Look closer</h3><p>We read every line against your contract and the market.</p></div>
+   <div class="st"><span class="n">03</span><h3>Act</h3><p>You approve the fixes you want. We make the vendor calls.</p></div>
+   <div class="st"><span class="n">04</span><h3>Prove</h3><p>We check the new bills against the old ones, every month.</p></div>
+  </div>
+  <a class="more" href="#how">Follow one bill through all four steps →</a>
+ </section>
+
+ <section class="sec gut settle" id="portal">
+  <div class="split">
+   <div><div class="kick">client portal / every client gets one</div><h2>Your audit,<br><em>on a Tuesday.</em></h2><p class="lead">No email chains. Every question, finding, approval, file and invoice lives in one place you can open from your phone.</p></div>
+   <div class="portal">
+    <div class="ptop"><span class="wm">SELAH</span><span>Client Portal</span><span class="mono">tue, 9:14 am</span></div>
+    <div class="pgrid">
+     <div class="pcol"><h4>Waiting on you</h4>
+      <div class="fnd"><b>Cancel 6 unused lines</b><span>$3,240/yr</span><small>Northline Wireless</small><span class="ap">Approve</span></div>
+      <div class="fnd"><b>Move to interchange-plus</b><span>$8,700/yr</span><small>Keystone Payments</small><span class="ap ok">✓ Approved</span></div>
+      <div class="msg">“Uploaded March bill. Anything else you need?” · Priya, 8:52 am</div>
+     </div>
+     <div class="pcol"><h4>Savings verified</h4><div class="big">$11,940</div><span class="mono">per year, on real bills</span>
+      <div class="bars"><div class="bar"><span>jan</span><i style="width:30%"></i></div><div class="bar"><span>feb</span><i style="width:52%"></i></div><div class="bar"><span>mar</span><i style="width:74%"></i></div><div class="bar"><span>apr</span><i style="width:92%"></i></div></div>
+     </div>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section class="sec gut settle" id="meter">
+  <div class="split">
+   <div><div class="kick">estimate / drag it</div><h2>What could be<br><em>leaking?</em></h2><p class="lead">Add up your monthly recurring bills: phones, internet, card fees, software, waste, uniforms, copiers.</p></div>
+   <div class="meter">
+    <label for="spend">Monthly recurring bills <b id="spendOut">$12,000</b></label>
+    <input id="spend" type="range" min="2000" max="60000" step="500" value="12000">
+    <div class="mono">$2k / $60k a month</div>
+    <div class="out"><b id="est">$7,200 – $21,600</b><span>a year in typical findings</span></div>
+    <p class="mono" style="margin:10px 0 0">illustrative 5–15% planning range, not a quote. your audit gives the real number.</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="sec gut settle" id="services">
+  <div class="kick">services / three ways in</div>
+  <h2>Pick where it <em>hurts.</em></h2>
+  <div class="cards">
+   <article class="card"><h3>Vendor &amp; Bill Cost Audit</h3><p>Every recurring bill checked against your contracts and today's market. Refunds where you're owed.</p><span class="mono">for bills nobody reads</span></article>
+   <article class="card"><h3>Operational Efficiency Audit</h3><p>Where your team's hours actually go, priced in dollars, with a ranked list of fixes.</p><span class="mono">for busy but stuck</span></article>
+   <article class="card"><h3>Process Consulting</h3><p>We redesign the clumsy parts, pick software that fits, and write the steps your team will use.</p><span class="mono">for outgrown systems</span></article>
+  </div>
+ </section>
+
+ <section class="sec end gut settle" id="start">
+  <h2>Bring us<br><em>one bill.</em></h2>
+  <p class="lead">A free 30-minute diagnostic. Bring the bill that bugs you most and we'll tell you honestly if an audit is worth it.</p>
+  <div class="row"><a class="btn gold" href="#start">Book A Free Diagnostic</a><a class="btn" href="#top">Client Login</a></div>
+  <div class="promise"><span>vendor-neutral</span><span>no referral fees</span><span>keep your vendor if it's right</span></div>
+ </section>
+</main>
+<footer class="gut"><span class="wm" style="color:var(--champ)">SELAH</span><span>Turn insight into action.</span><span class="sp"><a href="#top">selahimpact.com</a></span><a href="#start">nathan@selahimpact.com</a><span class="mono">sample names and numbers throughout</span></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- gold ink smoke (WebGL, domain-warped noise) ---------- */
+const cv=$('smoke'),gl=cv.getContext('webgl',{premultipliedAlpha:false,antialias:false});
+let mx=.7,my=.4,tmx=.7,tmy=.4;
+if(gl){
+ const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+ const fs=`precision mediump float;uniform vec2 r;uniform float t;uniform vec2 m;
+ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ float fbm(vec2 p){float v=0.,a=.5;mat2 R=mat2(.8,.6,-.6,.8);for(int i=0;i<5;i++){v+=a*n(p);p=R*p*2.02;a*=.5;}return v;}
+ void main(){vec2 uv=gl_FragCoord.xy/r;vec2 p=(gl_FragCoord.xy-.5*r)/r.y*1.6;float T=t*.045;
+  vec2 q=vec2(fbm(p+vec2(0.,T)),fbm(p+vec2(5.2,1.3)-T));
+  vec2 w=vec2(fbm(p+3.*q+vec2(1.7,9.2)+T*1.3+(m-.5)*.6),fbm(p+3.*q+vec2(8.3,2.8)-T));
+  float f=fbm(p+3.5*w);
+  vec3 navy=vec3(.024,.035,.06),slate=vec3(.12,.16,.24),deep=vec3(.36,.24,.08),gold=vec3(.77,.58,.28),champ=vec3(.95,.84,.62);
+  vec3 c=mix(navy,slate,smoothstep(.25,.85,f));
+  float plume=smoothstep(.45,.95,length(w))*smoothstep(1.25,.1,length(uv-vec2(.72,.42))*1.6);
+  c=mix(c,deep,plume*.9);c=mix(c,gold,smoothstep(.55,.95,plume*f*1.7));c+=champ*pow(max(0.,plume*f*1.6-.55),2.)*1.4;
+  c+=slate*.35*smoothstep(.6,1.,q.x)*(1.-uv.x);
+  c*=.75+.25*smoothstep(1.2,.2,length(uv-vec2(.6,.45)));
+  gl_FragColor=vec4(c,1.);}`;
+ const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s};
+ const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);
+ if(gl.getProgramParameter(pr,gl.LINK_STATUS)){
+  gl.useProgram(pr);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  const ur=gl.getUniformLocation(pr,'r'),ut=gl.getUniformLocation(pr,'t'),um=gl.getUniformLocation(pr,'m');
+  const size=()=>{const s=innerWidth<760?.4:.5;cv.width=Math.round(innerWidth*s);cv.height=Math.round(innerHeight*s);gl.viewport(0,0,cv.width,cv.height)};size();addEventListener('resize',size);
+  const t0=performance.now();let last=0;
+  const draw=now=>{if(!document.hidden&&now-last>32){last=now;mx+=(tmx-mx)*.04;my+=(tmy-my)*.04;gl.uniform2f(ur,cv.width,cv.height);gl.uniform1f(ut,RM?20:(now-t0)/1000+20);gl.uniform2f(um,mx,my);gl.drawArrays(gl.TRIANGLES,0,3)}if(!RM)requestAnimationFrame(draw)};
+  requestAnimationFrame(draw);if(RM)setTimeout(()=>draw(performance.now()+99),50);
+ }
+}
+addEventListener('pointermove',e=>{tmx=e.clientX/innerWidth;tmy=1-e.clientY/innerHeight;
+ const g=$('glass');if(!RM&&innerWidth>760){g.style.transform=`rotateY(${-14+(e.clientX/innerWidth-.5)*8}deg) rotateX(${6-(e.clientY/innerHeight-.5)*6}deg)`}},{passive:true});
+
+/* ---------- the live audit flow in the glass window ---------- */
+const flow=$('flow'),wires=$('wires'),bill=$('bill'),cs=[$('c0'),$('c1'),$('c2')],sum=$('sum');
+const hits=[...bill.querySelectorAll('.l[data-k]')];
+function layout(){
+ const W=flow.clientWidth,H=flow.clientHeight,narrow=W<470;
+ const fr=flow.getBoundingClientRect(),pt=(el,side)=>{const r=el.getBoundingClientRect();return [side==='r'?r.right-fr.left:r.left-fr.left,r.top-fr.top+r.height/2]};
+ if(narrow){const cw=cs[0].offsetWidth;cs.forEach((c,i)=>{c.style.left=(W-cw)+'px';c.style.top=(4+i*70)+'px'});sum.style.left=(W-sum.offsetWidth)+'px';sum.style.top=(H-62)+'px'}
+ else{const nx=W*.42,sx=W-132;cs.forEach((c,i)=>{c.style.left=nx+'px';c.style.top=(H*.12+i*H*.29)+'px'});sum.style.left=sx+'px';sum.style.top=(H*.40)+'px'}
+ let d='';const paths=[];
+ hits.forEach((h,i)=>{const a=pt(h,'r'),b=pt(cs[i],'l'),c=pt(cs[i],'r'),e=pt(sum,'l');
+  paths.push(`M${a[0]} ${a[1]} C ${a[0]+40} ${a[1]}, ${b[0]-40} ${b[1]}, ${b[0]} ${b[1]}`);if(narrow){const r=cs[i].getBoundingClientRect(),sr=sum.getBoundingClientRect(),x0=r.left-fr.left+12+i*10,y0=r.bottom-fr.top,x1=sr.left-fr.left+20+i*30,y1=sr.top-fr.top;paths.push(`M${x0} ${y0} C ${x0} ${y0+30}, ${x1} ${y1-30}, ${x1} ${y1}`)}
+  else paths.push(`M${c[0]} ${c[1]} C ${c[0]+30} ${c[1]}, ${e[0]-30} ${e[1]}, ${e[0]} ${e[1]}`)});
+ wires.innerHTML=paths.map(p=>`<path class="wire" d="${p}"/>`).join('')+paths.map((p,i)=>`<path class="pulse" data-i="${i}" d="${p}"/>`).join('');
+}
+const pulses=()=>[...wires.querySelectorAll('.pulse')];
+const values=[3240,745,1440];let found=0;
+function setSum(v){$('sumN').textContent='$'+Math.round(v).toLocaleString()}
+async function run(){
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ while(true){
+  found=0;setSum(0);$('pct').textContent='0%';hits.forEach(h=>h.classList.remove('hit'));[...cs,sum].forEach(c=>c.classList.remove('lit'));
+  await wait(700);
+  for(let i=0;i<3;i++){
+   hits[i].classList.add('hit');await wait(450);
+   const ps=pulses();const a=ps[i*2],b=ps[i*2+1];
+   for(const pth of [a,b]){const L=pth.getTotalLength();pth.style.strokeDasharray=`14 ${L+20}`;pth.animate([{strokeDashoffset:L+14},{strokeDashoffset:0}],{duration:700,easing:'ease-in-out'});await wait(pth===a?700:0);if(pth===a)cs[i].classList.add('lit');}
+   await wait(700);sum.classList.add('lit');
+   const from=found;found+=values[i];const st=performance.now();
+   await new Promise(r=>{const f=n=>{const k=Math.min(1,(n-st)/600);setSum(from+(found-from)*k);if(k<1)requestAnimationFrame(f);else r()};requestAnimationFrame(f)});
+   $('pct').textContent=Math.round((i+1)/3*100)+'%';await wait(400);
+  }
+  await wait(3600);
+ }
+}
+const ro=new ResizeObserver(layout);ro.observe(flow);layout();
+if(RM){hits.forEach(h=>h.classList.add('hit'));[...cs,sum].forEach(c=>c.classList.add('lit'));setSum(5425);$('pct').textContent='100%'}else run();
+
+let lines=1284;if(!RM)setInterval(()=>{lines+=3+Math.floor(Math.random()*8);$('tick').textContent='auditing now / '+lines.toLocaleString()+' bill lines read'},1100);
+
+/* ---------- intro ring counts the page in, then folds toward the logo ---------- */
+const ld=$('loader');
+if(!RM){const st=performance.now(),L=339.3;const f=n=>{const k=Math.min(1,(n-st)/1100),e=1-Math.pow(1-k,3);$('lring').style.strokeDashoffset=L*(1-e);$('lnum').textContent=Math.round(e*100);if(k<1)requestAnimationFrame(f);else{const r=document.querySelector('.logo .ring').getBoundingClientRect();ld.querySelector('svg').style.transform=`translate(${r.left+r.width/2-innerWidth/2}px,${r.top+r.height/2-innerHeight/2}px) scale(.22)`;$('lnum').style.opacity=0;setTimeout(()=>ld.classList.add('done'),550)}};requestAnimationFrame(f)}
+
+/* ---------- one stream of light down the page, drawn by scroll ---------- */
+const lit=$('streamLit');const SL=lit.getTotalLength();lit.style.strokeDasharray=SL;
+const stream=()=>{const max=document.documentElement.scrollHeight-innerHeight;const k=max>0?scrollY/max:0;lit.style.strokeDashoffset=SL*(1-Math.min(1,k*1.08))};
+const navEl=document.querySelector('nav');addEventListener('scroll',()=>requestAnimationFrame(()=>{stream();navEl.classList.toggle('solid',scrollY>40)}),{passive:true});stream();
+
+/* ---------- sections arrive out of focus and settle ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.settle').forEach(s=>io.observe(s));
+
+/* ---------- the drag meter ---------- */
+const sp=$('spend'),fmt=v=>'$'+Math.round(v).toLocaleString(),k=v=>v>=1000?'$'+(Math.round(v/100)/10).toLocaleString()+'k':fmt(v);
+const upd=()=>{const v=+sp.value;$('spendOut').textContent=fmt(v);$('est').textContent=fmt(v*12*.05)+' – '+fmt(v*12*.15);sp.style.setProperty('--f',((v-2000)/(58000))*100+'%')};
+sp.addEventListener('input',upd);upd();
+}
+</script>
