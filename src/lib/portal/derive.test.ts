@@ -6,7 +6,7 @@ const f = (o: Partial<PortalFinding>): PortalFinding => ({ id: "f", engagement_i
 const base: Portal = {
   contact: { id: "c", first_name: "Marcus", full_name: "Marcus Reyes", email: "m@x.test" }, company: { id: "co", name: "Co" },
   engagements: [], documents: [], findings: [], questions: [], file_requests: [], files: [], meetings: [], messages: [],
-  org: { consultantName: "Pat Lee", consultantTitle: null, phone: null, email: null },
+  org: { consultantName: "Pat Lee", consultantTitle: null, phone: null, email: null }, choices: [],
 };
 
 describe("client portal rules", () => {

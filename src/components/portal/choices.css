@@ -1,0 +1,24 @@
+/* Client "Choices": pick-one cards (approved mockup design/mockups/engagement-v2.html → client view). Tokens only. */
+.ch-in{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ch-t{font-family:var(--sl-font-display);font-size:22px;margin:0;letter-spacing:.03em;overflow-wrap:anywhere}
+.ch-eyebrow{display:block;font-size:11.5px;color:var(--sl-yellow-ink);font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-family:var(--sl-font-mono)}
+.ch-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
+.ch-card{border:1px solid var(--sl-line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px;background:var(--sl-surface);min-width:0}
+.ch-card.rec{border-color:var(--sl-yellow);box-shadow:var(--sl-glow)}
+.ch-card.chosen{border-color:var(--sl-lime);box-shadow:0 0 0 2px var(--sl-lime)}
+.ch-card .pill{align-self:flex-start}
+.ch-card .ch-ph{visibility:hidden}
+.ch-n{font-size:18px;overflow-wrap:anywhere}
+.ch-sub{color:var(--sl-muted);font-size:12.5px;overflow-wrap:anywhere;min-height:1.3em}
+.ch-big{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.15}
+.ch-big small{font-size:13px;color:var(--sl-faint);font-weight:600}
+.ch-facts{color:var(--sl-muted);font-size:13px;overflow-wrap:anywhere}
+.ch-save{color:var(--sl-lime);font-weight:700;min-height:1.4em}
+.ch-save.more{color:var(--sl-amber)}
+.ch-feat{list-style:none;margin:2px 0 4px;padding:0;display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--sl-text)}
+.ch-feat li{display:flex;gap:6px;min-width:0;overflow-wrap:anywhere}
+.ch-feat li::before{content:"✓";color:var(--sl-lime);font-weight:700;flex:none}
+.ch-card .btn{min-height:48px;justify-content:center;margin-top:auto;white-space:normal;text-align:center}
+.ch-foot{color:var(--sl-muted);font-size:13px;margin:0;overflow-wrap:anywhere;display:flex;flex-wrap:wrap;align-items:center;column-gap:5px}
+.ch-foot button.linkish{color:var(--sl-yellow-ink);font-weight:600;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline;min-height:44px}
+.ch-done{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--sl-lime);font-weight:700}

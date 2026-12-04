@@ -26,7 +26,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
   const todoCount = todos(p).length, unread = unreadCount(p.messages);
   const nav: NavItem[] = [
     { href: "/portal", label: "Home", icon: "home" },
-    { href: "/portal/todo", label: "To-Do", icon: "check", also: ["/portal/questions"], badge: todoCount },
+    { href: "/portal/todo", label: "To-Do", icon: "check", also: ["/portal/questions", "/portal/choices"], badge: todoCount },
     { href: "/portal/documents", label: term("document").plural, icon: "doc", also: ["/portal/invoices"] },
     { href: "/portal/files", label: term("file").plural, icon: "folder" },
     { href: "/portal/savings", label: "Savings", icon: "money" },

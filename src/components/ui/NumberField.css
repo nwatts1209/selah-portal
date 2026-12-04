@@ -1,0 +1,18 @@
+/* NumberField (src/components/ui/NumberField.tsx) — "Option C · Unit Tab On The Box" (design/mockups/number-fields.html, picked by Nathan).
+   The box fits the figure: width follows the text length (--len, in characters) between a per-kind min and max.
+   $ sits in a gold tab on the left; %, hrs, "of 14" in a tab on the right. Never stretched across a column. Tokens only. */
+.nf{--min:var(--sl-num-money-min);--max:var(--sl-num-money-max);align-self:flex-start;justify-self:start;max-width:100%;min-width:0;
+  display:inline-flex;align-items:stretch;min-height:40px;border:1px solid var(--sl-line-strong);border-radius:var(--sl-radius-sm);overflow:hidden;
+  background:var(--sl-surface-2);transition:border-color .15s,box-shadow .15s;box-sizing:border-box}
+.nf.s-count{--min:var(--sl-num-count-min);--max:var(--sl-num-count-max)}
+.nf.s-pct{--min:var(--sl-num-pct-min);--max:var(--sl-num-pct-max)}
+.nf.s-money{--min:var(--sl-num-money-min);--max:var(--sl-num-money-max)}
+.nf.s-big{--min:var(--sl-num-big-min);--max:var(--sl-num-big-max)}
+.nf:focus-within{border-color:var(--sl-yellow);box-shadow:var(--sl-glow)}
+.nf input{flex:0 1 auto;box-sizing:border-box;width:calc(var(--len,2) * 1ch + 2 * var(--sl-num-pad));min-width:calc(var(--min) * 1ch + 2 * var(--sl-num-pad));
+  max-width:calc(var(--max) * 1ch + 2 * var(--sl-num-pad));border:0;background:none;padding:7px var(--sl-num-pad);outline:none;
+  font:inherit;font-size:var(--sl-num-font);color:var(--sl-text);font-variant-numeric:tabular-nums}
+.nf .nf-u{flex:none;display:grid;place-items:center;padding:0 10px;font-weight:700;font-size:13px;white-space:nowrap;color:var(--sl-yellow-ink);
+  background:color-mix(in srgb,var(--sl-yellow) 14%,transparent)}
+.nf .nf-u.l{border-right:1px solid var(--sl-line-strong)}
+.nf .nf-u.r{border-left:1px solid var(--sl-line-strong)}
