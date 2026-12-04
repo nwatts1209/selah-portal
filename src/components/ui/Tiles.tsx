@@ -121,16 +121,26 @@ export function Tiles({ pageKey, tiles, editing, setEditing }: {
     const sw = widthOf(id);
     const tileEl = handle.closest(".tile") as HTMLElement; const card = tileEl.querySelector<HTMLElement>(".card")!;
     const startPx = card.offsetHeight, cr = card.getBoundingClientRect(), top = cr.top;
-    // Row-mates: tiles whose top lines up with this one.
-    const rects = [...board.current!.querySelectorAll<HTMLElement>(".tile[data-tile]")].map((el) => ({ id: el.dataset.tile!, r: el.getBoundingClientRect() }));
+    // Every tile that sits beside the edge being dragged, at ANY height along this tile (e.g. two short tiles stacked
+    // next to one tall tile), moves with that edge: they all shrink or grow together so none of them wraps.
+    const rects = [...board.current!.querySelectorAll<HTMLElement>(".tile[data-tile]")].map((el) => {
+      const c = el.querySelector<HTMLElement>(".card")!.getBoundingClientRect(); return { id: el.dataset.tile!, r: c };
+    });
     const me = rects.find((x) => x.id === id)!.r;
-    const row = rects.filter((x) => Math.abs(x.r.top - me.top) < 6);
-    const used = row.reduce((n, x) => n + widthOf(x.id), 0);
-    const free = Math.max(0, COLS - used);
+    const overlapsMe = (q: DOMRect) => Math.min(q.bottom, me.bottom) - Math.max(q.top, me.top) > 8;
     const sideDir = dir === "w" ? "w" : "e";
-    const nb = row.filter((x) => (sideDir === "e" ? x.r.left > me.left + 2 : x.r.left < me.left - 2))
-      .sort((x, y) => (sideDir === "e" ? x.r.left - y.r.left : y.r.left - x.r.left))[0];
-    const nbW = nb ? widthOf(nb.id) : 0;
+    const beside = rects.filter((x) => x.id !== id && overlapsMe(x.r) &&
+      (sideDir === "e" ? x.r.left >= me.right - 2 && x.r.left - me.right < GAP + stepX * 0.5 : x.r.right <= me.left + 2 && me.left - x.r.right < GAP + stepX * 0.5));
+    // Free columns on the horizontal line through a point: 24 minus the widths of every tile crossing that line.
+    const freeAt = (y: number) => Math.max(0, COLS - rects.filter((x) => x.r.top <= y && x.r.bottom > y).reduce((n, x) => n + widthOf(x.id), 0));
+    const linesOf = (q: DOMRect) => { const ys: number[] = []; for (let y = q.top + 4; y < q.bottom; y += 24) ys.push(y); ys.push(q.bottom - 4); return ys; };
+    // grow: how far a neighbor may widen when this tile narrows. On lines this tile doesn't share (e.g. a tall neighbor
+    // that also sits beside another tile further down) it can only take what's free there, so nothing gets pushed out.
+    const nbs = beside.map((x) => { const outside = linesOf(x.r).filter((y) => y < me.top || y >= me.bottom);
+      return { id: x.id, w: widthOf(x.id), free: Math.min(...linesOf(x.r).filter((y) => y >= me.top && y < me.bottom).concat([x.r.top + 4]).map(freeAt)),
+        grow: outside.length ? Math.min(...outside.map(freeAt)) : COLS }; });
+    // With nothing beside it, the tile can grow into whatever is free on every line it spans.
+    const freeAlone = Math.min(...linesOf(me).map(freeAt));
     const MIN = 4;
     // Bottoms of the other tiles (relative to this tile's top) to snap to.
     const bottoms = rects.filter((x) => x.id !== id).map((x) => x.r.bottom - GAP - top).filter((b) => b > 60);
@@ -139,14 +149,14 @@ export function Tiles({ pageKey, tiles, editing, setEditing }: {
     const apply = () => {
       frame = 0;
       const dx = lastX - sx, dy = lastY - sy;
-      let nw: number | null = null, nbNew: number | null = null, residual = 0;
+      let nw: number | null = null, nbNew: number[] | null = null, residual = 0;
       if (dir === "e" || dir === "w" || dir === "se") {
         const want = Math.round((dir === "w" ? -dx : dx) / stepX);
         // Grow: free space first, then take from the neighbor down to its minimum. Shrink: down to MIN; the neighbor gets it back.
-        const maxGrow = free + (nb ? nbW - MIN : 0);
+        const maxGrow = nbs.length ? Math.min(...nbs.map((n) => n.free + n.w - MIN)) : freeAlone;
         const d = Math.max(MIN - sw, Math.min(maxGrow, want));
         nw = sw + d;
-        if (nb) { const fromNb = Math.max(0, d - free); nbNew = d < 0 ? nbW - d : nbW - fromNb; }
+        nbNew = nbs.map((n) => (d < 0 ? n.w + Math.min(-d, n.grow) : n.w - Math.max(0, d - n.free)));
         residual = ((dir === "w" ? -dx : dx) - d * stepX) * (dir === "w" ? -1 : 1);
       }
       let px: number | null = null, lined = false;
@@ -157,12 +167,12 @@ export function Tiles({ pageKey, tiles, editing, setEditing }: {
       }
       // The bar you're holding stays under the pointer between column snaps (side handles only).
       if (dir === "e" || dir === "w") handle.style.transform = `translateX(${Math.max(-stepX, Math.min(stepX, residual))}px)`;
-      const key = `${nw}|${nbNew}|${px == null ? "" : rowsFor(px)}`;
+      const key = `${nw}|${nbNew?.join(",")}|${px == null ? "" : rowsFor(px)}`;
       if (key !== lastKey) {
         lastKey = key;
-        set((l) => { if (nw != null) l.w[id] = nw; if (nb && nbNew != null) l.w[nb.id] = nbNew; if (px != null) l.h[id] = rowsFor(px); return l; });
+        set((l) => { if (nw != null) l.w[id] = nw; if (nbNew) nbs.forEach((n, i) => { l.w[n.id] = nbNew![i]; }); if (px != null) l.h[id] = rowsFor(px); return l; });
       }
-      setHud({ id, text: `${nw ?? sw}/24 Wide · ${Math.round(px ?? card.offsetHeight)}px Tall${lined ? " · Lined Up ✓" : ""}${nb && nbNew != null && nbNew !== nbW ? ` · Next Tile ${nbNew}/24` : ""}` });
+      setHud({ id, text: `${nw ?? sw}/24 Wide · ${Math.round(px ?? card.offsetHeight)}px Tall${lined ? " · Lined Up ✓" : ""}${nbNew && nbs.length && nbNew.some((v, i) => v !== nbs[i].w) ? ` · ${nbs.length > 1 ? `${nbs.length} Tiles Beside` : "Next Tile"} ${nbNew[0]}/24` : ""}` });
     };
     const move = (ev: PointerEvent) => { lastX = ev.clientX; lastY = ev.clientY; if (!frame) frame = requestAnimationFrame(apply); };
     const up = () => {
