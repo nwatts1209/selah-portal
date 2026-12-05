@@ -75,6 +75,9 @@ export type OrgSettings = {
   default_terms: string | null; default_tax_rate: number; default_valid_days: number;
   invoice_footer: string | null; remit_to: string | null; pay_online_text: string | null;
   signer_name: string | null; signer_title: string | null;
+  address2?: string | null; show_address_on_website?: boolean | null;
+  contact_name?: string | null; contact_title?: string | null; about_text?: string | null;
+  linkedin_url?: string | null; google_business_url?: string | null; facebook_url?: string | null; instagram_url?: string | null;
   default_letterhead?: Letterhead | null;
   default_savings_share?: number | null; default_share_months?: number | null; default_upfront_discount?: number | null; default_review_fee?: number | null;
   default_card_rate?: number | null;

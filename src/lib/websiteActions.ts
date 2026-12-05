@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { refreshWebsite } from "@/lib/websiteRefresh";
+import { withCompanyDetails } from "@/lib/companySync";
 import { INQUIRY_STATUSES, slugify, type ContentKey } from "@/lib/website";
 
 type Result = { ok: true; id?: string; live?: boolean } | { ok: false; error: string };
@@ -29,6 +30,8 @@ export async function saveSiteContent(key: ContentKey, data: unknown): Promise<R
       }
     } else if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Nothing to save.");
     const sb = await admin();
+    // Business details always come from Company Profile, so an older copy here can't overwrite them
+    if (key === "settings") data = await withCompanyDetails(sb, data as Record<string, unknown>);
     const { error } = await sb.from("site_content").upsert({ key, data });
     if (error) throw new Error(error.message);
     revalidatePath("/website");

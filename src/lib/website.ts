@@ -19,7 +19,7 @@ export type FieldSpec = {
   tile?: { icon?: boolean; href?: boolean }; // which extra boxes a tile list shows
   itemLabel?: string;                        // "Bullet", "Tile", "Step"…
 };
-export type SectionSpec = { title: string; hint?: string; where?: string; fields: FieldSpec[] };
+export type SectionSpec = { title: string; hint?: string; where?: string; link?: { href: string; label: string }; fields: FieldSpec[] };
 
 export const ICONS: { value: string; label: string }[] = [
   { value: "ops", label: "Magnifier (Operations)" },
@@ -137,26 +137,13 @@ export const PAGES: Record<Exclude<ContentKey, "services">, { title: string; sub
     ],
   },
   settings: {
-    title: "Site Settings", sub: "Contact details, service area and the call-to-action band at the bottom of every page.", path: "/",
+    title: "Site Settings", sub: "Service area, scheduling link and the call-to-action band at the bottom of every page. Company details are in Settings → Company Profile.", path: "/",
     sections: [
-      { title: "Business Details", hint: "Shown in the footer and given to Google as your business information.", fields: [
-        { k: "businessName", label: "Business Name", kind: "text" },
-        { k: "tagline", label: "Tagline", kind: "text" },
-        { k: "email", label: "Email", kind: "text" },
-        { k: "phone", label: "Phone (Leave Blank To Hide)", kind: "text" },
-        { k: "city", label: "City", kind: "text" },
-        { k: "region", label: "State (2 Letters)", kind: "text" },
-        { k: "regionName", label: "State (Full Name)", kind: "text" },
-        { k: "contactName", label: "Your Name (Contact Card)", kind: "text" },
-        { k: "contactTitle", label: "Your Title (Contact Card)", kind: "text" },
-        { k: "contactNote", label: "Save Contact Note", kind: "textarea", full: true, hint: "The short description saved with your details when a visitor taps Save Contact in the website header." },
-      ] },
+      { title: "Business Details", hint: "Your business name, tagline, email, phone, address, your name and the Save Contact description are edited in one place: Settings → Company Profile. Saving there updates the website.", link: { href: "/settings?s=company", label: "Open Company Profile" }, fields: [] },
       { title: "Service Area", hint: "Towns and regions you serve. Shown on the site and sent to Google.", fields: [
         { k: "serviceAreas", label: "Areas", kind: "list", itemLabel: "Area", full: true },
       ] },
-      { title: "Links", hint: "Adding your Google Business Profile and LinkedIn links helps Google connect them to your website.", fields: [
-        { k: "googleBusinessUrl", label: "Google Business Profile Link", kind: "url", full: true },
-        { k: "linkedinUrl", label: "LinkedIn Company Page Link", kind: "url", full: true },
+      { title: "Scheduling", fields: [
         { k: "bookingUrl", label: "Scheduling Link (Microsoft Bookings, Calendly…)", kind: "url", full: true, hint: "When set, people can pick a time right after sending the consultation form." },
       ] },
       { title: "Bottom Call-To-Action Band", fields: [

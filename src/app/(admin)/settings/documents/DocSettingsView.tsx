@@ -13,11 +13,18 @@ import { term } from "@/lib/terms";
 import { LETTERHEADS, type Letterhead, type LibraryClause, type OrgSettings } from "@/lib/docs/types";
 import { ContactFooter, LetterheadDocLine, LetterheadMinimalHead, LetterheadTop, letterheadOf } from "@/components/docs/DocTemplate";
 
-const FIELDS: { k: keyof OrgSettings; label: string; type?: "number" | "area"; full?: boolean; fmt?: FormatKind }[] = [
-  { k: "company_name", label: "Company Name" }, { k: "tagline", label: "Tagline" }, { k: "website", label: "Website", fmt: "url" }, { k: "portal_url", label: "Portal Address", fmt: "url" }, { k: "system_email", label: "Automatic Emails Come From", fmt: "email" },
-  { k: "email", label: "Email", fmt: "email" }, { k: "phone", label: "Phone", fmt: "phone" }, { k: "address1", label: "Street Address" },
-  { k: "city", label: "City", fmt: "tidy" }, { k: "state", label: "State", fmt: "state" }, { k: "postal_code", label: "ZIP", fmt: "zip" },
-  { k: "signer_name", label: "Signer Name" }, { k: "signer_title", label: "Signer Title" },
+const FIELDS: { k: keyof OrgSettings; label: string; type?: "number" | "area" | "check"; full?: boolean; fmt?: FormatKind; g?: string; hint?: string }[] = [
+  { k: "company_name", label: "Company Name", g: "Business" }, { k: "tagline", label: "Tagline", g: "Business" },
+  { k: "about_text", label: "About The Company", type: "area", full: true, g: "Business", hint: "A few sentences on what you do. Saved with your details when someone taps Save Contact on the website." },
+  { k: "email", label: "Email", fmt: "email", g: "Contact" }, { k: "phone", label: "Phone", fmt: "phone", g: "Contact" },
+  { k: "website", label: "Website", fmt: "url", g: "Contact" }, { k: "portal_url", label: "Portal Address", fmt: "url", g: "Contact" }, { k: "system_email", label: "Automatic Emails Come From", fmt: "email", g: "Contact" },
+  { k: "address1", label: "Street Address", g: "Address" }, { k: "address2", label: "Suite / Unit", g: "Address" },
+  { k: "city", label: "City", fmt: "tidy", g: "Address" }, { k: "state", label: "State", fmt: "state", g: "Address" }, { k: "postal_code", label: "ZIP", fmt: "zip", g: "Address" },
+  { k: "show_address_on_website", label: "Show Street Address On The Website", type: "check", full: true, g: "Address", hint: "Off: the website and contact card only show your city and state. Documents always show the full address." },
+  { k: "contact_name", label: "Your Name", g: "People", hint: "On the website's Save Contact card." }, { k: "contact_title", label: "Your Title", g: "People" },
+  { k: "signer_name", label: "Signer Name", g: "People", hint: "Who signs proposals and contracts." }, { k: "signer_title", label: "Signer Title", g: "People" },
+  { k: "linkedin_url", label: "LinkedIn Company Page", fmt: "url", full: true, g: "Online Profiles" }, { k: "google_business_url", label: "Google Business Profile", fmt: "url", full: true, g: "Online Profiles" },
+  { k: "facebook_url", label: "Facebook Page", fmt: "url", full: true, g: "Online Profiles" }, { k: "instagram_url", label: "Instagram", fmt: "url", full: true, g: "Online Profiles" },
   { k: "default_tax_rate", label: "Default Tax Rate (%)", type: "number" }, { k: "default_valid_days", label: "Proposals Valid For (Days)", type: "number" },
   { k: "remit_to", label: "Remit-To Text", type: "area", full: true }, { k: "pay_online_text", label: "Pay Online Instructions", type: "area", full: true },
   { k: "default_review_fee", label: "Bill Audit Review Fee Per Bill ($)", type: "number" }, { k: "default_savings_share", label: "Bill Audit Savings Share (%)", type: "number" },
@@ -28,7 +35,13 @@ const FIELDS: { k: keyof OrgSettings; label: string; type?: "number" | "area"; f
 
 type ClauseDraft = Partial<LibraryClause> & { title: string; body: string; default_included: boolean; sort: number };
 
-const COMPANY_KEYS = new Set(["company_name", "tagline", "website", "portal_url", "system_email", "email", "phone", "address1", "city", "state", "postal_code", "signer_name", "signer_title"]);
+const GROUPS: { g: string; sub: string }[] = [
+  { g: "Business", sub: "Shown on documents, emails and the website." },
+  { g: "Contact", sub: "How people reach you. The website, letterhead and contact card all use these." },
+  { g: "Address", sub: "Your business address." },
+  { g: "People", sub: "Names shown on the contact card and on signed documents." },
+  { g: "Online Profiles", sub: "Linked from the website and given to Google so it connects them to your business." },
+];
 
 /** Settings sections built from the old Document Settings page: Company Profile, Document Defaults, Clause Library. */
 export function DocSettingsView({ org, library, terms, part }: { org: OrgSettings; library: LibraryClause[]; terms: string[]; part: "company" | "docs" | "clauses" }) {
@@ -51,7 +64,7 @@ export function DocSettingsView({ org, library, terms, part }: { org: OrgSetting
   }
   function deletedC() { toast("Clause Deleted"); setEdit(null); setConfirmDel(false); router.refresh(); }
 
-  const fields = FIELDS.filter((f) => (part === "company") === COMPANY_KEYS.has(String(f.k)));
+  const fields = FIELDS.filter((f) => (part === "company") === !!f.g);
   const dirty = JSON.stringify(v) !== JSON.stringify(org);
   const saveBtns = <div className="set-acts">
     <button className="btn" disabled={!dirty || busy} onClick={() => setV(org)}>Cancel</button>
@@ -70,15 +83,21 @@ export function DocSettingsView({ org, library, terms, part }: { org: OrgSetting
       </div>
     </section>
   );
-  const fieldGrid = (
+  const gridOf = (list: typeof fields) => (
     <div className="form-grid">
-      {fields.map((f) => (
+      {list.map((f) => f.type === "check" ? (
+        <div key={f.k} className="field-row full">
+          <label className="check" htmlFor={`org-${f.k}`}><input id={`org-${f.k}`} type="checkbox" checked={v[f.k] === true} onChange={(e) => setV({ ...v, [f.k]: e.target.checked })} /> {f.label}</label>
+          {f.hint && <p className="note" style={{ margin: "4px 0 0" }}>{f.hint}</p>}
+        </div>
+      ) : (
         <div key={f.k} className={`field-row ${f.full ? "full" : ""}`}>
           <label className="fl" htmlFor={`org-${f.k}`}>{f.label}</label>
           {f.type === "area"
             ? <textarea id={`org-${f.k}`} className="inp" value={String(v[f.k] ?? "")} onChange={(e) => setV({ ...v, [f.k]: e.target.value })} />
             : <input id={`org-${f.k}`} className="inp" type={f.type ?? "text"} step="any" value={String(v[f.k] ?? "")} onChange={(e) => setV({ ...v, [f.k]: f.type === "number" ? Number(e.target.value) : e.target.value })}
                 onBlur={(e) => { if (f.fmt) { const nv = formatAs(f.fmt, e.target.value); if (nv !== e.target.value) setV({ ...v, [f.k]: nv }); } }} />}
+          {f.hint && <p className="note" style={{ margin: "4px 0 0" }}>{f.hint}</p>}
         </div>
       ))}
       {part === "docs" && (
@@ -95,13 +114,19 @@ export function DocSettingsView({ org, library, terms, part }: { org: OrgSetting
       )}
     </div>
   );
+  const fieldGrid = gridOf(fields);
 
   return (
     <>
       {part === "company" && <>
-        <div className="set-h"><div><h2>Company Profile</h2><p>Your business details. Used on the letterhead, documents, emails and (later) the client portal.</p></div>{saveBtns}</div>
+        <div className="set-h"><div><h2>Company Profile</h2><p>Every company detail in one place. Used on the letterhead, documents, emails, the client portal and the website (it updates the website when you save).</p></div>{saveBtns}</div>
         <div className="set-two">
-          <section className="card"><div className="c-h"><span className="dot" /><h3>Business Details</h3></div>{fieldGrid}</section>
+          <div className="set-stack">
+            {GROUPS.map(({ g, sub }) => (
+              <section key={g} className="card"><div className="c-h"><span className="dot" /><h3>{g}</h3></div>
+                <p className="note" style={{ margin: "-4px 0 12px" }}>{sub}</p>{gridOf(fields.filter((f) => f.g === g))}</section>
+            ))}
+          </div>
           {preview}
         </div>
       </>}

@@ -866,6 +866,7 @@ a.pf-v:hover{color:var(--sl-yellow-ink)}
 }
 .set-two{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:var(--sl-gap);align-items:start}
 @media (max-width:1250px){.set-two{grid-template-columns:1fr}}
+.set-stack{display:grid;gap:var(--sl-gap);min-width:0}
 
 /* ---------- Communications ---------- */
 /* Recent Communications (contact + company tabs), Engagement → Communications, the preview drawer. Tokens only. */

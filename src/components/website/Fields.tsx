@@ -18,13 +18,14 @@ export function ContentForm({ sections, data, onChange, siteUrl }: { sections: S
             {s.where && <a className="linkbtn" href={`${siteUrl}${s.where}`} target="_blank" rel="noopener">View On Site ↗</a>}
           </div>
           {s.hint && <p className="note" style={{ margin: "-4px 0 12px" }}>{s.hint}</p>}
-          <div className="form-grid web-form">
+          {s.link && <a className="btn" href={s.link.href}>{s.link.label}</a>}
+          {s.fields.length > 0 && <div className="form-grid web-form">
             {s.fields.map((f) => (
               <div key={f.k} className={f.full || ["list", "tiles", "faqs", "markdown"].includes(f.kind) ? "full" : ""}>
                 <Field f={f} value={data[f.k]} onChange={(v) => onChange(f.k, v)} siteUrl={siteUrl} />
               </div>
             ))}
-          </div>
+          </div>}
         </section>
       ))}
     </div>
