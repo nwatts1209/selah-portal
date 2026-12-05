@@ -17,7 +17,7 @@ const FIELDS: { k: keyof OrgSettings; label: string; type?: "number" | "area" | 
   { k: "company_name", label: "Company Name", g: "Business" }, { k: "tagline", label: "Tagline", g: "Business" },
   { k: "about_text", label: "About The Company", type: "area", full: true, g: "Business", hint: "A few sentences on what you do. Saved with your details when someone taps Save Contact on the website." },
   { k: "email", label: "Email", fmt: "email", g: "Contact" }, { k: "phone", label: "Phone", fmt: "phone", g: "Contact" },
-  { k: "website", label: "Website", fmt: "url", g: "Contact" }, { k: "portal_url", label: "Portal Address", fmt: "url", g: "Contact" }, { k: "system_email", label: "Automatic Emails Come From", fmt: "email", g: "Contact" },
+  { k: "website", label: "Website", fmt: "url", g: "Contact" }, { k: "portal_url", label: "Client Portal Login", fmt: "url", g: "Contact", hint: "Also saved on the contact card as a second web address." }, { k: "system_email", label: "Automatic Emails Come From", fmt: "email", g: "Contact" },
   { k: "address1", label: "Street Address", g: "Address" }, { k: "address2", label: "Suite / Unit", g: "Address" },
   { k: "city", label: "City", fmt: "tidy", g: "Address" }, { k: "state", label: "State", fmt: "state", g: "Address" }, { k: "postal_code", label: "ZIP", fmt: "zip", g: "Address" },
   { k: "show_address_on_website", label: "Show Street Address On The Website", type: "check", full: true, g: "Address", hint: "Off: the website and contact card only show your city and state. Documents always show the full address." },

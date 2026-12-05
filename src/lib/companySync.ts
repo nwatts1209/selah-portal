@@ -14,6 +14,7 @@ export function companyToSite(o: Org): Record<string, string> {
   const state = str(o.state).toUpperCase(), showAddr = o.show_address_on_website === true;
   return {
     businessName: str(o.company_name), tagline: str(o.tagline), email: str(o.email), phone: str(o.phone),
+    portalUrl: str(o.portal_url),
     city: str(o.city), region: state, regionName: STATES[state] ?? state,
     streetAddress: showAddr ? [str(o.address1), str(o.address2)].filter(Boolean).join(", ") : "",
     postalCode: showAddr ? str(o.postal_code) : "",
@@ -27,7 +28,7 @@ export async function withCompanyDetails(sb: SupabaseClient, data: Record<string
   const { data: org } = await sb.from("org_settings").select("*").eq("id", 1).maybeSingle();
   if (!org) return data;
   const c = companyToSite(org);
-  if (!c.businessName) delete (c as Record<string, string>).businessName;
+  for (const k of ["businessName", "portalUrl"] as const) if (!c[k]) delete (c as Record<string, string>)[k];
   return { ...data, ...c };
 }
 
