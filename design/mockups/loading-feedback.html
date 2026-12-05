@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loading Feedback</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Mockup: what you see after tapping something while the next page loads.
+   1) the thing you tapped reacts instantly  2) a gold bar runs across the top  3) after 0.7s a placeholder page
+   with "Loading…"  4) after 6s "Still loading…" with Cancel  5) errors say so with Try Again  6) offline banner
+   7) save buttons show "Saving…" then "Saved". Fast pages show none of this. */
+:root{
+ --sl-bg:#0B1222;--sl-panel:#111A2E;--sl-surface:rgba(17,26,46,.94);--sl-surface-2:rgba(25,36,60,.90);
+ --sl-line:rgba(160,178,214,.16);--sl-line-strong:rgba(160,178,214,.30);
+ --sl-text:#F1EEE6;--sl-muted:#B4BAC6;--sl-faint:#98A1B3;
+ --sl-yellow:#C5A059;--sl-yellow-ink:#E3C88E;--sl-on-yellow:#111A2E;
+ --sl-lime:#6CC191;--sl-blue:#4F7FD6;--sl-blue-soft:#8FB3EA;--sl-red:#E37064;--sl-amber:#E09A50;--sl-violet:#B79CE6;
+ --sl-glow:0 0 0 1px rgba(197,160,89,.50),0 0 18px rgba(197,160,89,.24);
+ --sl-shadow:0 10px 30px rgba(0,0,0,.35);--sl-scrim:rgba(4,7,14,.55);
+ --sl-side-bg:#0A1120;--sl-side-text:#F1EEE6;--sl-side-muted:#A9B1C1;--sl-side-line:rgba(160,178,214,.14);
+ --sl-radius:16px;--sl-radius-sm:10px;--sl-gap:14px;
+ --sl-font:Inter,"Segoe UI",system-ui,sans-serif;--sl-font-display:Cinzel,"Trajan Pro",Georgia,serif;--sl-font-mono:"JetBrains Mono",ui-monospace,monospace;
+ color-scheme:dark;
+}
+:root[data-theme="light"]{
+ --sl-bg:#F4F4F4;--sl-panel:#FFFFFF;--sl-surface:rgba(255,255,255,.96);--sl-surface-2:#F7F6F2;
+ --sl-line:rgba(17,26,46,.12);--sl-line-strong:rgba(17,26,46,.24);
+ --sl-text:#1F2433;--sl-muted:#50555F;--sl-faint:#696E78;
+ --sl-yellow-ink:#8C6A2C;--sl-lime:#2F7D52;--sl-blue:#2F5FB0;--sl-blue-soft:#2F5FB0;--sl-red:#B4443A;--sl-amber:#A3600F;--sl-violet:#6B4FA0;
+ --sl-glow:0 0 0 1px rgba(197,160,89,.55),0 0 14px rgba(197,160,89,.22);
+ --sl-shadow:0 8px 24px rgba(17,26,46,.08);--sl-scrim:rgba(17,26,46,.35);--sl-side-bg:#111A2E;
+ color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:14px/1.5 var(--sl-font);background:#05080F;color:var(--sl-text);-webkit-font-smoothing:antialiased;overflow:hidden}
+:root[data-theme="light"] body{background:#D9D6CF}
+button{font:inherit;color:inherit}
+.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Mockup bar (not part of the app) */
+.mbar{height:46px;display:flex;align-items:center;gap:6px;padding:0 12px;background:#05080F;border-bottom:1px solid rgba(197,160,89,.45);overflow-x:auto;scrollbar-width:none;color:#F1EEE6}
+.mbar>*{flex:none}
+.mbar .lbl{font:600 10.5px var(--sl-font-mono);letter-spacing:.12em;text-transform:uppercase;color:#C5A059;margin-right:6px}
+.mbar button{min-height:32px;padding:0 12px;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#B4BAC6;font-weight:600;font-size:12.5px;cursor:pointer}
+.mbar button[aria-pressed="true"]{background:#C5A059;color:#111A2E;border-color:#C5A059}
+.mbar .sep{width:1px;height:20px;background:rgba(255,255,255,.15)}
+.stage{height:calc(100% - 46px);display:grid;place-items:center;padding:16px}
+.stage.desk{padding:0}
+
+/* The app frame. Container queries make the "Phone" toggle show the real phone layout on a laptop. */
+.frame{position:relative;overflow:hidden;background:var(--sl-bg);container-type:inline-size;container-name:app;width:100%;height:100%}
+.stage.phone .frame{width:390px;max-width:100%;height:min(844px,100%);border-radius:34px;border:8px solid #000;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);height:100%}
+.side{background:var(--sl-side-bg);color:var(--sl-side-text);border-right:1px solid var(--sl-side-line);padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+.side .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 16px;font:600 15px var(--sl-font-display);letter-spacing:.12em}
+.side .brand i{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#E3C88E,#C5A059);display:block}
+.side a{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;color:var(--sl-side-muted);text-decoration:none;font-weight:600;font-size:13.5px}
+.side a.on{background:rgba(197,160,89,.12);color:#F1EEE6;box-shadow:inset 3px 0 0 #C5A059}
+.main{overflow-y:auto;padding:22px 26px 90px;height:100%}
+.top{display:none}
+.tabbar{display:none}
+@container app (max-width:760px){
+ .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ .side{display:none}
+ .top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--sl-side-bg);color:var(--sl-side-text);border-bottom:1px solid var(--sl-side-line)}
+ .top b{font:600 15px var(--sl-font-display);letter-spacing:.12em;display:flex;gap:8px;align-items:center}
+ .top b i{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,#E3C88E,#C5A059);display:block}
+ .top span{width:34px;height:34px;border-radius:50%;background:rgba(197,160,89,.2);display:grid;place-items:center;font-weight:700;color:#E3C88E;font-size:13px}
+ .main{padding:16px 16px 96px}
+ .tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:absolute;left:0;right:0;bottom:0;z-index:5;background:var(--sl-side-bg);border-top:1px solid var(--sl-side-line);padding:6px 4px 14px}
+ .tabbar a{display:grid;justify-items:center;gap:2px;font-size:10.5px;font-weight:600;color:var(--sl-side-muted);text-decoration:none}
+ .tabbar a i{width:20px;height:20px;border-radius:6px;border:1.5px solid currentColor;display:block;opacity:.8}
+ .tabbar a.on{color:#E3C88E}
+}
+
+/* Page */
+.eyebrow{font:600 11px var(--sl-font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--sl-yellow-ink)}
+h1{font:600 28px/1.2 var(--sl-font-display);margin:4px 0 2px}
+.sub{color:var(--sl-muted);margin:0 0 18px}
+@container app (max-width:760px){h1{font-size:23px}}
+.note{background:rgba(197,160,89,.1);border:1px dashed var(--sl-yellow);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--sl-text);margin:0 0 14px;display:none}
+.note b{display:block;font:600 10.5px var(--sl-font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--sl-yellow-ink);margin-bottom:2px}
+body.notes .note{display:block}
+.card{background:var(--sl-surface);border:1px solid var(--sl-line);border-radius:var(--sl-radius);box-shadow:var(--sl-shadow);padding:14px 16px;margin-bottom:var(--sl-gap)}
+.c-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.c-h .dot{width:8px;height:8px;border-radius:50%;background:var(--sl-yellow);box-shadow:0 0 8px var(--sl-yellow)}
+.c-h h3{font:600 15px var(--sl-font-display);margin:0;flex:1}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sl-gap);margin-bottom:var(--sl-gap)}
+@container app (max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{--c:var(--sl-yellow-ink);background:var(--sl-surface);border:1px solid var(--sl-line);border-radius:var(--sl-radius);padding:12px 14px;box-shadow:var(--sl-shadow);cursor:pointer;text-align:left;color:var(--sl-text);min-height:110px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .12s,border-color .2s,box-shadow .2s}
+.kpi .kt{font-size:13px;font-weight:600;color:var(--sl-muted)}
+.kpi .num{font-size:30px;font-weight:600;color:var(--c);font-variant-numeric:tabular-nums;line-height:1.1}
+.li{display:flex;align-items:center;gap:12px;padding:11px 8px;border-radius:12px;border-bottom:1px solid var(--sl-line);cursor:pointer;transition:background .15s,transform .12s}
+.li:hover{background:var(--sl-surface-2)}
+.li .av{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:700;font-size:13px;background:rgba(197,160,89,.14);color:var(--sl-yellow-ink);flex:none}
+.li .t{font-weight:600}.li .s{font-size:12.5px;color:var(--sl-faint)}
+.li .chev{margin-left:auto;color:var(--sl-faint)}
+.btn{min-height:42px;padding:0 16px;border-radius:10px;border:1px solid var(--sl-line);background:transparent;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:var(--sl-text);transition:transform .12s}
+.btn.primary{background:linear-gradient(135deg,#E3C88E,#C5A059);color:var(--sl-on-yellow);border-color:transparent;box-shadow:var(--sl-glow)}
+.btn[disabled]{opacity:.85;cursor:progress}
+.side a,.tabbar a{cursor:pointer}
+
+/* ---- 1. Instant "got it" on every tap ---- */
+.pressed{transform:scale(.97)!important;border-color:var(--sl-yellow)!important;box-shadow:var(--sl-glow)!important}
+.li.pressed{background:color-mix(in srgb,var(--sl-yellow) 12%,transparent)}
+.side a.pending,.tabbar a.pending{color:#E3C88E}
+.side a.pending::after{content:"";width:12px;height:12px;margin-left:auto;border-radius:50%;border:2px solid rgba(227,200,142,.3);border-top-color:#E3C88E;animation:spin .7s linear infinite}
+
+/* ---- 2. Gold bar across the top ---- */
+.topbar{position:absolute;left:0;top:0;height:3px;width:0;z-index:40;background:linear-gradient(90deg,#C5A059,#E3C88E);box-shadow:0 0 10px #C5A059;opacity:0;transition:width .3s ease,opacity .3s}
+.topbar.on{opacity:1}
+
+/* ---- 3. Placeholder page (shimmer) after a short wait ---- */
+.sk{position:relative;overflow:hidden;background:var(--sl-surface-2);border-radius:8px}
+.sk::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--sl-yellow) 14%,transparent),transparent);animation:shim 1.3s infinite}
+@keyframes shim{to{transform:translateX(100%)}}
+.skel .card{min-height:0}
+.skrow{display:flex;gap:12px;align-items:center;padding:11px 8px;border-bottom:1px solid var(--sl-line)}
+.loadmsg{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:12px 14px;border-radius:12px;border:1px solid var(--sl-line);background:var(--sl-surface)}
+.lion{width:30px;height:30px;flex:none;position:relative}
+.lion::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(197,160,89,.2);border-top-color:#C5A059;animation:spin .9s linear infinite}
+.lion::after{content:"S";position:absolute;inset:0;display:grid;place-items:center;font:600 13px var(--sl-font-display);color:var(--sl-yellow-ink)}
+.loadmsg b{display:block}
+.loadmsg span{font-size:12.5px;color:var(--sl-faint)}
+.loadmsg .btn{margin-left:auto;min-height:36px;padding:0 12px;font-size:13px}
+.loadmsg.slow{border-color:color-mix(in srgb,var(--sl-amber) 60%,transparent)}
+.loadmsg.err{border-color:color-mix(in srgb,var(--sl-red) 60%,transparent)}
+.loadmsg.err .lion::before{animation:none;border-color:var(--sl-red)}
+.loadmsg.err .lion::after{content:"!";color:var(--sl-red);font-family:var(--sl-font)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---- 4. Buttons that save ---- */
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite;flex:none}
+.btn.done{background:color-mix(in srgb,var(--sl-lime) 20%,transparent);color:var(--sl-lime);border-color:var(--sl-lime);box-shadow:none}
+
+/* ---- 5. Offline banner ---- */
+.offline{position:absolute;left:12px;right:12px;top:10px;z-index:35;display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--sl-panel);border:1px solid var(--sl-red);box-shadow:var(--sl-shadow);font-weight:600;transform:translateY(-140%);transition:transform .3s}
+.offline.on{transform:none}
+.offline i{width:9px;height:9px;border-radius:50%;background:var(--sl-red);box-shadow:0 0 8px var(--sl-red);flex:none}
+.offline span{font-weight:400;color:var(--sl-muted);font-size:13px}
+.offline.back{border-color:var(--sl-lime)}.offline.back i{background:var(--sl-lime);box-shadow:0 0 8px var(--sl-lime)}
+.mbar select{min-height:32px;border-radius:99px;background:transparent;color:#F1EEE6;border:1px solid rgba(255,255,255,.2);padding:0 10px;font:600 12.5px var(--sl-font)}
+.mbar select option{color:#111}
+@media (prefers-reduced-motion:reduce){.sk::after,.lion::before,.spin,.side a.pending::after{animation:none}}
+</style>
+</head>
+<body>
+<div class="mbar" role="group" aria-label="Mockup controls">
+ <span class="lbl">Mockup</span>
+ <button data-view="phone" aria-pressed="true">Phone</button><button data-view="desk" aria-pressed="false">Desktop</button>
+ <span class="sep"></span>
+ <label for="speed" class="lbl" style="margin:0 2px 0 4px">Connection</label>
+ <select id="speed"><option value="fast">Fast</option><option value="slow" selected>Slow (3 Sec)</option><option value="vslow">Very Slow (12 Sec)</option><option value="fail">Server Error</option><option value="off">Offline</option></select>
+ <span class="sep"></span>
+ <button id="themeBtn" aria-pressed="false">Light Mode</button>
+ <button id="notesBtn" aria-pressed="false">Notes</button>
+</div>
+<div class="stage phone" id="stage">
+ <div class="frame" id="frame">
+  <div class="topbar" id="topbar" aria-hidden="true"></div>
+  <div class="offline" id="offline" role="status"><i></i><div>You're Offline<br><span>We'll keep trying. Anything you save will wait until you're back.</span></div></div>
+  <div class="app">
+   <aside class="side">
+    <div class="brand"><i></i>SELAH</div>
+    <a data-go="home" class="on">Home</a><a data-go="companies">Companies</a><a data-go="contacts">Contacts</a><a data-go="engagements">Engagements</a><a data-go="documents">Documents</a><a data-go="settings">Settings</a>
+   </aside>
+   <div class="top"><b><i></i>SELAH</b><span>NW</span></div>
+   <main class="main" id="main" aria-live="polite"></main>
+   <nav class="tabbar" aria-label="Main"><a data-go="home" class="on"><i></i>Home</a><a data-go="companies"><i></i>Companies</a><a data-go="engagements"><i></i>Engagements</a><a data-go="documents"><i></i>Documents</a><a data-go="settings"><i></i>More</a></nav>
+  </div>
+ </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const ini=s=>s.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const COS=['Ridgeview HVAC','Lookout Dental Group','Tennessee Valley Freight','Northshore Bakery Co.','Signal Roofing','Hixson Family Dentistry'];
+const PAGES={
+ home:{eb:'Home',t:'Good Morning, Nathan',sub:"Here's where everything stands today.",kind:'home'},
+ companies:{eb:'CRM',t:'Companies',sub:'Every client and prospect.',kind:'list',rows:COS.map(c=>[c,'Client · Chattanooga, TN'])},
+ contacts:{eb:'CRM',t:'Contacts',sub:'People at your companies.',kind:'list',rows:[['Dana Whitfield','Ridgeview HVAC · Owner'],['Marcus Lee','Lookout Dental Group · Office Manager'],['Priya Shah','Tennessee Valley Freight · CFO'],['Tom Brennan','Signal Roofing · Owner']]},
+ engagements:{eb:'Work',t:'Engagements',sub:'Everything in progress.',kind:'list',rows:[['Ridgeview HVAC','Operational Efficiency Audit · In Progress'],['Lookout Dental Group','Bill & Vendor Cost Audit · In Progress'],['Tennessee Valley Freight','Technology & Software Review · Kickoff'],['Northshore Bakery Co.','Process Mapping & SOPs · Reporting'],['Signal Roofing','Implementation Support · In Progress']]},
+ documents:{eb:'Work',t:'Documents',sub:'Proposals, invoices and reports.',kind:'list',rows:[['INV-1045','Lookout Dental Group · $1,700 · Sent'],['PRO-0212','Hixson Family Dentistry · $8,400 · Sent'],['INV-1044','Signal Roofing · $3,000 · Paid']]},
+ settings:{eb:'Settings',t:'Settings',sub:'Your company profile and preferences.',kind:'save'},
+ record:{eb:'Engagement',t:'Ridgeview HVAC',sub:'Operational Efficiency Audit · In Progress',kind:'save'},
+};
+function pageHTML(k){const p=PAGES[k];let h=`<div class="eyebrow">${p.eb}</div><h1>${p.t}</h1><p class="sub">${p.sub}</p>`;
+ if(p.kind==='home')h+=`<div class="note"><b>Try it</b>Pick a connection speed at the top, then tap a tile, a menu item or a row. Each stage shows up only if the wait gets that long.</div>
+  <div class="kpis"><button class="kpi" data-go="engagements"><span class="kt">Active Engagements</span><span class="num">5</span></button><button class="kpi" data-go="documents" style="--c:var(--sl-blue-soft)"><span class="kt">Pipeline Value</span><span class="num">$42,700</span></button><button class="kpi" data-go="documents" style="--c:var(--sl-lime)"><span class="kt">Invoiced This Month</span><span class="num">$15,900</span></button><button class="kpi" data-go="documents" style="--c:var(--sl-red)"><span class="kt">Overdue</span><span class="num">$4,300</span></button></div>
+  <section class="card"><div class="c-h"><span class="dot"></span><h3>Needs You</h3></div>${['Review findings for Ridgeview HVAC','Send proposal to Chattanooga Print Works','Pick a primary contact for Signal Roofing'].map(t=>`<div class="li" data-go="record"><div class="av">✓</div><div><div class="t">${t}</div><div class="s">Due this week</div></div><span class="chev">›</span></div>`).join('')}</section>`;
+ if(p.kind==='list')h+=`<section class="card">${p.rows.map(([a,b])=>`<div class="li" data-go="record"><div class="av">${ini(a)}</div><div style="min-width:0"><div class="t">${a}</div><div class="s">${b}</div></div><span class="chev">›</span></div>`).join('')}</section>`;
+ if(p.kind==='save')h+=`<div class="note"><b>Saving</b>Buttons that save show a spinner and "Saving…" right away, then a green "Saved". They can't be double-tapped.</div><section class="card"><div class="c-h"><span class="dot"></span><h3>Details</h3></div><p style="color:var(--sl-muted);margin:0 0 14px">Next step: findings review on Dec 9.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-save>Save Changes</button><button class="btn" data-go="home">Back To Home</button></div></section>`;
+ return h;}
+function skelHTML(k,state){const p=PAGES[k];
+ const msg={wait:[`Loading ${p.t}…`,'Hang tight, this usually takes a second.',''],slow:[`Still Loading ${p.t}…`,'Your connection or our server is slow right now. It\'s still working.','<button class="btn" data-cancel>Cancel</button>'],err:[`${p.t} Didn't Load`,'The server didn\'t answer. Nothing was lost.','<button class="btn primary" data-retry>Try Again</button>']}[state];
+ const rows=Array.from({length:5},()=>`<div class="skrow"><div class="sk" style="width:38px;height:38px;border-radius:11px"></div><div style="flex:1;display:grid;gap:7px"><div class="sk" style="height:12px;width:55%"></div><div class="sk" style="height:10px;width:80%"></div></div></div>`).join('');
+ return `<div class="skel"><div class="sk" style="height:10px;width:70px;margin-bottom:10px"></div><div class="sk" style="height:24px;width:min(260px,70%);margin-bottom:8px"></div><div class="sk" style="height:12px;width:min(320px,85%);margin-bottom:18px"></div>
+  <div class="loadmsg ${state==='slow'?'slow':state==='err'?'err':''}" role="status"><div class="lion"></div><div><b>${msg[0]}</b><span>${msg[1]}</span></div>${msg[2]}</div>
+  <section class="card" style="padding:6px 8px">${rows}</section></div>`;}
+
+const main=$('main'),bar=$('topbar');let cur='home',job=null;
+function setNav(k,pending){document.querySelectorAll('[data-go]').forEach(a=>{if(!a.closest('.side,.tabbar'))return;const tab=a.dataset.go===k||(k==='record'&&a.dataset.go==='engagements');a.classList.toggle(pending?'pending':'on',tab);if(!pending)a.classList.remove('pending');else a.classList.remove('on')})}
+function show(k){cur=k;main.innerHTML=pageHTML(k);main.scrollTop=0;setNav(k,false)}
+function clearJob(){if(!job)return;job.timers.forEach(clearTimeout);clearInterval(job.creep);job=null}
+function finish(){bar.style.width='100%';setTimeout(()=>{bar.classList.remove('on');bar.style.width='0'},300)}
+function go(k,el){
+ if(job)clearJob();
+ const speed=$('speed').value;
+ if(el){el.classList.add('pressed');setTimeout(()=>el.classList.remove('pressed'),speed==='fast'?150:400)}   // 1. instant "got it"
+ if(speed==='off'){offline(true);return}
+ if(speed==='fast'){setTimeout(()=>show(k),120);return}
+ setNav(k,true);
+ bar.classList.add('on');bar.style.width='12%';                                                                    // 2. gold bar right away
+ job={k,timers:[],creep:setInterval(()=>{const w=parseFloat(bar.style.width);bar.style.width=Math.min(90,w+(90-w)*.08)+'%'},250)};
+ job.timers.push(setTimeout(()=>{main.innerHTML=skelHTML(k,'wait')},700));                                          // 3. placeholder after 0.7s
+ if(speed==='slow')job.timers.push(setTimeout(()=>{clearJob();finish();show(k)},3000));
+ if(speed==='vslow'){job.timers.push(setTimeout(()=>{main.innerHTML=skelHTML(k,'slow')},6000));job.timers.push(setTimeout(()=>{clearJob();finish();show(k)},12000))}  // 4. "still loading" after 6s
+ if(speed==='fail')job.timers.push(setTimeout(()=>{clearJob();bar.style.background='var(--sl-red)';finish();setTimeout(()=>bar.style.background='',600);main.innerHTML=skelHTML(k,'err');setNav(cur,false)},4000));
+}
+let offT=0;function offline(on){const o=$('offline');o.classList.remove('back');o.querySelector('div').innerHTML=on?"You're Offline<br><span>We'll keep trying. Anything you save will wait until you're back.</span>":"Back Online<br><span>Everything's caught up.</span>";if(!on)o.classList.add('back');o.classList.add('on');clearTimeout(offT);if(!on)offT=setTimeout(()=>o.classList.remove('on'),2200)}
+$('speed').onchange=e=>{if(e.target.value==='off')offline(true);else if($('offline').classList.contains('on')&&!$('offline').classList.contains('back'))offline(false)};
+
+document.addEventListener('click',e=>{
+ const s=e.target.closest('[data-save]');
+ if(s){if(s.disabled)return;const speed=$('speed').value;const txt=s.textContent;
+  if(speed==='off'){s.disabled=true;s.innerHTML='<span class="spin"></span>Waiting For Connection…';return}
+  s.disabled=true;s.innerHTML='<span class="spin"></span>Saving…';
+  setTimeout(()=>{if(speed==='fail'){s.disabled=false;s.textContent='Didn\'t Save · Try Again';s.style.borderColor='var(--sl-red)';return}s.classList.add('done');s.innerHTML='✓ Saved';setTimeout(()=>{s.disabled=false;s.classList.remove('done');s.textContent=txt;s.style.borderColor=''},1600)},speed==='fast'?300:speed==='vslow'?4000:1500);return}
+ if(e.target.closest('[data-cancel]')){clearJob();finish();show(cur);return}
+ if(e.target.closest('[data-retry]')){go(job?job.k:PAGES[cur]?lastTarget:'home');return}
+ const g=e.target.closest('[data-go]');if(g){lastTarget=g.dataset.go;go(g.dataset.go,g);}
+});
+let lastTarget='home';
+show('home');
+
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('stage').className='stage '+b.dataset.view});
+$('themeBtn').onclick=e=>{const l=document.documentElement.dataset.theme!=='light';document.documentElement.dataset.theme=l?'light':'dark';e.currentTarget.setAttribute('aria-pressed',l)};
+$('notesBtn').onclick=e=>{const on=document.body.classList.toggle('notes');e.currentTarget.setAttribute('aria-pressed',on)};
+if(innerWidth<600){document.querySelector('[data-view="desk"]').click();document.querySelectorAll('.mbar [data-view]').forEach(b=>b.style.display='none')}
+}
+</script>
+</body>
+</html>
