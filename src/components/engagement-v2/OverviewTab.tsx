@@ -3,6 +3,10 @@ import "./engagement-v2.css";
 import { useState } from "react";
 import Link from "next/link";
 import { KpiTrio } from "@/components/ui/KpiTile";
+import { KpiGroup } from "@/components/ui/DetailsPanel";
+import { docRow } from "@/lib/details";
+import { isApproved } from "@/lib/engagementV2";
+import type { DocRow } from "@/lib/docs/types";
 import { StageFlow } from "@/components/ui/StageFlow";
 import { Help } from "@/components/ui/Help";
 import { Icon } from "@/components/ui/Icon";
@@ -11,7 +15,7 @@ import { NextStep, type NextStepCtx } from "@/components/engagement-flow/NextSte
 import { ClientStatusBox } from "@/components/portal-admin/PortalPanels";
 import { company } from "@/lib/company";
 import { term } from "@/lib/terms";
-import { fullName, initials, money, type Contact, type Engagement, type PickLists } from "@/lib/types";
+import { fullName, initials, money, type Contact, type Engagement, type Finding, type PickLists } from "@/lib/types";
 import type { CheckRow, ProcessFacts, ProcessStep } from "@/lib/process";
 import type { ActItem, KeyDate, MoneySummary, SavingsSummary, Timeline } from "@/lib/engagementV2";
 import { ACT_ICON } from "./ActivityTab";
@@ -23,6 +27,8 @@ type Props = {
   steps: { names: string[]; current: number };
   process?: { steps: ProcessStep[]; facts: ProcessFacts; checks: CheckRow[]; ctx: NextStepCtx };
   pickLists: PickLists;
+  /** For the Money and Savings details (DESIGN rule 9b). */
+  docs?: DocRow[]; findings?: Finding[]; today?: string;
 };
 
 const mon = (d: string) => new Date(d.length === 10 ? `${d}T12:00:00` : d);
@@ -49,24 +55,30 @@ export function OverviewTab(p: Props) {
       </section>
       <div className="ov-grid">
         <div className="ov-col">
-          <div className="ov-keys ov-o1">
+          <KpiGroup className="ov-keys ov-o1">
             <KpiTrio title="Money" eyebrow={m.feeFromDocs ? "From Documents" : "Fee"}
               items={[{ label: "Fee", value: dash(m.fee), strong: true }, { label: "Billed", value: dash(m.billed) }, { label: "Collected", value: dash(m.collected), color: "var(--sl-lime)" }]}
               bar={m.fee ? [{ w: pctOf(m.collected, m.fee), color: "var(--sl-lime)", label: `Collected ${dash(m.collected)}` }, { w: pctOf((m.billed ?? 0) - (m.collected ?? 0), m.fee), color: "var(--sl-yellow)", label: `Billed ${dash(m.billed)}` }] : undefined}
               foot={feeLine ? <span style={m.overdueCount ? { color: "var(--sl-red)" } : undefined}>{feeLine}</span> : undefined}
-              back={<span><b>Fee</b> is the agreed fee (accepted {term("proposal").inSentencePlural} and signed {term("contract").inSentencePlural}, or the fee on the {eng.inSentence}). <b>Billed</b> counts {inv.inSentencePlural} sent. <b>Collected</b> is payments received.</span>} />
+              back={<span><b>Fee</b> is the agreed fee (accepted {term("proposal").inSentencePlural} and signed {term("contract").inSentencePlural}, or the fee on the {eng.inSentence}). <b>Billed</b> counts {inv.inSentencePlural} sent. <b>Collected</b> is payments received.</span>}
+              details={p.docs ? () => { const ds = p.docs!.filter((d) => d.status !== "Void" && d.status !== "Draft").sort((a, b) => (b.issue_date ?? "").localeCompare(a.issue_date ?? ""));
+                return { number: dash(m.fee), sub: `${dash(m.billed)} Billed · ${dash(m.collected)} Collected`, rows: ds.map((d) => ({ ...docRow(d, undefined, d.doc_type === "invoice" ? (d.balance_due > 0 ? "balance" : "total") : "total", p.today), group: term(d.doc_type === "change_order" ? "changeOrder" : (d.doc_type as "invoice")).plural })), empty: `No ${term("document").inSentencePlural} sent yet.`, fullHref: `/engagements/${e.id}?tab=documents`, fullLabel: `Open ${term("document").plural}` }; } : undefined} />
             <KpiTrio title="Savings" eyebrow="Per Year" color="var(--sl-lime)"
               help={<Help label="What Found, Approved And Verified Mean"><b>Found</b>: every {fnd.inSentence} logged (not declined). <b>Approved</b>: the client said yes. <b>Verified</b>: confirmed on a real bill in the Savings tracker.</Help>}
               items={[{ label: "Found", value: dash(s.found), strong: true }, { label: "Approved", value: dash(s.approved) }, { label: "Verified", value: dash(s.verified), color: "var(--sl-lime)" }]}
               bar={s.found ? [{ w: pctOf(s.verified, s.found), color: "var(--sl-lime)", label: `Verified ${dash(s.verified)}` }, { w: pctOf((s.approved ?? 0) - (s.verified ?? 0), s.found), color: "var(--sl-yellow)", label: `Approved ${dash(s.approved)}` }, { w: pctOf(s.found - (s.approved ?? 0), s.found), color: "var(--sl-blue)", label: `Found ${dash(s.found)}` }] : undefined}
               foot={goal > 0 && s.approved != null ? `${Math.round((s.approved / goal) * 100)}% of the ${money(goal)} estimate approved` : s.found == null ? `No ${fnd.inSentencePlural} yet` : `${s.foundCount} ${s.foundCount === 1 ? fnd.inSentence : fnd.inSentencePlural} · ${s.approvedCount} approved`}
-              back={<span><b>Found</b>: every {fnd.inSentence} logged. <b>Approved</b>: the client said yes. <b>Verified</b>: confirmed on a real bill, which is what a savings share is billed on.</span>} />
+              back={<span><b>Found</b>: every {fnd.inSentence} logged. <b>Approved</b>: the client said yes. <b>Verified</b>: confirmed on a real bill, which is what a savings share is billed on.</span>}
+              details={p.findings ? () => { const fs = p.findings!.filter((f) => f.status !== "Declined").sort((a, b) => Number(b.annual_impact ?? 0) - Number(a.annual_impact ?? 0)); const max = Math.max(1, ...fs.map((f) => Number(f.annual_impact ?? 0)));
+                return { number: `${dash(s.found)}/Yr`, sub: `${s.foundCount} Found · ${s.approvedCount} Approved`, rows: fs.map((f) => ({ id: f.id, title: f.title, sub: [f.category, f.priority].filter(Boolean).join(" · "), value: f.annual_impact ? `${money(f.annual_impact)}/Yr` : undefined, valueColor: "var(--sl-lime)", progress: (Number(f.annual_impact ?? 0) / max) * 100, pill: isApproved(f) ? { text: "Approved", tone: "lime" as const } : { text: f.status }, group: isApproved(f) ? "Approved" : "Not Yet Approved", href: `/engagements/${e.id}?tab=findings` })),
+                  groups: ["Approved", "Not Yet Approved"], empty: `No ${fnd.inSentencePlural} yet.`, fullHref: `/engagements/${e.id}?tab=findings`, fullLabel: `Open ${fnd.plural}` }; } : undefined} />
             <KpiTrio title="Timeline" color="var(--sl-amber)" eyebrow={daysEyebrow}
               items={[{ label: "Start", value: t.start ? shortDay(t.start) : "—" }, { label: "Target", value: t.target ? shortDay(t.target) : "—" }, { label: "Elapsed", value: t.pct == null ? "—" : `${t.pct}%`, strong: true }]}
               bar={t.pct != null ? [{ w: t.pct, color: "var(--sl-yellow)", label: `${t.pct}% of the time used` }] : undefined}
               foot={`Step ${cur + 1} of ${n} · ${p.steps.names[cur] ?? ""}`}
-              back={<span>{t.daysTotal != null ? `${t.daysTotal} days from start to target finish. ${t.daysUsed} days used.` : "Add a start date and a target finish date to see how much time is used."} Compare it with the steps reached to see if it&apos;s on pace.</span>} />
-          </div>
+              back={<span>{t.daysTotal != null ? `${t.daysTotal} days from start to target finish. ${t.daysUsed} days used.` : "Add a start date and a target finish date to see how much time is used."} Compare it with the steps reached to see if it&apos;s on pace.</span>}
+              details={() => ({ number: t.pct == null ? "—" : `${t.pct}%`, sub: daysEyebrow, description: "Key dates on this " + eng.inSentence + ", soonest first.", rows: p.keyDates.map((k) => ({ id: k.key, title: k.title, sub: [shortDay(k.date), k.sub].filter(Boolean).join(" · "), initials: String(mon(k.date).getDate()), pill: { text: k.pill || k.label }, href: k.href })), empty: "No key dates yet." })} />
+          </KpiGroup>
 
           {p.process && <div className="ov-o2"><NextStep steps={p.process.steps} facts={p.process.facts} checks={p.process.checks} ctx={p.process.ctx} pickLists={p.pickLists} hideTrack /></div>}
 

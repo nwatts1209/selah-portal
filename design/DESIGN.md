@@ -19,6 +19,7 @@ The layout and behavior reference is `design/reference-mockup.html` (the approve
 | 7 | **No horizontal scrolling anywhere.** Everything is fluid, fills the full screen width, and shrinks cleanly. | Every page |
 | 8 | **Drag bar between side-by-side panes** (form + preview, list + details, folders + files). Panes become tabs on phones. | Split layouts |
 | 9 | **Compact KPI tiles that flip** to show their description on the back. | Metric tiles |
+| 9b | **Tap for details.** If a tile or card stands for a list of things (a count, a money total, "Waiting On Clients"), tapping it opens the shared **Details panel** (`DetailsPanel.tsx`): a drawer on the right on desktop, a bottom sheet on phones, with the number, what it means, filter chips and the real rows, each opening its record. The small ⓘ on the tile flips it instead. Tiles in a row page with ‹ › (swipe on phones). Cards that show only part of a list get a **See All ›** button that opens the same panel. A tile holding one fixed value (a price, a timeline, "Last Contact") has nothing behind it, so it keeps tap-to-flip. | Metric tiles, summary cards |
 | 10 | **Title Case** for every heading, label, button, tab and column header. | All UI text |
 | 11 | **Text never breaks mid-word.** Overflow is cut off with "…" and shows in full in a hover helper. | All UI text |
 | 12 | **Documents/PDFs on white paper**, fit-to-width, with zoom, in both dark and light mode. | Document previews, proposals, invoices, deliverables |
@@ -81,7 +82,8 @@ Chart/series palette order: gold, blue-soft, blue, lime, faint, red (red only wh
 
 ## 5. Components (shared, token-only — `src/components/ui/`)
 - **Card:** surface panel, 1px line border, 16px radius, soft shadow. Header = glowing accent dot + title (ellipsis) + muted mono meta chip + ⋯ menu. The border tints toward the accent color on hover.
-- **KpiTile:** compact. Front = title, big value, ▲/▼ % pill vs previous period, sparkline, optional goal bar. Tap flips to the back = description. No wide boxes, no ticker strips.
+- **KpiTile:** compact. Front = title, big value, ▲/▼ % pill vs previous period, sparkline, optional goal bar. Tap flips to the back = description. No wide boxes, no ticker strips. Pass `details` (rule 9b) when there is a list behind the number: tap then opens the Details panel, the ⓘ flips, and the front shows "Details ›". Wrap a row of tiles in `<KpiGroup>` (instead of `<div className="kpis">`) so the panel pages along the row. `KpiTrio` takes `details` the same way.
+- **DetailsPanel:** the one list-behind-a-number panel (rule 9b). Rows: initials square, title, short sub line, pill, right-aligned value, optional progress bar, optional quick action (e.g. Remind), and a link (`href`) or `onClick` to the record. Filter chips come from each row's `group`. Footer: ‹ dots › in a group, plus "Open Full List ›" (`fullHref`). Build rows with the shared helpers in `src/lib/details.ts` (engagement, document, company, task) so the same record looks the same everywhere. `DetailsButton` is the "See All ›" for a card header (Tiles `action`).
 - **Buttons:** at least 40px tall, 10px radius. Primary = solid gold with navy text + glow. The main call to action on a page gets a slow diagonal **shimmer** sweep (respect reduced motion). Secondary = outline/ghost.
 - **Tabs:** pills; the active one gets a gold border + glow.
 - **Pill (status):** tinted background + colored text (lime done, red problem, amber attention, blue info). **No colored left-edge bars on rows.**
@@ -139,5 +141,5 @@ See `reference-mockup.html` for the exact behavior.
 ## 10. Code Structure Rules
 - `src/theme/tokens.css` + `src/theme/theme.ts` — all styling values. A Theme Guide page in Settings shows every token and where it's used.
 - `src/lib/terms.ts` — every app word (Standard, Singular, Plural, Possessive, Plural Possessive, In-Sentence, Short, Code Name, Meaning). Labels call `term('company').plural`. A Settings → App Terms page shows the list.
-- Shared components only: `Page`, `Card`, `KpiTile`, `Tabs`, `Pill`, `Pipeline`, `DataTable`, `Tiles`, `Dashboard`, `CardBuilder`, `Drawer`, `Modal`, `SplitPane`, `SwipeCards`, `Toast`, `Picker`, `OrgChart`, `FileBrowser`.
+- Shared components only: `Page`, `Card`, `KpiTile`, `KpiGroup`, `DetailsPanel`, `Tabs`, `Pill`, `Pipeline`, `DataTable`, `Tiles`, `Dashboard`, `CardBuilder`, `Drawer`, `Modal`, `SplitPane`, `SwipeCards`, `Toast`, `Picker`, `OrgChart`, `FileBrowser`.
 - Interaction: 150–250ms transitions, subtle hover effects, visible gold focus outlines, `prefers-reduced-motion` respected.

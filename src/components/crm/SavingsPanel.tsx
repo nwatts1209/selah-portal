@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { KpiTile } from "@/components/ui/KpiTile";
+import { KpiGroup } from "@/components/ui/DetailsPanel";
 import { DataTable } from "@/components/ui/DataTable";
 import { Drawer } from "@/components/ui/Drawer";
 import { Icon } from "@/components/ui/Icon";
@@ -65,16 +66,21 @@ export function SavingsPanel({ engagementId, saved, defaults, vendors, invoices 
 
   return (
     <>
-      <div className="kpis">
+      <KpiGroup>
         <KpiTile title="Verified Savings / Mo" value={moneyWhole(tot.monthly)} color="var(--sl-lime)" sub={tot.projected ? `+ ${moneyWhole(tot.projected)} projected` : "Confirmed on actual bills"}
-          back="Monthly savings confirmed on actual bills. Projected is the estimated vendors that haven't shown up on a bill yet." />
+          back="Monthly savings confirmed on actual bills. Projected is the estimated vendors that haven't shown up on a bill yet."
+          details={() => { const vs = [...vendors].map((v) => ({ v, mo: Math.max(0, v.was_monthly - v.now_monthly) })).sort((a, b) => b.mo - a.mo); const max = Math.max(1, ...vs.map((x) => x.mo));
+            return { rows: vs.map(({ v, mo }) => ({ id: v.id, title: v.vendor, sub: [v.category, `${money(v.was_monthly)} → ${money(v.now_monthly)}`].filter(Boolean).join(" · "), value: `${moneyWhole(mo)}/Mo`, valueColor: v.status === "Verified" ? "var(--sl-lime)" : undefined, pill: { text: v.status, tone: v.status === "Verified" ? "lime" as const : "muted" as const }, progress: (mo / max) * 100, group: v.status, onClick: () => setEdit(v) })), groups: ["Verified", "Estimated"], empty: "No vendors added yet." }; }} />
         <KpiTile title={`Client Saves (${t.share_months} Mo)`} value={moneyWhole(tot.clientPeriod)} color="var(--sl-lime)" sub={tot.credits ? `Incl. ${moneyWhole(tot.credits)} one-time credits` : undefined}
           back={`Verified monthly savings × ${monthsText(t.share_months)}, plus one-time refunds and credits recovered.`} />
         <KpiTile title="Your Share" value={moneyWhole(total)} sub={`${pctText(t.share_pct)} · ${monthsText(t.share_months)}${t.plan === "upfront" ? ` · −${pctText(t.upfront_discount_pct)}` : ""}`}
-          back={`What the billing schedule will invoice, after any up-front discount or review fee credit. The ${money(t.review_fee)} review fee is billed separately.`} />
+          back={`What the billing schedule will invoice, after any up-front discount or review fee credit. The ${money(t.review_fee)} review fee is billed separately.`}
+          details={() => ({ description: "Every savings share invoice in the schedule: the ones already made and the ones still to come.", rows: [...done.map((r) => ({ id: r.id, title: r.label ?? `${inv.singular} ${r.period_index + 1}`, sub: [r.number, monthLabel(r.start_month, 0)].filter(Boolean).join(" · "), value: moneyWhole(Number(r.amount)), pill: { text: r.status ?? "Made", tone: "lime" as const }, group: "Made", href: r.document_id ? `/documents?doc=${r.document_id}` : undefined })),
+            ...future.map((r) => ({ id: `f${r.index}`, title: r.label, sub: `${r.month} · ${monthsText(r.months)}`, value: moneyWhole(r.amount), pill: { text: "Upcoming", tone: "muted" as const }, group: "Upcoming" }))], groups: ["Made", "Upcoming"] })} />
         <KpiTile title="Billed So Far" value={moneyWhole(billed)} color="var(--sl-blue-soft)" sub={`Of ${moneyWhole(total)} · ${moneyWhole(Math.max(0, total - billed))} To Go`}
-          back="Savings share invoices created so far, compared with the full schedule." />
-      </div>
+          back="Savings share invoices created so far, compared with the full schedule."
+          details={() => ({ rows: done.map((r) => ({ id: r.id, title: r.label ?? `${inv.singular} ${r.period_index + 1}`, sub: [r.number, monthLabel(r.start_month, 0)].filter(Boolean).join(" · "), value: moneyWhole(Number(r.amount)), pill: r.status ? { text: r.status } : undefined, href: r.document_id ? `/documents?doc=${r.document_id}` : undefined })), empty: `No savings ${inv.inSentencePlural} made yet.` })} />
+      </KpiGroup>
 
       <div className="sv-grid">
         <section className="card">

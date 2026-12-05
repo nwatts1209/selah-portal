@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { KpiTile } from "@/components/ui/KpiTile";
+import { KpiGroup, type DetailRow } from "@/components/ui/DetailsPanel";
 import { DataTable } from "@/components/ui/DataTable";
 import { Icon } from "@/components/ui/Icon";
 import { ServiceForm } from "@/components/crm/ServiceForm";
@@ -37,18 +38,23 @@ export function ServicesView({ services, types, pickLists, usedThisYear, openNew
     && (!q || [s.name, s.summary, s.code, typeName(s)].join(" ").toLowerCase().includes(q.toLowerCase())));
   const groups: [string, CatalogService[]][] = [[`Core ${T.plural}`, items.filter((s) => s.kind === "Core Service")], [`Add-Ons & ${term("expense").plural}`, items.filter((s) => s.kind !== "Core Service")]];
   const open = (s: CatalogService) => router.push(`/services/${s.id}`);
+  const svcRow = (s: CatalogService): DetailRow => ({ id: s.id, title: s.name, sub: [typeName(s), s.duration_label].filter(Boolean).join(" · "), value: priceText(s) || undefined, href: `/services/${s.id}` });
 
   return (
     <>
       <PageHeader eyebrow="Work" title={T.plural}
         sub={`Everything Selah offers: what it is, what's included, how long it takes and what it costs. Pick these when you build ${term("proposal").inSentencePlural}, ${term("invoice").inSentencePlural} and ${term("engagement").inSentencePlural}.`}
         actions={<><Link className="btn" href="/services/questions"><Icon name="edit" />{term("question").singular} Library</Link><button className="btn primary shimmer" onClick={() => setAdding(true)}><Icon name="plus" />New {T.singular}</button></>} />
-      <div className="kpis">
-        <KpiTile title={`Core ${T.plural}`} value={core.length} back="Your main offers clients can buy." />
-        <KpiTile title="Add-Ons" value={live.filter((s) => s.kind === "Add-On").length} back={`Extras you can add to any ${term("proposal").inSentence} or ${term("invoice").inSentence}.`} />
+      <KpiGroup>
+        <KpiTile title={`Core ${T.plural}`} value={core.length} back="Your main offers clients can buy."
+          details={() => ({ rows: core.map(svcRow) })} />
+        <KpiTile title="Add-Ons" value={live.filter((s) => s.kind === "Add-On").length} back={`Extras you can add to any ${term("proposal").inSentence} or ${term("invoice").inSentence}.`}
+          details={() => ({ rows: live.filter((s) => s.kind === "Add-On").map(svcRow), empty: "No add-ons yet." })} />
         <KpiTile title="Typical Timeline" value={typical} back={`Shortest to longest core ${T.inSentence}, from kickoff to final delivery.`} />
-        <KpiTile title="Used This Year" value={used} color="var(--sl-blue-soft)" back={`Times ${withArticle(T.inSentence)} was added to ${withArticle(term("proposal").inSentence)}, ${term("invoice").inSentence} or ${term("engagement").inSentence} this year.`} />
-      </div>
+        <KpiTile title="Used This Year" value={used} color="var(--sl-blue-soft)" back={`Times ${withArticle(T.inSentence)} was added to ${withArticle(term("proposal").inSentence)}, ${term("invoice").inSentence} or ${term("engagement").inSentence} this year.`}
+          details={() => { const r = live.filter((s) => usedThisYear[s.id]).sort((a, b) => usedThisYear[b.id] - usedThisYear[a.id]); const max = Math.max(1, ...r.map((s) => usedThisYear[s.id]));
+            return { rows: r.map((s) => ({ ...svcRow(s), value: `${usedThisYear[s.id]}×`, progress: (usedThisYear[s.id] / max) * 100 })), empty: "Nothing used yet this year." }; }} />
+      </KpiGroup>
       <div className="svc-bar">
         <div className="chips" role="group" aria-label="Filter By Type">
           <button className={`chip ${!type ? "on" : ""}`} aria-pressed={!type} onClick={() => setType("")}>All</button>

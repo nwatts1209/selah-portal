@@ -3,6 +3,8 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { KpiTile } from "@/components/ui/KpiTile";
+import { KpiGroup } from "@/components/ui/DetailsPanel";
+import { companyRow } from "@/lib/details";
 import { DataTable, type Column } from "@/components/ui/DataTable";
 import type { BulkOptions } from "@/components/ui/Bulk";
 import { CardGrid, CardViewControls, useCardView } from "@/components/ui/CardGrid";
@@ -96,12 +98,16 @@ export function CompaniesView({ companies, contacts, roles, pickLists, logos, pl
     <>
       <PageHeader eyebrow="CRM" title={co.plural} sub="Every business you work with or are talking to, with everything you collect about them."
         actions={<button className="btn primary shimmer" onClick={() => setAdding(true)}><Icon name="plus" />New {co.singular}</button>} />
-      <div className="kpis">
-        <KpiTile title={`Total ${co.plural}`} value={live.length} delta={newThisMonth ? `▲ ${newThisMonth} This Month` : undefined} back={`Every ${co.inSentence} record in the CRM, from leads to former clients.`} />
-        <KpiTile title="Active Clients" value={live.filter((c) => c.status === "Client").length} color="var(--sl-lime)" back={`${co.plural} with a signed ${term("engagement").inSentence} right now.`} />
-        <KpiTile title="Open Prospects" value={live.filter((c) => ["Lead", "Prospect"].includes(c.status)).length} color="var(--sl-blue-soft)" back="Leads and prospects you have not closed or ruled out." />
-        <KpiTile title="Intake Complete" value={`${live.filter((c) => intakePct(c) === 100).length} Of ${live.length}`} back={`How many ${co.inSentencePlural} have every standard intake field filled in.`} />
-      </div>
+      <KpiGroup>
+        <KpiTile title={`Total ${co.plural}`} value={live.length} delta={newThisMonth ? `▲ ${newThisMonth} This Month` : undefined} back={`Every ${co.inSentence} record in the CRM, from leads to former clients.`}
+          details={() => ({ rows: [...live].sort((a, b) => a.name.localeCompare(b.name)).map((c) => ({ ...companyRow(c), pill: new Date(c.created_at).getTime() > monthAgo ? { text: "New", tone: "lime" as const } : companyRow(c).pill })), groups: [...STATUSES] })} />
+        <KpiTile title="Active Clients" value={live.filter((c) => c.status === "Client").length} color="var(--sl-lime)" back={`${co.plural} with a signed ${term("engagement").inSentence} right now.`}
+          details={() => ({ rows: [...live].sort((a, b) => a.name.localeCompare(b.name)).filter((c) => c.status === "Client").map((c) => companyRow(c)), empty: "No active clients yet." })} />
+        <KpiTile title="Open Prospects" value={live.filter((c) => ["Lead", "Prospect"].includes(c.status)).length} color="var(--sl-blue-soft)" back="Leads and prospects you have not closed or ruled out."
+          details={() => ({ rows: [...live].sort((a, b) => a.name.localeCompare(b.name)).filter((c) => ["Lead", "Prospect"].includes(c.status)).map((c) => companyRow(c)), groups: ["Lead", "Prospect"], empty: "No open prospects." })} />
+        <KpiTile title="Intake Complete" value={`${live.filter((c) => intakePct(c) === 100).length} Of ${live.length}`} back={`How many ${co.inSentencePlural} have every standard intake field filled in.`}
+          details={() => ({ description: `How many ${co.inSentencePlural} have every standard intake field filled in. Tap one to finish it.`, rows: [...live].sort((a, b) => intakePct(a) - intakePct(b) || a.name.localeCompare(b.name)).map((c) => { const p = intakePct(c); return { ...companyRow(c, `${p}% of intake filled in`), value: `${p}%`, valueColor: p === 100 ? "var(--sl-lime)" : undefined, pill: undefined, progress: p, group: p === 100 ? "Complete" : "Missing Info" }; }), groups: ["Missing Info", "Complete"] })} />
+      </KpiGroup>
       <div className="tabs" role="tablist" aria-label={`${co.plural} View`}>
         {VIEWS.map((x) => <button key={x.k} role="tab" aria-selected={view === x.k} className={`tab ${view === x.k ? "on" : ""}`} onClick={() => setView(x.k)}>
           {x.k === "web" && <Icon name="star" />}{x.k === "deleted" && <Icon name="trash" />}{x.label} <span className="cnt">{companies.filter(x.test).length}</span></button>)}

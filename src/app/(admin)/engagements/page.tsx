@@ -10,7 +10,7 @@ export default async function EngagementsPage({ searchParams }: { searchParams: 
   const [engagements, types, companies, contacts, pickLists, findings, tasks, roles] = await Promise.all([
     getEngagements(), getEngagementTypes(), getCompanyLites(), getContacts(), getPickLists(),
     sb.from("findings").select("engagement_id, annual_impact, status"),
-    sb.from("engagement_tasks").select("engagement_id, status, due_date"), getRoles(),
+    sb.from("engagement_tasks").select("id, title, engagement_id, status, due_date, client_action"), getRoles(),
   ]);
   return <EngagementsView engagements={engagements} types={types} companies={companies} contacts={contacts} roles={roles} pickLists={pickLists}
     findings={findings.data ?? []} tasks={tasks.data ?? []} initialStage={sp.stage ?? null} openNew={sp.new === "1"} newCompany={sp.company ?? null} newType={sp.type ?? null} fromCalc={sp.calc ?? null} />;
