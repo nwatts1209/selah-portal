@@ -147,6 +147,9 @@ export const PAGES: Record<Exclude<ContentKey, "services">, { title: string; sub
         { k: "city", label: "City", kind: "text" },
         { k: "region", label: "State (2 Letters)", kind: "text" },
         { k: "regionName", label: "State (Full Name)", kind: "text" },
+        { k: "contactName", label: "Your Name (Contact Card)", kind: "text" },
+        { k: "contactTitle", label: "Your Title (Contact Card)", kind: "text" },
+        { k: "contactNote", label: "Save Contact Note", kind: "textarea", full: true, hint: "The short description saved with your details when a visitor taps Save Contact in the website header." },
       ] },
       { title: "Service Area", hint: "Towns and regions you serve. Shown on the site and sent to Google.", fields: [
         { k: "serviceAreas", label: "Areas", kind: "list", itemLabel: "Area", full: true },
