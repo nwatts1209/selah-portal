@@ -15,7 +15,7 @@ import { ContactFooter, LetterheadDocLine, LetterheadMinimalHead, LetterheadTop,
 
 const FIELDS: { k: keyof OrgSettings; label: string; type?: "number" | "area" | "check"; full?: boolean; fmt?: FormatKind; g?: string; hint?: string }[] = [
   { k: "company_name", label: "Company Name", g: "Business" }, { k: "tagline", label: "Tagline", g: "Business" },
-  { k: "about_text", label: "About The Company", type: "area", full: true, g: "Business", hint: "A few sentences on what you do. Saved with your details when someone taps Save Contact on the website." },
+  { k: "about_text", label: "About The Company", type: "area", full: true, g: "Business", hint: "One short line works best. It is saved on the contact card when someone taps Save Contact on the website, and longer text pushes the Create New Contact button further down." },
   { k: "email", label: "Email", fmt: "email", g: "Contact" }, { k: "phone", label: "Phone", fmt: "phone", g: "Contact" },
   { k: "website", label: "Website", fmt: "url", g: "Contact" }, { k: "portal_url", label: "Client Portal Login", fmt: "url", g: "Contact", hint: "Also saved on the contact card as a second web address." }, { k: "system_email", label: "Automatic Emails Come From", fmt: "email", g: "Contact" },
   { k: "address1", label: "Street Address", g: "Address" }, { k: "address2", label: "Suite / Unit", g: "Address" },
