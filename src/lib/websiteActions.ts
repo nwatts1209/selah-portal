@@ -101,11 +101,11 @@ export async function inquiryToCrm(id: string): Promise<Result & { companyId?: s
     if (q.contact_id) return { ok: true, companyId: q.company_id, contactId: q.contact_id };
 
     const details = [
-      "From the website consultation form.",
+      q.source === "Digital Card" ? "Shared their details from the digital business card." : "From the website consultation form.",
       q.phone && `Phone: ${q.phone}`,
       q.company_size && `Employees: ${q.company_size}`,
       q.interests?.length && `Interested in: ${q.interests.join(", ")}`,
-      q.challenge && `Biggest challenge: ${q.challenge}`,
+      q.challenge && `${q.source === "Digital Card" ? "Where we met" : "Biggest challenge"}: ${q.challenge}`,
       q.preferred_times && `Best times: ${q.preferred_times}`,
       q.how_heard && `Heard about us: ${q.how_heard}`,
     ].filter(Boolean).join("\n");
@@ -115,19 +115,19 @@ export async function inquiryToCrm(id: string): Promise<Result & { companyId?: s
       const { data: existing } = await sb.from("companies").select("id").ilike("name", q.company.trim()).is("deleted_at", null).limit(1).maybeSingle();
       if (existing) companyId = existing.id;
       else {
-        const { data: co, error: ce } = await sb.from("companies").insert({ name: q.company.trim(), status: "Lead", lead_source: "Website Inquiry", notes: details }).select("id").single();
+        const { data: co, error: ce } = await sb.from("companies").insert({ name: q.company.trim(), status: "Lead", lead_source: q.source === "Digital Card" ? "Digital Card" : "Website Inquiry", notes: details }).select("id").single();
         if (ce) throw new Error(ce.message);
         companyId = co.id;
       }
     }
 
     let contactId: string | null = null;
-    const { data: same } = await sb.from("contacts").select("id").ilike("email", q.email).limit(1).maybeSingle();
+    const { data: same } = q.email ? await sb.from("contacts").select("id").ilike("email", q.email).limit(1).maybeSingle() : { data: null };
     if (same) contactId = same.id;
     else {
       const [first, ...rest] = q.name.trim().split(/\s+/);
       const { data: ct, error: te } = await sb.from("contacts").insert({
-        first_name: first, last_name: rest.join(" ") || null, email: q.email, job_title: q.job_title, company_id: companyId, notes: details,
+        first_name: first, last_name: rest.join(" ") || null, email: q.email || null, phone_mobile: q.phone || null, job_title: q.job_title, company_id: companyId, notes: details,
       }).select("id").single();
       if (te) throw new Error(te.message);
       contactId = ct.id;

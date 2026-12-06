@@ -188,7 +188,7 @@ export const INQUIRY_PILL: Record<string, string> = {
 };
 
 export type Inquiry = {
-  id: string; created_at: string; name: string; email: string; phone: string | null; company: string | null; job_title: string | null;
+  id: string; created_at: string; name: string; email: string | null; phone: string | null; company: string | null; job_title: string | null; source?: string | null;
   company_size: string | null; interests: string[]; challenge: string | null; preferred_times: string | null; how_heard: string | null;
   status: string; internal_notes: string | null; company_id: string | null; contact_id: string | null;
 };

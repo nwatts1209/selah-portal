@@ -364,6 +364,7 @@ function RequestDrawer({ q, onClose }: { q: Inquiry; onClose: () => void }) {
   }
   const [confirmDel, setConfirmDel] = useState(false);
   const removed = () => { setConfirmDel(false); toast("Request Deleted"); router.refresh(); onClose(); };
+  const card = q.source === "Digital Card";
   const row = (k: string, v: React.ReactNode) => v ? <div className="field"><div className="k">{k}</div><div className="v" style={{ whiteSpace: "normal" }}>{v}</div></div> : null;
   return (
     <Drawer title={q.name} onClose={onClose} footer={<>
@@ -374,9 +375,9 @@ function RequestDrawer({ q, onClose }: { q: Inquiry; onClose: () => void }) {
       <button className="btn" onClick={onClose}>Close</button>
       <button className="btn primary" onClick={save} disabled={busy || !dirty}>Save</button>
     </>}>
-      <p className="note" style={{ marginTop: 0 }}>Received {fmtWhen(q.created_at)}</p>
+      <p className="note" style={{ marginTop: 0 }}>Received {fmtWhen(q.created_at)}{card && <> · <span className="tag">Digital Card</span></>}</p>
       <div className="btn-row web-acts">
-        <a className="btn primary" href={`mailto:${q.email}?subject=${encodeURIComponent("Your free consultation with Selah Consulting")}`}><Icon name="mail" />Email</a>
+        {q.email && <a className="btn primary" href={`mailto:${q.email}?subject=${encodeURIComponent(card ? "Great connecting with you" : "Your free consultation with Selah Consulting")}`}><Icon name="mail" />Email</a>}
         {q.phone && <a className="btn" href={`tel:${q.phone.replace(/[^\d+]/g, "")}`}><Icon name="phone" />Call</a>}
         {linked.contact
           ? <Link className="btn" href={`/contacts/${linked.contact}`}><Icon name="user" />Open {term("contact").singular}</Link>
@@ -384,7 +385,7 @@ function RequestDrawer({ q, onClose }: { q: Inquiry; onClose: () => void }) {
         {linked.company && <Link className="btn" href={`/companies/${linked.company}`}><Icon name="building" />Open {term("company").singular}</Link>}
       </div>
       <div className="fields" style={{ margin: "16px 0" }}>
-        {row("Email", <a className="linkbtn" style={{ fontSize: 14 }} href={`mailto:${q.email}`}>{q.email}</a>)}
+        {row("Email", q.email && <a className="linkbtn" style={{ fontSize: 14 }} href={`mailto:${q.email}`}>{q.email}</a>)}
         {row("Phone", q.phone)}
         {row(term("company").singular, q.company)}
         {row("Role", q.job_title)}
@@ -393,7 +394,7 @@ function RequestDrawer({ q, onClose }: { q: Inquiry; onClose: () => void }) {
         {row("Heard About Us", q.how_heard)}
       </div>
       {q.interests.length > 0 && <><div className="fl">Interested In</div><div className="chips" style={{ marginBottom: 14 }}>{q.interests.map((i) => <span key={i} className="tag">{i}</span>)}</div></>}
-      {q.challenge && <><div className="fl">Biggest Challenge</div><p className="web-quote">{q.challenge}</p></>}
+      {q.challenge && <><div className="fl">{card ? "Where We Met" : "Biggest Challenge"}</div><p className="web-quote">{q.challenge}</p></>}
       <div className="form-grid" style={{ gridTemplateColumns: "1fr" }}>
         <div className="field-row"><label className="fl" htmlFor="iq-status">Status</label>
           <select id="iq-status" className="sel" value={status} onChange={(e) => setStatus(e.target.value)}>{INQUIRY_STATUSES.map((s) => <option key={s}>{s}</option>)}</select></div>
