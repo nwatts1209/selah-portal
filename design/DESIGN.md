@@ -69,10 +69,11 @@ Color roles: **Gold** = main actions, active nav item, key numbers. **Lime/green
 Chart/series palette order: gold, blue-soft, blue, lime, faint, red (red only when the series means "bad").
 
 ### 2b. App Styles (`src/theme/styles.css`)
-Three looks, picked in Settings → Appearance (saved per device, like Light/Dark; set as `<html data-style>`):
+Four looks, picked in Settings → Appearance (saved per device, like Light/Dark; set as `<html data-style>`):
 - **Classic** (no `data-style`): navy + gold, the original.
 - **Aurora Glass** (`aurora`): frosted panels over a soft lit background, floating glass sidebar, white-chip active state. Mood color (`data-mood`: gold, ocean, ember, jade, violet) drives `--sl-yellow` and every glow.
 - **Clean Studio** (`studio`): white, hairline cards, labeled sidebar, solid black pill for the active page. Gold only on money (`--sl-yellow-ink`).
+- **Ironwood** (`ironwood`): dark brushed-metal gradient with one metal accent. Color (`data-pal`): copper (Slate & Copper, default), hunter (Hunter Green & Brass), oxblood (Oxblood & Gold). Light mode is white with the color as the accent.
 
 Rules: a style only redefines `--sl-*` tokens plus a few shell rules (sidebar, active pill, pill buttons/toggles), so pages never need style-specific code. Every style must have dark + light. No live `backdrop-filter`/large `filter: blur` (it blanks the screen on some iPad/Safari setups); use soft gradients instead. New pages: check them in all three styles.
 

@@ -1,4 +1,4 @@
-/* Selah app styles (DESIGN.md section 2b). "Classic" is tokens.css with no data-style set.
+/* Selah app styles (DESIGN.md section 2b): Classic, Aurora Glass, Clean Studio, Ironwood. "Classic" is tokens.css with no data-style set.
    Optional styles switch with <html data-style="…">, chosen in Settings → Appearance (saved per device, like Light/Dark).
    Each style only redefines --sl-* tokens plus a few shell rules, so every page and shared component follows automatically.
    No live backdrop blur: big blur layers blank the screen on some iPad / Safari setups (see design/mockups/theme-b-round2.html). */
@@ -148,7 +148,7 @@
 :root[data-style="studio"] .c-h .dot { box-shadow: none; }
 
 /* Theme picker on Settings → Appearance */
-.ap-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+.ap-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
 .ap-opt { display: grid; gap: 8px; padding: 10px; border-radius: var(--sl-radius); border: 2px solid var(--sl-line); background: var(--sl-surface-2); color: var(--sl-text); text-align: left; cursor: pointer; min-width: 0; }
 .ap-opt[aria-pressed="true"] { border-color: var(--sl-yellow); box-shadow: var(--sl-glow); }
 .ap-opt b { font-size: 14px; }
@@ -160,7 +160,8 @@
 .ap-mood { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--sl-line-strong); background: var(--sl-surface-2); color: var(--sl-text); font-weight: 600; cursor: pointer; }
 .ap-mood i { width: 12px; height: 12px; border-radius: 50%; background: var(--m); box-shadow: 0 0 8px var(--m); }
 .ap-mood[aria-pressed="true"] { border-color: var(--m); box-shadow: 0 0 0 1px var(--m); }
-@media (max-width: 760px) { .ap-grid { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 1100px) { .ap-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 560px) { .ap-grid { grid-template-columns: minmax(0,1fr); } }
 /* Mini previews (fixed colors on purpose: each shows that style, whatever style is active) */
 .ap-prev.classic { background: #0B1222; } .ap-prev.classic i { background: #0A1120; } .ap-prev.classic span i { background: #111A2E; } .ap-prev.classic span i:first-child { background: #C5A059; width: 50%; }
 .ap-prev.aurora { background: radial-gradient(60% 80% at 10% 0%, rgba(255,214,160,.35), transparent 70%), radial-gradient(60% 60% at 80% 100%, rgba(217,168,78,.45), transparent 70%), #0B0C10; }
@@ -169,3 +170,75 @@
 .ap-mood[data-m="gold"] { --m: #D9A84E; } .ap-mood[data-m="ocean"] { --m: #2F7BF0; } .ap-mood[data-m="ember"] { --m: #F26B3A; } .ap-mood[data-m="jade"] { --m: #1FB487; } .ap-mood[data-m="violet"] { --m: #8B5CF6; }
 /* Studio's action color is black/white, so money pills keep a gold tint of their own */
 :root[data-style="studio"] .p-gold { background: color-mix(in srgb, var(--sl-yellow-ink) 14%, transparent); }
+
+/* ======================================================================
+   Ironwood — dark, rugged base with one metal accent. Colors (data-pal): copper (default), hunter, oxblood.
+   ====================================================================== */
+:root[data-style="ironwood"] {
+  --iw-1: #3B4651;  --iw-2: #2A333C;  --iw-3: #191F25;  --iw-deep: #12171C;  --iw-hi: #C8733A;  --iw-hi-ink: #FFFFFF;
+  --iw-lt-bg: #F1F2F3;  --iw-lt-tint: #E7E9EC;  --iw-lt-acc: #A85A28;
+  --sl-bg: var(--iw-3);      --sl-panel: var(--iw-2);
+  --sl-surface: rgba(0,0,0,.22);      --sl-surface-2: rgba(255,255,255,.10);
+  --sl-line: rgba(255,255,255,.13);   --sl-line-strong: rgba(255,255,255,.24);
+  --sl-text: #FFFFFF;        --sl-muted: rgba(255,255,255,.80);   --sl-faint: rgba(255,255,255,.66);
+  --sl-yellow: var(--iw-hi);  --sl-yellow-ink: color-mix(in srgb, var(--iw-hi) 62%, #fff);  --sl-on-yellow: var(--iw-hi-ink);
+  --sl-lime: #5FD39A;  --sl-blue: #8FB8F0;  --sl-blue-soft: #A9C6F2;  --sl-red: #FF8A8A;  --sl-on-red: #1A0B0B;  --sl-amber: #F0B35A;  --sl-violet: #C7B2F0;
+  --sl-glow: 0 0 0 1px color-mix(in srgb, var(--iw-hi) 60%, transparent), 0 10px 24px -12px var(--iw-hi);
+  --sl-glow-soft: 0 10px 24px -12px var(--iw-hi);
+  --sl-shadow: 0 18px 40px -24px rgba(0,0,0,.6);
+  --sl-rail-a: rgba(255,255,255,.07);  --sl-rail-b: rgba(255,255,255,.02);  --sl-rail-text: #FFFFFF;
+  --sl-side-bg: color-mix(in srgb, var(--iw-deep) 78%, transparent);  --sl-side-text: #FFFFFF;  --sl-side-muted: rgba(255,255,255,.76);  --sl-side-line: rgba(255,255,255,.10);
+  --sl-champagne: color-mix(in srgb, var(--iw-hi) 62%, #fff);
+  --sl-nav-on-bg: var(--iw-hi);  --sl-nav-on-ink: var(--iw-hi-ink);
+  --sl-scrim: rgba(0,0,0,.5);
+  --sl-radius: 18px;  --sl-radius-sm: 12px;  --sl-gap: 14px;
+  --sl-font: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  --sl-font-display: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  color-scheme: dark;
+}
+:root[data-style="ironwood"][data-pal="hunter"]  { --iw-1: #24543F; --iw-2: #1A3F30; --iw-3: #0F2A20; --iw-deep: #0A1F17; --iw-hi: #C9A45C; --iw-hi-ink: #1B1508; --iw-lt-bg: #EEF3EF; --iw-lt-tint: #E1EAE4; --iw-lt-acc: #1F4D3A; }
+:root[data-style="ironwood"][data-pal="oxblood"] { --iw-1: #5C2328; --iw-2: #45181D; --iw-3: #2B0E11; --iw-deep: #1F090B; --iw-hi: #D9B26A; --iw-hi-ink: #1B1508; --iw-lt-bg: #F6F0EF; --iw-lt-tint: #EEE3E1; --iw-lt-acc: #6E242A; }
+@media (prefers-color-scheme: light) {
+  :root[data-style="ironwood"]:not([data-theme="dark"]) {
+    --sl-bg: var(--iw-lt-bg);  --sl-panel: #FFFFFF;  --sl-surface: #FFFFFF;  --sl-surface-2: var(--iw-lt-bg);
+    --sl-line: #E3E5E8;  --sl-line-strong: #CFD2D7;
+    --sl-text: #1F2226;  --sl-muted: #55595F;  --sl-faint: #6E7279;
+    --sl-yellow: var(--iw-lt-acc);  --sl-yellow-ink: var(--iw-lt-acc);  --sl-on-yellow: #FFFFFF;  --sl-champagne: var(--iw-lt-acc);
+    --sl-lime: #1E8A4F;  --sl-blue: #2F5FB0;  --sl-blue-soft: #2F5FB0;  --sl-red: #C83A3A;  --sl-on-red: #FFFFFF;  --sl-amber: #A3600F;  --sl-violet: #6B4FA0;
+    --sl-glow: 0 0 0 1px var(--iw-lt-acc);  --sl-glow-soft: 0 8px 20px -10px var(--iw-lt-acc);
+    --sl-shadow: 0 14px 34px -22px rgba(0,0,0,.25);
+    --sl-rail-a: var(--iw-lt-tint);  --sl-rail-b: var(--iw-lt-bg);  --sl-rail-text: #1F2226;
+    --sl-side-bg: var(--iw-2);  --sl-side-text: #FFFFFF;  --sl-side-muted: rgba(255,255,255,.76);  --sl-side-line: rgba(255,255,255,.10);
+    --sl-nav-on-bg: var(--iw-hi);  --sl-nav-on-ink: var(--iw-hi-ink);
+    --sl-scrim: rgba(20,22,26,.35);
+    color-scheme: light;
+  }
+}
+:root[data-style="ironwood"][data-theme="light"] {
+  --sl-bg: var(--iw-lt-bg);  --sl-panel: #FFFFFF;  --sl-surface: #FFFFFF;  --sl-surface-2: var(--iw-lt-bg);
+  --sl-line: #E3E5E8;  --sl-line-strong: #CFD2D7;
+  --sl-text: #1F2226;  --sl-muted: #55595F;  --sl-faint: #6E7279;
+  --sl-yellow: var(--iw-lt-acc);  --sl-yellow-ink: var(--iw-lt-acc);  --sl-on-yellow: #FFFFFF;  --sl-champagne: var(--iw-lt-acc);
+  --sl-lime: #1E8A4F;  --sl-blue: #2F5FB0;  --sl-blue-soft: #2F5FB0;  --sl-red: #C83A3A;  --sl-on-red: #FFFFFF;  --sl-amber: #A3600F;  --sl-violet: #6B4FA0;
+  --sl-glow: 0 0 0 1px var(--iw-lt-acc);  --sl-glow-soft: 0 8px 20px -10px var(--iw-lt-acc);
+  --sl-shadow: 0 14px 34px -22px rgba(0,0,0,.25);
+  --sl-rail-a: var(--iw-lt-tint);  --sl-rail-b: var(--iw-lt-bg);  --sl-rail-text: #1F2226;
+  --sl-side-bg: var(--iw-2);  --sl-side-text: #FFFFFF;  --sl-side-muted: rgba(255,255,255,.76);  --sl-side-line: rgba(255,255,255,.10);
+  --sl-nav-on-bg: var(--iw-hi);  --sl-nav-on-ink: var(--iw-hi-ink);
+  --sl-scrim: rgba(20,22,26,.35);
+  color-scheme: light;
+}
+/* Dark: the brushed-metal gradient behind everything */
+:root[data-style="ironwood"]:not([data-theme="light"]) body {
+  background: radial-gradient(45% 55% at 100% 0%, color-mix(in srgb, var(--iw-hi) 16%, transparent), transparent 70%), linear-gradient(140deg, var(--iw-1) 0%, var(--iw-2) 50%, var(--iw-3) 100%);
+  background-attachment: fixed;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-style="ironwood"]:not([data-theme="dark"]) body { background: linear-gradient(180deg, var(--iw-lt-tint) 0%, var(--iw-lt-bg) 40%); background-attachment: fixed; }
+}
+:root[data-style="ironwood"][data-theme="light"] body { background: linear-gradient(180deg, var(--iw-lt-tint) 0%, var(--iw-lt-bg) 40%); background-attachment: fixed; }
+:root[data-style="ironwood"] .side .navlab { color: color-mix(in srgb, var(--iw-hi) 70%, #fff); }
+
+/* Picker previews + color chips for Ironwood */
+.ap-prev.ironwood { background: linear-gradient(140deg, #3B4651, #191F25); } .ap-prev.ironwood i { background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.12); } .ap-prev.ironwood span i:first-child { background: #C8733A; width: 50%; border-radius: 99px; }
+.ap-mood[data-m="copper"] { --m: #C8733A; } .ap-mood[data-m="hunter"] { --m: #2F6B50; } .ap-mood[data-m="oxblood"] { --m: #7A2A31; }
