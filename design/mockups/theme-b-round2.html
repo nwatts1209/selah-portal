@@ -45,8 +45,9 @@ body.notes .stage.phone~.about{display:block}
 .t-a[data-mood="violet"]{--mood:#8B5CF6;--mood-ink:#fff;--glow-a:rgba(139,92,246,.55)}
 .t-a.light{color-scheme:light;--bg:#E9E7E3;--text:#16171B;--muted:#555966;--faint:#7D818D;--surface:rgba(255,255,255,.62);--surface-2:rgba(255,255,255,.72);--line:rgba(255,255,255,.85);--shadow:inset 0 1px 0 #fff,0 18px 36px -26px rgba(60,50,30,.45);--pill-on:#16171B;--pill-on-ink:#fff;--good:#14955F;--bad:#D9434F;--gold:#9A7434}
 /* B · Violet Pulse */
-.t-b{--font:"Plus Jakarta Sans",system-ui,sans-serif;--bg:linear-gradient(135deg,#341A8F 0%,#5729D3 48%,#8C33C6 100%);--text:#fff;--muted:rgba(255,255,255,.74);--faint:rgba(255,255,255,.52);--surface:rgba(255,255,255,.08);--surface-2:rgba(255,255,255,.14);--line:rgba(255,255,255,.13);--r:18px;--gap:14px;--blur:none;--shadow:0 18px 40px -24px rgba(20,0,60,.7);--pill-on:#fff;--pill-on-ink:#5527D0;--acc:#FF5FA2;--on-acc:#fff;--good:#3DDC97;--bad:#FF6B81;--gold:#FFC861;--blue:#5AB8F0}
-.t-b.light{color-scheme:light;--bg:linear-gradient(180deg,#FCEFF7 0%,#F1ECFF 60%);--text:#1E1435;--muted:#675B82;--faint:#9A90B0;--surface:#fff;--surface-2:#F2EDFF;--line:#ECE6FA;--shadow:0 14px 34px -22px rgba(90,50,180,.35);--pill-on:#6A36EE;--pill-on-ink:#fff;--acc:#6A36EE;--good:#13A066;--bad:#E0445E;--gold:#C68A12;--blue:#2E86D1}
+/* B · Smoky Orange (Tennessee orange base, white, smokey grey) */
+.t-b{--font:"Plus Jakarta Sans",system-ui,sans-serif;--bg:linear-gradient(140deg,#FF8200 0%,#E86F00 45%,#B95300 100%);--text:#fff;--muted:rgba(255,255,255,.86);--faint:rgba(255,255,255,.7);--surface:rgba(70,30,0,.16);--surface-2:rgba(255,255,255,.18);--line:rgba(255,255,255,.24);--r:18px;--gap:14px;--blur:none;--shadow:0 18px 40px -24px rgba(80,30,0,.55);--pill-on:#fff;--pill-on-ink:#C85F00;--acc:#2B2C2F;--on-acc:#fff;--good:#1F8F50;--bad:#C62828;--gold:#FFF1DE;--blue:#2B2C2F}
+.t-b.light{color-scheme:light;--bg:linear-gradient(180deg,#FFF4EA 0%,#F5F3F1 55%);--text:#2B2C2F;--muted:#5E5F63;--faint:#8D8E93;--surface:#fff;--surface-2:#F4EFEA;--line:#ECE5DE;--shadow:0 14px 34px -22px rgba(120,60,0,.28);--pill-on:#FF8200;--pill-on-ink:#1E1A16;--acc:#FF8200;--on-acc:#1E1A16;--good:#1E8A4F;--bad:#D23B3B;--gold:#E06F00;--blue:#58595B}
 /* C · Clean Studio */
 .t-c{color-scheme:light;--font:Inter,system-ui,sans-serif;--bg:#F5F5F6;--text:#111114;--muted:#666671;--faint:#9A9AA4;--surface:#fff;--surface-2:#F1F1F3;--line:#E8E8EC;--r:20px;--gap:16px;--blur:none;--shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px -24px rgba(0,0,0,.25);--pill-on:#111114;--pill-on-ink:#fff;--acc:#111114;--on-acc:#fff;--good:#1E9C62;--bad:#D9434F;--gold:#B08A3A}
 .t-c.dark{color-scheme:dark;--bg:#0E0E10;--text:#F2F2F3;--muted:#A3A3AD;--faint:#70707A;--surface:#17171A;--surface-2:#222226;--line:#29292E;--shadow:none;--pill-on:#F2F2F3;--pill-on-ink:#111114;--acc:#F2F2F3;--on-acc:#111114;--good:#4CC98A;--bad:#FF6B76;--gold:#D9B26A}
@@ -64,8 +65,8 @@ body.notes .stage.phone~.about{display:block}
 .t-a.light .scene i:nth-child(2){background:rgba(140,180,120,.45)}
 @keyframes drift{to{transform:translate(-10%,-8%) scale(1.15)}}
 .t-b .scene{background:var(--bg)}
-.t-b .scene::before{content:"";position:absolute;width:60%;aspect-ratio:1;right:-15%;top:-30%;border-radius:50%;background:radial-gradient(circle,rgba(255,95,162,.35),transparent 65%)}
-.t-b.light .scene::before{background:radial-gradient(circle,rgba(255,95,162,.16),transparent 65%)}
+.t-b .scene::before{content:"";position:absolute;width:60%;aspect-ratio:1;right:-15%;top:-30%;border-radius:50%;background:radial-gradient(circle,rgba(255,214,150,.45),transparent 65%)}
+.t-b.light .scene::before{background:radial-gradient(circle,rgba(255,130,0,.14),transparent 65%)}
 .t-c .scene{background:var(--bg)}
 
 /* ---------- App shell ---------- */
@@ -109,7 +110,7 @@ body.notes .stage.phone~.about{display:block}
 .t-b .side-foot{margin:0 0 0 auto;flex-direction:row}
 .t-b .me{margin:0;border:0;background:transparent}
 .t-b .main{padding-top:10px}
-.t-b .search{background:#fff;color:#7A6AA8;border:0;width:min(420px,100%);box-shadow:0 14px 30px -14px rgba(20,0,60,.55)}
+.t-b .search{background:#fff;color:#6E6F73;border:0;width:min(420px,100%);box-shadow:0 14px 30px -14px rgba(80,30,0,.5)}
 .t-b.light .search{border:1px solid var(--line)}
 /* Theme C shell: white sidebar with labels, black pill */
 .t-c .app{--side-w:244px}
@@ -183,9 +184,9 @@ body.notes .stage.phone~.about{display:block}
 
 /* Theme B accent card + chart */
 .feature{color:#fff}
-.t-b .feature{background:linear-gradient(160deg,#FF5FA2 0%,#FF8A5B 100%);border:0}
+.t-b .feature{background:linear-gradient(160deg,#3A3B3F 0%,#232427 100%);border:0}
 .t-b .feature h3 small,.t-b .feature .bars span{color:rgba(255,255,255,.8)}
-.t-b .feature .bars i{background:linear-gradient(180deg,#fff,rgba(255,255,255,.35))}
+.t-b .feature .bars i{background:linear-gradient(180deg,#FF8200,rgba(255,130,0,.3))}
 .t-b .feature .go{background:rgba(255,255,255,.22);color:#fff}
 .t-a .feature,.t-c .feature{color:inherit}
 
@@ -195,9 +196,9 @@ body.notes .stage.phone~.about{display:block}
 .ident{display:grid;justify-items:center;text-align:center;gap:6px;align-content:start}
 .ring{width:136px;height:136px;border-radius:50%;padding:6px;background:var(--good);box-shadow:0 0 0 6px color-mix(in srgb,var(--good) 18%,transparent),0 18px 40px -12px color-mix(in srgb,var(--good) 60%,transparent);position:relative}
 .ring .mono{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font-size:40px;font-weight:800;color:#fff;background:linear-gradient(135deg,#F2994A,#C0392B);border:4px solid var(--surface)}
-.t-b:not(.light) .ring .mono{border-color:#5B2BD6}
+.t-b:not(.light) .ring .mono{border-color:#D86400}
 .ring .flag{position:absolute;right:2px;top:6px;width:36px;height:36px;border-radius:50%;background:var(--surface);border:2px solid var(--acc);display:grid;place-items:center;color:var(--acc)}
-.t-b:not(.light) .ring .flag{background:#5B2BD6}
+.t-b:not(.light) .ring .flag{background:#fff;border-color:#2B2C2F;color:#2B2C2F}
 .ring .flag .ico{width:16px;height:16px}
 .status{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--good);margin-top:8px}
 .ident h2{margin:0;font-size:22px;line-height:1.2}
@@ -214,9 +215,9 @@ body.notes .stage.phone~.about{display:block}
 .fgrid span{display:block;font-size:12.5px;color:var(--muted);font-weight:500}
 .fgrid b{display:block;font-size:15.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pop{border-radius:18px;overflow:hidden;background:var(--surface-2);border:1px solid var(--line);align-self:start}
-.t-b:not(.light) .pop{background:#fff;color:#2A1C4A;border:0;box-shadow:0 24px 50px -20px rgba(20,0,60,.6);--line:#EEE9F8;--faint:#8C82A6;--muted:#6A5F86}
+.t-b:not(.light) .pop{background:#fff;color:#2A1C4A;border:0;box-shadow:0 24px 50px -20px rgba(80,30,0,.5);--line:#F0EAE4;--faint:#8D8E93;--muted:#5E5F63;--good:#1E8A4F;--bad:#D23B3B}
 .pop .ph{display:flex;align-items:center;gap:10px;padding:12px 14px;background:color-mix(in srgb,var(--gold) 26%,transparent);font-weight:800;font-size:12px;letter-spacing:.06em;color:color-mix(in srgb,var(--gold) 70%,var(--text))}
-.t-b:not(.light) .pop .ph{color:#B26B00;background:#FFE7B8}
+.t-b:not(.light) .pop .ph{color:#B85600;background:#FFE6CC}
 .pop .pr{display:grid;grid-template-columns:20px minmax(0,1fr);gap:4px 10px;padding:12px 14px;border-top:1px solid var(--line);font-size:13px}
 .pop .pr .ico{width:16px;height:16px;color:var(--c);margin-top:2px}
 .pop .pr b{display:block;font-size:13px}.pop .pr small{color:var(--faint);font-size:11.5px;font-weight:600}
@@ -272,7 +273,7 @@ body.notes .stage.phone~.about{display:block}
 .ev .tc span{font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
 .ev .stack{margin-top:auto}
 .ev>*{flex:none}.ev.mid .stack{display:none}.ev.short{padding:4px 8px}.ev.short .stack,.ev.short .tc{display:none}.ev.short b,.ev.mid b{-webkit-line-clamp:1}
-.t-a{--evbase:transparent}.t-b{--evbase:transparent}.t-b.light,.t-c{--evbase:#fff}.t-c.dark{--evbase:#17171A}
+.t-a{--evbase:transparent}.t-b{--evbase:rgba(255,255,255,.9)}.t-b.light,.t-c{--evbase:#fff}.t-c.dark{--evbase:#17171A}
 .t-a.light{--evbase:rgba(255,255,255,.5)}
 
 /* ---------- Phone ---------- */
@@ -302,10 +303,23 @@ body.notes .stage.phone~.about{display:block}
  .tabbar button{border:0;background:transparent;display:grid;justify-items:center;gap:2px;font-size:10.5px;font-weight:700;color:var(--faint);padding:6px 8px;border-radius:16px;flex:1}
  .tabbar button.on{color:var(--pill-on-ink);background:var(--pill-on)}
  .t-a:not(.light) .tabbar{background:rgba(18,19,24,.72)}
- .t-b:not(.light) .tabbar{background:rgba(40,16,110,.82)}
- .t-b .tabbar button.on{background:var(--acc);color:#fff}
+ .t-b:not(.light) .tabbar{background:rgba(43,44,47,.9)}
+ .t-b:not(.light) .tabbar button.on{background:#FF8200;color:#fff}
+ .t-b.light .tabbar button.on{background:var(--acc);color:var(--on-acc)}
 }
 @media (prefers-reduced-motion:reduce){.t-a .scene i{animation:none}}
+
+/* Smoky Orange extras */
+.t-b .ring .mono{background:linear-gradient(135deg,#46474B,#1F2023)}
+.t-b:not(.light) .chip.up,.t-b:not(.light) .chip.dn{background:#fff}
+.t-b:not(.light) .tabs button.on::after{background:#fff}
+.t-b:not(.light) .nav button.on{color:#fff;background:rgba(43,44,47,.85)}
+.t-b:not(.light) .cal{background:rgba(255,255,255,.96);--line:#EFE7DF;--muted:#5E5F63;--faint:#8D8E93;--text:#2B2C2F;--pill-on:#FF8200;--pill-on-ink:#fff;color:#2B2C2F}
+.t-b:not(.light) .legend .chip{background:#fff}
+.t-b:not(.light) .pb .fill{background:rgba(255,255,255,.3)}
+.t-b:not(.light) .pb .fill.hot{background:#2B2C2F;color:#fff}
+.t-b:not(.light) .appr .no{color:#fff}
+.t-b:not(.light) .iconbtn .dot{background:#fff}
 
 /* No live blur: big blur layers blank the screen on some iPad/iPhone/Safari setups. Soft gradients give the same look. */
 .frame *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
@@ -314,7 +328,7 @@ body.notes .stage.phone~.about{display:block}
 <body>
 <div class="mbar" role="group" aria-label="Mockup controls">
  <span class="lbl">Theme</span>
- <button data-pick="a" aria-pressed="true">A · Aurora Glass</button><button data-pick="b" aria-pressed="false">B · Violet Pulse</button><button data-pick="c" aria-pressed="false">C · Clean Studio</button>
+ <button data-pick="a" aria-pressed="true">A · Aurora Glass</button><button data-pick="b" aria-pressed="false">B · Smoky Orange</button><button data-pick="c" aria-pressed="false">C · Clean Studio</button>
  <span class="sep"></span><span class="lbl">Page</span>
  <button data-page="home" aria-pressed="true">Home</button><button data-page="company" aria-pressed="false">Company</button><button data-page="calendar" aria-pressed="false">Calendar</button>
  <span class="sep"></span>
@@ -337,7 +351,7 @@ const NAV=[['home','home','Home'],['co','company','Companies'],['eng','','Engage
 const TAB=[['home','home','Home'],['co','company','Companies'],['cal','calendar','Calendar'],['doc','','Documents'],['set','','More']];
 const NOTES={
  a:['Aurora Glass','Round 1 theme A, rebuilt with the glass dashboard you sent: one big frosted sheet floating over a soft, blurred "room", a floating icon dock, pill toggles, ↗ buttons on every tile, Approve / ✕ rows and an Add Widget tile.',['Mood picker still changes every glow (Gold, Ocean, Ember, Jade, Violet)','Numbers in a clean monospace, like the glass sample','Feels: premium, calm, modern']],
- b:['Violet Pulse','Built from your favorite client-details page: a rich violet gradient with white text, a glowing status ring, round Call / Email buttons, facts as label-over-value columns and a pink-to-orange feature card.',['Light mode is the soft lavender version (your 3rd client sample)','Icons-with-labels top bar instead of a sidebar','Feels: bold, energetic, memorable — the furthest from Selah gold']],
+ b:['Smoky Orange','Your Tennessee-orange version of the bold client page: Vols orange as the base, white text, and smokey grey for buttons and the feature card. Keeps the glowing status ring, round Call / Email buttons and label-over-value facts.',['Light mode is white and warm grey with orange accents','Calendar sits on a clean white card so events stay easy to read','Feels: bold, local, energetic — Rocky Top without the logo']],
  c:['Clean Studio','From the calendar sample: airy white, a labeled sidebar with a solid black pill for the page you are on, soft pastel event cards with time chips and faces, and Day / Week toggles.',['Selah gold shows up only where money is (savings, values)','Dark mode flips it: charcoal with a white pill','Feels: calm, organized, very easy to read']],
 };
 let theme='a',page='home',mood='gold',light=false,calView='week',coTab='Overview',view='phone';
