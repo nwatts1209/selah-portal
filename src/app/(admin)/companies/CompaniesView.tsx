@@ -128,12 +128,12 @@ export function CompaniesView({ companies, contacts, roles, pickLists, logos, pl
       )}
       {adding && (
         <RecordForm table="companies" title={`New ${co.singular}`} fields={FORMS.companies.filter((f) => ["name", "website", "status", "lead_source", "industry", "main_phone", "description"].includes(f.name))}
-          initial={{ status: "Lead" }} ctx={{ pickLists }} onClose={() => setAdding(false)}
+          initial={{ status: "Lead" }} ctx={{ pickLists }} onClose={() => setAdding(false)} googleLookup
           afterSave={(id) => router.push(`/companies/${id}`)} />
       )}
       {editing && (
         <RecordForm table="companies" title={`Edit ${co.singular}`} fields={FORMS.companies} initial={editing as unknown as Record<string, unknown> & { id: string }}
-          ctx={{ pickLists }} onClose={() => setEditing(null)} />
+          ctx={{ pickLists }} googleLookup onClose={() => setEditing(null)} />
       )}
       {deleting && (
         <DeleteConfirm table="companies" id={deleting.id} name={deleting.name} note={cascadeNote("companies", true) ?? undefined} onClose={() => setDeleting(null)}

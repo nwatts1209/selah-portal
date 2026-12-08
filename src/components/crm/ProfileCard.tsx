@@ -14,7 +14,7 @@ type Saved = { hidden: string[]; groups: Group[] };
 const defaultGroups = (): Group[] => [
   { id: "company", title: term("company").singular, fields: ["legal", "dba", "industry", "employees", "revenue", "founded", "locations", "aliases"] },
   { id: "legal", title: "Legal & Tax", fields: ["entity", "ein", "fye", "own", "naics"] },
-  { id: "contact", title: "Contact & Web", fields: ["phone", "site", "addr", "linkedin", "facebook", "instagram"] },
+  { id: "contact", title: "Contact & Web", fields: ["phone", "site", "addr", "gmaps", "rating", "hours", "linkedin", "facebook", "instagram"] },
   { id: "rel", title: "Relationship", fields: ["status", "source", "since"] },
 ];
 /** A saved layout still holding the original default title follows the current term. */
@@ -71,6 +71,9 @@ export function ProfileCard({ company: c, locations, customizing, setCustomizing
     phone: { label: "Main Phone", value: c.main_phone ?? "", icon: "phone", copy: true },
     site: { label: "Website", value: c.website ?? "", icon: "globe", copy: true, href: c.website ? `https://${c.website}` : undefined },
     addr: { label: `Primary ${term("location").singular}`, value: addr, icon: "pin", copy: true },
+    gmaps: { label: "Google Maps", value: c.google_maps_url ? "Open Listing" : "", icon: "pin", href: c.google_maps_url ?? undefined },
+    rating: { label: "Google Rating", value: c.google_rating != null ? `${Number(c.google_rating).toFixed(1)} ★ (${c.google_review_count ?? 0} Reviews)` : "", icon: "star" },
+    hours: { label: "Hours", value: (c.business_hours ?? []).join(" · "), icon: "clock" },
     linkedin: { label: "LinkedIn", value: c.linkedin_url ?? "", icon: "linkedin", copy: true, href: c.linkedin_url ?? undefined },
     facebook: { label: "Facebook", value: c.facebook_url ?? "", icon: "facebook", copy: true, href: c.facebook_url ?? undefined },
     instagram: { label: "Instagram", value: c.instagram_url ?? "", icon: "instagram", copy: true, href: c.instagram_url ?? undefined },

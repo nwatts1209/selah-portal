@@ -290,7 +290,7 @@ export function CompanyView(p: Props) {
 
       {form && (
         <RecordForm table={form.table} title={form.title} fields={FORMS[form.table]} initial={form.initial} ctx={ctx}
-          fixed={form.table === "companies" ? undefined : { company_id: c.id }} deletable={form.table !== "companies"} onClose={() => setForm(null)} />
+          fixed={form.table === "companies" ? undefined : { company_id: c.id }} deletable={form.table !== "companies"} googleLookup={form.table === "companies"} onClose={() => setForm(null)} />
       )}
       {addFrom && !gone && (
         <ContactForm key={`add-${addFrom.email}`} contact={null} defaults={{ ...splitName(addFrom.name, addFrom.email), email: addFrom.email, company_id: c.id, status: "Active" }} roles={roles} ctx={ctx}

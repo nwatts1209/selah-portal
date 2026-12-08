@@ -18,8 +18,21 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const q = (url.searchParams.get("q") ?? "").trim();
   const place = url.searchParams.get("place");
-  const key = process.env.GOOGLE_MAPS_API_KEY || process.env.Google_Maps_Api_Key;
+  const biz = (url.searchParams.get("biz") ?? "").trim();
+  const bizPlace = url.searchParams.get("bizPlace");
+  const key = (process.env.GOOGLE_MAPS_API_KEY || process.env.Google_Maps_Api_Key || "").trim();
   try {
+    if (biz || bizPlace) {
+      // Business lookup needs Google; say so plainly if it can't run.
+      if (!key) return NextResponse.json({ error: "No Google key is set up for the portal (GOOGLE_MAPS_API_KEY in Vercel)." }, { status: 400 });
+      try {
+        return NextResponse.json(bizPlace ? await businessDetails(bizPlace, key) : await businessSearch(biz, key));
+      } catch (e) {
+        const why = e instanceof GoogleError ? e.message : "Google did not answer.";
+        console.error("[address] Google business lookup failed:", why);
+        return NextResponse.json({ error: why }, { status: 502 });
+      }
+    }
     if (key && place) return NextResponse.json(await googleDetails(place, key));
     if (q.length < 3) return NextResponse.json([]);
     if (!key) return NextResponse.json(await censusSearch(q));
@@ -95,4 +108,49 @@ async function googleDetails(id: string, key: string): Promise<AddressSuggestion
   const get = (t: string, short = false) => { const c = j.addressComponents?.find((x) => x.types.includes(t)); return c ? (short ? c.shortText : c.longText) : ""; };
   const address1 = [get("street_number"), get("route", true)].filter(Boolean).join(" ");
   return { id, label: address1, address1, city: get("locality") || get("sublocality") || get("postal_town"), state: get("administrative_area_level_1", true), postal_code: get("postal_code") };
+}
+
+/** A business found on Google, ready to fill a company form. */
+export type BusinessDetails = {
+  place_id: string; name: string; phone: string; website: string; category: string;
+  address1: string; city: string; state: string; postal_code: string; full_address: string;
+  maps_url: string; rating: number | null; review_count: number | null; hours: string[]; status: string;
+};
+
+async function businessSearch(q: string, key: string): Promise<AddressSuggestion[]> {
+  if (q.length < 3) return [];
+  const r = await fetch("https://places.googleapis.com/v1/places:autocomplete", {
+    method: "POST",
+    headers: gHeaders(key, { "Content-Type": "application/json" }),
+    body: JSON.stringify({ input: q, includedPrimaryTypes: ["establishment"], includedRegionCodes: ["us"], locationBias: { circle: { center: { latitude: 35.0456, longitude: -85.3097 }, radius: 50000 } } }),
+  });
+  const j = await googleJson<{ suggestions?: { placePrediction?: { placeId: string; structuredFormat?: { mainText?: { text: string }; secondaryText?: { text: string } } } }[] }>(r);
+  return (j.suggestions ?? []).filter((s) => s.placePrediction).map((s) => ({
+    id: s.placePrediction!.placeId,
+    label: s.placePrediction!.structuredFormat?.mainText?.text ?? "",
+    sub: s.placePrediction!.structuredFormat?.secondaryText?.text,
+  }));
+}
+
+const BIZ_FIELDS = ["id", "displayName", "formattedAddress", "addressComponents", "nationalPhoneNumber", "websiteUri", "primaryTypeDisplayName", "googleMapsUri", "rating", "userRatingCount", "regularOpeningHours.weekdayDescriptions", "businessStatus"].join(",");
+
+async function businessDetails(id: string, key: string): Promise<BusinessDetails> {
+  const r = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(id)}`, { headers: gHeaders(key, { "X-Goog-FieldMask": BIZ_FIELDS }) });
+  const j = await googleJson<{
+    id?: string; displayName?: { text: string }; formattedAddress?: string; addressComponents?: { longText: string; shortText: string; types: string[] }[];
+    nationalPhoneNumber?: string; websiteUri?: string; primaryTypeDisplayName?: { text: string }; googleMapsUri?: string;
+    rating?: number; userRatingCount?: number; regularOpeningHours?: { weekdayDescriptions?: string[] }; businessStatus?: string;
+  }>(r);
+  const get = (t: string, short = false) => { const c = j.addressComponents?.find((x) => x.types.includes(t)); return c ? (short ? c.shortText : c.longText) : ""; };
+  const site = (j.websiteUri ?? "").replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/\/.*$/, "");
+  return {
+    place_id: j.id ?? id, name: j.displayName?.text ?? "", phone: j.nationalPhoneNumber ?? "", website: site,
+    category: j.primaryTypeDisplayName?.text ?? "",
+    address1: [get("street_number"), get("route", true)].filter(Boolean).join(" "),
+    city: get("locality") || get("sublocality") || get("postal_town"), state: get("administrative_area_level_1", true), postal_code: get("postal_code"),
+    full_address: j.formattedAddress ?? "", maps_url: j.googleMapsUri ?? "",
+    rating: j.rating ?? null, review_count: j.userRatingCount ?? null,
+    hours: (j.regularOpeningHours?.weekdayDescriptions ?? []).map((h) => h.replace(/\u2009|\u202f/g, " ")),
+    status: j.businessStatus ?? "",
+  };
 }

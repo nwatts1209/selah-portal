@@ -41,6 +41,10 @@ function buildForms(): Record<string, FieldDef[]> {
     { name: "payment_terms", label: "Payment Terms", type: "select", pickList: "doc_terms", help: `Used as the default terms and due date on ${term("invoice").inSentencePlural}.` },
     { name: "billing_email", label: "Billing Email", type: "email", help: `Shown in the Bill To block on ${term("invoice").inSentencePlural}.` },
     { name: "brand_color", label: "Brand Color", type: "text", placeholder: "#C2410C", help: "Used for the logo tile until a logo is uploaded." },
+    { name: "google_maps_url", label: "Google Maps Listing", type: "url", phase: "Intake" },
+    { name: "google_rating", label: "Google Rating", type: "number", phase: "Intake", help: "Stars from Google (1 to 5). Filled in by Find On Google." },
+    { name: "google_review_count", label: "Google Reviews", type: "number", phase: "Intake" },
+    { name: "business_hours", label: "Business Hours (One Day Per Line)", type: "lines", full: true, phase: "Intake" },
     { name: "linkedin_url", label: "LinkedIn", type: "url" },
     { name: "facebook_url", label: "Facebook", type: "url" },
     { name: "instagram_url", label: "Instagram", type: "url" },
@@ -243,7 +247,7 @@ WRITABLE.company_domains.push("company_id");
 WRITABLE.company_services.push("company_id");
 WRITABLE.research_notes.push("company_id", "engagement_id");
 WRITABLE.folders.push("parent_id", "company_id");
-WRITABLE.companies.push("logo_path");
+WRITABLE.companies.push("logo_path", "google_place_id");
 WRITABLE.files = ["name", "folder_id", "company_id", "engagement_id", "meeting_id", "file_role", "tags", "visibility", "storage_path", "mime_type", "size_bytes", "uploaded_by_name"];
 WRITABLE.findings.push("engagement_id");
 WRITABLE.engagement_tasks.push("engagement_id");

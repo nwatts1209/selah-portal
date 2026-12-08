@@ -16,17 +16,21 @@ import type { CompanyLite, ContactLite, PickLists } from "@/lib/types";
 import { fullName } from "@/lib/types";
 import { term } from "@/lib/terms";
 import { companyPickList } from "@/lib/companies";
+import { BusinessLookup } from "@/components/crm/BusinessLookup";
+import type { BusinessDetails } from "@/app/api/address/route";
 
 export type FormCtx = { pickLists: PickLists; companies?: CompanyLite[]; contacts?: ContactLite[]; options?: Record<string, { value: string; label: string }[]> };
 const toLocal = (iso: unknown) => { if (!iso) return ""; const d = new Date(String(iso)); if (isNaN(+d)) return ""; const p = (n: number) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
 
 /** One drawer form for every record type. Fields come from lib/forms.ts. */
-export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose, afterSave, extra, deletable, excludeContactId, headerExtra, onFieldChange }: {
+export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose, afterSave, extra, deletable, excludeContactId, headerExtra, onFieldChange, googleLookup }: {
   table: string; title: string; fields: FieldDef[]; initial?: Record<string, unknown> & { id?: string };
   fixed?: Record<string, unknown>; ctx: FormCtx; onClose: () => void;
   afterSave?: (id: string) => Promise<void> | void; extra?: React.ReactNode; deletable?: boolean; excludeContactId?: string; headerExtra?: React.ReactNode;
   /** Called when a field changes; return other fields to fill in at the same time. */
   onFieldChange?: (name: string, value: unknown, values: Record<string, unknown>) => Record<string, unknown> | void;
+  /** Companies: show "Find On Google" to fill the form from a Google business listing. */
+  googleLookup?: boolean;
 }) {
   const [v, setV] = useState<Record<string, unknown>>(() => {
     const o: Record<string, unknown> = {};
@@ -43,6 +47,26 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
   const [newCos, setNewCos] = useState<CompanyLite[]>([]); // companies added from the company picker
   const router = useRouter();
   const toast = useToast();
+  // Values found on Google for columns this form doesn't show (saved with the record), and the address for a new primary location.
+  const [hiddenVals, setHiddenVals] = useState<Record<string, unknown>>({});
+  const [gAddr, setGAddr] = useState<BusinessDetails | null>(null);
+
+  function applyGoogle(d: BusinessDetails) {
+    const shown = new Set(fields.map((f) => f.name));
+    // Google-only facts are always refreshed; everything else only fills empty fields.
+    const always: Record<string, unknown> = { google_place_id: d.place_id, google_maps_url: d.maps_url || null, google_rating: d.rating, google_review_count: d.review_count, business_hours: d.hours };
+    const ifEmpty: Record<string, unknown> = { name: d.name, main_phone: formatPhone(d.phone), website: d.website, industry: d.category ? tidyCase(d.category) : "" };
+    const vis: Record<string, unknown> = {}, hid: Record<string, unknown> = {};
+    for (const [k, x] of Object.entries(always)) {
+      if (!shown.has(k)) { hid[k] = x; continue; }
+      const f = fields.find((y) => y.name === k)!;
+      vis[k] = f.type === "lines" ? ((x as string[]) ?? []).join("\n") : x ?? "";
+    }
+    for (const [k, x] of Object.entries(ifEmpty)) if (x && shown.has(k) && !String(v[k] ?? "").trim()) vis[k] = x;
+    setV((p) => ({ ...p, ...vis }));
+    setHiddenVals(hid);
+    setGAddr(d.address1 || d.city ? d : null);
+  }
   const set = (k: string, x: unknown) => {
     const more = onFieldChange?.(k, x, { ...v, [k]: x });
     setV((p) => ({ ...p, [k]: x, ...(more ?? {}) }));
@@ -52,7 +76,7 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
     e?.preventDefault();
     for (const f of fields) if (f.required && !String(v[f.name] ?? "").trim()) { setErr(`${f.label} is required.`); return; }
     setBusy(true); setErr("");
-    const out: Record<string, unknown> = { ...fixed };
+    const out: Record<string, unknown> = { ...hiddenVals, ...fixed };
     fields.forEach((f) => {
       const x = v[f.name];
       if (f.type === "lines") out[f.name] = String(x ?? "").split("\n").map((s) => s.trim()).filter(Boolean);
@@ -69,6 +93,10 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
     });
     const r = await saveRecord(table, initial?.id ?? null, out);
     if (!r.ok) { setErr(r.error); setBusy(false); return; }
+    // A new company found on Google gets its address as the primary location.
+    if (googleLookup && !initial?.id && r.id && gAddr) {
+      await saveRecord("company_locations", null, { company_id: r.id, name: "Main Office", is_primary: true, address1: gAddr.address1, city: gAddr.city, state: gAddr.state, postal_code: gAddr.postal_code, phone: formatPhone(gAddr.phone) || null });
+    }
     if (afterSave && r.id) await afterSave(r.id);
     toast(initial?.id ? "Saved" : `${title.replace(/^(Add|New) /, "")} Added`);
     setBusy(false); router.refresh(); onClose();
@@ -86,6 +114,7 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
       </>
     }>
       <form className="form-grid" onSubmit={submit}>
+        {googleLookup && <div className="full"><BusinessLookup id={`f-${table}-google`} onPick={applyGoogle} /></div>}
         {fields.map((f) => {
           const id = `f-${table}-${f.name}`;
           return (
