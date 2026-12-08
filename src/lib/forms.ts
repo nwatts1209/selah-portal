@@ -69,7 +69,7 @@ function buildForms(): Record<string, FieldDef[]> {
     { name: "name", label: `${loc.singular} Name`, type: "text", required: true, placeholder: "e.g. Main Office" },
     { name: "location_type", label: "Type", type: "select", pickList: "location_type" },
     { name: "is_primary", label: `Primary ${loc.singular}`, type: "check", help: `Shown on the ${co.singular} Profile. Only one ${loc.inSentence} can be primary.` },
-    { name: "address1", label: "Street Address", type: "address", full: true, help: "Type the street with the city and state (or ZIP), then pick the verified match to fill in the rest." },
+    { name: "address1", label: "Street Address", type: "address", full: true, help: "Type a street address or a business name, then pick the match to fill in city, state and ZIP." },
     { name: "address2", label: "Suite / Unit", type: "text" },
     { name: "city", label: "City", type: "text", tidy: true },
     { name: "state", label: "State", type: "state", placeholder: "TN" },

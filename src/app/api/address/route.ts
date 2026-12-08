@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { formatState, formatZip } from "@/lib/format";
+import { appUrl } from "@/lib/company";
 
 /**
  * Address lookup. Uses Google Places autocomplete when GOOGLE_MAPS_API_KEY is set,
@@ -21,7 +22,15 @@ export async function GET(req: Request) {
   try {
     if (key && place) return NextResponse.json(await googleDetails(place, key));
     if (q.length < 3) return NextResponse.json([]);
-    return NextResponse.json(key ? await googleSearch(q, key) : await censusSearch(q));
+    if (!key) return NextResponse.json(await censusSearch(q));
+    try {
+      return NextResponse.json(await googleSearch(q, key));
+    } catch (e) {
+      // Google refused (key restricted, API not turned on, billing off…). Say why, and fall back to the Census lookup.
+      const why = e instanceof GoogleError ? e.message : "Google did not answer.";
+      console.error("[address] Google lookup failed:", why);
+      return NextResponse.json(await censusSearch(q).catch(() => []), { headers: { "X-Lookup-Problem": encodeURIComponent(why) } });
+    }
   } catch {
     return NextResponse.json([], { status: 200 });
   }
@@ -44,14 +53,35 @@ async function censusSearch(q: string): Promise<AddressSuggestion[]> {
   });
 }
 
+class GoogleError extends Error {}
+
+/** Headers for Google. Referer lets keys that are limited to "websites" (portal domain) still work from the server. */
+const gHeaders = (key: string, extra: Record<string, string> = {}) => ({ "X-Goog-Api-Key": key, Referer: `${appUrl()}/`, ...extra });
+
+async function googleJson<T>(r: Response): Promise<T> {
+  const j = (await r.json().catch(() => ({}))) as T & { error?: { message?: string; status?: string } };
+  if (!r.ok || j.error) throw new GoogleError(explain(j.error?.message ?? `Google returned ${r.status}.`));
+  return j;
+}
+
+/** Plain-language reason for the most common key problems. */
+function explain(m: string): string {
+  if (/referer|referrer/i.test(m)) return `Your Google key only allows certain websites. Add ${new URL(appUrl()).host}/* to its website list, or set Application Restrictions to None. (${m})`;
+  if (/not been used|disabled|SERVICE_DISABLED|not enabled/i.test(m)) return `"Places API (New)" is not turned on for this Google key. Enable it in Google Cloud → APIs & Services → Library. (${m})`;
+  if (/billing/i.test(m)) return `Google needs a billing account on this project before lookups work. (${m})`;
+  if (/API_KEY_INVALID|key not valid/i.test(m)) return `Google says the key is not valid. Re-copy it into Vercel and redeploy. (${m})`;
+  if (/blocked|restrict/i.test(m)) return `Your Google key's API restrictions block Places API (New). Add it to the key's allowed APIs. (${m})`;
+  return m;
+}
+
 async function googleSearch(q: string, key: string): Promise<AddressSuggestion[]> {
   const r = await fetch("https://places.googleapis.com/v1/places:autocomplete", {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-Goog-Api-Key": key },
+    headers: gHeaders(key, { "Content-Type": "application/json" }),
     // Favor results near Chattanooga (Selah's home base) without excluding the rest of the US.
     body: JSON.stringify({ input: q, includedRegionCodes: ["us"], locationBias: { circle: { center: { latitude: 35.0456, longitude: -85.3097 }, radius: 50000 } } }),
   });
-  const j = (await r.json()) as { suggestions?: { placePrediction?: { placeId: string; structuredFormat?: { mainText?: { text: string }; secondaryText?: { text: string } } } }[] };
+  const j = await googleJson<{ suggestions?: { placePrediction?: { placeId: string; structuredFormat?: { mainText?: { text: string }; secondaryText?: { text: string } } } }[] }>(r);
   return (j.suggestions ?? []).filter((s) => s.placePrediction).map((s) => ({
     id: s.placePrediction!.placeId,
     label: s.placePrediction!.structuredFormat?.mainText?.text ?? "",
@@ -60,8 +90,8 @@ async function googleSearch(q: string, key: string): Promise<AddressSuggestion[]
 }
 
 async function googleDetails(id: string, key: string): Promise<AddressSuggestion> {
-  const r = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(id)}`, { headers: { "X-Goog-Api-Key": key, "X-Goog-FieldMask": "addressComponents" } });
-  const j = (await r.json()) as { addressComponents?: { longText: string; shortText: string; types: string[] }[] };
+  const r = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(id)}`, { headers: gHeaders(key, { "X-Goog-FieldMask": "addressComponents" }) });
+  const j = await googleJson<{ addressComponents?: { longText: string; shortText: string; types: string[] }[] }>(r);
   const get = (t: string, short = false) => { const c = j.addressComponents?.find((x) => x.types.includes(t)); return c ? (short ? c.shortText : c.longText) : ""; };
   const address1 = [get("street_number"), get("route", true)].filter(Boolean).join(" ");
   return { id, label: address1, address1, city: get("locality") || get("sublocality") || get("postal_town"), state: get("administrative_area_level_1", true), postal_code: get("postal_code") };
