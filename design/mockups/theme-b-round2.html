@@ -314,7 +314,7 @@ body.notes .stage.phone~.about{display:block}
 <body>
 <div class="mbar" role="group" aria-label="Mockup controls">
  <span class="lbl">Theme</span>
- <button data-theme="a" aria-pressed="true">A · Aurora Glass</button><button data-theme="b" aria-pressed="false">B · Violet Pulse</button><button data-theme="c" aria-pressed="false">C · Clean Studio</button>
+ <button data-pick="a" aria-pressed="true">A · Aurora Glass</button><button data-pick="b" aria-pressed="false">B · Violet Pulse</button><button data-pick="c" aria-pressed="false">C · Clean Studio</button>
  <span class="sep"></span><span class="lbl">Page</span>
  <button data-page="home" aria-pressed="true">Home</button><button data-page="company" aria-pressed="false">Company</button><button data-page="calendar" aria-pressed="false">Calendar</button>
  <span class="sep"></span>
@@ -438,20 +438,20 @@ function render(){
  f.innerHTML=shell(page==='home'?home():page==='company'?company():calendar());
  const n=NOTES[theme];$('about').innerHTML=`<b>${theme.toUpperCase()} · ${n[0]}</b>${n[1]}<ul>${n[2].map(x=>`<li>${x}</li>`).join('')}</ul>`;
  document.querySelectorAll('[data-page]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.page===page));
- $('modeBtn').textContent=(theme==='c'?!light:light)?'Dark Mode':'Light Mode';
- document.body.style.background=(theme==='c'?light:!light)?'#D7D7DB':'#05070C';
+ $('modeBtn').textContent=light?'Dark Mode':'Light Mode';
+ document.body.style.background=light?'#D7D7DB':'#05070C';
 }
 const setPage=p=>{page=p;if(p==='calendar')calView=view==='phone'?'day':'week';render()};
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-mood],[data-go],[data-cal],[data-cotab],[data-page]');if(!t)return;
+ const t=e.target.closest('.frame [data-mood],.frame [data-go],.frame [data-cal],.frame [data-cotab],.mbar [data-page]');if(!t)return;
  if(t.dataset.mood){mood=t.dataset.mood;$('frame').dataset.mood=mood;document.querySelectorAll('.frame [data-mood]').forEach(b=>b.classList.toggle('on',b===t));return}
  if(t.dataset.go||t.dataset.page)return setPage(t.dataset.go||t.dataset.page);
  if(t.dataset.cal){calView=t.dataset.cal==='month'?'week':t.dataset.cal;render()}
  if(t.dataset.cotab){coTab=t.dataset.cotab;document.querySelectorAll('[data-cotab]').forEach(b=>b.classList.toggle('on',b===t))}
 });
-document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{theme=b.dataset.theme;light=theme==='c';document.querySelectorAll('[data-theme]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+document.querySelectorAll('.mbar [data-pick]').forEach(b=>b.onclick=()=>{theme=b.dataset.pick;light=theme==='c';document.querySelectorAll('.mbar [data-pick]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 $('modeBtn').onclick=()=>{light=!light;render()};
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('stage').className='stage '+view;if(page==='calendar'){calView=view==='phone'?'day':'week';render()}});
+document.querySelectorAll('.mbar [data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('.mbar [data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('stage').className='stage '+view;if(page==='calendar'){calView=view==='phone'?'day':'week';render()}});
 $('notesBtn').onclick=e=>{const on=document.body.classList.toggle('notes');e.currentTarget.setAttribute('aria-pressed',on)};
 document.body.classList.add('notes');
 if(innerWidth<600){document.querySelector('[data-view="desk"]').click();document.querySelectorAll('.mbar [data-view]').forEach(b=>b.style.display='none')}

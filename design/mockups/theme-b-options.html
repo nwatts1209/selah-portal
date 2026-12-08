@@ -275,7 +275,7 @@ body.notes .about{display:block}
 <body>
 <div class="mbar" role="group" aria-label="Mockup controls">
  <span class="lbl">Theme</span>
- <button data-theme="a" aria-pressed="true">A · Aurora Glass</button><button data-theme="b" aria-pressed="false">B · Night Ops</button><button data-theme="c" aria-pressed="false">C · Warm Studio</button>
+ <button data-pick="a" aria-pressed="true">A · Aurora Glass</button><button data-pick="b" aria-pressed="false">B · Night Ops</button><button data-pick="c" aria-pressed="false">C · Warm Studio</button>
  <span class="sep"></span>
  <button data-view="phone" aria-pressed="true">Phone</button><button data-view="desk" aria-pressed="false">Desktop</button>
  <span class="sep"></span>
@@ -381,12 +381,12 @@ function themeC(){
 function render(){const f=$('frame');f.className='frame t-'+theme+(theme==='c'?(light?'':' dark'):(light?' light':''));if(theme==='a')f.dataset.mood=mood;else delete f.dataset.mood;
  f.innerHTML=(theme==='a'?themeA():theme==='b'?themeB():themeC());$('about').innerHTML=`<b>${theme.toUpperCase()} · ${NOTES[theme][0]}</b>${NOTES[theme][1]}<ul>${NOTES[theme][2].map(x=>`<li>${x}</li>`).join('')}</ul>`;
  document.body.style.background=theme==='c'&&light?'#D9D1C6':theme==='b'&&light?'#CBD3DD':light?'#CFD2D8':'#05070C'}
-document.addEventListener('click',e=>{const m=e.target.closest('[data-mood]');if(m){mood=m.dataset.mood;$('frame').dataset.mood=mood;document.querySelectorAll('[data-mood]').forEach(b=>b.classList.toggle('on',b===m));return}
+document.addEventListener('click',e=>{const m=e.target.closest('.frame [data-mood]');if(m){mood=m.dataset.mood;$('frame').dataset.mood=mood;document.querySelectorAll('[data-mood]').forEach(b=>b.classList.toggle('on',b===m));return}
  const row=e.target.closest('.a-row');if(row){document.querySelectorAll('.a-row').forEach(r=>r.classList.toggle('on',r===row))}
  const pill=e.target.closest('.c-pill');if(pill){document.querySelectorAll('.c-pill').forEach(r=>r.classList.toggle('on',r===pill))}});
-document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{theme=b.dataset.theme;light=theme==='c';document.querySelectorAll('[data-theme]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('modeBtn').textContent=light?'Dark Mode':'Light Mode';$('modeBtn').setAttribute('aria-pressed','false');render()});
+document.querySelectorAll('.mbar [data-pick]').forEach(b=>b.onclick=()=>{theme=b.dataset.pick;light=theme==='c';document.querySelectorAll('.mbar [data-pick]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('modeBtn').textContent=light?'Dark Mode':'Light Mode';$('modeBtn').setAttribute('aria-pressed','false');render()});
 $('modeBtn').onclick=e=>{light=!light;e.currentTarget.textContent=light?'Dark Mode':'Light Mode';render()};
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('stage').className='stage '+b.dataset.view});
+document.querySelectorAll('.mbar [data-view]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.mbar [data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('stage').className='stage '+b.dataset.view});
 $('notesBtn').onclick=e=>{const on=document.body.classList.toggle('notes');e.currentTarget.setAttribute('aria-pressed',on)};
 if(innerWidth>=600)document.body.classList.add('notes');else $('notesBtn').setAttribute('aria-pressed','false');
 if(innerWidth<600){document.querySelector('[data-view="desk"]').click();document.querySelectorAll('.mbar [data-view]').forEach(b=>b.style.display='none')}
