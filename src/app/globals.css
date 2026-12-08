@@ -1,4 +1,5 @@
 @import "../theme/tokens.css";
+@import "../theme/styles.css";
 
 *,*::before,*::after{box-sizing:border-box}
 html{height:100%}

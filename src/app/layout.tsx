@@ -3,6 +3,7 @@ import "./globals.css";
 import { ToastProvider } from "@/components/ui/Toast";
 import { company } from "@/lib/company";
 import { APP_COLORS } from "@/theme/app";
+import { appearanceInit } from "@/lib/appearance";
 
 export const metadata: Metadata = {
   title: "Selah Portal",
@@ -23,11 +24,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+        <script dangerouslySetInnerHTML={{ __html: themeInit + appearanceInit }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Cinzel:wght@500;600;700&family=Great+Vibes&family=Allura&family=Dancing+Script:wght@600&family=Homemade+Apple&display=swap" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Cinzel:wght@500;600;700&family=Great+Vibes&family=Allura&family=Dancing+Script:wght@600&family=Homemade+Apple&display=swap" />
       </head>
       <body>
         <div className="topo" aria-hidden="true">

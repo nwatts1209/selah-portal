@@ -68,6 +68,14 @@ Page background: `--sl-bg` with faint topographic contour lines (`--sl-topo`), f
 Color roles: **Gold** = main actions, active nav item, key numbers. **Lime/green** = done/success only. **Blue** = info. **Red** = overdue/problem. **Amber** = needs attention / on hold. Never use green, red or amber as decoration.
 Chart/series palette order: gold, blue-soft, blue, lime, faint, red (red only when the series means "bad").
 
+### 2b. App Styles (`src/theme/styles.css`)
+Three looks, picked in Settings → Appearance (saved per device, like Light/Dark; set as `<html data-style>`):
+- **Classic** (no `data-style`): navy + gold, the original.
+- **Aurora Glass** (`aurora`): frosted panels over a soft lit background, floating glass sidebar, white-chip active state. Mood color (`data-mood`: gold, ocean, ember, jade, violet) drives `--sl-yellow` and every glow.
+- **Clean Studio** (`studio`): white, hairline cards, labeled sidebar, solid black pill for the active page. Gold only on money (`--sl-yellow-ink`).
+
+Rules: a style only redefines `--sl-*` tokens plus a few shell rules (sidebar, active pill, pill buttons/toggles), so pages never need style-specific code. Every style must have dark + light. No live `backdrop-filter`/large `filter: blur` (it blanks the screen on some iPad/Safari setups); use soft gradients instead. New pages: check them in all three styles.
+
 ## 3. Typography
 - **Cinzel** (classic serif matching the logo) for page and card titles. **Inter** for body and big numbers. **JetBrains Mono** for dates, times, IDs, and small all-caps eyebrow labels (in gold).
 - Base 14px. Labels at least 12px. Page title 28px/600 Cinzel, card title 15px/600 Cinzel, KPI value `clamp(26px, 2.5vw, 34px)`/600 Inter (tabular numbers) in the card's accent color with a faint glow.
