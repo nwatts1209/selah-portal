@@ -24,6 +24,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mbar .lbl{font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#C5A059;margin:0 4px}
 .mbar button{min-height:34px;padding:0 13px;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#B4BAC6;font-weight:600;font-size:12.5px}
 .mbar button[aria-pressed="true"]{background:#C5A059;color:#111A2E;border-color:#C5A059}
+.mbar .pal{display:none}body.th-b .mbar .pal{display:inline-flex;align-items:center}body.th-b .mbar .sep.pal{display:block}
 .mbar .sep{width:1px;height:22px;background:rgba(255,255,255,.15)}
 .stage{height:calc(100dvh - 50px);min-height:560px;display:grid;place-items:center;padding:16px}
 .stage.desk{padding:0}
@@ -45,9 +46,12 @@ body.notes .stage.phone~.about{display:block}
 .t-a[data-mood="violet"]{--mood:#8B5CF6;--mood-ink:#fff;--glow-a:rgba(139,92,246,.55)}
 .t-a.light{color-scheme:light;--bg:#E9E7E3;--text:#16171B;--muted:#555966;--faint:#7D818D;--surface:rgba(255,255,255,.62);--surface-2:rgba(255,255,255,.72);--line:rgba(255,255,255,.85);--shadow:inset 0 1px 0 #fff,0 18px 36px -26px rgba(60,50,30,.45);--pill-on:#16171B;--pill-on-ink:#fff;--good:#14955F;--bad:#D9434F;--gold:#9A7434}
 /* B · Violet Pulse */
-/* B · Smoky Orange (Tennessee orange base, white, smokey grey) */
-.t-b{--font:"Plus Jakarta Sans",system-ui,sans-serif;--bg:linear-gradient(140deg,#FF8200 0%,#E86F00 45%,#B95300 100%);--text:#fff;--muted:rgba(255,255,255,.86);--faint:rgba(255,255,255,.7);--surface:rgba(70,30,0,.16);--surface-2:rgba(255,255,255,.18);--line:rgba(255,255,255,.24);--r:18px;--gap:14px;--blur:none;--shadow:0 18px 40px -24px rgba(80,30,0,.55);--pill-on:#fff;--pill-on-ink:#C85F00;--acc:#2B2C2F;--on-acc:#fff;--good:#1F8F50;--bad:#C62828;--gold:#FFF1DE;--blue:#2B2C2F}
-.t-b.light{color-scheme:light;--bg:linear-gradient(180deg,#FFF4EA 0%,#F5F3F1 55%);--text:#2B2C2F;--muted:#5E5F63;--faint:#8D8E93;--surface:#fff;--surface-2:#F4EFEA;--line:#ECE5DE;--shadow:0 14px 34px -22px rgba(120,60,0,.28);--pill-on:#FF8200;--pill-on-ink:#1E1A16;--acc:#FF8200;--on-acc:#1E1A16;--good:#1E8A4F;--bad:#D23B3B;--gold:#E06F00;--blue:#58595B}
+/* B · Ironwood: dark, rugged base with one metal accent. Palettes: copper (default), hunter, oxblood */
+.t-b{--p1:#3B4651;--p2:#2A333C;--p3:#191F25;--pdeep:#12171C;--phi:#C8733A;--phi-ink:#fff;--plt-bg:#F1F2F3;--plt-tint:#E7E9EC;--plt-acc:#A85A28}
+.t-b[data-pal="hunter"]{--p1:#24543F;--p2:#1A3F30;--p3:#0F2A20;--pdeep:#0A1F17;--phi:#C9A45C;--phi-ink:#1B1508;--plt-bg:#EEF3EF;--plt-tint:#E1EAE4;--plt-acc:#1F4D3A}
+.t-b[data-pal="oxblood"]{--p1:#5C2328;--p2:#45181D;--p3:#2B0E11;--pdeep:#1F090B;--phi:#D9B26A;--phi-ink:#1B1508;--plt-bg:#F6F0EF;--plt-tint:#EEE3E1;--plt-acc:#6E242A}
+.t-b{--font:"Plus Jakarta Sans",system-ui,sans-serif;--bg:linear-gradient(140deg,var(--p1) 0%,var(--p2) 50%,var(--p3) 100%);--text:#fff;--muted:rgba(255,255,255,.82);--faint:rgba(255,255,255,.64);--surface:rgba(0,0,0,.20);--surface-2:rgba(255,255,255,.12);--line:rgba(255,255,255,.14);--r:18px;--gap:14px;--blur:none;--shadow:0 18px 40px -24px rgba(0,0,0,.6);--pill-on:#fff;--pill-on-ink:var(--p2);--acc:var(--phi);--on-acc:var(--phi-ink);--good:#4CC98A;--bad:#FF7A7A;--gold:var(--phi);--blue:var(--phi)}
+.t-b.light{color-scheme:light;--bg:linear-gradient(180deg,var(--plt-tint) 0%,var(--plt-bg) 55%);--text:#1F2226;--muted:#55595F;--faint:#868A91;--surface:#fff;--surface-2:var(--plt-bg);--line:#E3E5E8;--shadow:0 14px 34px -22px rgba(0,0,0,.25);--pill-on:var(--plt-acc);--pill-on-ink:#fff;--acc:var(--plt-acc);--on-acc:#fff;--good:#1E8A4F;--bad:#C83A3A;--gold:var(--plt-acc);--blue:var(--plt-acc)}
 /* C · Clean Studio */
 .t-c{color-scheme:light;--font:Inter,system-ui,sans-serif;--bg:#F5F5F6;--text:#111114;--muted:#666671;--faint:#9A9AA4;--surface:#fff;--surface-2:#F1F1F3;--line:#E8E8EC;--r:20px;--gap:16px;--blur:none;--shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px -24px rgba(0,0,0,.25);--pill-on:#111114;--pill-on-ink:#fff;--acc:#111114;--on-acc:#fff;--good:#1E9C62;--bad:#D9434F;--gold:#B08A3A}
 .t-c.dark{color-scheme:dark;--bg:#0E0E10;--text:#F2F2F3;--muted:#A3A3AD;--faint:#70707A;--surface:#17171A;--surface-2:#222226;--line:#29292E;--shadow:none;--pill-on:#F2F2F3;--pill-on-ink:#111114;--acc:#F2F2F3;--on-acc:#111114;--good:#4CC98A;--bad:#FF6B76;--gold:#D9B26A}
@@ -65,8 +69,8 @@ body.notes .stage.phone~.about{display:block}
 .t-a.light .scene i:nth-child(2){background:rgba(140,180,120,.45)}
 @keyframes drift{to{transform:translate(-10%,-8%) scale(1.15)}}
 .t-b .scene{background:var(--bg)}
-.t-b .scene::before{content:"";position:absolute;width:60%;aspect-ratio:1;right:-15%;top:-30%;border-radius:50%;background:radial-gradient(circle,rgba(255,214,150,.45),transparent 65%)}
-.t-b.light .scene::before{background:radial-gradient(circle,rgba(255,130,0,.14),transparent 65%)}
+.t-b .scene::before{content:"";position:absolute;width:60%;aspect-ratio:1;right:-15%;top:-30%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--phi) 22%,transparent),transparent 65%)}
+.t-b.light .scene::before{background:radial-gradient(circle,color-mix(in srgb,var(--plt-acc) 10%,transparent),transparent 65%)}
 .t-c .scene{background:var(--bg)}
 
 /* ---------- App shell ---------- */
@@ -110,7 +114,7 @@ body.notes .stage.phone~.about{display:block}
 .t-b .side-foot{margin:0 0 0 auto;flex-direction:row}
 .t-b .me{margin:0;border:0;background:transparent}
 .t-b .main{padding-top:10px}
-.t-b .search{background:#fff;color:#6E6F73;border:0;width:min(420px,100%);box-shadow:0 14px 30px -14px rgba(80,30,0,.5)}
+.t-b .search{background:#fff;color:#6E6F73;border:0;width:min(420px,100%);box-shadow:0 14px 30px -14px rgba(0,0,0,.5)}
 .t-b.light .search{border:1px solid var(--line)}
 /* Theme C shell: white sidebar with labels, black pill */
 .t-c .app{--side-w:244px}
@@ -184,9 +188,9 @@ body.notes .stage.phone~.about{display:block}
 
 /* Theme B accent card + chart */
 .feature{color:#fff}
-.t-b .feature{background:linear-gradient(160deg,#3A3B3F 0%,#232427 100%);border:0}
+.t-b .feature{background:linear-gradient(160deg,var(--p2) 0%,var(--pdeep) 100%);border:1px solid rgba(255,255,255,.08)}
 .t-b .feature h3 small,.t-b .feature .bars span{color:rgba(255,255,255,.8)}
-.t-b .feature .bars i{background:linear-gradient(180deg,#FF8200,rgba(255,130,0,.3))}
+.t-b .feature .bars i{background:linear-gradient(180deg,var(--phi),color-mix(in srgb,var(--phi) 25%,transparent))}
 .t-b .feature .go{background:rgba(255,255,255,.22);color:#fff}
 .t-a .feature,.t-c .feature{color:inherit}
 
@@ -196,7 +200,7 @@ body.notes .stage.phone~.about{display:block}
 .ident{display:grid;justify-items:center;text-align:center;gap:6px;align-content:start}
 .ring{width:136px;height:136px;border-radius:50%;padding:6px;background:var(--good);box-shadow:0 0 0 6px color-mix(in srgb,var(--good) 18%,transparent),0 18px 40px -12px color-mix(in srgb,var(--good) 60%,transparent);position:relative}
 .ring .mono{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font-size:40px;font-weight:800;color:#fff;background:linear-gradient(135deg,#F2994A,#C0392B);border:4px solid var(--surface)}
-.t-b:not(.light) .ring .mono{border-color:#D86400}
+.t-b:not(.light) .ring .mono{border-color:var(--p2)}
 .ring .flag{position:absolute;right:2px;top:6px;width:36px;height:36px;border-radius:50%;background:var(--surface);border:2px solid var(--acc);display:grid;place-items:center;color:var(--acc)}
 .t-b:not(.light) .ring .flag{background:#fff;border-color:#2B2C2F;color:#2B2C2F}
 .ring .flag .ico{width:16px;height:16px}
@@ -215,9 +219,9 @@ body.notes .stage.phone~.about{display:block}
 .fgrid span{display:block;font-size:12.5px;color:var(--muted);font-weight:500}
 .fgrid b{display:block;font-size:15.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pop{border-radius:18px;overflow:hidden;background:var(--surface-2);border:1px solid var(--line);align-self:start}
-.t-b:not(.light) .pop{background:#fff;color:#2A1C4A;border:0;box-shadow:0 24px 50px -20px rgba(80,30,0,.5);--line:#F0EAE4;--faint:#8D8E93;--muted:#5E5F63;--good:#1E8A4F;--bad:#D23B3B}
+.t-b:not(.light) .pop{background:#fff;color:#2A1C4A;border:0;box-shadow:0 24px 50px -20px rgba(0,0,0,.5);--line:#ECEDEF;--faint:#8D8E93;--muted:#5E5F63;--good:#1E8A4F;--bad:#D23B3B}
 .pop .ph{display:flex;align-items:center;gap:10px;padding:12px 14px;background:color-mix(in srgb,var(--gold) 26%,transparent);font-weight:800;font-size:12px;letter-spacing:.06em;color:color-mix(in srgb,var(--gold) 70%,var(--text))}
-.t-b:not(.light) .pop .ph{color:#B85600;background:#FFE6CC}
+.t-b:not(.light) .pop .ph{color:var(--p2);background:color-mix(in srgb,var(--phi) 28%,#fff)}
 .pop .pr{display:grid;grid-template-columns:20px minmax(0,1fr);gap:4px 10px;padding:12px 14px;border-top:1px solid var(--line);font-size:13px}
 .pop .pr .ico{width:16px;height:16px;color:var(--c);margin-top:2px}
 .pop .pr b{display:block;font-size:13px}.pop .pr small{color:var(--faint);font-size:11.5px;font-weight:600}
@@ -303,23 +307,23 @@ body.notes .stage.phone~.about{display:block}
  .tabbar button{border:0;background:transparent;display:grid;justify-items:center;gap:2px;font-size:10.5px;font-weight:700;color:var(--faint);padding:6px 8px;border-radius:16px;flex:1}
  .tabbar button.on{color:var(--pill-on-ink);background:var(--pill-on)}
  .t-a:not(.light) .tabbar{background:rgba(18,19,24,.72)}
- .t-b:not(.light) .tabbar{background:rgba(43,44,47,.9)}
- .t-b:not(.light) .tabbar button.on{background:#FF8200;color:#fff}
+ .t-b:not(.light) .tabbar{background:color-mix(in srgb,var(--pdeep) 92%,transparent)}
+ .t-b:not(.light) .tabbar button.on{background:var(--phi);color:var(--phi-ink)}
  .t-b.light .tabbar button.on{background:var(--acc);color:var(--on-acc)}
 }
 @media (prefers-reduced-motion:reduce){.t-a .scene i{animation:none}}
 
-/* Smoky Orange extras */
-.t-b .ring .mono{background:linear-gradient(135deg,#46474B,#1F2023)}
-.t-b:not(.light) .chip.up,.t-b:not(.light) .chip.dn{background:#fff}
+/* Ironwood extras */
+.t-b .ring .mono{background:linear-gradient(135deg,color-mix(in srgb,var(--phi) 85%,#fff),color-mix(in srgb,var(--phi) 70%,#000))}
+.t-b:not(.light) .chip.up,.t-b:not(.light) .chip.dn{background:rgba(0,0,0,.25)}
 .t-b:not(.light) .tabs button.on::after{background:#fff}
-.t-b:not(.light) .nav button.on{color:#fff;background:rgba(43,44,47,.85)}
-.t-b:not(.light) .cal{background:rgba(255,255,255,.96);--line:#EFE7DF;--muted:#5E5F63;--faint:#8D8E93;--text:#2B2C2F;--pill-on:#FF8200;--pill-on-ink:#fff;color:#2B2C2F}
+.t-b:not(.light) .nav button.on{color:var(--phi);background:rgba(0,0,0,.28)}
+.t-b:not(.light) .cal{background:rgba(255,255,255,.96);--line:#EFE7DF;--muted:#5E5F63;--faint:#8D8E93;--text:#2B2C2F;--pill-on:var(--p2);--pill-on-ink:#fff;--acc:var(--p2);color:#2B2C2F}
 .t-b:not(.light) .legend .chip{background:#fff}
 .t-b:not(.light) .pb .fill{background:rgba(255,255,255,.3)}
-.t-b:not(.light) .pb .fill.hot{background:#2B2C2F;color:#fff}
-.t-b:not(.light) .appr .no{color:#fff}
-.t-b:not(.light) .iconbtn .dot{background:#fff}
+.t-b:not(.light) .pb .fill.hot{background:var(--phi);color:var(--phi-ink)}
+.t-b:not(.light) .appr .no{color:#FF9A9A}
+.t-b:not(.light) .iconbtn .dot{background:var(--phi)}
 
 /* No live blur: big blur layers blank the screen on some iPad/iPhone/Safari setups. Soft gradients give the same look. */
 .frame *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
@@ -328,7 +332,8 @@ body.notes .stage.phone~.about{display:block}
 <body>
 <div class="mbar" role="group" aria-label="Mockup controls">
  <span class="lbl">Theme</span>
- <button data-pick="a" aria-pressed="true">A · Aurora Glass</button><button data-pick="b" aria-pressed="false">B · Smoky Orange</button><button data-pick="c" aria-pressed="false">C · Clean Studio</button>
+ <button data-pick="a" aria-pressed="true">A · Aurora Glass</button><button data-pick="b" aria-pressed="false">B · Ironwood</button><button data-pick="c" aria-pressed="false">C · Clean Studio</button>
+ <span class="sep pal"></span><span class="lbl pal">Color</span><button class="pal" data-pal="copper" aria-pressed="true">Slate &amp; Copper</button><button class="pal" data-pal="hunter" aria-pressed="false">Hunter Green</button><button class="pal" data-pal="oxblood" aria-pressed="false">Oxblood</button>
  <span class="sep"></span><span class="lbl">Page</span>
  <button data-page="home" aria-pressed="true">Home</button><button data-page="company" aria-pressed="false">Company</button><button data-page="calendar" aria-pressed="false">Calendar</button>
  <span class="sep"></span>
@@ -351,10 +356,10 @@ const NAV=[['home','home','Home'],['co','company','Companies'],['eng','','Engage
 const TAB=[['home','home','Home'],['co','company','Companies'],['cal','calendar','Calendar'],['doc','','Documents'],['set','','More']];
 const NOTES={
  a:['Aurora Glass','Round 1 theme A, rebuilt with the glass dashboard you sent: one big frosted sheet floating over a soft, blurred "room", a floating icon dock, pill toggles, ↗ buttons on every tile, Approve / ✕ rows and an Add Widget tile.',['Mood picker still changes every glow (Gold, Ocean, Ember, Jade, Violet)','Numbers in a clean monospace, like the glass sample','Feels: premium, calm, modern']],
- b:['Smoky Orange','Your Tennessee-orange version of the bold client page: Vols orange as the base, white text, and smokey grey for buttons and the feature card. Keeps the glowing status ring, round Call / Email buttons and label-over-value facts.',['Light mode is white and warm grey with orange accents','Calendar sits on a clean white card so events stay easy to read','Feels: bold, local, energetic — Rocky Top without the logo']],
+ b:['Ironwood','The bold client-page layout on a dark, rugged base with one metal accent. Pick a color above: Slate & Copper (a burnt, grown-up take on Tennessee orange), Hunter Green & Brass, or Oxblood & Gold.',['Keeps the status ring, round Call / Email buttons and label-over-value facts','Light mode is clean white with the color as the accent','Feels: solid, confident, a little workshop / leather']],
  c:['Clean Studio','From the calendar sample: airy white, a labeled sidebar with a solid black pill for the page you are on, soft pastel event cards with time chips and faces, and Day / Week toggles.',['Selah gold shows up only where money is (savings, values)','Dark mode flips it: charcoal with a white pill','Feels: calm, organized, very easy to read']],
 };
-let theme='a',page='home',mood='gold',light=false,calView='week',coTab='Overview',view='phone';
+let pal='copper',theme='a',page='home',mood='gold',light=false,calView='week',coTab='Overview',view='phone';
 
 /* ---------- Shell ---------- */
 function shell(body){
@@ -449,6 +454,7 @@ function render(){
  const f=$('frame');
  f.className='frame t-'+theme+(theme==='c'?(light?'':' dark'):(light?' light':''));
  if(theme==='a')f.dataset.mood=mood;else delete f.dataset.mood;
+ if(theme==='b')f.dataset.pal=pal;else delete f.dataset.pal;document.body.classList.toggle('th-b',theme==='b');
  f.innerHTML=shell(page==='home'?home():page==='company'?company():calendar());
  const n=NOTES[theme];$('about').innerHTML=`<b>${theme.toUpperCase()} · ${n[0]}</b>${n[1]}<ul>${n[2].map(x=>`<li>${x}</li>`).join('')}</ul>`;
  document.querySelectorAll('[data-page]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.page===page));
@@ -464,6 +470,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.cotab){coTab=t.dataset.cotab;document.querySelectorAll('[data-cotab]').forEach(b=>b.classList.toggle('on',b===t))}
 });
 document.querySelectorAll('.mbar [data-pick]').forEach(b=>b.onclick=()=>{theme=b.dataset.pick;light=theme==='c';document.querySelectorAll('.mbar [data-pick]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+document.querySelectorAll('.mbar [data-pal]').forEach(b=>b.onclick=()=>{pal=b.dataset.pal;document.querySelectorAll('.mbar [data-pal]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 $('modeBtn').onclick=()=>{light=!light;render()};
 document.querySelectorAll('.mbar [data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('.mbar [data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('stage').className='stage '+view;if(page==='calendar'){calView=view==='phone'?'day':'week';render()}});
 $('notesBtn').onclick=e=>{const on=document.body.classList.toggle('notes');e.currentTarget.setAttribute('aria-pressed',on)};
