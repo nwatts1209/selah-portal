@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { KpiTile } from "@/components/ui/KpiTile";
-import { DetailsButton, KpiGroup, type DetailRow } from "@/components/ui/DetailsPanel";
+import { IdCard, KeyNumbers, RecordLayout } from "@/components/ui/RecordLayout";
+import { ActionMenu } from "@/components/ui/ActionMenu";
+import { DetailsButton, type DetailRow } from "@/components/ui/DetailsPanel";
 import { Tiles, type TileDef } from "@/components/ui/Tiles";
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
@@ -151,35 +153,59 @@ export function ServiceView({ service: s, services, types, pickLists, uses, used
     </div>
   ) });
 
+  const keyTiles: TileDef[] = [
+    { id: "price", title: "Price", bare: true, w: 6, body: <KpiTile title="Price" value={<span className="svc-kv" title={price || "—"}>{price || "—"}</span>} back={s.price_note || `Standard price for this ${T.inSentence}.`} /> },
+    { id: "timeline", title: "Timeline", bare: true, w: 6, body: <KpiTile title="Timeline" value={<span className="svc-kv">{s.duration_label || "—"}</span>} back={`Kickoff to final delivery. Sets the target end date on new ${term("engagement").inSentencePlural}.`} /> },
+    { id: "model", title: "Pricing Model", bare: true, w: 6, body: <KpiTile title="Pricing Model" value={<span className="svc-kv">{s.pricing_model || "—"}</span>} back={`How this ${T.inSentence} is billed.`} /> },
+    { id: "used", title: "Used This Year", bare: true, w: 6, body: <KpiTile title="Used This Year" value={usedThisYear} color="var(--sl-blue-soft)" back={`${term("proposal").plural}, ${term("invoice").inSentencePlural} and ${term("engagement").inSentencePlural} that include this ${T.inSentence} this year.`}
+      details={() => ({ rows: uses.filter((u) => u.date?.startsWith(year)).map(useRow), empty: `Not used yet this year.` })} /> },
+    { id: "usedAll", title: "Used All Time", bare: true, w: 6, startHidden: true, body: <KpiTile title="Used All Time" value={uses.length} color="var(--sl-blue-soft)" back={`Every ${term("document").inSentence} and ${term("engagement").inSentence} that includes this ${T.inSentence}.`}
+      details={() => ({ rows: uses.map(useRow), empty: "Not used yet." })} /> },
+  ];
+  const canPropose = s.kind === "Core Service" && s.active;
+  const rail = (
+    <IdCard
+      avatar={<span className="rec-ini">{s.name.replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase()}</span>}
+      name={s.name}
+      sub={[s.code, typeName].filter(Boolean).join(" · ") || undefined}
+      pills={<>
+        <span className={`pill ${KIND_PILL[s.kind] ?? "p-mute"}`}>{s.kind}</span>
+        <span className={`pill ${s.active ? "p-done" : "p-mute"}`}>{s.active ? "Active" : "Archived"}</span>
+        <span className={`pill ${s.client_visible ? "p-info" : "p-mute"}`}>{s.client_visible ? "Shown To Clients" : "Internal Only"}</span>
+      </>}
+      actions={[
+        { icon: "edit", label: "Edit", onClick: () => setForm(s) },
+        { icon: "copy", label: "Duplicate", onClick: duplicate },
+        { icon: s.active ? "hide" : "eye", label: s.active ? "Archive" : "Restore", onClick: archive, disabled: busy },
+        ...(canPropose ? [{ icon: "doc", label: term("proposal").singular, href: `/documents?new=proposal&service=${s.id}` }] : []),
+      ]}
+      facts={[
+        { icon: "money", label: "Price", value: price || null },
+        { icon: "clock", label: "Timeline", value: s.duration_label },
+        { icon: "tag", label: "Pricing Model", value: s.pricing_model },
+        { icon: "list", label: "Line Unit", value: s.unit },
+        { icon: "layers", label: "Phases", value: ph.length ? String(ph.length) : null },
+        { icon: "handshake", label: `${term("engagement").singular} Type`, value: typeName },
+      ]} />
+  );
+
   return (
     <>
-      <PageHeader crumb={<div className="crumb"><Link href="/services">{T.plural}</Link><span>/</span><span className="ell">{s.name}</span></div>} />
-      <div className="chead">
-        <div className="info">
-          {(s.code || typeName) && <div className="eyebrow">{[s.code, typeName].filter(Boolean).join(" · ")}</div>}
-          <h1>{s.name}</h1>
-          <div className="line2">
-            <span className={`pill ${KIND_PILL[s.kind] ?? "p-mute"}`}>{s.kind}</span>
-            <span className={`pill ${s.active ? "p-done" : "p-mute"}`}>{s.active ? "Active" : "Archived"}</span>
-            <span className={`pill ${s.client_visible ? "p-info" : "p-mute"}`}>{s.client_visible ? "Shown To Clients" : "Internal Only"}</span>
-          </div>
-        </div>
-        <div className="acts">
+      <PageHeader crumb={<div className="crumb"><Link href="/services">{T.plural}</Link><span>/</span><span className="ell">{s.name}</span></div>}
+        actions={<>
           {!editing && <RearrangeButton onClick={() => setEditing(true)} />}
-          <button className="btn" onClick={() => setForm(s)}><Icon name="edit" />Edit {T.singular}</button>
-          <button className="btn" onClick={duplicate}><Icon name="copy" />Duplicate</button>
-          <button className="btn" onClick={archive} disabled={busy}><Icon name={s.active ? "hide" : "eye"} />{s.active ? "Archive" : "Restore"}</button>
-          {s.kind === "Core Service" && s.active && <Link className="btn primary shimmer" href={`/documents?new=proposal&service=${s.id}`}><Icon name="plus" />Use In {term("proposal").singular}</Link>}
-        </div>
-      </div>
-      <KpiGroup>
-        <KpiTile title="Price" value={<span className="svc-kv" title={price || "—"}>{price || "—"}</span>} back={s.price_note || `Standard price for this ${T.inSentence}.`} />
-        <KpiTile title="Timeline" value={<span className="svc-kv">{s.duration_label || "—"}</span>} back={`Kickoff to final delivery. Sets the target end date on new ${term("engagement").inSentencePlural}.`} />
-        <KpiTile title="Pricing Model" value={<span className="svc-kv">{s.pricing_model || "—"}</span>} back={`How this ${T.inSentence} is billed.`} />
-        <KpiTile title="Used This Year" value={usedThisYear} color="var(--sl-blue-soft)" back={`${term("proposal").plural}, ${term("invoice").inSentencePlural} and ${term("engagement").inSentencePlural} that include this ${T.inSentence} this year.`}
-          details={() => ({ rows: uses.filter((u) => u.date?.startsWith(year)).map(useRow), empty: `Not used yet this year.` })} />
-      </KpiGroup>
-      <Tiles pageKey="service-detail" tiles={tiles} editing={editing} setEditing={setEditing} />
+          {canPropose ? <Link className="btn primary shimmer" href={`/documents?new=proposal&service=${s.id}`}><Icon name="plus" />Use In {term("proposal").singular}</Link>
+            : <button className="btn primary" onClick={() => setForm(s)}><Icon name="edit" />Edit {T.singular}</button>}
+          <ActionMenu label={`More ${T.singular} Actions`} items={[
+            { label: `Edit ${T.singular}`, icon: <Icon name="edit" />, onSelect: () => setForm(s) },
+            { label: "Duplicate", icon: <Icon name="copy" />, onSelect: duplicate },
+            { label: s.active ? "Archive" : "Restore", icon: <Icon name={s.active ? "hide" : "eye"} />, onSelect: archive },
+          ]} />
+        </>} />
+      <RecordLayout rail={rail} label={`${T.singular} Info`}>
+        <KeyNumbers pageKey="service-keys" tiles={keyTiles} />
+        <Tiles pageKey="service-detail" tiles={tiles} editing={editing} setEditing={setEditing} />
+      </RecordLayout>
       {form && <ServiceForm service={form} services={services} types={types} pickLists={pickLists} onClose={() => setForm(null)} onSaved={(id) => router.push(`/services/${id}`)} />}
     </>
   );

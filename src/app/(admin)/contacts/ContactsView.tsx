@@ -2,6 +2,13 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { IdCard, KeyNumbers } from "@/components/ui/RecordLayout";
+import { SplitList, useWide } from "@/components/ui/SplitList";
+import { KpiTile } from "@/components/ui/KpiTile";
+import type { TileDef } from "@/components/ui/Tiles";
+import { RoleChip } from "@/components/crm/ContactForm";
+import { contactRow } from "@/lib/details";
+import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import { CardGrid, CardViewControls, useCardView } from "@/components/ui/CardGrid";
 import { DeleteConfirm } from "@/components/ui/DeleteConfirm";
@@ -13,7 +20,7 @@ import { companyText } from "@/components/crm/CompanyName";
 import { cascadeNote } from "@/lib/bulk";
 import { term, pluralOf } from "@/lib/terms";
 import type { CompanyLite, Contact, PickLists, Role } from "@/lib/types";
-import { fullName } from "@/lib/types";
+import { fullName, initials } from "@/lib/types";
 
 const byName = (a: Contact, b: Contact) => fullName(a).toLowerCase().localeCompare(fullName(b).toLowerCase());
 
@@ -44,17 +51,42 @@ export function ContactsView({ contacts, roles, pickLists, companies, openNew = 
   }, [rows, prefs.group]); // eslint-disable-line react-hooks/exhaustive-deps
   const exportCols = contactColumns({ allContacts: contacts, roles, companies }).map((c) => ({ label: c.label, text: c.text ?? (() => "") }));
 
+  // List + preview (Forge CRM mockup): on wide screens a row shows in the preview pane; elsewhere it opens the page.
+  const wide = useWide();
+  const [sel, setSel] = useState<string | null>(null);
+  const picked = rows.find((c) => c.id === sel) ?? (wide ? [...rows].sort(byName)[0] : undefined);
+  const pick = (id: string) => (id !== "new" && wide ? setSel(id) : openContact(id));
+  const keyRoles = new Set(roles.filter((r) => r.is_key).map((r) => r.id));
+  const live = contacts.filter((c) => c.status !== "Former");
+  const coCount = new Set(live.map((c) => c.company_id).filter(Boolean)).size;
+  const keyTiles: TileDef[] = [
+    { id: "people", title: `All ${ct.plural}`, bare: true, w: 6, body: <KpiTile title={`All ${ct.plural}`} value={live.length} sub={`${coCount} ${coCount === 1 ? cw.singular : cw.plural}`} back={`Everyone in the CRM except former staff.`}
+      details={() => ({ rows: [...live].sort(byName).map((c) => contactRow(c, coOf(c.company_id)?.name)), empty: `No ${ct.inSentencePlural} yet.` })} /> },
+    { id: "key", title: `Key ${ct.plural}`, bare: true, w: 6, body: <KpiTile title={`Key ${ct.plural}`} value={live.filter((c) => c.role_ids.some((r) => keyRoles.has(r))).length} color="var(--sl-blue-soft)" back={`People with a key ${term("role").inSentence} (decision maker, POC…).`}
+      details={() => ({ rows: live.filter((c) => c.role_ids.some((r) => keyRoles.has(r))).sort(byName).map((c) => contactRow(c, coOf(c.company_id)?.name)), empty: "No one yet." })} /> },
+    { id: "portal", title: "Portal Access", bare: true, w: 6, body: <KpiTile title="Portal Access" value={live.filter((c) => c.portal_access).length} color="var(--sl-lime)" back="People who can sign in to the Client Portal."
+      details={() => ({ rows: live.filter((c) => c.portal_access).sort(byName).map((c) => contactRow(c, coOf(c.company_id)?.name)), empty: "No one has portal access yet." })} /> },
+    { id: "noemail", title: "Missing Email", bare: true, w: 6, body: <KpiTile title="Missing Email" value={live.filter((c) => !c.email).length} color="var(--sl-amber)" back="People with no email on file."
+      details={() => ({ rows: live.filter((c) => !c.email).sort(byName).map((c) => contactRow(c, coOf(c.company_id)?.name)), empty: "Everyone has an email." })} /> },
+    { id: "noco", title: `No ${cw.singular}`, bare: true, w: 6, startHidden: true, body: <KpiTile title={`No ${cw.singular}`} value={live.filter((c) => !c.company_id).length} color="var(--sl-faint)" back={`People not linked to a ${cw.inSentence}.`}
+      details={() => ({ rows: live.filter((c) => !c.company_id).sort(byName).map((c) => contactRow(c)), empty: "None." })} /> },
+  ];
+  const emptyText = contacts.length ? `No ${ct.inSentencePlural} match these filters.` : `No ${ct.inSentencePlural} yet. Use New ${ct.singular} to add your first one.`;
+
   return (
     <>
-      <PageHeader eyebrow="CRM" title={ct.plural} sub={`People at your client ${cw.inSentencePlural}, referral partners and anyone else you work with.`}
+      <PageHeader eyebrow={`${live.length} ${live.length === 1 ? ct.singular : ct.plural} · ${coCount} ${coCount === 1 ? cw.singular : cw.plural}`} title={ct.plural}
         actions={<button className="btn primary shimmer" onClick={() => setOpen("new")}><Icon name="plus" />New {ct.singular}</button>} />
-      <div className="toolbar">
+      <KeyNumbers pageKey="contacts-keys" tiles={keyTiles} />
+      <div className="toolbar" style={{ marginTop: "var(--sl-gap)" }}>
         <div className="grow field-row"><label className="fl" htmlFor="cq">Search {ct.plural}</label><input id="cq" className="inp" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Name, title, ${cw.inSentence} or email`} /></div>
         <div className="field-row"><label className="fl" htmlFor="cr">{term("role").short}</label><select id="cr" className="sel" value={role} onChange={(e) => setRole(e.target.value)}><option value="">All {pluralOf(term("role").short)}</option>{roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></div>
         <div className="field-row"><label className="fl" htmlFor="cc">{cw.singular}</label><select id="cc" className="sel" value={co} onChange={(e) => setCo(e.target.value)}><option value="">All {cw.plural}</option>{companies.filter((c) => !c.deleted_at || c.id === co).map((c) => <option key={c.id} value={c.id}>{c.deleted_at ? `${c.name} (Deleted)` : c.name}</option>)}<option value="none">No {cw.singular}</option></select></div>
         <CardViewControls id="contacts" prefs={prefs} set={setPrefs} groupLabel={cw.singular} />
       </div>
-      {!cards && <ContactsTable tableKey="contacts" contacts={rows} allContacts={contacts} roles={roles} companies={companies} onOpen={openContact} />}
+      {!cards && <SplitList id="contacts" list={<section className="card"><ContactsTable tableKey="contacts-list" compact contacts={rows} allContacts={contacts} roles={roles} companies={companies} onOpen={pick} empty={emptyText}
+          rowClass={(c) => (wide && picked?.id === c.id ? "pv-cur" : "")} /></section>}
+        preview={wide && picked ? <ContactPreview c={picked} company={coOf(picked.company_id)} roles={rolesOfContact(picked, roles)} boss={picked.reports_to_id ? contacts.find((x) => x.id === picked.reports_to_id) : undefined} onEdit={() => setOpen(picked.id)} /> : null} />}
       {cards && (
         <CardGrid viewKey="contacts" rows={cardRows} size={prefs.size} groupOf={prefs.group ? groupOf : undefined}
           onOpen={(c) => openContact(c.id)} nameOf={fullName} bulk={contactBulk(companies)} exportCols={exportCols}
@@ -76,5 +108,30 @@ export function ContactsView({ contacts, roles, pickLists, companies, openNew = 
           onDeleted={() => { setDeleting(null); toast(`${ct.singular} Deleted`); router.refresh(); }} />
       )}
     </>
+  );
+}
+
+/** The preview pane beside the Contacts list (wide screens). */
+function ContactPreview({ c, company, roles, boss, onEdit }: { c: Contact; company?: CompanyLite; roles: Role[]; boss?: Contact; onEdit: () => void }) {
+  const ct = term("contact");
+  const phone = c.phone_mobile || c.phone_office;
+  return (
+    <IdCard preview avatar={<span className="rec-ini round">{initials(c)}</span>} name={fullName(c)}
+      sub={<>{c.job_title && <span>{c.job_title}</span>}{c.job_title && company && <span>·</span>}{company && <Link href={`/companies/${company.id}`}>{company.name}</Link>}</>}
+      pills={roles.length || c.status === "Former" ? <>{c.status === "Former" && <span className="pill p-mute">Former</span>}{roles.map((r) => <RoleChip key={r.id} role={r} />)}</> : undefined}
+      actions={[
+        { icon: "phone", label: "Call", href: phone ? `tel:${phone}` : undefined },
+        { icon: "mail", label: "Email", href: c.email ? `mailto:${c.email}` : undefined },
+        { icon: "clock", label: "Recent", href: `/contacts/${c.id}?tab=communications` },
+        { icon: "edit", label: "Edit", onClick: onEdit },
+      ]}
+      facts={[
+        { icon: "mail", label: "Email", value: c.email, href: c.email ? `mailto:${c.email}` : undefined },
+        { icon: "phone", label: "Mobile", value: c.phone_mobile, mono: true, href: c.phone_mobile ? `tel:${c.phone_mobile}` : undefined },
+        { icon: "phone", label: "Office", value: c.phone_office, mono: true, href: c.phone_office ? `tel:${c.phone_office}` : undefined },
+        { icon: "user", label: "Reports To", value: boss ? fullName(boss) : null, href: boss ? `/contacts/${boss.id}` : undefined },
+        { icon: "clock", label: "Best Way", value: c.preferred_contact_method },
+      ]}
+      foot={<Link className="btn primary" href={`/contacts/${c.id}`}>Open {ct.singular}</Link>} />
   );
 }

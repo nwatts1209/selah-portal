@@ -1,0 +1,109 @@
+/* Record (detail) pages + list pages with a preview pane. DESIGN 2b phase 2.
+   Detail: design/mockups/command-center-pages.html (identity rail + main). List: design/mockups/crm-blend-forge.html.
+   Tokens only: every app style (Forge, Atelier, Command Center, Classic…) restyles this through --sl-* tokens. */
+
+/* ---------- Detail layout: rail | main ---------- */
+.rec-wrap{container:rec / inline-size;min-width:0}
+.rec{display:grid;grid-template-columns:var(--sl-rec-rail) minmax(0,1fr);gap:var(--sl-gap);align-items:start;min-width:0}
+.rec-rail{display:flex;flex-direction:column;gap:var(--sl-gap);min-width:0}
+.rec-main{container:recmain / inline-size;display:flex;flex-direction:column;gap:var(--sl-gap);min-width:0}
+.rec-main>.tabs,.rec-main>.ev-tabs{margin-bottom:0}
+.rec-main>.tboard,.rec-main>.toolbar{margin-bottom:0}
+@container rec (max-width: 900px){
+  .rec{grid-template-columns:minmax(0,1fr)}
+  .rec-rail{position:static}
+}
+
+/* ---------- Identity card ---------- */
+.rec-id{display:flex;flex-direction:column;gap:14px;padding:18px}
+.rec-who{display:flex;flex-direction:column;gap:12px;min-width:0}
+.rec-av{display:flex}
+.rec-av .bigLogo,.rec-av .rec-ini{width:var(--sl-rec-avatar);height:var(--sl-rec-avatar);border-radius:14px;font-size:calc(var(--sl-rec-avatar) * .4)}
+.rec-ini{display:grid;place-items:center;font-family:var(--sl-font-display);font-weight:600;color:var(--sl-on-yellow);background:linear-gradient(140deg,var(--sl-champagne),var(--sl-yellow));box-shadow:var(--sl-shadow);flex:none}
+.rec-ini.round{border-radius:50%}
+.rec-nm{min-width:0}
+.rec-nm :is(h1,h2){margin:0;font-family:var(--sl-font-display);font-size:clamp(19px,2.2vw,22px);font-weight:600;letter-spacing:.03em;line-height:1.2;overflow-wrap:anywhere}
+.rec-sub{margin-top:4px;color:var(--sl-muted);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;min-width:0;overflow-wrap:anywhere}
+.rec-sub a{color:var(--sl-yellow-ink);font-weight:600;text-decoration:none}
+.rec-pills{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.rec-pills .pill{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.rec-qa{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:8px}
+.rec-qb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;padding:6px 2px;border-radius:var(--sl-radius-sm);border:1px solid var(--sl-line-strong);background:var(--sl-surface-2);color:var(--sl-text);font:inherit;font-size:12px;font-weight:600;text-decoration:none;cursor:pointer;min-width:0;letter-spacing:-.01em;transition:border-color .15s,box-shadow .15s}
+.rec-qb .ic{color:var(--sl-yellow-ink)}
+.rec-qb>span{max-width:100%}
+.rec-qb:hover:not(:disabled){border-color:var(--sl-yellow);box-shadow:var(--sl-glow-soft)}
+.rec-qb:disabled{opacity:.45;cursor:not-allowed}
+.rec-score{display:flex;align-items:center;gap:14px;padding-top:14px;border-top:1px solid var(--sl-line);min-width:0}
+.rec-ring{--p:0;--c:var(--sl-yellow);position:relative;width:var(--sl-rec-ring);height:var(--sl-rec-ring);border-radius:50%;flex:none;display:grid;place-items:center}
+.rec-ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p) * 1%),var(--sl-line-strong) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px))}
+.rec-ring b{position:relative;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.rec-score-t{display:flex;flex-direction:column;min-width:0}
+.rec-score-t b{font-weight:700}
+.rec-score-t small{color:var(--sl-muted);font-size:12.5px}
+.rec-facts{margin:0;padding-top:14px;border-top:1px solid var(--sl-line);display:flex;flex-direction:column;gap:10px;min-width:0}
+.rec-f{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;min-width:0}
+.rec-f dt{display:contents}
+.rec-f dt .ic{grid-row:span 2;color:var(--sl-yellow-ink);margin-top:2px}
+.rec-f dt span{font-size:12px;color:var(--sl-muted)}
+.rec-f dd{margin:0;grid-column:2;font-weight:600;overflow-wrap:anywhere;min-width:0}
+.rec-f dd.mono{font-family:var(--sl-font-mono);font-size:13px}
+.rec-f dd a{color:inherit;text-decoration:none}
+.rec-f dd a:hover{color:var(--sl-yellow-ink)}
+.rec-foot{padding-top:12px;border-top:1px solid var(--sl-line);display:flex;flex-direction:column;gap:8px;min-width:0}
+.rec-bar{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--sl-muted)}
+.rec-bar b{color:var(--sl-text);font-variant-numeric:tabular-nums}
+/* When the rail sits on top (narrow), the facts spread into columns. */
+@container rec (max-width: 900px){
+  .rec-who{flex-direction:row;align-items:center}
+  .rec-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr))}
+  .rec-qa{max-width:420px}
+}
+
+/* ---------- Map (left rail) ---------- */
+.rec-map{display:flex;flex-direction:column;gap:8px;padding-top:14px;border-top:1px solid var(--sl-line);min-width:0}
+.rec-map-img{display:block;width:100%;height:var(--sl-map-h);object-fit:cover;border-radius:var(--sl-radius-sm);border:1px solid var(--sl-line);background:var(--sl-surface-2)}
+.rec-map-a{display:flex;gap:8px;align-items:flex-start;color:var(--sl-text);text-decoration:none;font-size:13px;min-width:0}
+.rec-map-a .ic{color:var(--sl-yellow-ink);flex:none;margin-top:1px}
+.rec-map-a span{overflow-wrap:anywhere;min-width:0}
+.rec-map-a:hover span{color:var(--sl-yellow-ink)}
+
+/* ---------- Section heading in the main column ---------- */
+.rec-sec{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.rec-sec h2{margin:0;font-family:var(--sl-font-display);font-size:16px;font-weight:600;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-keys{display:flex;flex-direction:column;gap:8px;min-width:0}
+.rec-keys .tboard{margin-bottom:0}
+
+/* ---------- Engagement overview inside the narrower main column ---------- */
+@container recmain (max-width: 1100px){
+  .ov-grid{grid-template-columns:minmax(0,1fr)}
+  .ov-col{display:contents}
+  .ov-o1{order:1}.ov-o2{order:2}.ov-o3{order:3}.ov-o4{order:4}.ov-o5{order:5}.ov-o6{order:6}
+}
+@container recmain (max-width: 640px){ .ov-keys{grid-template-columns:minmax(0,1fr)} }
+
+/* ---------- List pages: table + preview pane ---------- */
+.sl-split{display:grid;grid-template-columns:minmax(0,1fr) 12px var(--pw,340px);align-items:start;min-width:0}
+.sl-split.nopv{grid-template-columns:minmax(0,1fr)}
+.sl-split>.dragbar{align-self:stretch;min-height:240px}
+.sl-list{min-width:0}
+.sl-list>.card{padding:10px 12px 12px}
+.sl-prev{position:sticky;top:var(--sl-gap);min-width:0}
+.rec-pv .rec-who{flex-direction:row;align-items:center}
+.rec-pv .rec-av .bigLogo,.rec-pv .rec-av .rec-ini{width:48px;height:48px;font-size:19px;border-radius:12px}
+.rec-pv .rec-av .rec-ini.round{border-radius:50%}
+.tbl tbody tr.pv-cur td{background:color-mix(in srgb,var(--sl-yellow) 9%,transparent)}
+.tbl tbody tr.pv-cur td:first-child{box-shadow:inset 3px 0 0 var(--sl-yellow)}
+@media (max-width:1199px){
+  .sl-split{grid-template-columns:minmax(0,1fr)}
+  .sl-split>.dragbar,.sl-prev{display:none}
+}
+
+/* Record number chip after a name (e.g. ENG-1041). */
+.rec-num{display:inline-block;vertical-align:middle;margin-left:8px;font-family:var(--sl-font-mono);font-size:11.5px;font-weight:600;letter-spacing:.04em;color:var(--sl-muted);border:1px solid var(--sl-line-strong);border-radius:99px;padding:1px 8px;white-space:nowrap}
+/* Person cell: avatar + name with the title under it (Contacts list). */
+.pcell{display:flex;align-items:center;gap:10px;min-width:0}
+.pcell .avatar{width:34px;height:34px;font-size:12px}
+.pcell>div{min-width:0;display:flex;flex-direction:column}
+.pcell b{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.pcell small{color:var(--sl-muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:620px){.pcell{justify-content:flex-end;text-align:right}.pcell>div{align-items:flex-end}}

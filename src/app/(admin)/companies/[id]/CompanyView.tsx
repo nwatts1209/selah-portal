@@ -4,6 +4,12 @@ import { RearrangeButton } from "@/components/ui/Tiles";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { IdCard, KeyNumbers, RecordLayout } from "@/components/ui/RecordLayout";
+import { KpiTile } from "@/components/ui/KpiTile";
+import type { TileDef } from "@/components/ui/Tiles";
+import { RailMap } from "@/components/crm/RailMap";
+import { addressLine } from "@/lib/maps";
+import { contactRow, engagementRow } from "@/lib/details";
 import { RecommendedSolutions } from "@/components/tools/RecommendedSolutions";
 import type { SavedCalc } from "@/lib/tools/data";
 import { Tiles } from "@/components/ui/Tiles";
@@ -159,40 +165,74 @@ export function CompanyView(p: Props) {
 
   const openContact = contactOpen && contactOpen !== "new" ? p.allContacts.find((x) => x.id === contactOpen) ?? null : null;
 
+  const pocRole = roles.find((r) => r.name === "Primary POC");
+  const poc = contacts.find((x) => pocRole && x.role_ids.includes(pocRole.id) && x.status !== "Former");
+  const hqAddress = hq ? addressLine([hq.address1, hq.address2, hq.city, hq.state, hq.postal_code]) : "";
+  const place = hq ? addressLine([hq.city, hq.state]) : "";
+  const activeEngs = p.engagements.filter((x) => x.status === "Active");
+  const openCalcs = p.calcs.filter((x) => x.status === "Recommended");
+  const keyTiles: TileDef[] = [
+    { id: "engs", title: `Active ${eng.plural}`, bare: true, w: 6, body: <KpiTile title={`Active ${eng.plural}`} value={activeEngs.length} sub={`${p.engagements.length} Total`} back={`${eng.plural} with status Active for this ${co.inSentence}.`}
+      details={() => ({ rows: p.engagements.map((x) => engagementRow(x, c.name, { groupBy: "status" })), groups: ["Active", "On Hold", "Complete", "Lost"], empty: `No ${eng.inSentencePlural} yet.`, fullHref: `/companies/${c.id}?tab=engagements`, fullLabel: `Open ${eng.plural}` })} /> },
+    { id: "spend", title: "Monthly Spend Found", bare: true, w: 6, body: <KpiTile title="Monthly Spend Found" value={money(monthly)} color="var(--sl-blue-soft)" sub={`${services.length} ${svc.plural}`} back={`${svc.plural} collected during Discovery, added up per month.`}
+      details={() => { const max = Math.max(1, ...services.map((x) => Number(x.monthly_cost ?? 0)));
+        return { rows: [...services].sort((a, b) => Number(b.monthly_cost ?? 0) - Number(a.monthly_cost ?? 0)).map((x) => ({ id: x.id, title: x.name, sub: [x.vendor, x.category].filter(Boolean).join(" · "), value: x.monthly_cost != null ? `${money(x.monthly_cost)}/Mo` : undefined, progress: (Number(x.monthly_cost ?? 0) / max) * 100, group: x.kind === "Software" ? "Software" : ven.plural, href: `/companies/${c.id}?tab=services` })),
+          groups: ["Software", ven.plural], empty: "Nothing collected yet.", fullHref: `/companies/${c.id}?tab=services`, fullLabel: `Open ${svc.plural}` }; }} /> },
+    { id: "people", title: ct.plural, bare: true, w: 6, body: <KpiTile title={ct.plural} value={contacts.filter((x) => x.status !== "Former").length} color="var(--sl-blue-soft)" sub={poc ? fullName(poc) : "No POC"} back={`People at this ${co.inSentence} (not counting former staff).`}
+      details={() => ({ rows: contacts.map((x) => contactRow(x)), groups: ["Active", "Former"], empty: `No ${ct.inSentencePlural} yet.`, fullHref: `/companies/${c.id}?tab=contacts`, fullLabel: `Open ${ct.plural}` })} /> },
+    { id: "recs", title: "Open Solutions", bare: true, w: 6, body: <KpiTile title="Open Solutions" value={openCalcs.length} color="var(--sl-lime)" sub={(() => { const v = openCalcs.reduce((a, x) => a + (x.annual_value ?? 0), 0); return v ? `${money(v)}/Yr` : undefined; })()} back="Recommended Solutions saved from Tools, not yet started." /> },
+    { id: "renew", title: "Auto-Renewing", bare: true, w: 6, startHidden: true, body: <KpiTile title="Auto-Renewing" value={services.filter((x) => x.auto_renew).length} color="var(--sl-amber)" back={`${svc.plural} that renew on their own.`}
+      details={() => ({ rows: services.filter((x) => x.auto_renew).map((x) => ({ id: x.id, title: x.name, sub: [x.vendor, x.contract_end ? `Ends ${fmtDate(x.contract_end)}` : null].filter(Boolean).join(" · "), href: `/companies/${c.id}?tab=services` })), empty: "None." })} /> },
+    { id: "locs", title: loc.plural, bare: true, w: 6, startHidden: true, body: <KpiTile title={loc.plural} value={locations.length} color="var(--sl-blue-soft)" back={`${loc.plural} on file for this ${co.inSentence}.`}
+      details={() => ({ rows: locations.map((l) => ({ id: l.id, title: l.name, sub: addressLine([l.city, l.state]), pill: l.is_primary ? { text: "Primary", tone: "gold" as const } : undefined, href: `/companies/${c.id}?tab=locations` })), empty: `No ${loc.inSentencePlural} yet.` })} /> },
+  ];
+  const rating = c.google_rating != null ? `${c.google_rating} ★${c.google_review_count ? ` · ${c.google_review_count} Reviews` : ""}` : null;
+  const staff = [c.employee_count != null ? `${c.employee_count} Staff` : null, locations.length > 1 ? `${locations.length} ${loc.plural}` : null].filter(Boolean).join(" · ");
+  const rail = (
+    <IdCard
+      avatar={<button type="button" className="btn ghost" style={{ padding: 0, border: 0, minHeight: 0 }} onClick={() => (gone ? readOnly() : logoInput.current?.click())} title="Click To Upload A Logo" aria-label="Upload Logo">
+        <CompanyLogo company={c} url={p.logoUrl} big /></button>}
+      name={<>{c.name}{gone && <> <DeletedPill /></>}</>}
+      sub={[c.dba ? `DBA ${c.dba}` : null, c.industry].filter(Boolean).join(" · ") || undefined}
+      pills={<><span className={`pill ${STATUS_PILL[c.status]}`}>{c.status}</span>{place && <span className="pill p-mute">{place}</span>}{c.is_example && <span className="pill p-mute">Example Data</span>}</>}
+      actions={[
+        { icon: "phone", label: "Call", href: c.main_phone ? `tel:${c.main_phone}` : undefined },
+        { icon: "mail", label: "Email", href: poc?.email ? `mailto:${poc.email}` : undefined },
+        { icon: "plus", label: ct.short || ct.singular, onClick: () => setContactOpen("new") },
+        { icon: "note", label: note.short, onClick: () => add("research_notes", `Add ${note.singular}`, { noted_on: new Date().toISOString().slice(0, 10) }) },
+      ]}
+      score={{ value: pct, label: "Intake", sub: pct === 100 ? "Complete" : "Missing Info", color: pct === 100 ? "var(--sl-lime)" : "var(--sl-yellow)" }}
+      facts={[
+        { icon: "phone", label: "Main Phone", value: c.main_phone, href: c.main_phone ? `tel:${c.main_phone}` : undefined, mono: true },
+        { icon: "globe", label: "Website", value: c.website, href: c.website ? (/^https?:/i.test(c.website) ? c.website : `https://${c.website}`) : undefined },
+        { icon: "users", label: "Size", value: staff },
+        { icon: "user", label: "Primary POC", value: poc ? fullName(poc) : null, href: poc ? `/contacts/${poc.id}` : undefined },
+        { icon: "star", label: "Google Rating", value: rating },
+        { icon: "calendar", label: "Client Since", value: c.customer_since ? fmtDate(c.customer_since) : null },
+      ]}>
+      {hqAddress && <RailMap address={hqAddress} label={hq && locations.length > 1 ? hq.name : undefined} />}
+    </IdCard>
+  );
+
   return (
     <>
-      <PageHeader crumb={<div className="crumb"><Link href="/companies">{co.plural}</Link><span>/</span><span className="ell" title={c.name}>{c.name}</span></div>} />
-      {gone && <div className="co-gone" role="status">
-        <span className="grow">This {co.inSentence} was deleted on {fmtDate(c.deleted_at!)}. Everything linked to it is kept.</span>
-        <button className="btn primary" onClick={restore} disabled={restoring}><Icon name="refresh" />{restoring ? "Restoring…" : `Restore ${co.singular}`}</button>
-      </div>}
-      <div className="chead">
-        <button className="btn ghost" style={{ padding: 0, border: 0, minHeight: 0 }} onClick={() => logoInput.current?.click()} title="Click To Upload A Logo" aria-label="Upload Logo">
-          <CompanyLogo company={c} url={p.logoUrl} big />
-        </button>
-        <input ref={logoInput} type="file" accept="image/*" hidden onChange={(e) => uploadLogo(e.target.files?.[0])} />
-        <div className="info">
-          <h1>{c.name}{gone && <> <DeletedPill /></>}</h1>
-          <div className="line2">
-            <span className={`pill ${STATUS_PILL[c.status]}`}>{c.status}</span>
-            {c.dba && <><span>DBA {c.dba}</span><span>·</span></>}
-            {c.industry && <><span>{c.industry}</span><span>·</span></>}
-            {c.website && <><span className="mono">{c.website}</span><span>·</span></>}
-            {hq && <span>{[hq.city, hq.state].filter(Boolean).join(", ")}</span>}
-            {c.is_example && <span className="pill p-mute">Example Data</span>}
-          </div>
-        </div>
-        {!gone && <div className="acts">
+      <PageHeader crumb={<div className="crumb"><Link href="/companies">{co.plural}</Link><span>/</span><span className="ell" title={c.name}>{c.name}</span></div>}
+        actions={!gone ? <>
           {tab === "overview" && !editing && <RearrangeButton onClick={() => setEditing(true)} />}
-          <button className="btn" onClick={() => setContactOpen("new")}><Icon name="plus" />Add {ct.singular}</button>
           <button className="btn primary shimmer" onClick={() => setStarting(true)}><Icon name="plus" />New {eng.singular}</button>
           <ActionMenu label={`More ${co.singular} Actions`} items={[
-            { label: `New ${eng.singular}`, icon: <Icon name="handshake" />, onSelect: () => setStarting(true) },
+            { label: `Add ${ct.singular}`, icon: <Icon name="users" />, onSelect: () => setContactOpen("new") },
             { label: `New ${term("document").singular}`, icon: <Icon name="doc" />, onSelect: () => router.push(`/documents?new=invoice&company=${c.id}`) },
             { label: `Edit ${co.singular} Details`, icon: <Icon name="edit" />, onSelect: editCompany },
             { label: `Delete ${co.singular}`, icon: <Icon name="trash" />, danger: true, onSelect: () => setDelOpen(true) }]} />
-        </div>}
-      </div>
+        </> : undefined} />
+      <input ref={logoInput} type="file" accept="image/*" hidden onChange={(e) => uploadLogo(e.target.files?.[0])} />
+      {gone && <div className="co-gone" role="status" style={{ marginBottom: "var(--sl-gap)" }}>
+        <span className="grow">Deleted {fmtDate(c.deleted_at!)}. Everything linked is kept.</span>
+        <button className="btn primary" onClick={restore} disabled={restoring}><Icon name="refresh" />{restoring ? "Restoring…" : `Restore ${co.singular}`}</button>
+      </div>}
+      <RecordLayout rail={rail} label={`${co.singular} Info`}>
+      {tab === "overview" && <KeyNumbers pageKey="company-keys" tiles={keyTiles} />}
       <div className="tabs" role="tablist">
         {TABS.map(([k, l, n]) => (
           <Link key={k} href={`/companies/${c.id}?tab=${k}`} scroll={false} role="tab" aria-selected={tab === k} className={`tab ${tab === k ? "on" : ""}`}>
@@ -287,6 +327,7 @@ export function CompanyView(p: Props) {
       {tab === "messages" && <PortalMessages companyId={c.id} messages={p.messages} clientName={c.name} engagements={p.engagements.map((x) => ({ id: x.id, name: x.name }))} />}
 
       {tab === "files" && <FileBrowser folders={p.folders} files={p.files} pickLists={p.pickLists} companies={p.companies} companyId={c.id} userName={p.userName} />}
+      </RecordLayout>
 
       {form && (
         <RecordForm table={form.table} title={form.title} fields={FORMS[form.table]} initial={form.initial} ctx={ctx}

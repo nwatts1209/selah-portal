@@ -80,7 +80,7 @@ Seven looks, picked in Settings → Appearance (saved per device, like Light/Dar
 
 Rules: a style only redefines `--sl-*` tokens plus a few shell rules (sidebar, active pill, pill buttons/toggles), so pages never need style-specific code. Every style must have dark + light. No live `backdrop-filter`/large `filter: blur` (it blanks the screen on some iPad/Safari setups); use soft gradients instead. New pages: check them in Forge (dark + light) first, then the other styles.
 
-**Phase 2 of Forge (Nathan, Dec 2026 — decided, not built yet; phase 1 was the skin above):**
+**Phase 2 of Forge (Nathan, Dec 2026 — layouts built on branch `claude/forge-pages`; phase 1 was the skin above):** Shared pieces: `RecordLayout` + `IdCard` + `KeyNumbers` (`src/components/ui/RecordLayout.tsx`) for detail pages, `SplitList` (list + preview pane with a drag bar, wide screens only) for list pages, `RailMap` for the rail map (Google Static Maps through `/api/map`, address-only when the key is missing). Styles in `src/components/ui/record.css`, tokens only.
 - Forge is a blend. **Main/list pages** (Companies, Contacts, Engagements) follow `crm-blend-forge.html`; keep its Contacts table/list view (Nathan likes it). **Detail pages** (one company, contact, engagement or service) follow the Forge-styled `command-center-pages.html`.
 - Contact and company detail pages keep a **map in the left rail**.
 - Nathan does **not** like the Forge mockup's Home page. Home gets redesigned later; until then keep the current Home layout.

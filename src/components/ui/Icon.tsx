@@ -54,6 +54,8 @@ const P: Record<string, React.ReactNode> = {
   refresh: <><path d="M20 11a8 8 0 0 0-14.9-3.6L3 10" /><path d="M3 4v6h6" /><path d="M4 13a8 8 0 0 0 14.9 3.6L21 14" /><path d="M21 20v-6h-6" /></>,
   chevUp: <path d="M6 15l6-6 6 6" />,
   chevDown: <path d="M6 9l6 6 6-6" />,
+  msg: <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />,
+  note: <><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6M8 13h8M8 17h5" /></>,
   layers: <path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5" />,
   fit: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
 };

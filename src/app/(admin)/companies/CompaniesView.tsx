@@ -2,8 +2,11 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { IdCard, KeyNumbers } from "@/components/ui/RecordLayout";
+import { SplitList, useWide } from "@/components/ui/SplitList";
+import type { TileDef } from "@/components/ui/Tiles";
+import Link from "next/link";
 import { KpiTile } from "@/components/ui/KpiTile";
-import { KpiGroup } from "@/components/ui/DetailsPanel";
 import { companyRow } from "@/lib/details";
 import { DataTable, type Column } from "@/components/ui/DataTable";
 import type { BulkOptions } from "@/components/ui/Bulk";
@@ -78,11 +81,13 @@ export function CompaniesView({ companies, contacts, roles, pickLists, logos, pl
     { key: "name", label: co.singular, width: 3, text: (c) => c.name, render: (c) => <div className="cellrow"><CompanyLogo company={c} url={logos[c.id]} /><div style={{ minWidth: 0 }}><div className="cellrow" style={{ gap: 6 }}><span className="ell" style={{ fontWeight: 600 }}>{c.name}</span>{isWebsiteLead(c) && <WebsiteLeadPill />}{isDeleted(c) && <DeletedPill />}</div>{c.dba && <div className="ell note">DBA {c.dba}</div>}</div></div> },
     { key: "status", label: "Status", width: 1.3, render: (c) => <span className={`pill ${STATUS_PILL[c.status]}`}>{c.status}</span> },
     { key: "industry", label: "Industry", width: 2, text: (c) => c.industry ?? "" },
-    { key: "employee_count", label: "Employees", width: 1.1, numeric: true, text: (c) => c.employee_count?.toString() ?? "—", sortValue: (c) => c.employee_count ?? -1 },
     { key: "poc", label: "Primary POC", width: 1.7, text: (c) => { const p = pocOf(c); return p ? fullName(p) : "None"; }, render: (c) => { const p = pocOf(c); return p ? fullName(p) : <span className="pill p-att">Needs A POC</span>; } },
     { key: "intake", label: "Intake", width: 1.1, numeric: true, text: (c) => `${intakePct(c)}%`, sortValue: (c) => intakePct(c), render: (c) => <span className={`pill ${intakePct(c) === 100 ? "p-done" : "p-att"}`}>{intakePct(c)}%</span> },
-    { key: "updated_at", label: "Last Updated", width: 1.5, text: (c) => fmtDate(c.updated_at), sortValue: (c) => c.updated_at, render: (c) => <span className="mono">{fmtDate(c.updated_at)}</span> },
   ];
+  /** Cards view and Export keep every column, including the ones the list leaves to the preview pane. */
+  const allColumns: Column<Company>[] = [...columns,
+    { key: "employee_count", label: "Employees", width: 1.1, numeric: true, text: (c) => c.employee_count?.toString() ?? "—", sortValue: (c) => c.employee_count ?? -1 },
+    { key: "updated_at", label: "Last Updated", width: 1.5, text: (c) => fmtDate(c.updated_at), sortValue: (c) => c.updated_at, render: (c) => <span className="mono">{fmtDate(c.updated_at)}</span> }];
   // Cards: A–Z by name; grouped by status (in the status order used everywhere) when Group By is on.
   const cards = prefs.mode === "cards";
   const cardRows = useMemo(() => {
@@ -94,21 +99,29 @@ export function CompaniesView({ companies, contacts, roles, pickLists, logos, pl
   const monthAgo = Date.now() - 30 * 864e5;
   const newThisMonth = live.filter((c) => new Date(c.created_at).getTime() > monthAgo).length;
 
+  // List + preview (Forge CRM mockup): on wide screens a row shows in the preview pane; elsewhere it opens the page.
+  const wide = useWide();
+  const [sel, setSel] = useState<string | null>(null);
+  const picked = rows.find((c) => c.id === sel) ?? (wide ? [...rows].sort((a, b) => a.name.localeCompare(b.name))[0] : undefined);
+  const keyTiles: TileDef[] = [
+    { id: "total", title: `Total ${co.plural}`, bare: true, w: 6, body: <KpiTile title={`Total ${co.plural}`} value={live.length} delta={newThisMonth ? `▲ ${newThisMonth} This Month` : undefined} back={`Every ${co.inSentence} in the CRM, leads to former clients.`}
+      details={() => ({ rows: [...live].sort((a, b) => a.name.localeCompare(b.name)).map((c) => ({ ...companyRow(c), pill: new Date(c.created_at).getTime() > monthAgo ? { text: "New", tone: "lime" as const } : companyRow(c).pill })), groups: [...STATUSES] })} /> },
+    { id: "clients", title: "Active Clients", bare: true, w: 6, body: <KpiTile title="Active Clients" value={live.filter((c) => c.status === "Client").length} color="var(--sl-lime)" back={`${co.plural} with a signed ${term("engagement").inSentence} right now.`}
+      details={() => ({ rows: [...live].sort((a, b) => a.name.localeCompare(b.name)).filter((c) => c.status === "Client").map((c) => companyRow(c)), empty: "No active clients yet." })} /> },
+    { id: "prospects", title: "Open Prospects", bare: true, w: 6, body: <KpiTile title="Open Prospects" value={live.filter((c) => ["Lead", "Prospect"].includes(c.status)).length} color="var(--sl-blue-soft)" back="Leads and prospects not closed or ruled out."
+      details={() => ({ rows: [...live].sort((a, b) => a.name.localeCompare(b.name)).filter((c) => ["Lead", "Prospect"].includes(c.status)).map((c) => companyRow(c)), groups: ["Lead", "Prospect"], empty: "No open prospects." })} /> },
+    { id: "intake", title: "Intake Complete", bare: true, w: 6, body: <KpiTile title="Intake Complete" value={`${live.filter((c) => intakePct(c) === 100).length} Of ${live.length}`} back={`${co.plural} with every standard intake field filled in.`}
+      details={() => ({ description: `Tap one to finish its intake.`, rows: [...live].sort((a, b) => intakePct(a) - intakePct(b) || a.name.localeCompare(b.name)).map((c) => { const p = intakePct(c); return { ...companyRow(c, `${p}% of intake filled in`), value: `${p}%`, valueColor: p === 100 ? "var(--sl-lime)" : undefined, pill: undefined, progress: p, group: p === 100 ? "Complete" : "Missing Info" }; }), groups: ["Missing Info", "Complete"] })} /> },
+    { id: "web", title: "Website Leads", bare: true, w: 6, startHidden: true, body: <KpiTile title="Website Leads" value={live.filter(isWebsiteLead).length} color="var(--sl-yellow-ink)" back="Leads that came in from the website form."
+      details={() => ({ rows: live.filter(isWebsiteLead).map((c) => companyRow(c)), empty: "None yet." })} /> },
+  ];
+
   return (
     <>
-      <PageHeader eyebrow="CRM" title={co.plural} sub="Every business you work with or are talking to, with everything you collect about them."
+      <PageHeader eyebrow={`${live.length} ${live.length === 1 ? co.singular : co.plural} · ${live.filter((c) => c.status === "Client").length} Clients`} title={co.plural}
         actions={<button className="btn primary shimmer" onClick={() => setAdding(true)}><Icon name="plus" />New {co.singular}</button>} />
-      <KpiGroup>
-        <KpiTile title={`Total ${co.plural}`} value={live.length} delta={newThisMonth ? `▲ ${newThisMonth} This Month` : undefined} back={`Every ${co.inSentence} record in the CRM, from leads to former clients.`}
-          details={() => ({ rows: [...live].sort((a, b) => a.name.localeCompare(b.name)).map((c) => ({ ...companyRow(c), pill: new Date(c.created_at).getTime() > monthAgo ? { text: "New", tone: "lime" as const } : companyRow(c).pill })), groups: [...STATUSES] })} />
-        <KpiTile title="Active Clients" value={live.filter((c) => c.status === "Client").length} color="var(--sl-lime)" back={`${co.plural} with a signed ${term("engagement").inSentence} right now.`}
-          details={() => ({ rows: [...live].sort((a, b) => a.name.localeCompare(b.name)).filter((c) => c.status === "Client").map((c) => companyRow(c)), empty: "No active clients yet." })} />
-        <KpiTile title="Open Prospects" value={live.filter((c) => ["Lead", "Prospect"].includes(c.status)).length} color="var(--sl-blue-soft)" back="Leads and prospects you have not closed or ruled out."
-          details={() => ({ rows: [...live].sort((a, b) => a.name.localeCompare(b.name)).filter((c) => ["Lead", "Prospect"].includes(c.status)).map((c) => companyRow(c)), groups: ["Lead", "Prospect"], empty: "No open prospects." })} />
-        <KpiTile title="Intake Complete" value={`${live.filter((c) => intakePct(c) === 100).length} Of ${live.length}`} back={`How many ${co.inSentencePlural} have every standard intake field filled in.`}
-          details={() => ({ description: `How many ${co.inSentencePlural} have every standard intake field filled in. Tap one to finish it.`, rows: [...live].sort((a, b) => intakePct(a) - intakePct(b) || a.name.localeCompare(b.name)).map((c) => { const p = intakePct(c); return { ...companyRow(c, `${p}% of intake filled in`), value: `${p}%`, valueColor: p === 100 ? "var(--sl-lime)" : undefined, pill: undefined, progress: p, group: p === 100 ? "Complete" : "Missing Info" }; }), groups: ["Missing Info", "Complete"] })} />
-      </KpiGroup>
-      <div className="tabs" role="tablist" aria-label={`${co.plural} View`}>
+      <KeyNumbers pageKey="companies-keys" tiles={keyTiles} />
+      <div className="tabs" role="tablist" aria-label={`${co.plural} View`} style={{ marginTop: "var(--sl-gap)" }}>
         {VIEWS.map((x) => <button key={x.k} role="tab" aria-selected={view === x.k} className={`tab ${view === x.k ? "on" : ""}`} onClick={() => setView(x.k)}>
           {x.k === "web" && <Icon name="star" />}{x.k === "deleted" && <Icon name="trash" />}{x.label} <span className="cnt">{companies.filter(x.test).length}</span></button>)}
       </div>
@@ -118,11 +131,14 @@ export function CompaniesView({ companies, contacts, roles, pickLists, logos, pl
         <div className="field-row"><label className="fl" htmlFor="coi">Industry</label><select id="coi" className="sel" value={industry} onChange={(e) => setIndustry(e.target.value)}><option value="">All Industries</option>{[...new Set(companies.map((c) => c.industry).filter(Boolean))].map((s) => <option key={s!}>{s}</option>)}</select></div>
         <CardViewControls id="companies" prefs={prefs} set={setPrefs} groupLabel="Status" />
       </div>
-      {!cards && <DataTable tableKey="companies" rows={rows} onRowClick={(c) => router.push(`/companies/${c.id}`)} bulk={bulk} empty={empty} columns={columns} />}
+      {!cards && <SplitList id="companies" list={<section className="card"><DataTable tableKey="companies-list" rows={rows} onRowClick={(c) => (wide ? setSel(c.id) : router.push(`/companies/${c.id}`))} bulk={bulk} empty={empty} columns={columns}
+          rowClass={(c) => (wide && picked?.id === c.id ? "pv-cur" : "")} /></section>}
+        preview={wide && picked ? <CompanyPreview c={picked} logo={logos[picked.id]} poc={pocOf(picked)} contacts={contactCount[picked.id] ?? 0} intake={intakePct(picked)} place={places[picked.id]}
+          onEdit={() => setEditing(picked)} onRestore={() => restore([picked], () => {})} /> : null} />}
       {cards && (
         <CardGrid viewKey="companies" rows={cardRows} size={prefs.size} groupOf={prefs.group ? (c) => c.status : undefined}
           onOpen={(c) => router.push(`/companies/${c.id}`)} nameOf={(c) => c.name} bulk={bulk} empty={empty}
-          exportCols={columns.map((c) => ({ label: c.label, text: c.text ?? ((r: Company) => String((r as Record<string, unknown>)[c.key] ?? "")) }))}
+          exportCols={allColumns.map((c) => ({ label: c.label, text: c.text ?? ((r: Company) => String((r as Record<string, unknown>)[c.key] ?? "")) }))}
           card={(c, size) => <CompanyCardBody c={c} size={size} logoUrl={logos[c.id]} poc={pocOf(c)} contactCount={contactCount[c.id] ?? 0} intake={intakePct(c)} place={places[c.id]} />}
           menu={(c) => isDeleted(c)
             ? [{ label: `Restore ${co.singular}`, icon: <Icon name="refresh" />, onSelect: () => restore([c], () => {}) }]
@@ -146,5 +162,33 @@ export function CompaniesView({ companies, contacts, roles, pickLists, logos, pl
           onDeleted={() => { setDeleting(null); toast(`${co.singular} Deleted`); router.refresh(); }} />
       )}
     </>
+  );
+}
+
+/** The preview pane beside the Companies list (wide screens). */
+function CompanyPreview({ c, logo, poc, contacts, intake, place, onEdit, onRestore }: { c: Company; logo?: string; poc?: Contact; contacts: number; intake: number; place?: string; onEdit: () => void; onRestore: () => void }) {
+  const co = term("company"), eng = term("engagement"), ct = term("contact");
+  const gone = isDeleted(c);
+  const site = c.website ? (/^https?:/i.test(c.website) ? c.website : `https://${c.website}`) : undefined;
+  return (
+    <IdCard preview avatar={<CompanyLogo company={c} url={logo} big />} name={<>{c.name}{gone && <> <DeletedPill /></>}</>}
+      sub={[c.dba ? `DBA ${c.dba}` : null, c.industry].filter(Boolean).join(" · ") || undefined}
+      pills={<><span className={`pill ${STATUS_PILL[c.status]}`}>{c.status}</span>{isWebsiteLead(c) && <WebsiteLeadPill />}{place && <span className="pill p-mute">{place}</span>}</>}
+      actions={gone ? [{ icon: "refresh", label: "Restore", onClick: onRestore }] : [
+        { icon: "phone", label: "Call", href: c.main_phone ? `tel:${c.main_phone}` : undefined },
+        { icon: "globe", label: "Website", href: site },
+        { icon: "plus", label: eng.short || eng.singular, href: `/engagements?new=1&company=${c.id}` },
+        { icon: "edit", label: "Edit", onClick: onEdit },
+      ]}
+      score={{ value: intake, label: "Intake", sub: intake === 100 ? "Complete" : "Missing Info", color: intake === 100 ? "var(--sl-lime)" : "var(--sl-yellow)" }}
+      facts={[
+        { icon: "user", label: "Primary POC", value: poc ? fullName(poc) : "None", href: poc ? `/contacts/${poc.id}` : undefined },
+        { icon: "phone", label: "Main Phone", value: c.main_phone, mono: true },
+        { icon: "globe", label: "Website", value: c.website, href: site },
+        { icon: "users", label: ct.plural, value: String(contacts) },
+        { icon: "building", label: "Employees", value: c.employee_count != null ? String(c.employee_count) : null },
+        { icon: "calendar", label: "Last Updated", value: fmtDate(c.updated_at) },
+      ]}
+      foot={<Link className="btn primary" href={`/companies/${c.id}`}>Open {co.singular}</Link>} />
   );
 }

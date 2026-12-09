@@ -3,10 +3,14 @@ import { CompanyName, companyText } from "@/components/crm/CompanyName";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { IdCard, KeyNumbers } from "@/components/ui/RecordLayout";
+import { SplitList, useWide } from "@/components/ui/SplitList";
+import type { TileDef } from "@/components/ui/Tiles";
+import { CompanyLogo } from "@/components/crm/CompanyLogo";
+import Link from "next/link";
 import { KpiTile } from "@/components/ui/KpiTile";
-import { KpiGroup } from "@/components/ui/DetailsPanel";
 import { engagementRow } from "@/lib/details";
-import { DataTable } from "@/components/ui/DataTable";
+import { DataTable, type Column } from "@/components/ui/DataTable";
 import { Pipeline } from "@/components/ui/Pipeline";
 import { Icon } from "@/components/ui/Icon";
 import { StartEngagement } from "@/components/engagement-flow/StartEngagement";
@@ -56,28 +60,49 @@ export function EngagementsView({ engagements, types, companies, contacts, roles
   const dueSoon = tasks.filter((t) => t.status !== "Done" && t.due_date && t.due_date <= weekOut).length;
   const identified = active.reduce((a, e) => a + savings(e.id), 0);
 
+  // List + preview (Forge CRM mockup): on wide screens a row shows in the preview pane; elsewhere it opens the page.
+  const wide = useWide();
+  const [sel, setSel] = useState<string | null>(null);
+  const picked = rows.find((e) => e.id === sel) ?? (wide ? rows[0] : undefined);
+  const today = new Date().toISOString().slice(0, 10);
+  const openTasks = (id: string) => tasks.filter((t) => t.engagement_id === id && t.status !== "Done");
+  const booked = active.reduce((a, e) => a + expectedValue(e), 0);
+  const keyTiles: TileDef[] = [
+    { id: "active", title: `Active ${eng.plural}`, bare: true, w: 6, body: <KpiTile title={`Active ${eng.plural}`} value={active.length} back={`${eng.plural} with status Active, in any stage.`}
+      details={() => ({ rows: active.map((e) => engagementRow(e, coById[e.company_id]?.name)), groups: [...STAGES] })} /> },
+    { id: "pipeline", title: "Pipeline Value", bare: true, w: 6, body: <KpiTile title="Pipeline Value" value={money(pipelineValue)} color="var(--sl-blue-soft)" back="Expected fees from active Leads and Proposals."
+      details={() => { const p = active.filter((e) => ["Lead", "Proposal"].includes(e.stage)).map((e) => ({ e, v: expectedValue(e) })).sort((a, b) => b.v - a.v); const max = Math.max(1, ...p.map((x) => x.v));
+        return { sub: `${p.length} Open`, rows: p.map(({ e, v }) => engagementRow(e, coById[e.company_id]?.name, { value: v, max })), empty: "No open Leads or Proposals." }; }} /> },
+    { id: "savings", title: "Savings Identified", bare: true, w: 6, body: <KpiTile title="Savings Identified" value={money(identified)} color="var(--sl-lime)" back={`Yearly $ impact of ${term("finding").inSentencePlural} on active ${eng.inSentencePlural}, not counting declined.`}
+      details={() => { const r = active.map((e) => ({ e, v: savings(e.id), n: findings.filter((f) => f.engagement_id === e.id && f.status !== "Declined").length })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v); const max = Math.max(1, ...r.map((x) => x.v));
+        return { sub: `${r.length} ${r.length === 1 ? eng.singular : eng.plural}`, rows: r.map(({ e, v, n }) => ({ ...engagementRow(e, coById[e.company_id]?.name, { value: v, max }), value: `${money(v)}/Yr`, valueColor: "var(--sl-lime)", sub: `${coById[e.company_id]?.name ?? ""} · ${n} ${n === 1 ? term("finding").singular : term("finding").plural}`, href: `/engagements/${e.id}?tab=findings` })), empty: `No ${term("finding").inSentencePlural} with $ impact yet.` }; }} /> },
+    { id: "due", title: `${term("task").plural} Due This Week`, bare: true, w: 6, body: <KpiTile title={`${term("task").plural} Due This Week`} value={dueSoon} color={dueSoon ? "var(--sl-red)" : "var(--sl-yellow-ink)"} back={`Open ${term("task").inSentencePlural} due in the next 7 days or overdue.`}
+      details={() => { const engById = Object.fromEntries(engagements.map((e) => [e.id, e]));
+        const list = tasks.filter((t) => t.status !== "Done" && t.due_date && t.due_date <= weekOut).sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? ""));
+        return { rows: list.map((t, i) => { const e = engById[t.engagement_id]; const late = (t.due_date ?? "") < today; const who = coById[e?.company_id ?? ""]?.name;
+          return { id: t.id ?? `t${i}`, title: t.title ?? term("task").singular, sub: [who ?? e?.name, `Due ${fmtDate(t.due_date)}`].filter(Boolean).join(" · "), pill: late ? { text: "Late", tone: "red" as const } : t.client_action ? { text: "Client", tone: "gold" as const } : { text: t.status }, group: late ? "Late" : "This Week", href: `/engagements/${t.engagement_id}?tab=tasks` }; }),
+          groups: ["Late", "This Week"], empty: `Nothing due this week.` }; }} /> },
+    { id: "booked", title: "Active Fees", bare: true, w: 6, startHidden: true, body: <KpiTile title="Active Fees" value={money(booked)} color="var(--sl-yellow-ink)" back={`Expected fees across every active ${eng.inSentence}.`}
+      details={() => { const r = active.map((e) => ({ e, v: expectedValue(e) })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v); const max = Math.max(1, ...r.map((x) => x.v));
+        return { rows: r.map(({ e, v }) => engagementRow(e, coById[e.company_id]?.name, { value: v, max })), empty: "No fees yet." }; }} /> },
+  ];
+  const columns: Column<Engagement>[] = [
+    { key: "name", label: eng.singular, width: 3, text: (e) => [e.name, companyText(coById[e.company_id])].filter(Boolean).join(" · "), sortValue: (e) => e.name.toLowerCase(),
+      render: (e) => <div className="pcell"><div><b className="ell">{e.name}</b><small className="ell"><CompanyName company={coById[e.company_id]} fallback="" /></small></div></div> },
+    { key: "type", label: "Type", width: 1.5, text: (e) => typeById[e.engagement_type_id ?? ""]?.short_name ?? "", render: (e) => { const t = typeById[e.engagement_type_id ?? ""]; return t ? <span className="pill" style={{ color: t.color ?? undefined, background: `color-mix(in srgb, ${t.color ?? "var(--sl-blue)"} 15%, transparent)` }}>{t.short_name}</span> : "—"; } },
+    { key: "stage", label: "Stage", width: 1.5, sortValue: (e) => STAGES.indexOf(e.stage as typeof STAGES[number]), render: (e) => <span className={`pill ${e.stage === "Closed" ? "p-done" : "p-att"}`}>{e.stage}</span> },
+    { key: "fee", label: "Fee", width: 1.4, text: feeText, sortValue: expectedValue },
+    { key: "savings", label: "Savings Found", width: 1.4, numeric: true, text: (e) => money(savings(e.id) || null), sortValue: (e) => savings(e.id) },
+    { key: "target_end_date", label: "Target End", width: 1.4, text: (e) => fmtDate(e.target_end_date), sortValue: (e) => e.target_end_date ?? "9", render: (e) => <span className="mono">{fmtDate(e.target_end_date)}</span> },
+  ];
+
   return (
     <>
-      <PageHeader eyebrow="Work" title={eng.plural} sub={`Every ${term("catalogService").inSentence} a client has bought or is considering, from first call to closed.`}
+      <PageHeader eyebrow={`${active.length} Active · ${money(booked)} Booked`} title={eng.plural}
         actions={<button className="btn primary shimmer" onClick={() => setAdding(true)}><Icon name="plus" />New {eng.singular}</button>} />
-      <KpiGroup>
-        <KpiTile title={`Active ${eng.plural}`} value={active.length} back={`${eng.plural} with status Active, in any stage.`}
-          details={() => ({ rows: active.map((e) => engagementRow(e, coById[e.company_id]?.name)), groups: [...STAGES] })} />
-        <KpiTile title="Pipeline Value" value={money(pipelineValue)} color="var(--sl-blue-soft)" back="Expected fees from active Leads and Proposals. Contingency uses estimated savings × your %."
-          details={() => { const p = active.filter((e) => ["Lead", "Proposal"].includes(e.stage)).map((e) => ({ e, v: expectedValue(e) })).sort((a, b) => b.v - a.v); const max = Math.max(1, ...p.map((x) => x.v));
-            return { sub: `${p.length} Open`, rows: p.map(({ e, v }) => engagementRow(e, coById[e.company_id]?.name, { value: v, max })), empty: "No open Leads or Proposals." }; }} />
-        <KpiTile title="Savings Identified" value={money(identified)} color="var(--sl-lime)" back={`Yearly $ impact of ${term("finding").inSentencePlural} on active ${eng.inSentencePlural} (not counting declined ones).`}
-          details={() => { const r = active.map((e) => ({ e, v: savings(e.id), n: findings.filter((f) => f.engagement_id === e.id && f.status !== "Declined").length })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v); const max = Math.max(1, ...r.map((x) => x.v));
-            return { sub: `${r.length} ${r.length === 1 ? eng.singular : eng.plural}`, rows: r.map(({ e, v, n }) => ({ ...engagementRow(e, coById[e.company_id]?.name, { value: v, max }), value: `${money(v)}/Yr`, valueColor: "var(--sl-lime)", sub: `${coById[e.company_id]?.name ?? ""} · ${n} ${n === 1 ? term("finding").singular : term("finding").plural}`, href: `/engagements/${e.id}?tab=findings` })), empty: `No ${term("finding").inSentencePlural} with $ impact yet.` }; }} />
-        <KpiTile title={`${term("task").plural} Due This Week`} value={dueSoon} color={dueSoon ? "var(--sl-red)" : "var(--sl-yellow-ink)"} back={`Open ${term("task").inSentencePlural} due in the next 7 days or already overdue.`}
-          details={() => { const today = new Date().toISOString().slice(0, 10); const engById = Object.fromEntries(engagements.map((e) => [e.id, e]));
-            const list = tasks.filter((t) => t.status !== "Done" && t.due_date && t.due_date <= weekOut).sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? ""));
-            return { rows: list.map((t, i) => { const e = engById[t.engagement_id]; const late = (t.due_date ?? "") < today; const who = coById[e?.company_id ?? ""]?.name;
-              return { id: t.id ?? `t${i}`, title: t.title ?? term("task").singular, sub: [who ?? e?.name, `Due ${fmtDate(t.due_date)}`].filter(Boolean).join(" · "), pill: late ? { text: "Late", tone: "red" as const } : t.client_action ? { text: "Client", tone: "gold" as const } : { text: t.status }, group: late ? "Late" : "This Week", href: `/engagements/${t.engagement_id}?tab=tasks` }; }),
-              groups: ["Late", "This Week"], empty: `Nothing due this week.` }; }} />
-      </KpiGroup>
-      <section className="card" style={{ marginBottom: "var(--sl-gap)" }}>
-        <div className="c-h"><span className="dot" /><h3>Where Every {eng.singular} Stands</h3><span className="meta">{stage ? `Showing ${stage}` : "Click A Stage To Filter"}</span></div>
+      <KeyNumbers pageKey="engagements-keys" tiles={keyTiles} />
+      <section className="card" style={{ margin: "var(--sl-gap) 0" }}>
+        <div className="c-h"><span className="dot" /><h3>Where Every {eng.singular} Stands</h3><span className="meta">{stage ? `Showing ${stage}` : "Tap A Stage To Filter"}</span></div>
         <Pipeline stages={STAGES} counts={counts} values={values} active={stage} onPick={setStage} title={`Where Every ${eng.singular} Stands`} />
       </section>
       <div className="toolbar">
@@ -85,19 +110,32 @@ export function EngagementsView({ engagements, types, companies, contacts, roles
         <div className="field-row"><label className="fl" htmlFor="et">Type</label><select id="et" className="sel" value={type} onChange={(e) => setType(e.target.value)}><option value="">All Types</option>{types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></div>
         <div className="field-row"><label className="fl" htmlFor="es">Status</label><select id="es" className="sel" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All Statuses</option>{["Active", "On Hold", "Complete", "Lost"].map((s) => <option key={s}>{s}</option>)}</select></div>
       </div>
-      <DataTable tableKey="engagements" rows={rows} onRowClick={(e) => router.push(`/engagements/${e.id}`)}
-        bulk={{ table: "engagements", noun: "engagement", nameOf: (e) => e.name, ctx: { pickLists, options: { engagement_type_id: types.map((t) => ({ value: t.id, label: t.name })) } } }}
-        empty={engagements.length ? `No ${eng.inSentencePlural} match these filters.` : `No ${eng.inSentencePlural} yet. Use New ${eng.singular} to add your first one.`}
-        columns={[
-          { key: "name", label: eng.singular, width: 3, render: (e) => <span className="ell" style={{ fontWeight: 600 }}>{e.name}</span>, text: (e) => e.name },
-          { key: "company", label: co.singular, width: 2, text: (e) => companyText(coById[e.company_id]), render: (e) => <CompanyName company={coById[e.company_id]} fallback="" /> },
-          { key: "type", label: "Type", width: 1.7, text: (e) => typeById[e.engagement_type_id ?? ""]?.short_name ?? "", render: (e) => { const t = typeById[e.engagement_type_id ?? ""]; return t ? <span className="pill" style={{ color: t.color ?? undefined, background: `color-mix(in srgb, ${t.color ?? "var(--sl-blue)"} 15%, transparent)` }}>{t.short_name}</span> : "—"; } },
-          { key: "stage", label: "Stage", width: 1.5, sortValue: (e) => STAGES.indexOf(e.stage as typeof STAGES[number]), render: (e) => <span className={`pill ${e.stage === "Closed" ? "p-done" : "p-att"}`}>{e.stage}</span> },
-          { key: "status", label: "Status", width: 1.1, render: (e) => <span className={`pill ${STATUS_PILL_E[e.status]}`}>{e.status}</span> },
-          { key: "fee", label: "Fee", width: 1.5, text: feeText, sortValue: expectedValue },
-          { key: "savings", label: "Savings Found", width: 1.4, numeric: true, text: (e) => money(savings(e.id) || null), sortValue: (e) => savings(e.id) },
-          { key: "target_end_date", label: "Target End", width: 1.4, text: (e) => fmtDate(e.target_end_date), sortValue: (e) => e.target_end_date ?? "9", render: (e) => <span className="mono">{fmtDate(e.target_end_date)}</span> },
-        ]} />
+      <SplitList id="engagements" list={<section className="card"><DataTable tableKey="engagements-list" rows={rows} onRowClick={(e) => (wide ? setSel(e.id) : router.push(`/engagements/${e.id}`))}
+          rowClass={(e) => (wide && picked?.id === e.id ? "pv-cur" : "")}
+          bulk={{ table: "engagements", noun: "engagement", nameOf: (e) => e.name, ctx: { pickLists, options: { engagement_type_id: types.map((t) => ({ value: t.id, label: t.name })) } } }}
+          empty={engagements.length ? `No ${eng.inSentencePlural} match these filters.` : `No ${eng.inSentencePlural} yet. Use New ${eng.singular} to add your first one.`}
+          columns={columns} /></section>}
+        preview={wide && picked ? (() => {
+          const cp = coById[picked.company_id]; const t = typeById[picked.engagement_type_id ?? ""]; const open = openTasks(picked.id); const late = open.filter((x) => x.due_date && x.due_date < today).length;
+          return <IdCard preview avatar={<CompanyLogo company={{ name: cp?.name ?? picked.name, brand_color: null }} big />}
+            name={<>{picked.name}{picked.number && <span className="rec-num">{picked.number}</span>}</>}
+            sub={cp ? <Link href={`/companies/${cp.id}`}>{cp.name}</Link> : undefined}
+            pills={<><span className={`pill ${picked.stage === "Closed" ? "p-done" : "p-att"}`}>{picked.stage}</span><span className={`pill ${STATUS_PILL_E[picked.status] ?? "p-mute"}`}>{picked.status}</span>{t && <span className="pill p-gold">{t.short_name}</span>}</>}
+            actions={[
+              { icon: "list", label: term("finding").plural, href: `/engagements/${picked.id}?tab=findings` },
+              { icon: "doc", label: term("document").plural, href: `/engagements/${picked.id}?tab=documents` },
+              { icon: "clock", label: "Activity", href: `/engagements/${picked.id}?tab=activity` },
+              { icon: "building", label: co.short || co.singular, href: `/companies/${picked.company_id}` },
+            ]}
+            facts={[
+              { icon: "money", label: "Fee", value: feeText(picked) },
+              { icon: "target", label: "Savings Found", value: savings(picked.id) ? `${money(savings(picked.id))}/Yr` : null },
+              { icon: "check", label: `Open ${term("task").plural}`, value: open.length ? `${open.length}${late ? ` · ${late} Late` : ""}` : null },
+              { icon: "calendar", label: "Start", value: picked.start_date ? fmtDate(picked.start_date) : null },
+              { icon: "target", label: "Target End", value: picked.target_end_date ? fmtDate(picked.target_end_date) : null },
+            ]}
+            foot={<Link className="btn primary" href={`/engagements/${picked.id}`}>Open {eng.singular}</Link>} />;
+        })() : null} />
       {adding && <StartEngagement initialCompanyId={newCompany} companies={companies} contacts={contacts} roles={roles} pickLists={pickLists} presetTypeId={newType}
         onClose={() => setAdding(false)} onCreated={async (list) => {
           if (fromCalc && list[0]) await linkCalculation(fromCalc, list[0].id);

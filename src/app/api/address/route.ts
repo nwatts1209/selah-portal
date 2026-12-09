@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { formatState, formatZip } from "@/lib/format";
 import { appUrl } from "@/lib/company";
+import { googleMapsKey } from "@/lib/googleKey";
 
 /**
  * Address lookup. Uses Google Places autocomplete when GOOGLE_MAPS_API_KEY is set,
@@ -20,7 +21,7 @@ export async function GET(req: Request) {
   const place = url.searchParams.get("place");
   const biz = (url.searchParams.get("biz") ?? "").trim();
   const bizPlace = url.searchParams.get("bizPlace");
-  const key = (process.env.GOOGLE_MAPS_API_KEY || process.env.Google_Maps_Api_Key || "").trim();
+  const key = googleMapsKey();
   try {
     if (biz || bizPlace) {
       // Business lookup needs Google; say so plainly if it can't run.

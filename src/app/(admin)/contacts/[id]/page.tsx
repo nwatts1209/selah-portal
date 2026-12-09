@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { getCompanyLites, getContacts, getPickLists, getRoles, logoUrls } from "@/lib/data";
 import { supabaseServer } from "@/lib/supabase/server";
-import type { Company, Folder } from "@/lib/types";
+import type { Company, Folder, Location } from "@/lib/types";
 import type { CommsEngagement } from "@/components/crm/CommunicationsPanel";
 import { ContactView } from "./ContactView";
 
@@ -13,18 +13,20 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
   const contact = allContacts.find((c) => c.id === id);
   if (!contact) notFound();
   let company: Company | null = null; let logo: string | undefined;
-  let engagements: CommsEngagement[] = []; let folders: Folder[] = [];
+  let engagements: CommsEngagement[] = []; let folders: Folder[] = []; let location: Location | null = null;
   if (contact.company_id) {
     const sb = await supabaseServer();
-    const [{ data }, eng, fo] = await Promise.all([
+    const [{ data }, eng, fo, lo] = await Promise.all([
       sb.from("companies").select("*").eq("id", contact.company_id).maybeSingle(),
       sb.from("engagements").select("id, name, stage").eq("company_id", contact.company_id).order("updated_at", { ascending: false }),
       sb.from("folders").select("*").eq("company_id", contact.company_id).order("sort_order").order("name"),
+      sb.from("company_locations").select("*").eq("company_id", contact.company_id).order("is_primary", { ascending: false }).order("name").limit(1),
     ]);
+    location = ((lo.data ?? [])[0] as Location) ?? null;
     company = (data as Company) ?? null;
     engagements = (eng.data ?? []) as CommsEngagement[]; folders = (fo.data ?? []) as Folder[];
     if (company) logo = (await logoUrls([company]))[company.id];
   }
   return <ContactView contact={contact} allContacts={allContacts} roles={roles} pickLists={pickLists} companies={companies} company={company} logoUrl={logo}
-    tab={tab ?? "overview"} engagements={engagements} folders={folders} />;
+    tab={tab ?? "overview"} engagements={engagements} folders={folders} location={location} />;
 }

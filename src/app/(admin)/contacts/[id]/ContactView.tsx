@@ -6,6 +6,12 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { IdCard, KeyNumbers, RecordLayout } from "@/components/ui/RecordLayout";
+import { KpiTile } from "@/components/ui/KpiTile";
+import type { TileDef } from "@/components/ui/Tiles";
+import { RailMap } from "@/components/crm/RailMap";
+import { addressLine } from "@/lib/maps";
+import { contactRow } from "@/lib/details";
 import { Tiles } from "@/components/ui/Tiles";
 import { Icon } from "@/components/ui/Icon";
 import { ContactForm, RoleChip } from "@/components/crm/ContactForm";
@@ -16,12 +22,14 @@ import { CommunicationsPanel, type CommsEngagement } from "@/components/crm/Comm
 import { STATUS_PILL } from "@/lib/forms";
 import { toDirectory } from "@/lib/commsMatch";
 import { term, pluralOf } from "@/lib/terms";
-import type { Company, CompanyLite, Contact, Folder, PickLists, Role } from "@/lib/types";
+import type { Company, CompanyLite, Contact, Folder, Location, PickLists, Role } from "@/lib/types";
 import { fullName, initials, fmtDate } from "@/lib/types";
 
-export function ContactView({ contact: c, allContacts, roles, pickLists, companies, company, logoUrl, tab: tabParam = "overview", engagements = [], folders = [] }: {
+export function ContactView({ contact: c, allContacts, roles, pickLists, companies, company, logoUrl, tab: tabParam = "overview", engagements = [], folders = [], location = null }: {
   contact: Contact; allContacts: Contact[]; roles: Role[]; pickLists: PickLists; companies: CompanyLite[]; company: Company | null; logoUrl?: string;
   tab?: string; engagements?: CommsEngagement[]; folders?: Folder[];
+  /** The company's primary location (map in the left rail). */
+  location?: Location | null;
 }) {
   const [editing, setEditing] = useState(false);
   const [edit, setEdit] = useState(false);
@@ -86,32 +94,60 @@ export function ContactView({ contact: c, allContacts, roles, pickLists, compani
       body: c.notes ? <p style={{ margin: 0, whiteSpace: "pre-wrap", lineHeight: 1.5 }}>{c.notes}</p> : <p className="note">No notes yet. Call logs and {term("meeting").inSentence} history will also show here later.</p> },
   ];
 
+  const eng = term("engagement");
+  const phone = c.phone_mobile || c.phone_office;
+  const address = location ? addressLine([location.address1, location.address2, location.city, location.state, location.postal_code]) : "";
+  const keyTiles: TileDef[] = [
+    { id: "engs", title: eng.plural, bare: true, w: 6, body: <KpiTile title={eng.plural} value={engagements.length} sub={engagements[0]?.stage} back={`${eng.plural} at ${company ? company.name : `this person's ${co.inSentence}`}.`}
+      details={() => ({ rows: engagements.map((x) => ({ id: x.id, title: x.name, sub: company?.name, pill: { text: x.stage ?? "", tone: x.stage === "Closed" ? "lime" as const : "gold" as const }, href: `/engagements/${x.id}`, group: x.stage ?? undefined })), empty: `No ${eng.inSentencePlural} yet.` })} /> },
+    { id: "directs", title: "Direct Reports", bare: true, w: 6, body: <KpiTile title="Direct Reports" value={directs.length} color="var(--sl-blue-soft)" back={`People who report to ${c.first_name}.`}
+      details={() => ({ rows: directs.map((x) => contactRow(x)), empty: "No direct reports yet." })} /> },
+    { id: "others", title: `At This ${co.singular}`, bare: true, w: 6, body: <KpiTile title={`At This ${co.singular}`} value={coworkers.length + directs.length + (boss ? 1 : 0)} color="var(--sl-blue-soft)" back={`Other people at ${company?.name ?? `this ${co.inSentence}`}.`}
+      details={() => ({ rows: allContacts.filter((x) => c.company_id && x.company_id === c.company_id && x.id !== c.id).map((x) => contactRow(x)), groups: ["Active", "Former"], empty: "No one else yet." })} /> },
+    { id: "portal", title: "Client Portal", bare: true, w: 6, body: <KpiTile title="Client Portal" value={c.portal_access ? "On" : "Off"} color={c.portal_access ? "var(--sl-lime)" : "var(--sl-faint)"} sub={c.portal_role ?? undefined} back={c.portal_access ? `${c.first_name} can sign in to the Client Portal.` : `${c.first_name} can't sign in to the Client Portal yet.`} /> },
+  ];
+  const rail = (
+    <IdCard
+      avatar={<span className="rec-ini round">{initials(c)}</span>}
+      name={fullName(c)}
+      sub={<>{c.job_title && <span>{c.job_title}</span>}{c.job_title && company && <span>·</span>}{company && <><Link href={`/companies/${company.id}`}>{company.name}</Link>{isDeleted(company) && <DeletedPill />}</>}</>}
+      pills={myRoles.length || c.status === "Former" ? <>{c.status === "Former" && <span className="pill p-mute">Former</span>}{myRoles.map((r) => <RoleChip key={r.id} role={r} />)}</> : undefined}
+      actions={[
+        { icon: "phone", label: "Call", href: phone ? `tel:${phone}` : undefined },
+        { icon: "msg", label: "Text", href: c.phone_mobile ? `sms:${c.phone_mobile}` : undefined },
+        { icon: "mail", label: "Email", href: c.email ? `mailto:${c.email}` : undefined },
+        { icon: "edit", label: "Edit", onClick: () => setEdit(true) },
+      ]}
+      facts={[
+        { icon: "phone", label: "Mobile", value: c.phone_mobile, href: c.phone_mobile ? `tel:${c.phone_mobile}` : undefined, mono: true },
+        { icon: "phone", label: "Office", value: c.phone_office, href: c.phone_office ? `tel:${c.phone_office}` : undefined, mono: true },
+        { icon: "mail", label: "Email", value: c.email, href: c.email ? `mailto:${c.email}` : undefined },
+        { icon: "clock", label: "Best Way", value: c.preferred_contact_method },
+        { icon: "building", label: "Department", value: c.department },
+        { icon: "user", label: "Reports To", value: boss ? fullName(boss) : null, href: boss ? `/contacts/${boss.id}` : undefined },
+        { icon: "linkedin", label: "LinkedIn", value: c.linkedin_url ? "View Profile" : null, href: c.linkedin_url ?? undefined },
+        { icon: "calendar", label: "Updated", value: c.updated_at ? fmtDate(c.updated_at) : null },
+      ]}>
+      {address && <RailMap address={address} label={company?.name} />}
+    </IdCard>
+  );
+
   return (
     <>
-      <PageHeader crumb={<div className="crumb"><Link href="/contacts">{ct.plural}</Link><span>/</span>{company && <><Link href={`/companies/${company.id}?tab=contacts`} className="ell">{company.name}</Link><span>/</span></>}<span className="ell">{fullName(c)}</span></div>} />
-      <div className="chead">
-        <span className="bigLogo" style={{ borderRadius: "50%", background: "var(--sl-panel)", color: "var(--sl-blue-soft)", border: "3px solid var(--sl-blue-soft)" }}>{initials(c)}</span>
-        <div className="info">
-          <h1 className="ell">{fullName(c)}</h1>
-          <div className="line2">
-            {c.job_title && <span>{c.job_title}</span>}
-            {company && <><span>·</span><Link href={`/companies/${company.id}`} style={{ color: "var(--sl-yellow-ink)", fontWeight: 600, textDecoration: "none" }}>{company.name}</Link>{isDeleted(company) && <DeletedPill />}</>}
-            {c.status === "Former" && <span className="pill p-mute">Former</span>}
-            <span className="mono note">Updated {fmtDate((c as unknown as { updated_at?: string }).updated_at)}</span>
-          </div>
-          {myRoles.length > 0 && <div className="chips" style={{ marginTop: 8 }}>{myRoles.map((r) => <RoleChip key={r.id} role={r} />)}</div>}
-        </div>
-        <div className="acts">
+      <PageHeader crumb={<div className="crumb"><Link href="/contacts">{ct.plural}</Link><span>/</span>{company && <><Link href={`/companies/${company.id}?tab=contacts`} className="ell">{company.name}</Link><span>/</span></>}<span className="ell">{fullName(c)}</span></div>}
+        actions={<>
           {tab === "overview" && !editing && <RearrangeButton onClick={() => setEditing(true)} />}
           <button className="btn primary shimmer" onClick={() => setEdit(true)}><Icon name="edit" />Edit {ct.singular}</button>
           <ActionMenu label={`More ${ct.singular} Actions`} items={portal.items} />
-        </div>
-      </div>
+        </>} />
+      <RecordLayout rail={rail} label={`${ct.singular} Info`}>
+      {tab === "overview" && <KeyNumbers pageKey="contact-keys" tiles={keyTiles} />}
       <div className="tabs" role="tablist">
         {TABS.map(([k, l]) => <Link key={k} href={`/contacts/${c.id}?tab=${k}`} scroll={false} role="tab" aria-selected={tab === k} className={`tab ${tab === k ? "on" : ""}`}>{l}</Link>)}
       </div>
       {tab === "overview" && <Tiles pageKey="contact-detail" tiles={tiles} editing={editing} setEditing={setEditing} />}
       {tab === "communications" && <CommunicationsPanel emails={c.email ? [c.email] : []} directory={directory} companyId={c.company_id} contactId={c.id} engagements={engagements} folders={folders} who="this person" />}
+      </RecordLayout>
       {portal.dialog}
       {newFor && <ContactForm contact={null} defaults={newFor} roles={roles} ctx={{ pickLists, companies, contacts: allContacts }} allContacts={allContacts} onClose={() => setNewFor(null)} />}
       {edit && <ContactForm contact={c} roles={roles} ctx={{ pickLists, companies, contacts: allContacts }} allContacts={allContacts} hideOpenLink

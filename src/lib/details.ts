@@ -46,6 +46,15 @@ export function companyRow(c: Company, sub?: string): DetailRow {
   };
 }
 
+/** One person. `sub` defaults to their title and company. */
+export function contactRow(c: { id: string; first_name: string; last_name: string | null; job_title: string | null; status?: string }, coName?: string, sub?: string): DetailRow {
+  const name = [c.first_name, c.last_name].filter(Boolean).join(" ");
+  return {
+    id: c.id, title: name, sub: sub ?? [c.job_title, coName].filter(Boolean).join(" · "), initials: ini(name),
+    pill: c.status === "Former" ? { text: "Former", tone: "muted" } : undefined, href: `/contacts/${c.id}`, group: c.status,
+  };
+}
+
 export function taskRow(t: Task, engName: string | undefined, coName: string | undefined, today = todayISO()): DetailRow {
   const late = !!t.due_date && t.due_date < today;
   return {

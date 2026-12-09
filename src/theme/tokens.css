@@ -27,6 +27,8 @@
   --sl-paper: #FFFFFF;       --sl-paper-ink: #2C2C2C;  --sl-paper-line: #E4E2DC;
   --sl-radius: 16px;         --sl-radius-sm: 10px;
   --sl-gap: 14px;
+  /* Record pages (RecordLayout): left rail width; list pages (SplitList): default preview pane width. */
+  --sl-rec-rail: 290px;  --sl-rec-avatar: 60px;  --sl-rec-ring: 68px;  --sl-map-h: 150px;
   /* Number fields (NumberField) grow with the figure typed, between a min and max width in characters per kind. */
   --sl-num-font: 14.5px;  --sl-num-pad: 11px;
   --sl-num-count-min: 3;  --sl-num-count-max: 6;  --sl-num-pct-min: 3;  --sl-num-pct-max: 7;

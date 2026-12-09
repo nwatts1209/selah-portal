@@ -20,6 +20,7 @@ import type { EngagementQuestion } from "@/lib/questions";
 import type { DocRow } from "@/lib/docs/types";
 import type { SavingsVendor } from "@/lib/savings";
 import { FORMS } from "@/lib/forms";
+import { feeText } from "../EngagementsView";
 import { term } from "@/lib/terms";
 import { saveRecord } from "@/lib/actions";
 import { uploadFiles } from "@/lib/upload";
@@ -110,7 +111,8 @@ export function EngagementView(p: Props) {
   return (
     <div className="ev">
       <EngagementHeader e={e} c={c} logoUrl={p.logoUrl} type={type} services={p.services} primary={primary} owner={p.owner} health={health} tabs={tabs} tab={tab}
-        onAddFinding={addFinding} onEdit={() => setEdit(true)} onMessage={() => setMsg(true)} />
+        steps={stepNames.length ? { current: stepIdx, count: stepNames.length, name: stepNames[Math.min(stepIdx, stepNames.length - 1)] } : undefined} fee={feeText(e)}
+        onAddFinding={addFinding} onEdit={() => setEdit(true)} onMessage={() => setMsg(true)}>
 
       {tab === "overview" && <OverviewTab e={e} userName={p.userName} primary={primary} contacts={companyContacts} money={m} savings={sv} timeline={tl}
         keyDates={dates} recent={recent} steps={{ names: stepNames, current: stepIdx }} process={p.process} pickLists={p.pickLists} docs={p.docs} findings={p.findings} today={p.today} />}
@@ -162,6 +164,7 @@ export function EngagementView(p: Props) {
         </div>
         <AttachmentList files={files} empty={`No ${fl.inSentencePlural} yet.`} />
       </div>}
+      </EngagementHeader>
 
       {form && <RecordForm table={form.table} title={form.title} fields={FORMS[form.table]} initial={form.initial} ctx={{ pickLists: p.pickLists }}
         headerExtra={form.table === "findings" && form.initial?.client_decision === "approved" ? <ApprovedBadge f={form.initial as unknown as Finding} /> : undefined}
