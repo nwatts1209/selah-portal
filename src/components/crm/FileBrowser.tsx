@@ -80,18 +80,71 @@ export function FileBrowser({ folders, files, pickLists, companies, companyId, u
     bar.addEventListener("pointermove", mv); bar.addEventListener("pointerup", up);
   }
 
+  // ---- Finder-style tree: collapse/expand (saved per user) and drag-and-drop moves ----
+  const [closedList, saveClosed] = useLayoutStore<string[] | null>("files:closed", null);
+  // First visit: every folder with sub-folders starts collapsed.
+  const closed = useMemo(() => new Set(closedList ?? folders.filter((f) => folders.some((k) => k.parent_id === f.id)).map((f) => f.id)), [closedList, folders]);
+  const setClosed = (ids: Set<string>) => saveClosed([...ids]);
+  const toggle = (id: string) => { const n = new Set(closed); if (n.has(id)) n.delete(id); else n.add(id); setClosed(n); };
+  const ancestors = (id: string | null): string[] => { const out: string[] = []; let f = folders.find((x) => x.id === id); while (f?.parent_id) { out.push(f.parent_id); f = folders.find((x) => x.id === f!.parent_id); } return out; };
+  const pick = (id: string) => { setFolder(id); setPane(1); if (ancestors(id).some((a) => closed.has(a))) setClosed(new Set([...closed].filter((x) => !ancestors(id).includes(x)))); };
+  const [dropOn, setDropOn] = useState<string | null>(null);
+  const hoverOpen = useRef<{ id: string; t: number } | null>(null);
+  const DRAG = "application/x-selah-move";
+  type Move = { kind: "files"; ids: string[] } | { kind: "folder"; id: string };
+  const readMove = (e: React.DragEvent): Move | null => { try { return JSON.parse(e.dataTransfer.getData(DRAG)) as Move; } catch { return null; } };
+  const isMove = (e: React.DragEvent) => e.dataTransfer.types.includes(DRAG);
+  const dragFiles = (rows: FileRow[], e: React.DragEvent) => {
+    e.dataTransfer.setData(DRAG, JSON.stringify({ kind: "files", ids: rows.map((r) => r.id) } satisfies Move)); e.dataTransfer.effectAllowed = "move";
+    const g = document.createElement("div"); g.className = "fdrag"; g.textContent = rows.length === 1 ? rows[0].name : `${rows.length} ${fl.plural}`; document.body.append(g);
+    e.dataTransfer.setDragImage(g, 12, 12); setTimeout(() => g.remove(), 0);
+  };
+  const dragFolder = (id: string, e: React.DragEvent) => { e.stopPropagation(); e.dataTransfer.setData(DRAG, JSON.stringify({ kind: "folder", id } satisfies Move)); e.dataTransfer.effectAllowed = "move"; };
+  // target: a folder id, or null for "no folder" (top level)
+  async function moveTo(target: string | null, m: Move) {
+    const name = target ? folders.find((f) => f.id === target)?.name ?? "" : `All ${fl.plural}`;
+    if (m.kind === "folder") {
+      const f = folders.find((x) => x.id === m.id); if (!f) return;
+      if (target === m.id || (target && descendants(m.id).includes(target))) return toast(`Can't Move A ${fo.singular} Into Itself`, true);
+      if ((f.parent_id ?? null) === target) return;
+      setBusy(`Moving ${f.name}…`);
+      const r = await saveRecord("folders", f.id, { parent_id: target });
+      setBusy(""); if (!r.ok) return toast(r.error, true);
+      if (target) setClosed(new Set([...closed].filter((x) => x !== target)));
+      toast(`Moved ${f.name} To ${name}`); router.refresh(); return;
+    }
+    const rows = files.filter((x) => m.ids.includes(x.id) && (x.folder_id ?? null) !== target); if (!rows.length) return;
+    setBusy(`Moving ${rows.length === 1 ? rows[0].name : `${rows.length} ${fl.plural}`}…`);
+    const co = target ? companyOf(target) : null;
+    let bad = 0;
+    for (const x of rows) { const r = await saveRecord("files", x.id, { folder_id: target, ...(co ? { company_id: co } : {}) }); if (!r.ok) { bad++; toast(r.error, true); } }
+    setBusy(""); if (rows.length - bad) toast(`Moved ${rows.length - bad === 1 ? rows[0].name : `${rows.length - bad} ${fl.plural}`} To ${name}`); router.refresh();
+  }
+  const dropProps = (target: string | null) => ({
+    onDragOver: (e: React.DragEvent) => { if (!isMove(e)) return; e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = "move"; setDropOn(target ?? "all");
+      // Hold over a collapsed folder to open it.
+      if (target && closed.has(target)) { const h = hoverOpen.current; if (!h || h.id !== target) hoverOpen.current = { id: target, t: Date.now() }; else if (Date.now() - h.t > 700) { hoverOpen.current = null; toggle(target); } } },
+    onDragLeave: () => setDropOn((d) => (d === (target ?? "all") ? null : d)),
+    onDrop: (e: React.DragEvent) => { if (!isMove(e)) return; e.preventDefault(); e.stopPropagation(); setDropOn(null); const m = readMove(e); if (m) moveTo(target, m); },
+  });
+
   const tree = (id: string, lvl: number): React.ReactNode => {
     const f = folders.find((x) => x.id === id)!;
     const n = scopeFiles.filter((x) => x.folder_id && descendants(id).includes(x.folder_id)).length;
+    const sub = kids(id), shut = closed.has(id);
     return (
-      <div key={id}>
-        <button className={`fnode ${folder === id ? "on" : ""}`} style={{ paddingLeft: 10 + lvl * 18 }} onClick={() => { setFolder(id); setPane(1); }} onDoubleClick={() => setFolderForm({ edit: f })} title="Double-Click To Rename">
-          <Icon name="folder" /><span className="ell">{f.name}</span><span className="cnt">{n}</span>
-        </button>
-        {kids(id).map((k) => tree(k.id, lvl + 1))}
+      <div key={id} role="treeitem" aria-expanded={sub.length ? !shut : undefined} aria-selected={folder === id}>
+        <div className={`fnode ${folder === id ? "on" : ""} ${dropOn === id ? "drop" : ""}`} style={{ paddingLeft: 4 + lvl * 16 }} draggable onDragStart={(e) => dragFolder(id, e)} {...dropProps(id)}>
+          {sub.length ? <button className="ftog" onClick={() => toggle(id)} aria-label={`${shut ? "Expand" : "Collapse"} ${f.name}`} title={shut ? "Expand" : "Collapse"}><span className={shut ? "" : "open"}><Icon name="chevDown" /></span></button> : <span className="ftog" aria-hidden="true" />}
+          <button className="fname" onClick={() => pick(id)} onDoubleClick={() => setFolderForm({ edit: f })} title="Double-Click To Rename">
+            <Icon name="folder" /><span className="ell">{f.name}</span><span className="cnt">{n}</span>
+          </button>
+        </div>
+        {sub.length > 0 && !shut && <div role="group">{sub.map((k) => tree(k.id, lvl + 1))}</div>}
       </div>
     );
   };
+  const anyKids = folders.some((f) => f.parent_id && visibleFolderIds.has(f.id));
 
   return (
     <div>
@@ -99,24 +152,26 @@ export function FileBrowser({ folders, files, pickLists, companies, companyId, u
       <div className="split" ref={splitRef} style={{ "--left": `${live ?? split}px` } as React.CSSProperties}>
         <div className={`pane ${pane === 0 ? "show" : ""}`}>
           <section className="card" style={{ height: "100%" }}>
-            <div className="c-h"><span className="dot" /><h3>{fo.plural}</h3><button className="btn sm" onClick={() => setFolderForm({})}><Icon name="plus" />New {fo.singular}</button></div>
-            <div className="ftree">
-              {!companyId && <button className={`fnode ${folder === "all" ? "on" : ""}`} onClick={() => { setFolder("all"); setPane(1); }}><Icon name="folder" /><span className="ell">All {fl.plural}</span><span className="cnt">{scopeFiles.length}</span></button>}
+            <div className="c-h"><span className="dot" /><h3>{fo.plural}</h3>
+              {anyKids && <button className="kebab" onClick={() => setClosed(closed.size ? new Set() : new Set(folders.filter((f) => folders.some((k) => k.parent_id === f.id)).map((f) => f.id)))} title={closed.size ? "Expand All" : "Collapse All"} aria-label={closed.size ? "Expand All" : "Collapse All"}><Icon name={closed.size ? "chevDown" : "chevUp"} /></button>}
+              <button className="btn sm" onClick={() => setFolderForm({})}><Icon name="plus" />New {fo.singular}</button></div>
+            <div className="ftree" role="tree" aria-label={fo.plural}>
+              {!companyId && <div className={`fnode ${folder === "all" ? "on" : ""} ${dropOn === "all" ? "drop" : ""}`} {...dropProps(null)}><span className="ftog" aria-hidden="true" /><button className="fname" onClick={() => { setFolder("all"); setPane(1); }}><Icon name="folder" /><span className="ell">All {fl.plural}</span><span className="cnt">{scopeFiles.length}</span></button></div>}
               {rootIds.map((id) => tree(id, companyId ? 0 : 0))}
             </div>
             {allTags.length > 0 && <div style={{ marginTop: 16 }}><div className="fl">Filter By Tag</div><div className="chips">{allTags.map((t) => <button key={t} className={`tag ${tag === t ? "on" : ""}`} onClick={() => setTag(tag === t ? null : t)}>{t}</button>)}</div></div>}
-            <p className="note" style={{ marginTop: 14 }}>Double-click a {fo.inSentence} to rename it, change its default tags, or delete it.</p>
+            <p className="note" style={{ marginTop: 14 }}>Drag {fl.inSentencePlural} or {fo.inSentencePlural} onto a {fo.inSentence} to move them. Double-click to rename.</p>
           </section>
         </div>
         <div className="dragbar" onPointerDown={startDrag} title="Drag To Resize" role="separator" aria-orientation="vertical" />
         <div className={`pane ${pane === 1 ? "show" : ""}`}
-          onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); upload(e.dataTransfer.files); }}>
+          onDragOver={(e) => { if (isMove(e)) return; e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { if (isMove(e)) return; e.preventDefault(); setOver(false); upload(e.dataTransfer.files); }}>
           <section className="card" style={{ height: "100%", "--c": "var(--sl-blue-soft)" } as React.CSSProperties}>
             <div className="c-h"><span className="dot" /><h3>{(current?.name ?? `All ${fl.plural}`) + (tag ? ` · Tag: ${tag}` : "")}</h3>
               <input ref={input} type="file" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
               <button className="btn sm primary shimmer" onClick={() => input.current?.click()} disabled={!!busy}><Icon name="upload" />{busy ? "Uploading…" : `Upload ${fl.plural}`}</button>
             </div>
-            <DataTable tableKey="files" rows={shown} onRowClick={setOpen}
+            <DataTable tableKey="files" rows={shown} onRowClick={setOpen} onRowDragStart={dragFiles}
               bulk={{ table: "files", noun: "file", nameOf: (f) => f.name, ctx: { pickLists, options: { folder_id: folderOpts } },
                 actions: (h) => [{ label: `Move To ${fo.singular}…`, icon: <Icon name="folder" />, onSelect: () => h.edit("folder_id") }, { label: "Add Tag…", icon: <Icon name="plus" />, onSelect: () => h.edit("tags", "add") }] }}
               empty={`No ${fl.inSentencePlural} here yet. Drop ${fl.inSentencePlural} on this panel or use Upload ${fl.plural}.`}

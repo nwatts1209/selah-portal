@@ -21,10 +21,12 @@ const SEL_W = 44;
  * Glow Rail table: sortable, resizable columns (saved per user), rows become cards on phones.
  * Pass `bulk` to add row checkboxes (select all shown, shift-click ranges) and the bulk bar (DESIGN rule 20).
  */
-export function DataTable<T extends { id?: string }>({ tableKey, columns, rows, onRowClick, empty = "Nothing here yet.", bulk, rowClass, groups }: {
+export function DataTable<T extends { id?: string }>({ tableKey, columns, rows, onRowClick, empty = "Nothing here yet.", bulk, rowClass, groups, onRowDragStart }: {
   tableKey: string; columns: Column<T>[]; rows: T[]; onRowClick?: (row: T) => void; empty?: React.ReactNode; bulk?: BulkOptions<T>;
   /** Extra class for a row (e.g. the row open in a side editor). */
   rowClass?: (row: T) => string;
+  /** Makes rows draggable. Gets the dragged row plus every selected row (the dragged row first). */
+  onRowDragStart?: (rows: T[], e: React.DragEvent) => void;
   /** Group rows under heading rows (e.g. document families). Groups keep the order they first appear in `rows`; sorting happens inside each group. */
   groups?: { of: (row: T) => string; label: (key: string) => React.ReactNode };
 }) {
@@ -133,7 +135,9 @@ export function DataTable<T extends { id?: string }>({ tableKey, columns, rows, 
               ? <tr key={`grp-${g}`} className="grp"><td colSpan={columns.length + (sel ? 1 : 0)} data-l="">{groups!.label(g)}</td></tr> : null;
             return [head, (
               <tr key={r.id ?? ri} className={`${onRowClick ? "click" : ""} ${isOn ? "sel" : ""} ${rowClass?.(r) ?? ""}`} tabIndex={onRowClick ? 0 : undefined} aria-selected={sel ? isOn : undefined}
-                onClick={() => onRowClick?.(r)} onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) onRowClick?.(r); }}>
+                onClick={() => onRowClick?.(r)} onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) onRowClick?.(r); }}
+                draggable={onRowDragStart ? true : undefined}
+                onDragStart={onRowDragStart ? (e) => onRowDragStart(isOn ? [r, ...bs.chosen.filter((x) => x !== r)] : [r], e) : undefined}>
                 {sel && (
                   <td className="selcell" data-l="" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
                     {r.id && <input type="checkbox" className="selbox" checked={isOn} aria-label={`Select ${name}`}
