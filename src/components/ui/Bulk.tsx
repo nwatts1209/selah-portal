@@ -1,4 +1,5 @@
 "use client";
+import { NumberField } from "@/components/ui/NumberField";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Drawer } from "./Drawer";
@@ -200,8 +201,10 @@ export function BulkEditDrawer<T extends { id?: string }>({ table, rows, noun, n
                   </div>
                   <input id={id} className="inp" value={String(val ?? "")} onChange={(e) => setVal(e.target.value)} placeholder="Comma separated" style={{ marginTop: 8 }} />
                 </>
+                : f.type === "money" || f.type === "percent" ? <NumberField key={id} id={id} value={val as string | number | null} onChange={(x) => setVal(x)} placeholder={f.placeholder}
+                    prefix={f.type === "money" ? "$" : undefined} suffix={f.type === "percent" ? "%" : undefined} size={f.type === "money" ? "money" : "pct"} />
                 : <input key={id} id={id} className="inp" value={String(val ?? "")} onChange={(e) => setVal(e.target.value)}
-                    type={f.type === "date" ? "date" : f.type === "number" || f.type === "money" ? "number" : "text"} step={f.type === "money" ? "0.01" : undefined} placeholder={f.placeholder} />}
+                    type={f.type === "date" ? "date" : f.type === "number" ? "number" : "text"} placeholder={f.placeholder} />}
             </>}
           </div>}
         </div>

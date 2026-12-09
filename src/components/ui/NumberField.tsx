@@ -14,34 +14,41 @@ export function groupNumber(raw: string | number): string {
   return (i === "-0" ? "-0" : Number(i).toLocaleString("en-US")) + (d !== undefined ? `.${d}` : "");
 }
 
+/** "$1,234.50" for money, "30%" for percents, "36 Mo" for other units. */
+export function formatNumberShown(raw: string, prefix?: "$", suffix?: string, money = false): string {
+  if (raw === "" || !Number.isFinite(Number(raw))) return raw;
+  const n = Number(raw);
+  const body = money ? n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : groupNumber(raw);
+  return `${prefix ?? ""}${body}${suffix ? (suffix === "%" ? "%" : ` ${suffix}`) : ""}`;
+}
+
 /**
- * Number box with its unit in a tab attached to the box ($ left; %, hrs, "of 14" right). The box fits the figure:
- * it grows with the text between a min and max width for its kind (count / pct / money / big), and never stretches
- * across a column. Money shows thousands separators once you leave the box. Numeric keyboard on phones.
+ * Number box (DESIGN.md "Currency & percent fields"). The symbol lives in the value, like a spreadsheet cell:
+ * money shows "$1,234.00" (always 2 decimals), percents "30%", other units "36 Mo". Click in and it becomes the
+ * plain number, selected, so you just type; click out and it formats again. The box fits the figure (count / pct /
+ * money / big widths) and never stretches across a column. Numeric keyboard on phones.
  */
 export function NumberField({ id, value, onChange, onBlur, prefix, suffix, size = "money", step, min, max, ...rest }: {
-  id: string; value: string | number; onChange: (raw: string) => void; onBlur?: () => void;
+  id: string; value: string | number | null | undefined; onChange: (raw: string) => void; onBlur?: () => void;
   prefix?: "$"; suffix?: string; size?: NumberSize; step?: string; min?: number; max?: number;
-  "aria-describedby"?: string; "aria-label"?: string;
+  "aria-describedby"?: string; "aria-label"?: string; placeholder?: string;
 }) {
-  const [focus, setFocus] = useState(false);
-  const raw = String(value ?? "");
-  const group = prefix === "$" || size === "money" || size === "big";
-  const shown = !focus && group ? groupNumber(raw) : raw;
+  const [draft, setDraft] = useState<string | null>(null); // what you're typing (kept as typed, so "12." survives)
+  const raw = value == null || (typeof value === "number" && !Number.isFinite(value)) ? "" : String(value);
+  const money = prefix === "$";
+  const shown = draft ?? formatNumberShown(raw, prefix, suffix, money);
   return (
     <span className={`nf s-${size}`} style={{ "--len": Math.max(1, shown.length) } as React.CSSProperties}>
-      {prefix && <span className="nf-u l" aria-hidden="true">{prefix}</span>}
-      <input id={id} type="text" inputMode="decimal" autoComplete="off" value={shown} data-step={step}
+      <input id={id} type="text" inputMode="decimal" autoComplete="off" value={shown} data-step={step} placeholder={rest.placeholder}
         aria-describedby={rest["aria-describedby"]} aria-label={rest["aria-label"]}
-        onFocus={() => setFocus(true)}
-        onChange={(e) => onChange(cleanNumber(e.target.value))}
+        onFocus={(e) => { setDraft(raw); const el = e.currentTarget; requestAnimationFrame(() => el.select()); }}
+        onChange={(e) => { const c = cleanNumber(e.target.value); setDraft(c); onChange(c); }}
         onBlur={() => {
-          setFocus(false);
+          setDraft(null);
           const n = Number(raw);
           if (raw !== "" && Number.isFinite(n) && ((min != null && n < min) || (max != null && n > max))) onChange(String(Math.min(max ?? n, Math.max(min ?? n, n))));
           onBlur?.();
         }} />
-      {suffix && <span className="nf-u r" aria-hidden="true">{suffix}</span>}
     </span>
   );
 }

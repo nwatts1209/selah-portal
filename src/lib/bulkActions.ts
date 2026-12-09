@@ -41,7 +41,7 @@ function normalize(table: string, values: Record<string, unknown>): { data: Reco
     const f = defs.find((d) => d.name === k)!;
     let v = values[k];
     if (f.type === "check") v = Boolean(v);
-    else if (f.type === "number" || f.type === "money") v = v === "" || v == null ? null : Number(v);
+    else if (f.type === "number" || f.type === "money" || f.type === "percent") v = v === "" || v == null ? null : Number(v);
     else if (f.type === "tags") v = (Array.isArray(v) ? v : String(v ?? "").split(",")).map((s) => String(s).trim()).filter(Boolean);
     else v = typeof v === "string" ? (v.trim() || null) : v ?? null;
     if (typeof v === "number" && !Number.isFinite(v)) return { error: `${f.label} needs a number.` };

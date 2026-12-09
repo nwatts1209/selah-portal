@@ -1,4 +1,5 @@
 "use client";
+import { NumberField } from "@/components/ui/NumberField";
 import { formatAs, formatPhone, displayUrl, type FormatKind } from "@/lib/format";
 import "@/components/docs/docs.css";
 import { useState } from "react";
@@ -13,7 +14,7 @@ import { term } from "@/lib/terms";
 import { LETTERHEADS, type Letterhead, type LibraryClause, type OrgSettings } from "@/lib/docs/types";
 import { ContactFooter, LetterheadDocLine, LetterheadMinimalHead, LetterheadTop, letterheadOf } from "@/components/docs/DocTemplate";
 
-const FIELDS: { k: keyof OrgSettings; label: string; type?: "number" | "area" | "check"; full?: boolean; fmt?: FormatKind; g?: string; hint?: string }[] = [
+const FIELDS: { k: keyof OrgSettings; label: string; type?: "number" | "money" | "pct" | "area" | "check"; full?: boolean; fmt?: FormatKind; g?: string; hint?: string }[] = [
   { k: "company_name", label: "Company Name", g: "Business" }, { k: "tagline", label: "Tagline", g: "Business" },
   { k: "about_text", label: "About The Company", type: "area", full: true, g: "Business", hint: "One short line works best. It is saved on the contact card when someone taps Save Contact on the website, and longer text pushes the Create New Contact button further down." },
   { k: "email", label: "Email", fmt: "email", g: "Contact" }, { k: "phone", label: "Phone", fmt: "phone", g: "Contact" },
@@ -25,11 +26,11 @@ const FIELDS: { k: keyof OrgSettings; label: string; type?: "number" | "area" | 
   { k: "signer_name", label: "Signer Name", g: "People", hint: "Who signs proposals and contracts." }, { k: "signer_title", label: "Signer Title", g: "People" },
   { k: "linkedin_url", label: "LinkedIn Company Page", fmt: "url", full: true, g: "Online Profiles" }, { k: "google_business_url", label: "Google Business Profile", fmt: "url", full: true, g: "Online Profiles" },
   { k: "facebook_url", label: "Facebook Page", fmt: "url", full: true, g: "Online Profiles" }, { k: "instagram_url", label: "Instagram", fmt: "url", full: true, g: "Online Profiles" },
-  { k: "default_tax_rate", label: "Default Tax Rate (%)", type: "number" }, { k: "default_valid_days", label: "Proposals Valid For (Days)", type: "number" },
+  { k: "default_tax_rate", label: "Default Tax Rate", type: "pct" }, { k: "default_valid_days", label: "Proposals Valid For (Days)", type: "number" },
   { k: "remit_to", label: "Remit-To Text", type: "area", full: true }, { k: "pay_online_text", label: "Pay Online Instructions", type: "area", full: true },
-  { k: "default_review_fee", label: "Bill Audit Review Fee Per Bill ($)", type: "number" }, { k: "default_savings_share", label: "Bill Audit Savings Share (%)", type: "number" },
-  { k: "default_share_months", label: "Savings Share Period (Months)", type: "number" }, { k: "default_upfront_discount", label: "Up-Front Payment Discount (%)", type: "number" },
-  { k: "default_card_rate", label: "National Average Card Rate (%)", type: "number" },
+  { k: "default_review_fee", label: "Bill Audit Review Fee Per Bill", type: "money" }, { k: "default_savings_share", label: "Bill Audit Savings Share", type: "pct" },
+  { k: "default_share_months", label: "Savings Share Period (Months)", type: "number" }, { k: "default_upfront_discount", label: "Up-Front Payment Discount", type: "pct" },
+  { k: "default_card_rate", label: "National Average Card Rate", type: "pct" },
   { k: "invoice_footer", label: "Invoice Footer", type: "area", full: true },
 ];
 
@@ -93,7 +94,10 @@ export function DocSettingsView({ org, library, terms, part }: { org: OrgSetting
       ) : (
         <div key={f.k} className={`field-row ${f.full ? "full" : ""}`}>
           <label className="fl" htmlFor={`org-${f.k}`}>{f.label}</label>
-          {f.type === "area"
+          {f.type === "money" || f.type === "pct"
+            ? <NumberField id={`org-${f.k}`} value={v[f.k] as string | number | null} onChange={(x) => setV({ ...v, [f.k]: x === "" ? null : Number(x) })}
+                prefix={f.type === "money" ? "$" : undefined} suffix={f.type === "pct" ? "%" : undefined} size={f.type === "money" ? "money" : "pct"} />
+            : f.type === "area"
             ? <textarea id={`org-${f.k}`} className="inp" value={String(v[f.k] ?? "")} onChange={(e) => setV({ ...v, [f.k]: e.target.value })} />
             : <input id={`org-${f.k}`} className="inp" type={f.type ?? "text"} step="any" value={String(v[f.k] ?? "")} onChange={(e) => setV({ ...v, [f.k]: f.type === "number" ? Number(e.target.value) : e.target.value })}
                 onBlur={(e) => { if (f.fmt) { const nv = formatAs(f.fmt, e.target.value); if (nv !== e.target.value) setV({ ...v, [f.k]: nv }); } }} />}

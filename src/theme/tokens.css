@@ -29,8 +29,8 @@
   --sl-gap: 14px;
   /* Number fields (NumberField) grow with the figure typed, between a min and max width in characters per kind. */
   --sl-num-font: 14.5px;  --sl-num-pad: 11px;
-  --sl-num-count-min: 3;  --sl-num-count-max: 6;  --sl-num-pct-min: 3;  --sl-num-pct-max: 5;
-  --sl-num-money-min: 5;  --sl-num-money-max: 9;  --sl-num-big-min: 6;   --sl-num-big-max: 11;
+  --sl-num-count-min: 3;  --sl-num-count-max: 6;  --sl-num-pct-min: 3;  --sl-num-pct-max: 7;
+  --sl-num-money-min: 5;  --sl-num-money-max: 12;  --sl-num-big-min: 6;   --sl-num-big-max: 15;
   /* Cards view (Contacts, Companies): smallest card width per size; the grid fills the row with equal cards. */
   --sl-card-s: 220px;  --sl-card-m: 270px;  --sl-card-l: 330px;
   --sl-font: Inter, "Segoe UI", system-ui, sans-serif;

@@ -1,4 +1,5 @@
 "use client";
+import { NumberField } from "@/components/ui/NumberField";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Drawer } from "./Drawer";
@@ -94,7 +95,7 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
       else if (f.type === "phases") out[f.name] = cleanPhases(x);
       else if (f.type === "multi") out[f.name] = Array.isArray(x) ? x : [];
       else if (f.type === "tags") out[f.name] = String(x ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-      else if (f.type === "number" || f.type === "money") out[f.name] = x === "" || x == null ? null : Number(x);
+      else if (f.type === "number" || f.type === "money" || f.type === "percent") out[f.name] = x === "" || x == null ? null : Number(x);
       else if (f.type === "datetime") out[f.name] = x ? new Date(String(x)).toISOString() : null;
       else if (typeof x === "string" && x.trim()) {
         const t = f.type;
@@ -171,15 +172,18 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
                     ) : f.type === "contact" ? (
                       <Picker id={id} value={(v[f.name] as string) || null} onChange={(x) => set(f.name, x ?? "")} emptyLabel="— Nobody (Top Of Org Chart) —"
                         options={(ctx.contacts ?? []).filter((c) => c.id !== excludeContactId && (!v.company_id || c.company_id === v.company_id)).map((c) => ({ value: c.id, label: fullName(c), sub: c.job_title ?? undefined }))} />
+                    ) : f.type === "money" || f.type === "percent" ? (
+                      <NumberField id={id} value={v[f.name] as string | number | null} onChange={(x) => set(f.name, x)} placeholder={f.placeholder}
+                        prefix={f.type === "money" ? "$" : undefined} suffix={f.type === "percent" ? "%" : undefined} size={f.type === "money" ? "money" : "pct"} />
                     ) : f.type === "address" ? (
                       <AddressInput id={id} value={String(v[f.name] ?? "")} onChange={(x) => set(f.name, x)}
                         onPick={(a) => setV((prev) => ({ ...prev, [f.name]: a.address1, city: a.city || prev.city, state: a.state || prev.state, postal_code: a.postal_code || prev.postal_code }))} />
                     ) : (
                       <input id={id} className="inp" value={String(v[f.name] ?? "")} onChange={(e) => set(f.name, e.target.value)} placeholder={f.placeholder}
-                        type={f.type === "number" || f.type === "money" ? "number" : f.type === "date" ? "date" : f.type === "datetime" ? "datetime-local" : f.type === "email" ? "email" : f.type === "phone" ? "tel" : "text"}
+                        type={f.type === "number" ? "number" : f.type === "date" ? "date" : f.type === "datetime" ? "datetime-local" : f.type === "email" ? "email" : f.type === "phone" ? "tel" : "text"}
                         inputMode={f.type === "phone" ? "tel" : f.type === "zip" || f.type === "ein" ? "numeric" : undefined}
                         onBlur={(e) => { const x = e.target.value; if (!x.trim()) return; const t = f.type; const nv = t === "phone" ? formatPhone(x) : t === "ein" ? formatEin(x) : t === "zip" ? formatZip(x) : t === "state" ? formatState(x) : t === "domain" ? formatDomain(x) : null; if (nv !== null && nv !== x) set(f.name, nv); }}
-                        step={f.type === "money" ? "0.01" : undefined} />
+                        />
                     )}
                   {f.help && <span className="note" style={{ marginTop: 4 }}>{f.help}</span>}
                 </>

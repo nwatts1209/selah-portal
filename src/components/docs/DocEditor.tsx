@@ -1,4 +1,5 @@
 "use client";
+import { NumberField } from "@/components/ui/NumberField";
 import "./docs.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useDraft } from "@/lib/drafts/useDraft";
@@ -456,7 +457,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
                         <div className="c-detail field-row"><label className="fl" htmlFor={`l-x-${l.id}`}>Detail</label><input id={`l-x-${l.id}`} className="inp" value={val(l.detail)} placeholder="Optional gray line under the description" onChange={(e) => setLine(l.id, { detail: nul(e.target.value) })} /></div>
                         <div className="c-qty field-row"><label className="fl" htmlFor={`l-q-${l.id}`}>Qty</label><input id={`l-q-${l.id}`} className="inp" type="number" step="any" value={l.qty} onChange={(e) => setLine(l.id, { qty: e.target.value === "" ? 0 : Number(e.target.value) })} /></div>
                         <div className="c-unit field-row"><label className="fl" htmlFor={`l-u-${l.id}`}>Unit</label><select id={`l-u-${l.id}`} className="sel" value={val(l.unit)} onChange={(e) => setLine(l.id, { unit: e.target.value })}>{[...new Set([...lookups.units, ...(l.unit ? [l.unit] : [])])].map((u) => <option key={u}>{u}</option>)}</select></div>
-                        <div className="c-rate field-row"><label className="fl" htmlFor={`l-r-${l.id}`}>Rate</label><input id={`l-r-${l.id}`} className="inp" type="number" step="any" value={l.rate} onChange={(e) => setLine(l.id, { rate: e.target.value === "" ? 0 : Number(e.target.value) })} /></div>
+                        <div className="c-rate field-row"><label className="fl" htmlFor={`l-r-${l.id}`}>Rate</label><NumberField id={`l-r-${l.id}`} value={l.rate} onChange={(raw) => setLine(l.id, { rate: raw === "" ? 0 : Number(raw) })} prefix="$" size="money" /></div>
                         <div className={`c-amt ${a < 0 ? "neg" : ""}`} title={a < 0 ? "Credit" : "Amount"}>{a < 0 ? `Credit ${m2(a)}` : m2(a)}</div>
                         <div className="c-tools">
                           <label className="check" style={{ minHeight: 32 }}><input type="checkbox" checked={l.is_reimbursable} onChange={(e) => setLine(l.id, { is_reimbursable: e.target.checked })} />Reimbursable {term("expense").singular}</label>
@@ -486,7 +487,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
                 <div key={o.id} className="trow" style={{ alignItems: "flex-end" }}>
                   <div className="swrow"><Switch on={o.included} label="Include This Add-On" onClick={() => setDoc((d) => ({ ...d, options: d.options.map((x) => (x.id === o.id ? { ...x, included: !x.included } : x)) }))} /></div>
                   <div className="grow field-row"><label className="fl" htmlFor={`o-d-${o.id}`}>Add-On</label><input id={`o-d-${o.id}`} className="inp" value={o.description} onChange={(e) => setDoc((d) => ({ ...d, options: d.options.map((x) => (x.id === o.id ? { ...x, description: e.target.value } : x)) }))} /></div>
-                  <div className="field-row" style={{ width: 120 }}><label className="fl" htmlFor={`o-a-${o.id}`}>Amount</label><input id={`o-a-${o.id}`} className="inp" type="number" step="any" value={o.amount} onChange={(e) => setDoc((d) => ({ ...d, options: d.options.map((x) => (x.id === o.id ? { ...x, amount: Number(e.target.value) || 0 } : x)) }))} /></div>
+                  <div className="field-row" style={{ width: 120 }}><label className="fl" htmlFor={`o-a-${o.id}`}>Amount</label><NumberField id={`o-a-${o.id}`} value={o.amount} onChange={(raw) => setDoc((d) => ({ ...d, options: d.options.map((x) => (x.id === o.id ? { ...x, amount: Number(raw) || 0 } : x)) }))} prefix="$" size="money" /></div>
                   <div className="field-row" style={{ flex: "1 1 100%" }}><label className="fl" htmlFor={`o-x-${o.id}`}>Detail</label><input id={`o-x-${o.id}`} className="inp" value={val(o.detail)} onChange={(e) => setDoc((d) => ({ ...d, options: d.options.map((x) => (x.id === o.id ? { ...x, detail: nul(e.target.value) } : x)) }))} /></div>
                   <button className="btn icon sm ghost danger" aria-label="Remove Add-On" title="Remove Add-On" onClick={() => setDoc((d) => ({ ...d, options: d.options.filter((x) => x.id !== o.id) }))}><Icon name="trash" /></button>
                 </div>
@@ -508,7 +509,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
                   <div className="swrow"><Switch on={x.enabled} label="Apply This Discount" onClick={() => up({ enabled: !x.enabled })} /></div>
                   <div className="grow field-row"><label className="fl" htmlFor={`x-l-${x.id}`}>Label</label><input id={`x-l-${x.id}`} className="inp" value={x.label} onChange={(e) => up({ label: e.target.value })} /></div>
                   <div className="field-row" style={{ width: 130 }}><label className="fl" htmlFor={`x-k-${x.id}`}>Type</label><select id={`x-k-${x.id}`} className="sel" value={x.kind} onChange={(e) => up({ kind: e.target.value as "percent" | "amount" })}><option value="percent">Percent</option><option value="amount">Flat Amount</option></select></div>
-                  <div className="field-row" style={{ width: 110 }}><label className="fl" htmlFor={`x-v-${x.id}`}>{x.kind === "percent" ? "Percent" : "Amount"}</label><input id={`x-v-${x.id}`} className="inp" type="number" step="any" min={0} value={x.value} onChange={(e) => up({ value: Number(e.target.value) || 0 })} /></div>
+                  <div className="field-row" style={{ width: 110 }}><label className="fl" htmlFor={`x-v-${x.id}`}>{x.kind === "percent" ? "Percent" : "Amount"}</label><NumberField id={`x-v-${x.id}`} min={0} value={x.value} onChange={(raw) => up({ value: Number(raw) || 0 })} prefix={x.kind === "percent" ? undefined : "$"} suffix={x.kind === "percent" ? "%" : undefined} size={x.kind === "percent" ? "pct" : "money"} /></div>
                   <div className="field-row" style={{ flex: "1 1 200px" }}><label className="fl" htmlFor={`x-s-${x.id}`}>Applies To</label><select id={`x-s-${x.id}`} className="sel" value={x.scope} onChange={(e) => up({ scope: e.target.value })}>{sectionOptions.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select></div>
                   <span className={`amt ${line?.amount ? "good" : ""}`} style={{ minHeight: 40, display: "flex", alignItems: "center" }}>{x.enabled ? `−${m2(line?.amount ?? 0)}` : "Off"}</span>
                   <button className="btn icon sm ghost danger" aria-label="Remove Discount" title="Remove Discount" onClick={() => setDoc((d) => ({ ...d, discounts: d.discounts.filter((y) => y.id !== x.id) }))}><Icon name="trash" /></button>
@@ -536,7 +537,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
               {sch.map((m, i) => (
                 <div key={m.id} className="trow" style={{ alignItems: "flex-end" }}>
                   <div className="grow field-row"><label className="fl" htmlFor={`m-l-${m.id}`}>Milestone</label><input id={`m-l-${m.id}`} className="inp" value={m.label} onChange={(e) => setX({ schedule: sch.map((y) => (y.id === m.id ? { ...y, label: e.target.value } : y)) })} /></div>
-                  <div className="field-row" style={{ width: 90 }}><label className="fl" htmlFor={`m-p-${m.id}`}>Percent</label><input id={`m-p-${m.id}`} className="inp" type="number" step="any" value={m.pct} onChange={(e) => setX({ schedule: sch.map((y) => (y.id === m.id ? { ...y, pct: Number(e.target.value) || 0 } : y)) })} /></div>
+                  <div className="field-row" style={{ width: 90 }}><label className="fl" htmlFor={`m-p-${m.id}`}>Percent</label><NumberField id={`m-p-${m.id}`} value={m.pct} onChange={(raw) => setX({ schedule: sch.map((y) => (y.id === m.id ? { ...y, pct: Number(raw) || 0 } : y)) })} suffix="%" size="pct" /></div>
                   <div className="field-row" style={{ width: 150 }}><label className="fl" htmlFor={`m-d-${m.id}`}>When</label><input id={`m-d-${m.id}`} className="inp" value={val(m.due)} placeholder="e.g. Week 2" onChange={(e) => setX({ schedule: sch.map((y) => (y.id === m.id ? { ...y, due: e.target.value } : y)) })} /></div>
                   <span className="amt" style={{ minHeight: 40, display: "flex", alignItems: "center" }}>{m2(mil.rows[i]?.amount)}</span>
                   <button className="btn icon sm ghost danger" aria-label="Remove Milestone" title="Remove Milestone" onClick={() => setX({ schedule: sch.filter((y) => y.id !== m.id) })}><Icon name="trash" /></button>
@@ -561,8 +562,8 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
               })}</div></div>
               <F id="d-reason" label="Reason For Change"><textarea id="d-reason" className="inp" value={val(doc.extras.reason_text)} onChange={(e) => setX({ reason_text: e.target.value })} /></F>
               <div className="form-grid">
-                <F id="d-orig" label={`Original ${ctr.singular}`}><input id="d-orig" className="inp" type="number" step="any" value={doc.extras.contract?.original ?? 0} onChange={(e) => setX({ contract: { ...(doc.extras.contract ?? { original: 0, prior_cos: 0, previously_billed: 0 }), original: Number(e.target.value) || 0 } })} /></F>
-                <F id="d-prior" label={`Prior ${cos.plural}`}><input id="d-prior" className="inp" type="number" step="any" value={doc.extras.contract?.prior_cos ?? 0} onChange={(e) => setX({ contract: { ...(doc.extras.contract ?? { original: 0, prior_cos: 0, previously_billed: 0 }), prior_cos: Number(e.target.value) || 0 } })} /></F>
+                <F id="d-orig" label={`Original ${ctr.singular}`}><NumberField id="d-orig" value={doc.extras.contract?.original ?? 0} onChange={(raw) => setX({ contract: { ...(doc.extras.contract ?? { original: 0, prior_cos: 0, previously_billed: 0 }), original: Number(raw) || 0 } })} prefix="$" size="money" /></F>
+                <F id="d-prior" label={`Prior ${cos.plural}`}><NumberField id="d-prior" value={doc.extras.contract?.prior_cos ?? 0} onChange={(raw) => setX({ contract: { ...(doc.extras.contract ?? { original: 0, prior_cos: 0, previously_billed: 0 }), prior_cos: Number(raw) || 0 } })} prefix="$" size="money" /></F>
                 <F id="d-days" label="Schedule Impact (Days)"><input id="d-days" className="inp" type="number" value={doc.extras.schedule_days ?? 0} onChange={(e) => setX({ schedule_days: Number(e.target.value) || 0 })} /></F>
                 <F id="d-schtext" label="Schedule Notes"><input id="d-schtext" className="inp" value={val(doc.extras.schedule_text)} onChange={(e) => setX({ schedule_text: e.target.value })} /></F>
                 <F id="d-bill" label="Billing Impact" full><input id="d-bill" className="inp" value={val(doc.extras.billing_impact)} placeholder={`e.g. Added to the final ${inv.inSentence}`} onChange={(e) => setX({ billing_impact: e.target.value })} /></F>
@@ -583,7 +584,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
                 <div className="form-grid">
                   {(["original", "prior_cos", "previously_billed"] as const).map((k) => (
                     <F key={k} id={`cs-${k}`} label={k === "original" ? `Original ${ctr.singular}` : k === "prior_cos" ? `Approved ${cos.plural}` : "Previously Billed"}>
-                      <input id={`cs-${k}`} className="inp" type="number" step="any" value={doc.extras.contract?.[k] ?? 0} onChange={(e) => setX({ contract: { ...(doc.extras.contract ?? { original: 0, prior_cos: 0, previously_billed: 0 }), [k]: Number(e.target.value) || 0 } })} />
+                      <NumberField id={`cs-${k}`} value={doc.extras.contract?.[k] ?? 0} onChange={(raw) => setX({ contract: { ...(doc.extras.contract ?? { original: 0, prior_cos: 0, previously_billed: 0 }), [k]: Number(raw) || 0 } })} prefix="$" size="money" />
                     </F>
                   ))}
                 </div>
@@ -612,8 +613,8 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
           {!gen && <>
           <Card title="Settings" color="var(--sl-faint)">
             <div className="form-grid">
-              <F id="st-tax" label="Tax Rate (%)"><input id="st-tax" className="inp" type="number" step="any" min={0} value={doc.tax_rate} onChange={(e) => set({ tax_rate: Number(e.target.value) || 0 })} /></F>
-              {doc.doc_type === "invoice" && <F id="st-ret" label="Retainage (%)"><input id="st-ret" className="inp" type="number" step="any" min={0} max={100} value={doc.retainage_pct} onChange={(e) => set({ retainage_pct: Number(e.target.value) || 0 })} /></F>}
+              <F id="st-tax" label="Tax Rate"><NumberField id="st-tax" min={0} value={doc.tax_rate} onChange={(raw) => set({ tax_rate: Number(raw) || 0 })} suffix="%" size="pct" /></F>
+              {doc.doc_type === "invoice" && <F id="st-ret" label="Retainage"><NumberField id="st-ret" min={0} max={100} value={doc.retainage_pct} onChange={(raw) => set({ retainage_pct: Number(raw) || 0 })} suffix="%" size="pct" /></F>}
             </div>
             <div className="swrow"><Switch on={doc.settings.show_qur !== false} label="Show Qty, Unit And Rate" onClick={() => setS({ show_qur: doc.settings.show_qur === false })} /><span>Show Qty, Unit And Rate Columns</span></div>
             {doc.doc_type === "invoice" && <div className="swrow"><Switch on={doc.settings.show_pay_box !== false} label="Show Pay Online Box" onClick={() => setS({ show_pay_box: doc.settings.show_pay_box === false })} /><span>Show Pay Online Box</span></div>}
@@ -721,7 +722,7 @@ function PaymentForm({ methods, balance, onSave, onCancel }: { methods: string[]
   return (
     <div className="trow" style={{ alignItems: "flex-end" }}>
       <div className="field-row" style={{ width: 150 }}><label className="fl" htmlFor="pay-date">Date</label><input id="pay-date" type="date" className="inp" value={p.paid_on} onChange={(e) => setP({ ...p, paid_on: e.target.value })} /></div>
-      <div className="field-row" style={{ width: 130 }}><label className="fl" htmlFor="pay-amt">Amount</label><input id="pay-amt" type="number" step="any" className="inp" value={p.amount} onChange={(e) => setP({ ...p, amount: Number(e.target.value) || 0 })} /></div>
+      <div className="field-row" style={{ width: 130 }}><label className="fl" htmlFor="pay-amt">Amount</label><NumberField id="pay-amt" value={p.amount} onChange={(raw) => setP({ ...p, amount: Number(raw) || 0 })} prefix="$" size="money" /></div>
       <div className="field-row" style={{ width: 120 }}><label className="fl" htmlFor="pay-m">Method</label><select id="pay-m" className="sel" value={p.method} onChange={(e) => setP({ ...p, method: e.target.value })}>{methods.map((m) => <option key={m}>{m}</option>)}</select></div>
       <div className="grow field-row"><label className="fl" htmlFor="pay-ref">Reference</label><input id="pay-ref" className="inp" value={p.reference} placeholder="Check # or note" onChange={(e) => setP({ ...p, reference: e.target.value })} /></div>
       <button className="btn sm primary" disabled={p.amount <= 0} onClick={() => onSave({ ...p, reference: p.reference || null })}>Save Payment</button>

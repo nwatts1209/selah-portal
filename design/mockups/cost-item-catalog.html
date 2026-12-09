@@ -116,6 +116,12 @@ tr.retired .nm{text-decoration:line-through;text-decoration-color:var(--red)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:baseline}
 .kv span{color:var(--mut);font-size:13px}
 .kv b{text-align:right;font-weight:700}
+.popts{display:grid;gap:8px}
+.popt{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line2);border-radius:12px}
+.popt .pn{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 12px Inter;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--ink)}
+.popt b{display:block;font-size:14px}
+.popt small{color:var(--mut);font-size:12px}
+.popt em{font-style:normal;font-weight:700;font-size:13px;white-space:nowrap}
 /* package */
 .comp{display:grid;grid-template-columns:minmax(0,1fr) 76px 100px 34px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .comp b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -244,7 +250,7 @@ tr.retired .nm{text-decoration:line-through;text-decoration-color:var(--red)}
             <div class="fl"><label for="sav">Savings / Mo</label><span class="nf nf-money"><input class="in num" id="sav" type="text" inputmode="decimal" autocomplete="off" data-fmt="money" value="$1,000.00"></span></div></div>
           <div class="g g2" id="stats" style="margin-top:14px"></div></div>
         <div class="plate"><div class="ttl"><h3>Client Pays</h3></div><div class="g" id="pays"></div></div>
-        <div class="plate"><div class="ttl"><h3>Client Sees</h3></div><div class="kv" id="preview"></div></div>
+        <div class="plate"><div class="ttl"><h3>Client Sees</h3></div><div id="preview"></div></div>
       </div>
     </div>
   </section>
@@ -383,9 +389,11 @@ function drawEditor() {
   if (!window.__paygSet) $("#paygm").value = num("#months") + " Mo";
   const m = calc(num("#bills") || 0, num("#sav") || 0), r = m.r, P = Math.round(r.pct * 100) + "%";
   $("#stats").innerHTML = [["Review Fees", money(m.review), ""], ["Share", money(m.share), ""], ["Credit", money(-m.credit), "color:var(--lime)"], ["Share Owed", money(m.after), "color:var(--gink)"]].map(([l, v, st]) => `<div class="stat"><div class="eb">${l}</div><div class="big mono" style="${st}">${v}</div></div>`).join("");
-  const opts = [["Pay In Full", money(m.full), `${Math.round(r.disc * 100)}% Off · One Payment`, m.review + m.full, true], [`${r.n} Payments`, `${money(m.per)}/Mo`, "No Discount", m.review + m.after], ["As You Save", `${money(m.payg)}/Mo`, m.credit > 0 ? `${m.pm} Mo · First ${m.coveredWhole} Covered` : `${m.pm} Months`, m.review + m.after]];
+  const opts = [["Pay In Full", money(m.full), `${Math.round(r.disc * 100)}% Off · One Payment`, m.review + m.full, true], [`${r.n} Payments`, `${money(m.per)}/Mo`, "No Discount", m.review + m.after], ["As You Save", `${money(m.payg)}/Mo`, m.credit > 0 ? `${m.pm} Mo · Fees Cover Mo 1–${m.coveredWhole}` : `${m.pm} Months`, m.review + m.after]];
   $("#pays").innerHTML = opts.map(([a, b, c, you, best]) => `<div class="opt${best ? " best" : ""}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b>${a}</b><span class="mono" style="font-size:12px;color:var(--mut)">You: ${money(you)}</span></div><div class="big mono money">${b}</div><small>${c}</small></div>`).join("");
-  $("#preview").innerHTML = `<span>Review Fee</span><b>${money(r.fee)} / Bill</b>${r.credit ? `<span>If We Save You Money</span><b>Fees Credited</b>` : ""}<span>Savings Share</span><b>${P} × ${r.months} Mo</b><span>Pay</span><b>In Full −${Math.round(r.disc * 100)}% · ${r.n} Payments · As You Save</b>`;
+  $("#preview").innerHTML = `<div class="kv"><span>Review Fee</span><b>${money(r.fee)} / Bill</b>${r.credit ? `<span>If We Save You Money</span><b>Fees Credited</b>` : ""}<span>Savings Share</span><b>${P} × ${r.months} Mo</b></div>
+    <div class="eb" style="margin:16px 0 8px">Payment Options</div>
+    <div class="popts">${[["Pay In Full", `${Math.round(r.disc * 100)}% Off`, "One Payment"], ["Monthly", "No Discount", `${r.n} Payments`], ["As You Save", `${P} Of Savings`, `${m.pm} Monthly Payments`]].map(([t, a, c], i) => `<div class="popt"><span class="pn">${i + 1}</span><div><b>${t}</b><small>${c}</small></div><em>${a}</em></div>`).join("")}</div>`;
 }
 
 // ── Package builder
@@ -421,7 +429,7 @@ function drawDocs() {
   $("#lines").innerHTML = lines.length ? lines.map((l) => { const amt = l.kind === "share" ? m.share : l.q * l.rate;
     return `<tr class="${l.isNew ? "new " : ""}${l.kind === "share" ? "contingent" : ""}"><td class="d"><small>${l.code}</small><b>${esc(l.d)}</b></td><td class="r cr">${l.kind === "share" ? "—" : l.q}</td><td class="r cr">${l.kind === "share" ? "30%" : money(l.rate)}</td><td class="r">${money(amt)}${l.kind === "share" ? "*" : ""}</td><td><button class="rm" data-rml="${l.id}" aria-label="Remove Line">✕</button></td></tr>`; }).join("")
     : `<tr><td colspan="5" class="empty">Try “Bill” Or “Bundle”</td></tr>`;
-  $("#poc").innerHTML = hasShare ? `<div class="choose"><div class="eb" style="margin-bottom:8px">Client Chooses</div><div class="g g3" role="radiogroup">${[["full", "In Full", money(m.full), "10% Off"], ["monthly", "12 Payments", `${money(m.per)}/Mo`, "No Discount"], ["payg", "As You Save", `${money(m.payg)}/Mo`, `${m.pm} Mo · ${m.coveredWhole} Covered`]].map(([k, a, b, c]) => `<button class="opt" role="radio" aria-checked="${plan === k}" data-plan="${k}"><b>${a}</b><div class="big mono money" style="font-size:19px">${b}</div><small>${c}</small></button>`).join("")}</div></div>` : "";
+  $("#poc").innerHTML = hasShare ? `<div class="choose"><div class="eb" style="margin-bottom:8px">Client Chooses</div><div class="g g3" role="radiogroup">${[["full", "In Full", money(m.full), "10% Off"], ["monthly", "12 Payments", `${money(m.per)}/Mo`, "No Discount"], ["payg", "As You Save", `${money(m.payg)}/Mo`, `Fees Cover Mo 1–${m.coveredWhole}`]].map(([k, a, b, c]) => `<button class="opt" role="radio" aria-checked="${plan === k}" data-plan="${k}"><b>${a}</b><div class="big mono money" style="font-size:19px">${b}</div><small>${c}</small></button>`).join("")}</div></div>` : "";
   const now = lines.filter((l) => l.kind !== "share").reduce((a, l) => a + l.q * l.rate, 0);
   $("#totals").innerHTML = `<span>Due At Signing</span><b class="grand">${money(now)}</b>${hasShare ? `<span>*Share, If Saved</span><b>${money(m.share)}</b><span>Less Credit</span><b style="color:var(--lime)">${money(-m.credit)}</b>` : ""}`;
   const rows = plan === "full" ? [["Savings Share · 36 Mo", m.share], ["Review Fee Credit", -m.credit, "credit"], ["Pay-In-Full 10% Off", -(m.after * m.r.disc), "credit"]]

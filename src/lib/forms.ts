@@ -1,7 +1,7 @@
 /** Form definitions for every editable record. One RecordForm renders all of them. */
 import { term, getTermOverrides } from "./terms";
 import { withArticle } from "@/lib/terms";
-export type FieldType = "text" | "textarea" | "number" | "money" | "date" | "datetime" | "select" | "check" | "tags" | "company" | "contact" | "url" | "email" | "phone" | "ein" | "zip" | "state" | "domain" | "address" | "lines" | "phases" | "multi";
+export type FieldType = "text" | "textarea" | "number" | "money" | "percent" | "date" | "datetime" | "select" | "check" | "tags" | "company" | "contact" | "url" | "email" | "phone" | "ein" | "zip" | "state" | "domain" | "address" | "lines" | "phases" | "multi";
 export type FieldDef = {
   name: string; label: string; type: FieldType;
   options?: string[];      // fixed choices
@@ -136,7 +136,7 @@ function buildForms(): Record<string, FieldDef[]> {
     { name: "fee_type", label: "Fee Type", type: "select", options: ["Fixed Fee", "Hourly", "Contingency", "Retainer", "Hybrid"] },
     { name: "fee_amount", label: "Fixed Fee / Retainer Amount", type: "money" },
     { name: "hourly_rate", label: "Hourly Rate", type: "money" },
-    { name: "contingency_pct", label: "Contingency % Of Savings", type: "number" },
+    { name: "contingency_pct", label: "Contingency Of Savings", type: "percent" },
     { name: "estimated_hours", label: "Estimated Hours", type: "number" },
     { name: "estimated_savings", label: "Estimated Annual Savings", type: "money" },
     { name: "start_date", label: "Start Date", type: "date" },
@@ -184,7 +184,7 @@ function buildForms(): Record<string, FieldDef[]> {
     { name: "pricing_model", label: "Pricing Model", type: "select", options: ["Fixed Fee", "Hourly", "Contingency", "Retainer", "Per Day", "Per Item", "Per Mile"] },
     { name: "price_min", label: "Price (From)", type: "money", help: `Used as the line rate on ${term("document").inSentencePlural}.` },
     { name: "price_max", label: "Price (Up To)", type: "money", help: "Leave empty for one set price." },
-    { name: "contingency_pct", label: "Contingency % Of Savings", type: "number" },
+    { name: "contingency_pct", label: "Contingency Of Savings", type: "percent" },
     { name: "unit", label: "Line Unit", type: "select", options: ["Each", "Hour", "Day", "Month", "Mile", "Project"] },
     { name: "price_note", label: "Price Note", type: "text", full: true, placeholder: `e.g. 50% at kickoff, 50% at ${term("finding").inSentencePlural} presentation` },
     { name: "duration_min_weeks", label: "Shortest Timeline (Weeks)", type: "number" },

@@ -1,4 +1,5 @@
 "use client";
+import { NumberField } from "@/components/ui/NumberField";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -59,10 +60,15 @@ export function SavingsPanel({ engagementId, saved, defaults, vendors, invoices 
     toast("Vendor Saved"); setEdit(null); router.refresh();
   }
   function removedV() { toast("Vendor Removed"); setEdit(null); setConfirmDel(false); router.refresh(); }
-  const numIn = (id: string, label: string, value: number, onChange: (n: number) => void, suffix: string, step = "any") => (
-    <div className="field-row"><label className="fl" htmlFor={id}>{label}</label>
-      <div className="inp-suffix"><input id={id} className="inp" type="number" min={0} step={step} value={Number.isFinite(value) ? value : 0} onChange={(e) => onChange(Number(e.target.value))} /><span>{suffix}</span></div></div>
-  );
+  // Money shows "$500.00", percents "30%", others "36 Months" (DESIGN.md: currency & percent fields).
+  const numIn = (id: string, label: string, value: number, onChange: (n: number) => void, unit: string, step = "any") => {
+    const money = unit.startsWith("$"), pct = unit.startsWith("%");
+    return (
+      <div className="field-row"><label className="fl" htmlFor={id}>{label}</label>
+        <NumberField id={id} value={Number.isFinite(value) ? value : 0} onChange={(x) => onChange(Number(x) || 0)} min={0} step={step}
+          prefix={money ? "$" : undefined} suffix={money ? undefined : pct ? "%" : unit.replace(/\b\w/g, (c) => c.toUpperCase())} size={money ? "money" : pct ? "pct" : "count"} /></div>
+    );
+  };
 
   return (
     <>
@@ -87,8 +93,8 @@ export function SavingsPanel({ engagementId, saved, defaults, vendors, invoices 
           <div className="c-h"><span className="dot" /><h3>Savings Terms</h3><span className="meta">{saved ? "This Engagement" : "Not Saved Yet · Using Defaults"}</span></div>
           <div className="form-grid sv-form">
             {numIn("sv-bills", "Bills Reviewed", t.bills_reviewed, (v) => set({ bills_reviewed: Math.max(0, Math.round(v)), review_fee: Math.max(0, Math.round(v)) * t.fee_per_bill }), "bills", "1")}
-            {numIn("sv-fee", "Review Fee Per Bill", t.fee_per_bill, (v) => set({ fee_per_bill: v, review_fee: t.bills_reviewed * v }), "$ each")}
-            {numIn("sv-share", "Savings Share", t.share_pct, (v) => set({ share_pct: v }), "% of savings", "0.5")}
+            {numIn("sv-fee", "Review Fee Per Bill", t.fee_per_bill, (v) => set({ fee_per_bill: v, review_fee: t.bills_reviewed * v }), "$")}
+            {numIn("sv-share", "Savings Share", t.share_pct, (v) => set({ share_pct: v }), "%", "0.5")}
             {numIn("sv-months", "Share Period", t.share_months, (v) => set({ share_months: Math.max(1, Math.round(v)), payments: null }), "months", "1")}
             <div className="field-row"><label className="fl" htmlFor="sv-start">Savings Start</label>
               <input id="sv-start" className="inp" type="month" value={(t.start_month ?? "").slice(0, 7)} onChange={(e) => set({ start_month: e.target.value ? `${e.target.value}-01` : null })} /></div>

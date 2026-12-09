@@ -1,4 +1,5 @@
 "use client";
+import { NumberField } from "@/components/ui/NumberField";
 import { useState } from "react";
 import { Help } from "@/components/ui/Help";
 import { TYPE_INFO, typeLabel, type FieldType } from "@/lib/questions";
@@ -74,6 +75,13 @@ export function AnswerInput({ id, q, value, onCommit, busy }: {
     );
   }
   if (t === "textarea") return <textarea id={id} className="inp" value={text} onChange={(e) => setText(e.target.value)} onBlur={() => { if (text !== String(value ?? "")) onCommit(text); }} />;
+  if (t === "money" || t === "percent") return (
+    <div className="eq-num">
+      <NumberField id={id} value={text} onChange={setText} prefix={t === "money" ? "$" : undefined} suffix={t === "percent" ? "%" : undefined} size={t === "money" ? "money" : "pct"}
+        onBlur={() => { if (text !== String(value ?? "")) onCommit(text === "" ? null : Number(text)); }} />
+      {q.unit && <em>{q.unit}</em>}
+    </div>
+  );
   return (
     <div className="eq-num">
       <input id={id} className="inp" value={text} style={t === "text" ? { maxWidth: "none" } : undefined}

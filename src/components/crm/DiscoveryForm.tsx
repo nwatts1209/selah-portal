@@ -1,4 +1,5 @@
 "use client";
+import { NumberField } from "@/components/ui/NumberField";
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
@@ -70,6 +71,8 @@ export function DiscoveryForm({ engagementId, companyId, questions, answers, fil
                       <input ref={(el) => { inputs.current[q.id] = el; }} type="file" multiple hidden onChange={(e) => { upload(q, e.target.files); e.target.value = ""; }} />
                       <button type="button" className="btn sm" style={{ alignSelf: "flex-start" }} onClick={() => inputs.current[q.id]?.click()} disabled={busy === q.id}><Icon name="upload" />{busy === q.id ? "Uploading…" : `Upload ${term("file").singular}`}</button>
                     </div>
+                  ) : q.field_type === "money" || q.field_type === "percent" ? (
+                    <DiscNumber id={id} money={q.field_type === "money"} value={v} onCommit={(x) => x !== String(v ?? "") && commit(q, x)} />
                   ) : (
                     <input id={id} className="inp" style={{ maxWidth: q.field_type === "text" ? undefined : 260 }} defaultValue={(v as string) ?? ""}
                       type={q.field_type === "date" ? "date" : ["number", "money", "percent"].includes(q.field_type) ? "number" : "text"} step={q.field_type === "money" ? "0.01" : undefined}
@@ -83,4 +86,10 @@ export function DiscoveryForm({ engagementId, companyId, questions, answers, fil
       ))}
     </div>
   );
+}
+
+/** Money / percent answer: "$1,240.00" or "12%" in the box; saves when you leave it. */
+function DiscNumber({ id, money, value, onCommit }: { id: string; money: boolean; value: unknown; onCommit: (raw: string) => void }) {
+  const [raw, setRaw] = useState(value == null ? "" : String(value));
+  return <NumberField id={id} value={raw} onChange={setRaw} onBlur={() => onCommit(raw)} prefix={money ? "$" : undefined} suffix={money ? undefined : "%"} size={money ? "money" : "pct"} />;
 }
