@@ -247,7 +247,7 @@ export function BulkDeleteDialog<T extends { id?: string }>({ table, rows, noun,
     </Modal>
   );
   return (
-    <Modal title={`Delete ${n}?`} tone="danger" onClose={onClose} initialFocus={`#${inputId}`} footer={<>
+    <Modal title={`Delete ${n}?`} tone="danger" autoDraft={false} onClose={onClose} initialFocus={`#${inputId}`} footer={<>
       <button type="button" className="btn" onClick={onClose}>Cancel</button>
       <button type="button" className="btn danger solid" onClick={go} disabled={!ok || busy} aria-describedby={`${inputId}-hint`}><Icon name="trash" />{busy ? "Deleting…" : `Delete ${n}`}</button>
     </>}>

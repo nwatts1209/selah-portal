@@ -7,6 +7,7 @@ import { Icon } from "./Icon";
 import { term } from "@/lib/terms";
 import { useToast } from "./Toast";
 import { useNotifications } from "@/lib/notifications";
+import { UnsavedHost } from "./UnsavedHost";
 
 type Item = { href: string; label: string; icon: string; soon?: boolean; badge?: "all" | "leads" };
 /** Built at render time so renamed terms show up in the menu. */
@@ -32,7 +33,7 @@ const sections = (): { label?: string; items: Item[] }[] => [
 /** Active menu item: the longest matching menu address wins (so /services/questions doesn't also light up /services). */
 const isOn = (path: string, href: string) => path.startsWith(href) && !sections().some((s) => s.items.some((i) => i.href !== href && i.href.startsWith(href) && path.startsWith(i.href)));
 
-export function Shell({ children, userName }: { children: React.ReactNode; userName: string }) {
+export function Shell({ children, userName, userId }: { children: React.ReactNode; userName: string; userId: string }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const toast = useToast();
@@ -75,6 +76,7 @@ export function Shell({ children, userName }: { children: React.ReactNode; userN
       </div>
       {open && <div className="scrim" onClick={() => setOpen(false)} />}
       <main className="main" data-user={userName}>{children}</main>
+      <UnsavedHost userId={userId} />
     </div>
   );
 }

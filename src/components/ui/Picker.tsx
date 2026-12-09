@@ -29,13 +29,24 @@ export function Picker({ id, value, options, onChange, placeholder = "Search…"
     document.addEventListener("mousedown", close);
     return () => document.removeEventListener("mousedown", close);
   }, []);
+  // Never Lose My Work: a hidden copy of the chosen value lets dialog drafts save and restore picker choices.
+  const hidden = useRef<HTMLInputElement>(null);
+  const change = useRef(onChange); change.current = onChange;
+  useEffect(() => { hidden.current?.dispatchEvent(new Event("draftchange", { bubbles: true })); }, [value]);
+  useEffect(() => {
+    const el = hidden.current; if (!el) return;
+    const on = (e: Event) => change.current(((e as CustomEvent<string>).detail || null));
+    el.addEventListener("draftrestore", on);
+    return () => el.removeEventListener("draftrestore", on);
+  }, []);
   const pick = async (v: string) => {
     if (v === "__create__" && onCreate) { const nv = await onCreate(q.trim()); if (nv) onChange(nv); setOpen(false); setQ(""); return; }
     onChange(v || null); setOpen(false); setQ("");
   };
   return (
     <div ref={box} style={{ position: "relative" }}>
-      <input id={id} className="inp" role="combobox" aria-expanded={open} aria-controls={`${id}-list`} autoComplete="off"
+      <input ref={hidden} type="hidden" id={`${id}-value`} data-draft-value="" value={value ?? ""} readOnly />
+      <input id={id} className="inp" role="combobox" data-no-draft aria-expanded={open} aria-controls={`${id}-list`} autoComplete="off"
         value={open ? q : current?.label ?? ""} placeholder={current ? current.label : placeholder} title={!open && current ? current.label : undefined} style={{ textOverflow: "ellipsis" }}
         onFocus={() => { setOpen(true); setHi(0); }} onChange={(e) => { setQ(e.target.value); setOpen(true); setHi(0); }}
         onKeyDown={(e) => {

@@ -17,6 +17,7 @@ import { fullName } from "@/lib/types";
 import { term } from "@/lib/terms";
 import { companyPickList } from "@/lib/companies";
 import { BusinessLookup } from "@/components/crm/BusinessLookup";
+import { useDraft } from "@/lib/drafts/useDraft";
 import type { BusinessDetails } from "@/app/api/address/route";
 
 export type FormCtx = { pickLists: PickLists; companies?: CompanyLite[]; contacts?: ContactLite[]; options?: Record<string, { value: string; label: string }[]> };
@@ -51,6 +52,15 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
   const [hiddenVals, setHiddenVals] = useState<Record<string, unknown>>({});
   const [gAddr, setGAddr] = useState<BusinessDetails | null>(null);
 
+  // Never Lose My Work: everything typed here is kept as a draft until it's saved or undone on purpose.
+  const draft = useDraft({
+    form: `${table}:${initial?.id ?? "new"}${fixed && !initial?.id ? `:${Object.values(fixed).filter((x) => typeof x === "string").join(":")}` : ""}`,
+    label: title, value: v, setValue: setV,
+    version: (initial?.updated_at as string | undefined) ?? null,
+    save: () => submit(),
+  });
+  const close = () => draft.requestClose(onClose);
+
   function applyGoogle(d: BusinessDetails) {
     const shown = new Set(fields.map((f) => f.name));
     // Google-only facts are always refreshed; everything else only fills empty fields.
@@ -72,9 +82,10 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
     setV((p) => ({ ...p, [k]: x, ...(more ?? {}) }));
   };
 
-  async function submit(e?: React.FormEvent) {
+  /** Resolves true only when the server confirmed the save (then the draft is deleted). */
+  async function submit(e?: React.FormEvent): Promise<boolean> {
     e?.preventDefault();
-    for (const f of fields) if (f.required && !String(v[f.name] ?? "").trim()) { setErr(`${f.label} is required.`); return; }
+    for (const f of fields) if (f.required && !String(v[f.name] ?? "").trim()) { setErr(`${f.label} is required.`); return false; }
     setBusy(true); setErr("");
     const out: Record<string, unknown> = { ...hiddenVals, ...fixed };
     fields.forEach((f) => {
@@ -92,28 +103,31 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
       } else out[f.name] = x;
     });
     const r = await saveRecord(table, initial?.id ?? null, out);
-    if (!r.ok) { setErr(r.error); setBusy(false); return; }
+    if (!r.ok) { setErr(r.error); setBusy(false); return false; } // the draft stays
     // A new company found on Google gets its address as the primary location.
     if (googleLookup && !initial?.id && r.id && gAddr) {
       await saveRecord("company_locations", null, { company_id: r.id, name: "Main Office", is_primary: true, address1: gAddr.address1, city: gAddr.city, state: gAddr.state, postal_code: gAddr.postal_code, phone: formatPhone(gAddr.phone) || null });
     }
     if (afterSave && r.id) await afterSave(r.id);
+    draft.clear();
     toast(initial?.id ? "Saved" : `${title.replace(/^(Add|New) /, "")} Added`);
     setBusy(false); router.refresh(); onClose();
+    return true;
   }
   const delName = String(initial?.name ?? initial?.title ?? initial?.full_name ?? title.replace(/^Edit /, ""));
 
   const opts = (f: FieldDef) => f.options ?? (f.pickList ? ctx.pickLists[f.pickList] ?? [] : []);
 
   return (
-    <Drawer title={title} onClose={onClose} headerExtra={headerExtra} footer={
+    <Drawer title={title} onClose={close} autoDraft={false} headerExtra={headerExtra} footer={
       <>
         {deletable && initial?.id && <button type="button" className="btn ghost danger" onClick={() => setConfirmDel(true)} style={{ marginRight: "auto" }}>Delete</button>}
-        <button type="button" className="btn" onClick={onClose}>Cancel</button>
+        <button type="button" className="btn" onClick={close}>Cancel</button>
         <button type="button" className="btn primary shimmer" onClick={() => submit()} disabled={busy}>{busy ? "Saving…" : initial?.id ? "Save Changes" : "Save"}</button>
       </>
     }>
       <form className="form-grid" onSubmit={submit}>
+        {draft.banner}
         {googleLookup && <div className="full"><BusinessLookup id={`f-${table}-google`} onPick={applyGoogle} /></div>}
         {fields.map((f) => {
           const id = `f-${table}-${f.name}`;
@@ -178,7 +192,7 @@ export function RecordForm({ table, title, fields, initial, fixed, ctx, onClose,
       </form>
       {err && <p className="err">{err}</p>}
       {confirmDel && initial?.id && <DeleteConfirm table={table} id={initial.id} name={delName} note={cascadeNote(table, true) ?? undefined}
-        onClose={() => setConfirmDel(false)} onDeleted={() => { setConfirmDel(false); toast("Deleted"); router.refresh(); onClose(); }} />}
+        onClose={() => setConfirmDel(false)} onDeleted={() => { setConfirmDel(false); draft.clear(); toast("Deleted"); router.refresh(); onClose(); }} />}
     </Drawer>
   );
 }

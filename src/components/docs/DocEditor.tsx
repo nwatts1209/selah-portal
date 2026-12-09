@@ -1,6 +1,7 @@
 "use client";
 import "./docs.css";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useDraft } from "@/lib/drafts/useDraft";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
 import { Picker } from "@/components/ui/Picker";
@@ -60,6 +61,15 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
   const t = useMemo(() => computeTotals(doc), [doc]);
   const status = effectiveStatus({ ...doc, balance_due: t.balanceDue }, today);
   const dirty = JSON.stringify(doc) !== saved;
+  // Never Lose My Work: the editor's work is kept as a draft until saved or undone on purpose.
+  const draft = useDraft({
+    form: `doc:${initial.id ?? `new-${initial.doc_type}-${initial.source_doc_id ?? initial.company_id ?? ""}`}`,
+    label: `${DOC_TYPES[initial.doc_type].label} ${initial.number ?? ""}`.trim(),
+    value: doc, setValue: setDoc, savedJson: saved || JSON.stringify(initial),
+    version: (initial as { updated_at?: string }).updated_at ?? null,
+    save: async () => !!(await save()),
+  });
+  useEffect(() => { if (draft.restoredAt) setMode("edit"); }, [draft.restoredAt]);
   const company = lookups.companies.find((c) => c.id === doc.company_id);
   const gen = doc.doc_type === "document"; // general document: letterhead, letters, NDAs — no pricing
   const [tplName, setTplName] = useState<string | null>(null);
@@ -69,11 +79,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
   async function openSend(kind: "sign" | "email") { const s = await ensureSaved(); if (s?.id) setSending(kind); }
 
   useEffect(() => { setDoc(initial); setSaved(initial.id ? JSON.stringify(initial) : ""); setMode(initial.id && !banner && !startEditing ? "view" : "edit"); }, [initial, banner, startEditing]);
-  useEffect(() => {
-    const warn = (e: BeforeUnloadEvent) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  // Tab close / refresh with unsaved edits is handled app-wide (UnsavedHost); the draft is already kept.
 
   const set = (patch: Partial<DocFull>) => setDoc((d) => ({ ...d, ...patch }));
   const setX = (patch: Partial<DocFull["extras"]>) => setDoc((d) => ({ ...d, extras: { ...d.extras, ...patch } }));
@@ -90,7 +96,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
     setBusy("");
     if (!r.ok) { toast(r.error, true); return null; }
     const next = { ...base, id: r.id, number: r.number ?? base.number, status: r.status ?? nextStatus ?? base.status };
-    setDoc(next); setSaved(JSON.stringify(next));
+    setDoc(next); setSaved(JSON.stringify(next)); draft.clear();
     toast(nextStatus && nextStatus !== base.status ? `Saved And Marked ${r.status}` : `${info.label} Saved`);
     if (!base.id) router.replace(`/documents?doc=${r.id}&edit=1`); // stay in the editor after the first save
     router.refresh();
@@ -251,9 +257,8 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
     setMode("view"); window.scrollTo({ top: 0 });
   }
   function cancelEditing() {
-    if (dirty && !confirm("Discard your unsaved changes?")) return;
-    if (saved) setDoc(JSON.parse(saved) as DocFull);
-    setMode("view"); window.scrollTo({ top: 0 });
+    // Unsaved edits: Save / Keep Draft / Undo Changes (Undo puts back the saved version).
+    draft.requestClose(() => { setMode("view"); window.scrollTo({ top: 0 }); });
   }
   if (mode === "view" && doc.id) {
     const party = lookups.contacts.find((c) => c.id === doc.contact_id);
@@ -364,7 +369,7 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
     <div className={`dedit ${narrow ? "narrow" : ""}`} ref={rootRef}>
       <div className="dbar">
         <div className="grow">
-          <button className="backlink" onClick={() => { if (!dirty || confirm("Leave without saving your changes?")) router.push(backHref); }}>← Back To {doc_.plural}</button>
+          <button className="backlink" onClick={() => draft.requestClose(() => router.push(backHref))}>← Back To {doc_.plural}</button>
           <h1><span className={`typepill ${info.pill}`}>{info.label}</span>{doc.number ?? `New ${info.label}`}<span className={`pill ${STATUS_PILL[status] ?? "p-mute"}`}>{status}</span>{dirty && <span className="pill p-att">Unsaved</span>}</h1>
         </div>
         <div className="acts">

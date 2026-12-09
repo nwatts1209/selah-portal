@@ -2,6 +2,7 @@
 import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "./Icon";
+import { useDialogDraft } from "@/lib/drafts/useDialogDraft";
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
@@ -9,7 +10,7 @@ const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:n
  * Centered dialog for one focused task (DESIGN §5). Focus stays inside while open (Tab wraps), Escape or the
  * backdrop closes it, and focus goes back to whatever opened it. Full screen on phones.
  */
-export function Modal({ title, onClose, children, footer, tone, initialFocus, wide, className }: {
+export function Modal({ title, onClose, children, footer, tone, initialFocus, wide, className, autoDraft = true, draftId }: {
   title: string; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode;
   /** "danger" tints the header for destructive confirmations. */
   tone?: "danger";
@@ -19,11 +20,16 @@ export function Modal({ title, onClose, children, footer, tone, initialFocus, wi
   wide?: boolean;
   /** Extra class on the dialog box. */
   className?: string;
+  /** Never Lose My Work: fields are autosaved and closing with unsaved edits asks first. Off for prompts that hold no work. */
+  autoDraft?: boolean;
+  /** Tells drafts apart when one page opens the same dialog for different records (defaults to the title). */
+  draftId?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const id = useId();
-  const close = useRef(onClose);
-  useEffect(() => { close.current = onClose; }, [onClose]);
+  const d = useDialogDraft(box, draftId ?? title, title, autoDraft);
+  const close = useRef(() => d.requestClose(onClose));
+  useEffect(() => { close.current = () => d.requestClose(onClose); });
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
@@ -46,10 +52,10 @@ export function Modal({ title, onClose, children, footer, tone, initialFocus, wi
   // Rendered at the end of <body> so it sits above (and isn't clipped by) a drawer that opened it.
   const ui = (
     <>
-      <div className="scrim modal-scrim" onClick={onClose} />
+      <div className="scrim modal-scrim" onClick={() => close.current()} />
       <div ref={box} className={`modal ${tone === "danger" ? "danger" : ""} ${wide ? "wide" : ""} ${className ?? ""}`} role="dialog" aria-modal="true" aria-labelledby={`${id}-t`}>
-        <div className="dh"><h2 id={`${id}-t`} title={title}>{title}</h2><button type="button" className="btn icon sm" onClick={onClose} aria-label="Close"><Icon name="close" /></button></div>
-        <div className="db">{children}</div>
+        <div className="dh"><h2 id={`${id}-t`} title={title}>{title}</h2><button type="button" className="btn icon sm" onClick={() => close.current()} aria-label="Close"><Icon name="close" /></button></div>
+        <div className="db">{d.banner}{children}</div>
         {footer && <div className="df">{footer}</div>}
       </div>
     </>

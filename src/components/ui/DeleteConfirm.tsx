@@ -68,7 +68,7 @@ export function DeleteConfirm({ table, id, name, note, verb = "Delete", onConfir
   const tierPill = t === 3 ? <span className="pill p-bad">Fully Signed</span> : t === 2 ? <span className="pill p-att">Sent Or Paid</span> : null;
 
   return (
-    <Modal title={`${verb} ${name || "This"}?`} tone="danger" onClose={onClose} initialFocus={`#${base}-typed`} footer={<>
+    <Modal title={`${verb} ${name || "This"}?`} tone="danger" autoDraft={false} onClose={onClose} initialFocus={`#${base}-typed`} footer={<>
       <button type="button" className="btn" onClick={onClose}>Cancel</button>
       <button type="button" className="btn danger solid" onClick={go} disabled={!ok || !!busy} aria-describedby={`${base}-hint`}>
         <Icon name="trash" />{busy === "del" ? `${verb === "Delete" ? "Deleting" : "Removing"}…` : verb}

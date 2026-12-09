@@ -1207,3 +1207,13 @@ textarea.mono-ish{font-family:var(--sl-font-mono);font-size:13px;line-height:1.5
 .tbl td .cellrow>.wl,.tbl td .cellrow>.pill{white-space:normal;min-width:0;max-width:100%}
 .tbl td .cellrow:has(>.pill,>.wl)>.ell{flex:1 1 0;max-width:max-content}
 @media (max-width:520px){.sv-vcount{display:none}}
+
+/* Never Lose My Work: restore line, press-and-hold buttons, leave dialog */
+.draft-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 10px;margin-bottom:10px;border-radius:var(--sl-radius-sm);background:color-mix(in srgb,var(--sl-yellow) 10%,transparent);border:1px solid color-mix(in srgb,var(--sl-yellow) 35%,transparent);font-size:13px;color:var(--sl-text)}
+.draft-line .btn.sm{min-height:30px}
+.hold-btn{position:relative;overflow:hidden;isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none}
+.hold-btn::before{content:"";position:absolute;inset:0;width:var(--hold,0%);background:color-mix(in srgb,var(--sl-red) 22%,transparent);z-index:-1;transition:width .05s linear}
+.hold-btn.danger{color:var(--sl-red);border-color:color-mix(in srgb,var(--sl-red) 50%,transparent)}
+.hold-btn .hold-hint{font-size:10.5px;font-weight:600;opacity:.75;margin-left:6px;text-transform:uppercase;letter-spacing:.06em}
+.leave-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;width:100%}
+@media (max-width:560px){.leave-acts{flex-direction:column-reverse}.leave-acts .btn{width:100%;justify-content:center}}

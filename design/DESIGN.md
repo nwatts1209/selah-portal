@@ -141,3 +141,10 @@ See `reference-mockup.html` for the exact behavior.
 - `src/lib/terms.ts` — every app word (Standard, Singular, Plural, Possessive, Plural Possessive, In-Sentence, Short, Code Name, Meaning). Labels call `term('company').plural`. A Settings → App Terms page shows the list.
 - Shared components only: `Page`, `Card`, `KpiTile`, `Tabs`, `Pill`, `Pipeline`, `DataTable`, `Tiles`, `Dashboard`, `CardBuilder`, `Drawer`, `Modal`, `SplitPane`, `SwipeCards`, `Toast`, `Picker`, `OrgChart`, `FileBrowser`.
 - Interaction: 150–250ms transitions, subtle hover effects, visible gold focus outlines, `prefers-reduced-motion` respected.
+
+### Never Lose My Work (drafts)
+Nothing typed is lost unless it's saved or thrown away on purpose. Built once, used everywhere:
+- `Drawer` and `Modal` autosave their own fields as a draft (search/filter boxes excluded), restore them on reopen ("Draft restored from … · Undo Changes"), and ask before closing with unsaved edits. Pass `autoDraft={false}` for prompts that hold no work (delete confirmations) or forms that keep their own draft; pass `draftId` when one page opens the same dialog for different records.
+- Forms/pages whose state lives in React use `useDraft({ form, label, value, setValue, version, save })` (`src/lib/drafts/useDraft.tsx`). Call `clear()` only after the server confirms the save. RecordForm and the document editor already do.
+- `UnsavedHost` (in both app shells) asks Save Changes / Leave, Keep Draft / Undo Changes And Leave (red, press-and-hold) before links and Back, uses the browser prompt on tab close, and warns (never blocks) on Sign Out.
+- Drafts are per person + page + record in localStorage, survive logout, and expire after 14 days. Use `hasUnsavedChanges()` (`src/lib/drafts/guard.ts`) before anything destructive.

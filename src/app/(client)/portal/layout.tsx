@@ -45,7 +45,7 @@ export default async function ClientLayout({ children }: { children: React.React
     <CompanyProvider info={company}>
       <TermsProvider overrides={overrides}>
         <PortalProvider portal={portal} timeZone={jar.get(TZ_COOKIE)?.value ?? null}>
-          <PortalShell>{children}</PortalShell>
+          <PortalShell userId={user.id}>{children}</PortalShell>
         </PortalProvider>
       </TermsProvider>
     </CompanyProvider>

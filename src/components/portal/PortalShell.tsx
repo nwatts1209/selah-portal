@@ -9,11 +9,12 @@ import { company } from "@/lib/company";
 import { term } from "@/lib/terms";
 import { initialsOf, portalTimeZone, todos, TZ_COOKIE, unreadCount } from "@/lib/portal/derive";
 import { usePortal } from "./PortalContext";
+import { UnsavedHost } from "@/components/ui/UnsavedHost";
 
 type NavItem = { href: string; label: string; icon: string; also?: string[]; badge?: number };
 
 /** Client Portal frame: navy top bar (desktop tabs) and a bottom tab bar on phones. */
-export function PortalShell({ children }: { children: React.ReactNode }) {
+export function PortalShell({ children, userId }: { children: React.ReactNode; userId: string }) {
   const p = usePortal();
   const path = usePathname();
   const router = useRouter();
@@ -59,6 +60,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
           </Link>
         ))}
       </nav>
+      <UnsavedHost userId={userId} />
     </div>
   );
 }

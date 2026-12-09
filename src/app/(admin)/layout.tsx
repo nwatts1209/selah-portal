@@ -13,5 +13,5 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!profile || !["admin", "staff"].includes(profile.role)) redirect("/portal");
   const [overrides, companyInfo] = await Promise.all([getTermOverrides(), getCompanyInfo()]);
   setTermOverrides(overrides); // server-rendered words
-  return <CompanyProvider info={companyInfo}><TermsProvider overrides={overrides}><Shell userName={profile.full_name || profile.email}>{children}</Shell></TermsProvider></CompanyProvider>;
+  return <CompanyProvider info={companyInfo}><TermsProvider overrides={overrides}><Shell userName={profile.full_name || profile.email} userId={user.id}>{children}</Shell></TermsProvider></CompanyProvider>;
 }
