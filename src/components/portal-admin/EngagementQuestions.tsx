@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { DataTable } from "@/components/ui/DataTable";
 import { KpiTile } from "@/components/ui/KpiTile";
+import { KpiGroup, type DetailRow } from "@/components/ui/DetailsPanel";
 import { ActionMenu, type ActionItem } from "@/components/ui/ActionMenu";
 import { DeleteConfirm } from "@/components/ui/DeleteConfirm";
 import { Help } from "@/components/ui/Help";
@@ -48,6 +49,8 @@ export function EngagementQuestions({ engagementId, clientName, sourceName, ques
   const lastRemind = lastDate(waiting.map((q) => q.reminded_at));
   const lastAnswer = lastDate(questions.map((q) => q.answered_at));
 
+  const qRow = (q: EngagementQuestion, extra: Partial<DetailRow> = {}): DetailRow => ({ id: q.id, title: q.prompt, sub: [q.section, answerText(q) ? `Answer: ${answerText(q)}` : q.sent_at ? `Sent ${fmtDate(q.sent_at)}` : null].filter(Boolean).join(" · "),
+    initials: "?", group: q.section ?? undefined, onClick: () => setEditing(q), ...extra });
   const rowMenu = (q: EngagementQuestion): ActionItem[] => [
     { label: "Edit For This Client", icon: <Icon name="edit" />, onSelect: () => setEditing(q) },
     ...(q.status === "answered" || q.status === "not_needed" ? [{ label: "Ask Again", icon: <Icon name="refresh" />, onSelect: () => status([q.id], "sent", "Sent again. The client can update their answer.") }] : []),
@@ -73,12 +76,16 @@ export function EngagementQuestions({ engagementId, clientName, sourceName, ques
 
   return (
     <>
-      <div className="kpis">
-        <KpiTile title="Answered" value={`${ok} of ${asked}`} color="var(--sl-lime)" back={lastAnswer ? `Last answer came in ${fmtDate(lastAnswer)}. Each answer saves to the client's record.` : `Answers show here as soon as ${clientName} replies in the portal.`} />
-        <KpiTile title="Waiting On Client" value={waiting.length} color="var(--sl-amber)" back={lastRemind ? `Last reminder recorded ${fmtDate(lastRemind)}.` : `No reminder sent yet. ${Q.plural} show on ${clientName}'s To-Do in the portal.`} />
-        <KpiTile title="Not Sent Yet" value={drafts} color="var(--sl-muted)" back={`Added for this client only. They appear on the client's To-Do once you press Send.`} />
-        <KpiTile title="Things To Look At" value={Object.keys(flags).length} back="Answers that don't add up, like more lines or licenses paid for than people using them." />
-      </div>
+      <KpiGroup>
+        <KpiTile title="Answered" value={`${ok} of ${asked}`} color="var(--sl-lime)" back={lastAnswer ? `Last answer came in ${fmtDate(lastAnswer)}. Each answer saves to the client's record.` : `Answers show here as soon as ${clientName} replies in the portal.`}
+          details={() => ({ rows: questions.filter((q) => q.status === "answered").sort((x, y) => (y.answered_at ?? "").localeCompare(x.answered_at ?? "")).map((q) => qRow(q, { sub: [answerText(q) || "Answered", q.answered_at ? fmtDate(q.answered_at) : null].filter(Boolean).join(" · "), pill: { text: "Answered", tone: "lime" } })), empty: "No answers yet." })} />
+        <KpiTile title="Waiting On Client" value={waiting.length} color="var(--sl-amber)" back={lastRemind ? `Last reminder recorded ${fmtDate(lastRemind)}.` : `No reminder sent yet. ${Q.plural} show on ${clientName}'s To-Do in the portal.`}
+          details={() => ({ rows: waiting.map((q) => qRow(q, { sub: [q.section, q.reminded_at ? `Reminded ${fmtDate(q.reminded_at)}` : q.sent_at ? `Sent ${fmtDate(q.sent_at)}` : null].filter(Boolean).join(" · "), pill: { text: "Waiting", tone: "amber" }, action: { label: "Remind", onClick: async () => { await remind([q.id]); } } })), empty: "Nothing is waiting on the client." })} />
+        <KpiTile title="Not Sent Yet" value={drafts} color="var(--sl-muted)" back={`Added for this client only. They appear on the client's To-Do once you press Send.`}
+          details={() => ({ rows: questions.filter((q) => q.status === "draft").map((q) => qRow(q, { pill: { text: "Not Sent", tone: "muted" } })), empty: "Everything has been sent." })} />
+        <KpiTile title="Things To Look At" value={Object.keys(flags).length} back="Answers that don't add up, like more lines or licenses paid for than people using them."
+          details={() => ({ rows: questions.filter((q) => flags[q.id]).map((q) => qRow(q, { sub: flags[q.id], pill: { text: "Look", tone: "red" } })), empty: "Nothing looks off." })} />
+      </KpiGroup>
       <div className="eq-bar">
         <div>
           <button className="btn" onClick={() => setAdding(true)}><Icon name="plus" />Add {Q.singular}</button>

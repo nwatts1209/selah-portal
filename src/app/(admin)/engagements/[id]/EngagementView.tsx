@@ -113,7 +113,7 @@ export function EngagementView(p: Props) {
         onAddFinding={addFinding} onEdit={() => setEdit(true)} onMessage={() => setMsg(true)} />
 
       {tab === "overview" && <OverviewTab e={e} userName={p.userName} primary={primary} contacts={companyContacts} money={m} savings={sv} timeline={tl}
-        keyDates={dates} recent={recent} steps={{ names: stepNames, current: stepIdx }} process={p.process} pickLists={p.pickLists} />}
+        keyDates={dates} recent={recent} steps={{ names: stepNames, current: stepIdx }} process={p.process} pickLists={p.pickLists} docs={p.docs} findings={p.findings} today={p.today} />}
 
       {tab === "dashboard" && p.dashboard}
       {tab === "discovery" && p.discovery}

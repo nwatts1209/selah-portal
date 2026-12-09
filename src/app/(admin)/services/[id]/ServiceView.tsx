@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { KpiTile } from "@/components/ui/KpiTile";
+import { DetailsButton, KpiGroup, type DetailRow } from "@/components/ui/DetailsPanel";
 import { Tiles, type TileDef } from "@/components/ui/Tiles";
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
@@ -121,7 +122,12 @@ export function ServiceView({ service: s, services, types, pickLists, uses, used
       <ul className="svc-check" role="tabpanel" style={{ "--c": tab[2] } as React.CSSProperties}>{list(tab[0]).map((x, j) => <li key={j}>{x}</li>)}</ul>
     </div>
   ) });
-  tiles.push({ id: "used", title: "Used In", w: 10, meta: String(uses.length), body: (
+  const useRow = (u: ServiceUse): DetailRow => ({ id: `${u.kind}-${u.id}`, title: u.label, sub: [u.company, u.date ? fmtDate(u.date) : null].filter(Boolean).join(" · "), pill: { text: u.status, tone: "gold" }, href: u.href,
+    group: u.kind === "document" ? term("document").plural : term("engagement").plural, initials: u.company ? undefined : u.kind === "document" ? "#" : undefined });
+  const year = new Date().getFullYear().toString();
+  tiles.push({ id: "used", title: "Used In", w: 10, meta: String(uses.length),
+    action: uses.length > 12 ? <DetailsButton title="Used In" color="var(--sl-blue-soft)" details={() => ({ number: uses.length, description: `Every ${term("document").inSentence} and ${term("engagement").inSentence} that includes this ${T.inSentence}.`, rows: uses.map(useRow) })} /> : undefined,
+    body: (
     <div className="svc-ov">
       {uses.length ? <div className="svc-used">{uses.slice(0, 12).map((u) => (
         <Link key={`${u.kind}-${u.id}`} href={u.href}>
@@ -166,12 +172,13 @@ export function ServiceView({ service: s, services, types, pickLists, uses, used
           {s.kind === "Core Service" && s.active && <Link className="btn primary shimmer" href={`/documents?new=proposal&service=${s.id}`}><Icon name="plus" />Use In {term("proposal").singular}</Link>}
         </div>
       </div>
-      <div className="kpis">
+      <KpiGroup>
         <KpiTile title="Price" value={<span className="svc-kv" title={price || "—"}>{price || "—"}</span>} back={s.price_note || `Standard price for this ${T.inSentence}.`} />
         <KpiTile title="Timeline" value={<span className="svc-kv">{s.duration_label || "—"}</span>} back={`Kickoff to final delivery. Sets the target end date on new ${term("engagement").inSentencePlural}.`} />
         <KpiTile title="Pricing Model" value={<span className="svc-kv">{s.pricing_model || "—"}</span>} back={`How this ${T.inSentence} is billed.`} />
-        <KpiTile title="Used This Year" value={usedThisYear} color="var(--sl-blue-soft)" back={`${term("proposal").plural}, ${term("invoice").inSentencePlural} and ${term("engagement").inSentencePlural} that include this ${T.inSentence} this year.`} />
-      </div>
+        <KpiTile title="Used This Year" value={usedThisYear} color="var(--sl-blue-soft)" back={`${term("proposal").plural}, ${term("invoice").inSentencePlural} and ${term("engagement").inSentencePlural} that include this ${T.inSentence} this year.`}
+          details={() => ({ rows: uses.filter((u) => u.date?.startsWith(year)).map(useRow), empty: `Not used yet this year.` })} />
+      </KpiGroup>
       <Tiles pageKey="service-detail" tiles={tiles} editing={editing} setEditing={setEditing} />
       {form && <ServiceForm service={form} services={services} types={types} pickLists={pickLists} onClose={() => setForm(null)} onSaved={(id) => router.push(`/services/${id}`)} />}
     </>

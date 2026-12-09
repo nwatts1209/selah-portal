@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { KpiTile } from "@/components/ui/KpiTile";
+import { KpiGroup } from "@/components/ui/DetailsPanel";
+import { engagementRow } from "@/lib/details";
 import { DataTable } from "@/components/ui/DataTable";
 import { Pipeline } from "@/components/ui/Pipeline";
 import { Icon } from "@/components/ui/Icon";
@@ -29,7 +31,7 @@ export function expectedValue(e: Engagement) {
 
 export function EngagementsView({ engagements, types, companies, contacts, roles = [], pickLists, findings, tasks, initialStage, openNew, newCompany, newType = null, fromCalc = null }: {
   engagements: Engagement[]; types: EngagementType[]; companies: CompanyLite[]; contacts: Contact[]; roles?: Role[]; pickLists: PickLists;
-  findings: { engagement_id: string; annual_impact: number | null; status: string }[]; tasks: { engagement_id: string; status: string; due_date: string | null }[];
+  findings: { engagement_id: string; annual_impact: number | null; status: string }[]; tasks: { id?: string; title?: string; engagement_id: string; status: string; due_date: string | null; client_action?: boolean }[];
   initialStage: string | null; openNew: boolean; newCompany: string | null;
   /** From a Recommended Solution: preselect the engagement type and link the calculation once saved. */
   newType?: string | null; fromCalc?: string | null;
@@ -58,12 +60,22 @@ export function EngagementsView({ engagements, types, companies, contacts, roles
     <>
       <PageHeader eyebrow="Work" title={eng.plural} sub={`Every ${term("catalogService").inSentence} a client has bought or is considering, from first call to closed.`}
         actions={<button className="btn primary shimmer" onClick={() => setAdding(true)}><Icon name="plus" />New {eng.singular}</button>} />
-      <div className="kpis">
-        <KpiTile title={`Active ${eng.plural}`} value={active.length} back={`${eng.plural} with status Active, in any stage.`} />
-        <KpiTile title="Pipeline Value" value={money(pipelineValue)} color="var(--sl-blue-soft)" back="Expected fees from active Leads and Proposals. Contingency uses estimated savings × your %." />
-        <KpiTile title="Savings Identified" value={money(identified)} color="var(--sl-lime)" back={`Yearly $ impact of ${term("finding").inSentencePlural} on active ${eng.inSentencePlural} (not counting declined ones).`} />
-        <KpiTile title={`${term("task").plural} Due This Week`} value={dueSoon} color={dueSoon ? "var(--sl-red)" : "var(--sl-yellow-ink)"} back={`Open ${term("task").inSentencePlural} due in the next 7 days or already overdue.`} />
-      </div>
+      <KpiGroup>
+        <KpiTile title={`Active ${eng.plural}`} value={active.length} back={`${eng.plural} with status Active, in any stage.`}
+          details={() => ({ rows: active.map((e) => engagementRow(e, coById[e.company_id]?.name)), groups: [...STAGES] })} />
+        <KpiTile title="Pipeline Value" value={money(pipelineValue)} color="var(--sl-blue-soft)" back="Expected fees from active Leads and Proposals. Contingency uses estimated savings × your %."
+          details={() => { const p = active.filter((e) => ["Lead", "Proposal"].includes(e.stage)).map((e) => ({ e, v: expectedValue(e) })).sort((a, b) => b.v - a.v); const max = Math.max(1, ...p.map((x) => x.v));
+            return { sub: `${p.length} Open`, rows: p.map(({ e, v }) => engagementRow(e, coById[e.company_id]?.name, { value: v, max })), empty: "No open Leads or Proposals." }; }} />
+        <KpiTile title="Savings Identified" value={money(identified)} color="var(--sl-lime)" back={`Yearly $ impact of ${term("finding").inSentencePlural} on active ${eng.inSentencePlural} (not counting declined ones).`}
+          details={() => { const r = active.map((e) => ({ e, v: savings(e.id), n: findings.filter((f) => f.engagement_id === e.id && f.status !== "Declined").length })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v); const max = Math.max(1, ...r.map((x) => x.v));
+            return { sub: `${r.length} ${r.length === 1 ? eng.singular : eng.plural}`, rows: r.map(({ e, v, n }) => ({ ...engagementRow(e, coById[e.company_id]?.name, { value: v, max }), value: `${money(v)}/Yr`, valueColor: "var(--sl-lime)", sub: `${coById[e.company_id]?.name ?? ""} · ${n} ${n === 1 ? term("finding").singular : term("finding").plural}`, href: `/engagements/${e.id}?tab=findings` })), empty: `No ${term("finding").inSentencePlural} with $ impact yet.` }; }} />
+        <KpiTile title={`${term("task").plural} Due This Week`} value={dueSoon} color={dueSoon ? "var(--sl-red)" : "var(--sl-yellow-ink)"} back={`Open ${term("task").inSentencePlural} due in the next 7 days or already overdue.`}
+          details={() => { const today = new Date().toISOString().slice(0, 10); const engById = Object.fromEntries(engagements.map((e) => [e.id, e]));
+            const list = tasks.filter((t) => t.status !== "Done" && t.due_date && t.due_date <= weekOut).sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? ""));
+            return { rows: list.map((t, i) => { const e = engById[t.engagement_id]; const late = (t.due_date ?? "") < today; const who = coById[e?.company_id ?? ""]?.name;
+              return { id: t.id ?? `t${i}`, title: t.title ?? term("task").singular, sub: [who ?? e?.name, `Due ${fmtDate(t.due_date)}`].filter(Boolean).join(" · "), pill: late ? { text: "Late", tone: "red" as const } : t.client_action ? { text: "Client", tone: "gold" as const } : { text: t.status }, group: late ? "Late" : "This Week", href: `/engagements/${t.engagement_id}?tab=tasks` }; }),
+              groups: ["Late", "This Week"], empty: `Nothing due this week.` }; }} />
+      </KpiGroup>
       <section className="card" style={{ marginBottom: "var(--sl-gap)" }}>
         <div className="c-h"><span className="dot" /><h3>Where Every {eng.singular} Stands</h3><span className="meta">{stage ? `Showing ${stage}` : "Click A Stage To Filter"}</span></div>
         <Pipeline stages={STAGES} counts={counts} values={values} active={stage} onPick={setStage} title={`Where Every ${eng.singular} Stands`} />

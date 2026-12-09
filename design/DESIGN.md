@@ -19,6 +19,7 @@ The layout and behavior reference is `design/reference-mockup.html` (the approve
 | 7 | **No horizontal scrolling anywhere.** Everything is fluid, fills the full screen width, and shrinks cleanly. | Every page |
 | 8 | **Drag bar between side-by-side panes** (form + preview, list + details, folders + files). Panes become tabs on phones. | Split layouts |
 | 9 | **Compact KPI tiles that flip** to show their description on the back. | Metric tiles |
+| 9b | **Tap for details.** If a tile or card stands for a list of things (a count, a money total, "Waiting On Clients"), tapping it opens the shared **Details panel** (`DetailsPanel.tsx`): a drawer on the right on desktop, a bottom sheet on phones, with the number, what it means, filter chips and the real rows, each opening its record. The small ⓘ on the tile flips it instead. Tiles in a row page with ‹ › (swipe on phones). Cards that show only part of a list get a **See All ›** button that opens the same panel. A tile holding one fixed value (a price, a timeline, "Last Contact") has nothing behind it, so it keeps tap-to-flip. | Metric tiles, summary cards |
 | 10 | **Title Case** for every heading, label, button, tab and column header. | All UI text |
 | 11 | **Text never breaks mid-word.** Overflow is cut off with "…" and shows in full in a hover helper. | All UI text |
 | 12 | **Documents/PDFs on white paper**, fit-to-width, with zoom, in both dark and light mode. | Document previews, proposals, invoices, deliverables |
@@ -67,6 +68,15 @@ Page background: `--sl-bg` with faint topographic contour lines (`--sl-topo`), f
 Color roles: **Gold** = main actions, active nav item, key numbers. **Lime/green** = done/success only. **Blue** = info. **Red** = overdue/problem. **Amber** = needs attention / on hold. Never use green, red or amber as decoration.
 Chart/series palette order: gold, blue-soft, blue, lime, faint, red (red only when the series means "bad").
 
+### 2b. App Styles (`src/theme/styles.css`)
+Four looks, picked in Settings → Appearance (saved per device, like Light/Dark; set as `<html data-style>`):
+- **Classic** (no `data-style`): navy + gold, the original.
+- **Aurora Glass** (`aurora`): frosted panels over a soft lit background, floating glass sidebar, white-chip active state. Mood color (`data-mood`: gold, ocean, ember, jade, violet) drives `--sl-yellow` and every glow.
+- **Clean Studio** (`studio`): white, hairline cards, labeled sidebar, solid black pill for the active page. Gold only on money (`--sl-yellow-ink`).
+- **Ironwood** (`ironwood`): dark brushed-metal gradient with one metal accent. Color (`data-pal`): copper (Slate & Copper, default), hunter (Hunter Green & Brass), oxblood (Oxblood & Gold). Light mode is white with the color as the accent.
+
+Rules: a style only redefines `--sl-*` tokens plus a few shell rules (sidebar, active pill, pill buttons/toggles), so pages never need style-specific code. Every style must have dark + light. No live `backdrop-filter`/large `filter: blur` (it blanks the screen on some iPad/Safari setups); use soft gradients instead. New pages: check them in all three styles.
+
 ## 3. Typography
 - **Cinzel** (classic serif matching the logo) for page and card titles. **Inter** for body and big numbers. **JetBrains Mono** for dates, times, IDs, and small all-caps eyebrow labels (in gold).
 - Base 14px. Labels at least 12px. Page title 28px/600 Cinzel, card title 15px/600 Cinzel, KPI value `clamp(26px, 2.5vw, 34px)`/600 Inter (tabular numbers) in the card's accent color with a faint glow.
@@ -81,7 +91,8 @@ Chart/series palette order: gold, blue-soft, blue, lime, faint, red (red only wh
 
 ## 5. Components (shared, token-only — `src/components/ui/`)
 - **Card:** surface panel, 1px line border, 16px radius, soft shadow. Header = glowing accent dot + title (ellipsis) + muted mono meta chip + ⋯ menu. The border tints toward the accent color on hover.
-- **KpiTile:** compact. Front = title, big value, ▲/▼ % pill vs previous period, sparkline, optional goal bar. Tap flips to the back = description. No wide boxes, no ticker strips.
+- **KpiTile:** compact. Front = title, big value, ▲/▼ % pill vs previous period, sparkline, optional goal bar. Tap flips to the back = description. No wide boxes, no ticker strips. Pass `details` (rule 9b) when there is a list behind the number: tap then opens the Details panel, the ⓘ flips, and the front shows "Details ›". Wrap a row of tiles in `<KpiGroup>` (instead of `<div className="kpis">`) so the panel pages along the row. `KpiTrio` takes `details` the same way.
+- **DetailsPanel:** the one list-behind-a-number panel (rule 9b). Rows: initials square, title, short sub line, pill, right-aligned value, optional progress bar, optional quick action (e.g. Remind), and a link (`href`) or `onClick` to the record. Filter chips come from each row's `group`. Footer: ‹ dots › in a group, plus "Open Full List ›" (`fullHref`). Build rows with the shared helpers in `src/lib/details.ts` (engagement, document, company, task) so the same record looks the same everywhere. `DetailsButton` is the "See All ›" for a card header (Tiles `action`).
 - **Buttons:** at least 40px tall, 10px radius. Primary = solid gold with navy text + glow. The main call to action on a page gets a slow diagonal **shimmer** sweep (respect reduced motion). Secondary = outline/ghost.
 - **Tabs:** pills; the active one gets a gold border + glow.
 - **Pill (status):** tinted background + colored text (lime done, red problem, amber attention, blue info). **No colored left-edge bars on rows.**
@@ -139,7 +150,7 @@ See `reference-mockup.html` for the exact behavior.
 ## 10. Code Structure Rules
 - `src/theme/tokens.css` + `src/theme/theme.ts` — all styling values. A Theme Guide page in Settings shows every token and where it's used.
 - `src/lib/terms.ts` — every app word (Standard, Singular, Plural, Possessive, Plural Possessive, In-Sentence, Short, Code Name, Meaning). Labels call `term('company').plural`. A Settings → App Terms page shows the list.
-- Shared components only: `Page`, `Card`, `KpiTile`, `Tabs`, `Pill`, `Pipeline`, `DataTable`, `Tiles`, `Dashboard`, `CardBuilder`, `Drawer`, `Modal`, `SplitPane`, `SwipeCards`, `Toast`, `Picker`, `OrgChart`, `FileBrowser`.
+- Shared components only: `Page`, `Card`, `KpiTile`, `KpiGroup`, `DetailsPanel`, `Tabs`, `Pill`, `Pipeline`, `DataTable`, `Tiles`, `Dashboard`, `CardBuilder`, `Drawer`, `Modal`, `SplitPane`, `SwipeCards`, `Toast`, `Picker`, `OrgChart`, `FileBrowser`.
 - Interaction: 150–250ms transitions, subtle hover effects, visible gold focus outlines, `prefers-reduced-motion` respected.
 
 ### Never Lose My Work (drafts)

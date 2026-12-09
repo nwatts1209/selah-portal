@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { KpiTile } from "@/components/ui/KpiTile";
+import { DetailsButton, KpiGroup } from "@/components/ui/DetailsPanel";
+import { docRow, engagementRow, taskRow } from "@/lib/details";
 import { Pipeline } from "@/components/ui/Pipeline";
 import { Tiles } from "@/components/ui/Tiles";
 import { Icon } from "@/components/ui/Icon";
@@ -16,7 +18,7 @@ import type { Company, Contact, Engagement, EngagementType, Meeting, Task } from
 import { STAGES, fmtDate, fmtTime, fullName, money } from "@/lib/types";
 import { term } from "@/lib/terms";
 
-type Doc = { doc_type: string; status: string; total: number | null; balance_due: number | null; amount_paid: number | null; issue_date: string | null; due_date: string | null; company_id: string | null };
+type Doc = { id: string; number: string | null; title: string | null; doc_type: string; status: string; total: number | null; balance_due: number | null; amount_paid: number | null; issue_date: string | null; due_date: string | null; company_id: string | null };
 type Hit = { href: string; label: string; sub: string; icon: string };
 
 export function HomeView({ userName, engagements, types, companies, contacts, docs, tasks, meetings, findings }: {
@@ -82,6 +84,8 @@ export function HomeView({ userName, engagements, types, companies, contacts, do
     );
   };
 
+  const savingsRows = active.map((e) => { const fs = findings.filter((f) => f.engagement_id === e.id && f.status !== "Declined"); return { e, n: fs.length, v: fs.reduce((a, f) => a + Number(f.annual_impact ?? 0), 0) }; }).filter((r) => r.v > 0).sort((a, b) => b.v - a.v);
+
   const tiles = [
     { id: "schedule", title: "Today's Schedule", meta: new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }), w: 12, color: "var(--sl-blue-soft)",
       body: <div className="list">
@@ -101,8 +105,12 @@ export function HomeView({ userName, engagements, types, companies, contacts, do
         {!myTasks.length && !intakeGaps.length && !noContact.length && !overdue.length && <p className="note" style={{ margin: 0 }}>You&apos;re all caught up.</p>}
       </div> },
     { id: "waiting", title: "Waiting On Clients", w: 12, color: "var(--sl-yellow)",
+      action: waiting.length ? <DetailsButton title="Waiting On Clients" color="var(--sl-yellow)" details={() => ({ number: waiting.length, sub: `${waiting.filter((t) => t.due_date && t.due_date < today).length} Running Late`, description: `Things you've asked clients for and are still waiting on.`, rows: waiting.map((t) => { const e = engById[t.engagement_id]; return taskRow(t, e?.name, coById[e?.company_id ?? ""]?.name, today); }), groups: ["Late", "Waiting On Client"] })} /> : undefined,
       body: waiting.length ? <div>{waiting.map((t) => <div key={t.id} className="need"><Icon name="clock" /><Link href={`/engagements/${t.engagement_id}?tab=tasks`} style={{ minWidth: 0 }}><div className="t ell">{t.title}</div><div className="s ell">{coById[engById[t.engagement_id]?.company_id ?? ""]?.name}{t.due_date ? ` · Asked for ${fmtDate(t.due_date)}` : ""}</div></Link></div>)}</div> : <p className="note">Nothing waiting on clients.</p> },
     { id: "savings", title: "Savings Found For Clients", w: 12, color: "var(--sl-lime)",
+      action: savingsRows.length ? <DetailsButton title="Savings Found For Clients" color="var(--sl-lime)" details={() => { const max = Math.max(1, ...savingsRows.map((r) => r.v));
+        return { number: `${money(savingsRows.reduce((a, r) => a + r.v, 0))}/Yr`, sub: `${savingsRows.reduce((a, r) => a + r.n, 0)} ${term("finding").plural} · ${savingsRows.length} ${savingsRows.length === 1 ? eng.singular : eng.plural}`, description: `Yearly savings from ${term("finding").inSentencePlural} that weren't declined, on active ${eng.inSentencePlural}.`,
+          rows: savingsRows.map(({ e, v, n }) => ({ id: e.id, title: coById[e.company_id]?.name ?? e.name, sub: `${e.name} · ${n} ${n === 1 ? term("finding").singular : term("finding").plural}`, value: `${money(v)}/Yr`, valueColor: "var(--sl-lime)", progress: (v / max) * 100, href: `/engagements/${e.id}?tab=findings` })) }; }} /> : undefined,
       body: (() => {
         const rows = active.map((e) => ({ e, v: findings.filter((f) => f.engagement_id === e.id && f.status !== "Declined").reduce((a, f) => a + Number(f.annual_impact ?? 0), 0) })).filter((r) => r.v > 0).sort((a, b) => b.v - a.v).slice(0, 5);
         const max = Math.max(1, ...rows.map((r) => r.v));
@@ -136,12 +144,18 @@ export function HomeView({ userName, engagements, types, companies, contacts, do
         <div className="c-h"><span className="dot" /><h3>Where Every {eng.singular} Stands</h3><span className="meta">{active.length} Active</span></div>
         <Pipeline stages={STAGES} counts={counts} values={values} onPick={(s) => router.push(s ? `/engagements?stage=${encodeURIComponent(s)}` : "/engagements")} title={`Where Every ${eng.singular} Stands`} />
       </section>
-      <div className="kpis">
-        <KpiTile title={`Active ${eng.plural}`} value={active.length} back={`Across ${new Set(active.map((e) => e.company_id)).size} ${co.inSentencePlural} and ${types.filter((t) => active.some((e) => e.engagement_type_id === t.id)).length} ${term("catalogService").inSentence} types.`} />
-        <KpiTile title="Pipeline Value" value={money(pipelineValue)} color="var(--sl-blue-soft)" back="Expected fees from active Leads and Proposals." />
-        <KpiTile title="Invoiced This Month" value={money(invoicedMonth)} color="var(--sl-lime)" back={`${inv.plural} issued this month (not drafts or voided).`} />
-        <KpiTile title="Overdue" value={money(overdueAmt)} color={overdueAmt ? "var(--sl-red)" : "var(--sl-yellow-ink)"} back={`${overdue.length} ${overdue.length === 1 ? inv.inSentence : inv.inSentencePlural} past due with a balance.`} />
-      </div>
+      <KpiGroup>
+        <KpiTile title={`Active ${eng.plural}`} value={active.length} back={`Across ${new Set(active.map((e) => e.company_id)).size} ${co.inSentencePlural} and ${types.filter((t) => active.some((e) => e.engagement_type_id === t.id)).length} ${term("catalogService").inSentence} types.`}
+          details={() => ({ rows: active.map((e) => engagementRow(e, coById[e.company_id]?.name)), groups: [...STAGES], fullHref: "/engagements", fullLabel: `Open ${eng.plural}` })} />
+        <KpiTile title="Pipeline Value" value={money(pipelineValue)} color="var(--sl-blue-soft)" back="Expected fees from active Leads and Proposals."
+          details={() => { const p = active.filter((e) => ["Lead", "Proposal"].includes(e.stage)).map((e) => ({ e, v: expectedValue(e) })).sort((a, b) => b.v - a.v); const max = Math.max(1, ...p.map((x) => x.v));
+            return { sub: `${p.length} Open`, rows: p.map(({ e, v }) => engagementRow(e, coById[e.company_id]?.name, { value: v, max })), empty: "No open Leads or Proposals.", fullHref: "/engagements", fullLabel: `Open ${eng.plural}` }; }} />
+        <KpiTile title="Invoiced This Month" value={money(invoicedMonth)} color="var(--sl-lime)" back={`${inv.plural} issued this month (not drafts or voided).`}
+          details={() => { const m = invoices.filter((d) => (d.issue_date ?? "").startsWith(month)).sort((a, b) => (b.issue_date ?? "").localeCompare(a.issue_date ?? ""));
+            return { sub: `${m.length} ${m.length === 1 ? inv.singular : inv.plural}`, rows: m.map((d) => docRow(d, coById[d.company_id ?? ""]?.name, "total", today)), empty: `No ${inv.inSentencePlural} issued yet this month.`, fullHref: "/documents", fullLabel: `Open ${term("document").plural}` }; }} />
+        <KpiTile title="Overdue" value={money(overdueAmt)} color={overdueAmt ? "var(--sl-red)" : "var(--sl-yellow-ink)"} back={`${overdue.length} ${overdue.length === 1 ? inv.inSentence : inv.inSentencePlural} past due with a balance.`}
+          details={() => ({ sub: `${overdue.length} ${overdue.length === 1 ? inv.singular : inv.plural}`, rows: [...overdue].sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? "")).map((d) => docRow(d, coById[d.company_id ?? ""]?.name, "balance", today)), empty: `Nothing overdue. Nice.`, fullHref: "/documents", fullLabel: `Open ${term("document").plural}` })} />
+      </KpiGroup>
       <div className="toolbar" style={{ justifyContent: "flex-end", marginBottom: 10 }}>{!editing && <RearrangeButton onClick={() => setEditing(true)} />}</div>
       <Tiles pageKey="home" tiles={tiles} editing={editing} setEditing={setEditing} />
     </>

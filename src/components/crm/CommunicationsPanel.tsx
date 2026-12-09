@@ -2,6 +2,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { RearrangeButton } from "@/components/ui/Tiles";
 import { KpiTile } from "@/components/ui/KpiTile";
+import { KpiGroup, type DetailRow } from "@/components/ui/DetailsPanel";
 import { Tiles } from "@/components/ui/Tiles";
 import { Drawer } from "@/components/ui/Drawer";
 import { Picker, type PickerOption } from "@/components/ui/Picker";
@@ -10,7 +11,7 @@ import { Help } from "@/components/ui/Help";
 import { useToast } from "@/components/ui/Toast";
 import { AttachmentCard, CommsAttachments, acctQ, type Attachment } from "@/components/crm/CommsAttachments";
 import { DeleteConfirm } from "@/components/ui/DeleteConfirm";
-import { term } from "@/lib/terms";
+import { term, withArticle } from "@/lib/terms";
 import type { Folder } from "@/lib/types";
 import {
   FILTERS, daysAgoText, emailFrameDoc, groupItems, itemKey, matchesFilter, matchesSearch, textToHtml, within,
@@ -143,6 +144,12 @@ export function CommunicationsPanel({ emails, domains = NONE, directory = NO_PEO
   const troubled = accounts.filter((a) => !a.ok && !a.paused);
   const loggedCount = data.loggedByEngagement.reduce((a, x) => a + x.count, 0);
   const skipped = data.skippedDomains ?? [];
+  const commRow = (i: CommItem): DetailRow => {
+    const who = i.kind === "meeting" ? i.location ?? "" : i.direction === "sent" ? (i.to[0]?.name || i.to[0]?.email || "") : (i.from?.name || i.from?.email || "");
+    return { id: itemKey(i), title: i.subject || "(No Subject)", sub: [who, `${fmtDay(i.at)}, ${fmtTime(i.at)}`].filter(Boolean).join(" · "), initials: i.kind === "meeting" ? "◷" : i.direction === "sent" ? "↗" : "↙",
+      pill: i.logged.length ? { text: "Logged", tone: "lime" } : i.kind === "email" ? { text: i.direction === "sent" ? "Sent" : "Received", tone: i.direction === "sent" ? "blue" : "muted" } : undefined,
+      group: i.kind === "email" ? (i.direction === "sent" ? "Sent" : "Received") : undefined, onClick: () => setOpen(i) };
+  };
   /** Open the email an attachment came from: the list's copy when it's there (it knows what's logged). */
   const viewEmail = (r: AttachmentRow) => {
     const all = data.items;
@@ -210,7 +217,7 @@ export function CommunicationsPanel({ emails, domains = NONE, directory = NO_PEO
   const logged = (
     <div className="cm-list">
       {data.loggedByEngagement.length ? data.loggedByEngagement.map((l) => (
-        <a key={l.engagementId} className="cm-row" href={`/engagements/${l.engagementId}?tab=communications`}><span className="ell" title={l.engagementName}>{l.engagementName}</span><b>{l.count}</b></a>
+        <a key={l.engagementId} className="cm-row" href={`/engagements/${l.engagementId}?tab=activity`}><span className="ell" title={l.engagementName}>{l.engagementName}</span><b>{l.count}</b></a>
       )) : <p className="note">Nothing logged yet. Open an email or meeting and use Log To {eng.singular}.</p>}
       <p className="note">Logged emails and meetings stay on the {eng.inSentence} even if they&apos;re deleted from Outlook later.</p>
     </div>
@@ -218,12 +225,15 @@ export function CommunicationsPanel({ emails, domains = NONE, directory = NO_PEO
 
   return (
     <div className="cm">
-      <div className="kpis">
+      <KpiGroup>
         <KpiTile title="Last Contact" value={last ? daysAgoText(last.at) : "None"} sub={lastSub} back={`The most recent email or meeting with ${who} in your Outlook.`} />
-        <KpiTile title="Emails (90 Days)" value={mail90.length} color="var(--sl-blue-soft)" sub={`${mail90.filter((i) => i.direction === "received").length} received · ${mail90.filter((i) => i.direction === "sent").length} sent`} back={`Emails to or from ${who} in the last 90 days (up to 50 per address).`} />
-        <KpiTile title={`${mt.plural} (90 Days)`} value={meet90.length} color="var(--sl-violet)" sub={next ? `Next: ${fmtDay(next.at)}, ${fmtTime(next.at)}` : "Nothing scheduled"} back={`Outlook calendar ${mt.inSentencePlural} with ${who} in the last 90 days.`} />
-        <KpiTile title={`Logged To ${eng.plural}`} value={loggedCount} color="var(--sl-lime)" sub={`Kept on the ${eng.inSentence}`} back={`Emails and ${mt.inSentencePlural} saved to ${eng.inSentencePlural}. They stay even if deleted from Outlook.`} />
-      </div>
+        <KpiTile title="Emails (90 Days)" value={mail90.length} color="var(--sl-blue-soft)" sub={`${mail90.filter((i) => i.direction === "received").length} received · ${mail90.filter((i) => i.direction === "sent").length} sent`} back={`Emails to or from ${who} in the last 90 days (up to 50 per address).`}
+          details={() => ({ rows: mail90.map(commRow), groups: ["Received", "Sent"], empty: "No emails in the last 90 days." })} />
+        <KpiTile title={`${mt.plural} (90 Days)`} value={meet90.length} color="var(--sl-violet)" sub={next ? `Next: ${fmtDay(next.at)}, ${fmtTime(next.at)}` : "Nothing scheduled"} back={`Outlook calendar ${mt.inSentencePlural} with ${who} in the last 90 days.`}
+          details={() => ({ rows: meet90.map(commRow), empty: `No ${mt.inSentencePlural} in the last 90 days.` })} />
+        <KpiTile title={`Logged To ${eng.plural}`} value={loggedCount} color="var(--sl-lime)" sub={`Kept on the ${eng.inSentence}`} back={`Emails and ${mt.inSentencePlural} saved to ${eng.inSentencePlural}. They stay even if deleted from Outlook.`}
+          details={() => ({ rows: data.loggedByEngagement.map((x) => ({ id: x.engagementId, title: x.engagementName, value: String(x.count), sub: `${x.count} saved`, href: `/engagements/${x.engagementId}?tab=activity` })), empty: `Nothing logged to ${withArticle(eng.inSentence)} yet.` })} />
+      </KpiGroup>
       <div className="cm-tools">
         <div className="segbtns cm-seg" role="group" aria-label="Show">
           {([["comms", "Emails & Meetings"], ["attachments", "Attachments"]] as const).map(([k, l]) => <button key={k} type="button" className={view === k ? "on" : ""} aria-pressed={view === k} onClick={() => setView(k)}>{l}</button>)}
@@ -330,7 +340,7 @@ function CommDrawer({ item, w, newPeople, onAddContact, companyId, contactId, en
           <b>✓ Logged to {l.engagementName}</b>
           <span className="note">{isMeeting ? (l.meetingId ? `Also a ${mt.singular} record under ${mt.plural} & Transcripts.` : "Kept on the engagement.") : `A copy is kept on the ${eng.inSentence}.`}</span>
           <div className="cm-acts">
-            <a className="btn sm" href={`/engagements/${l.engagementId}?tab=communications`}>Open {eng.singular}</a>
+            <a className="btn sm" href={`/engagements/${l.engagementId}?tab=activity`}>Open {eng.singular}</a>
             <button className="btn sm" onClick={() => setUnlogging({ id: l.id, name: l.engagementName })} disabled={!!busy}>{`Remove From ${eng.singular}`}</button>
           </div>
         </div>

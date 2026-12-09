@@ -72,3 +72,22 @@ export function byEngagement(docs: DocRow[], today: string, engagementIds: strin
   }
   return out.sort((a, b) => (a.engagementId === null ? 1 : b.engagementId === null ? -1 : 0));
 }
+
+/** The documents behind each rollup number, for the Details panel (DESIGN rule 9b). Same rules as rollup(). */
+export function rollupLists(docs: DocRow[], today: string) {
+  const inv = docs.filter((d) => d.doc_type === "invoice");
+  const open = inv.filter((d) => OPEN_INVOICE.includes(d.status) && d.balance_due > 0.004);
+  const counted = new Set(docs.filter((d) => d.doc_type === "contract" && ["Signed", "Active", "Completed"].includes(d.status) && d.source_doc_id).map((d) => d.source_doc_id!));
+  const year = today.slice(0, 4);
+  return {
+    open,
+    overdue: open.filter((d) => statusOf(d, today) === "Overdue"),
+    billed: inv.filter((d) => BILLED.includes(d.status)),
+    collected: inv.filter((d) => d.status !== "Void" && d.amount_paid > 0),
+    collectedThisYear: inv.filter((d) => d.status !== "Void").map((d) => ({ d, amount: round2(d.payments.filter((p) => p.paid_on.startsWith(year)).reduce((a, p) => a + Number(p.amount), 0)) })).filter((x) => x.amount > 0),
+    retainage: inv.filter((d) => BILLED.includes(d.status) && d.retainage_amount > 0),
+    pending: docs.filter((d) => { const s = statusOf(d, today); return (d.doc_type === "proposal" && s === "Sent") || (d.doc_type === "contract" && s === "Sent") || (d.doc_type === "change_order" && s === "Pending Approval"); }),
+    contracted: docs.filter((d) => { const s = statusOf(d, today);
+      return (d.doc_type === "proposal" && s === "Accepted" && !counted.has(d.id)) || (d.doc_type === "contract" && ["Signed", "Active", "Completed"].includes(s)) || (d.doc_type === "change_order" && s === "Approved"); }),
+  };
+}
