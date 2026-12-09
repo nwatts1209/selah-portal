@@ -1,48 +1,71 @@
 "use client";
 import { useEffect, useState } from "react";
-import { APP_STYLES, DEFAULT_STYLE, HAS_PALETTE, MOODS, PALETTES, currentMood, currentPalette, currentStyle, setMood, setPalette, setStyle, type AppStyle, type Mood, type Palette } from "@/lib/appearance";
+import {
+  DEFAULT_LAYOUT, DEFAULT_SCHEME, LAYOUTS, MOODS, PALETTES, SCHEME_TILES,
+  currentLayout, currentMood, currentPalette, currentScheme, setLayout, setMood, setPalette, setScheme,
+  type Layout, type Mood, type Palette, type Scheme,
+} from "@/lib/appearance";
+import { InfoTip } from "@/components/ui/InfoTip";
 
-/** Settings → Appearance: pick the app style (plus Aurora's mood or the Forge/Ironwood metal). Saved on this device, like Light/Dark. */
+/** Settings → Appearance: Color Scheme (colors only) and Layout (the app frame), chosen separately. Saved on this device, like Light/Dark. */
 export function AppearanceCard() {
-  const [style, set] = useState<AppStyle>(DEFAULT_STYLE);
+  const [scheme, setS] = useState<Scheme>(DEFAULT_SCHEME);
+  const [layout, setL] = useState<Layout>(DEFAULT_LAYOUT);
   const [mood, setM] = useState<Mood>("gold");
   const [pal, setP] = useState<Palette>("copper");
-  useEffect(() => { set(currentStyle()); setM(currentMood()); setP(currentPalette()); }, []);
-  const pick = (s: AppStyle) => { setStyle(s); set(s); };
-  const pickMood = (m: Mood) => { setMood(m); setM(m); };
-  const pickPal = (p: Palette) => { setPalette(p); setP(p); };
+  useEffect(() => { setS(currentScheme()); setL(currentLayout()); setM(currentMood()); setP(currentPalette()); }, []);
+
+  const pickTile = (t: (typeof SCHEME_TILES)[number]) => {
+    setScheme(t.scheme); setS(t.scheme);
+    if (t.pal) { setPalette(t.pal); setP(t.pal); }
+  };
+  const tileOn = (t: (typeof SCHEME_TILES)[number]) => scheme === t.scheme && (!t.pal || t.pal === pal);
+  const pickLayout = (l: Layout) => { setLayout(l); setL(l); };
+
   return (
     <>
       <section className="card size-xl">
-        <div className="c-h"><span className="dot" /><h3>App Style</h3><span className="meta">This Device</span></div>
-        <div className="ap-grid" role="group" aria-label="App Style">
-          {APP_STYLES.map((s) => (
-            <button key={s.key} type="button" className="ap-opt" aria-pressed={style === s.key} onClick={() => pick(s.key)}>
-              <span className={`ap-prev ${s.key}`} aria-hidden><i /><span><i /><i /><i /></span></span>
-              <b>{s.label}</b><small>{s.blurb}</small>
+        <div className="c-h"><span className="dot" /><h3>Color Scheme</h3><span className="meta">This Device</span>
+          <InfoTip text="Colors only. Works with any layout. Light or Dark stays on the sun button." />
+        </div>
+        <div className="ap-grid" role="group" aria-label="Color Scheme">
+          {SCHEME_TILES.map((t) => (
+            <button key={t.id} type="button" className="ap-opt" aria-pressed={tileOn(t)} onClick={() => pickTile(t)}>
+              <span className="ap-sw" data-sw={t.id} aria-hidden><i /><i /><i /><i /></span>
+              <b>{t.label}</b>
             </button>
           ))}
         </div>
-        <p className="note" style={{ margin: "12px 0 0" }}>Light or Dark Mode still uses the sun button at the top of any page. Each style has both.</p>
+        {scheme === "aurora" && (
+          <div className="ap-var">
+            <span className="ap-var-l">Aurora Mood</span>
+            <div className="ap-moods" role="group" aria-label="Aurora Mood">
+              {MOODS.map((m) => <button key={m.key} type="button" className="ap-mood" data-m={m.key} aria-pressed={mood === m.key} onClick={() => { setMood(m.key); setM(m.key); }}><i />{m.label}</button>)}
+            </div>
+          </div>
+        )}
+        {scheme === "ironwood" && (
+          <div className="ap-var">
+            <span className="ap-var-l">Ironwood Metal</span>
+            <div className="ap-moods" role="group" aria-label="Ironwood Metal">
+              {PALETTES.map((p) => <button key={p.key} type="button" className="ap-mood" data-m={p.key} aria-pressed={pal === p.key} onClick={() => { setPalette(p.key); setP(p.key); }}><i />{p.label}</button>)}
+            </div>
+          </div>
+        )}
       </section>
-      {style === "aurora" && (
-        <section className="card size-xl">
-          <div className="c-h"><span className="dot" /><h3>Mood Color</h3><span className="meta">Aurora Glass</span></div>
-          <div className="ap-moods" role="group" aria-label="Mood Color">
-            {MOODS.map((m) => <button key={m.key} type="button" className="ap-mood" data-m={m.key} aria-pressed={mood === m.key} onClick={() => pickMood(m.key)}><i />{m.label}</button>)}
-          </div>
-          <p className="note" style={{ margin: "12px 0 0" }}>Changes the glow, buttons and highlights everywhere.</p>
-        </section>
-      )}
-      {HAS_PALETTE.includes(style) && (
-        <section className="card size-xl">
-          <div className="c-h"><span className="dot" /><h3>Metal</h3><span className="meta">{APP_STYLES.find((s) => s.key === style)?.label}</span></div>
-          <div className="ap-moods" role="group" aria-label="Metal Color">
-            {PALETTES.map((p) => <button key={p.key} type="button" className="ap-mood" data-m={p.key} aria-pressed={pal === p.key} onClick={() => pickPal(p.key)}><i />{p.label}</button>)}
-          </div>
-          <p className="note" style={{ margin: "12px 0 0" }}>Changes the background, buttons and highlights everywhere.</p>
-        </section>
-      )}
+      <section className="card size-xl">
+        <div className="c-h"><span className="dot" /><h3>Layout</h3><span className="meta">This Device</span>
+          <InfoTip text="Menu, header and card style. Keeps your colors." />
+        </div>
+        <div className="ap-grid" role="group" aria-label="Layout">
+          {LAYOUTS.map((l) => (
+            <button key={l.key} type="button" className="ap-opt" aria-pressed={layout === l.key} onClick={() => pickLayout(l.key)}>
+              <span className={`ap-lay ${l.key}`} aria-hidden><i className="n" /><span className="b"><i /><i /><i /></span></span>
+              <b>{l.label}</b><small>{l.blurb}</small>
+            </button>
+          ))}
+        </div>
+      </section>
     </>
   );
 }

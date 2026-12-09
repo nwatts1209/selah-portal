@@ -26,6 +26,15 @@
   --sl-navy: #111A2E;        --sl-champagne: #E3C88E;
   --sl-paper: #FFFFFF;       --sl-paper-ink: #2C2C2C;  --sl-paper-line: #E4E2DC;
   --sl-radius: 16px;         --sl-radius-sm: 10px;
+  /* Finish tokens the layouts use (styles.css). They follow Light/Dark here, so every color scheme gets them for free:
+     plate sheen + rivets (Forge), sunk inputs, lit top edge (Command Center). */
+  --sl-sheen: linear-gradient(180deg, rgba(255,255,255,.055), rgba(0,0,0,.12));
+  --sl-rivet: rgba(255,255,255,.22);  --sl-sunk: rgba(0,0,0,.22);  --sl-edge: rgba(227,200,142,.10);
+  /* The scheme's dark metal plate (Atelier metric band, previews), the menu pill (Atelier / Forge) — schemes override these */
+  --sl-plate-1: #1B2942;     --sl-plate-2: #111A2E;  --sl-plate-3: #0A1120;
+  --sl-nav-on-bg: #F1EEE6;   --sl-nav-on-ink: #111A2E;
+  /* Height of a sticky top menu bar (Forge layout sets it) so sticky panels sit below it */
+  --sl-shell-top: 0px;
   --sl-gap: 14px;
   /* Record pages (RecordLayout): left rail width; list pages (SplitList): default preview pane width. */
   --sl-rec-rail: 290px;  --sl-rec-avatar: 60px;  --sl-rec-ring: 68px;  --sl-map-h: 150px;
@@ -52,6 +61,7 @@
     --sl-rail-a: #ECEAE4;  --sl-rail-b: #E3E0D8;  --sl-rail-text: #111A2E;  --sl-topo: rgba(17,26,46,.05);
     --sl-scrim: rgba(17,26,46,.35);
     --sl-side-bg: #111A2E;
+    --sl-sheen: none;  --sl-rivet: transparent;  --sl-sunk: #FFFFFF;  --sl-edge: rgba(255,255,255,.9);
     color-scheme: light;
   }
 }
@@ -66,6 +76,7 @@
   --sl-rail-a: #ECEAE4;  --sl-rail-b: #E3E0D8;  --sl-rail-text: #111A2E;  --sl-topo: rgba(17,26,46,.05);
   --sl-scrim: rgba(17,26,46,.35);
   --sl-side-bg: #111A2E;
+  --sl-sheen: none;  --sl-rivet: transparent;  --sl-sunk: #FFFFFF;  --sl-edge: rgba(255,255,255,.9);
   color-scheme: light;
 }
 

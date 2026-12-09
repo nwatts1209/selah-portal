@@ -26,7 +26,7 @@
 .dv-split{display:grid;grid-template-columns:minmax(0,var(--l,280px)) 12px minmax(0,1fr);align-items:start;min-width:0}
 .dv-split>.dragbar{align-self:stretch;min-height:160px}
 .dv-split>.dragbar:focus-visible{outline:2px solid var(--sl-yellow);outline-offset:-2px;border-radius:6px}
-.dv-railcard{padding:10px;gap:8px;position:sticky;top:12px}
+.dv-railcard{padding:10px;gap:8px;position:sticky;top:calc(var(--sl-shell-top) + 12px)}
 .dv-seg{align-self:stretch;display:flex}
 .dv-seg button{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dv-rail{display:flex;flex-direction:column;gap:6px;min-width:0}
