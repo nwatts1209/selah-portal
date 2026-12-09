@@ -88,6 +88,13 @@ tr.retired .nm{text-decoration:line-through;text-decoration-color:var(--red)}
 .fl label,.fl>span{font-size:12px;font-weight:600;color:var(--mut)}
 .in{min-height:44px;border-radius:10px;border:1px solid var(--line2);background:var(--sur2);padding:0 12px;width:100%}
 .in.num{font:600 16px "JetBrains Mono",monospace;text-align:right}
+.nf{display:flex;align-items:stretch;border:1px solid var(--line2);border-radius:10px;background:var(--sur2);overflow:hidden}
+.nf:focus-within{border-color:var(--acc);box-shadow:var(--glow)}
+.nf .in{border:0;border-radius:0;background:transparent;box-shadow:none!important;flex:1;min-width:0}
+.nfu{display:grid;place-items:center;padding:0 11px;font:700 14px "JetBrains Mono",monospace;color:var(--mut);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.nfu.l{border-right:1px solid var(--line2)}.nfu.r{border-left:1px solid var(--line2)}
+.nf:has(.in:disabled){opacity:.6}
+
 .help{font-size:12px;color:var(--faint);margin-top:8px}
 .tog{display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:600;min-height:44px}
 .tog i{width:40px;height:23px;border-radius:999px;background:var(--track);position:relative;transition:background .2s;flex:none}
@@ -218,23 +225,23 @@ tr.retired .nm{text-decoration:line-through;text-decoration-color:var(--red)}
       <div class="g">
         <div class="addp"><span class="eb" style="align-self:center">Add Part</span><button data-toast="Flat Fee Added">+ Flat Fee</button><button data-toast="Hourly Added">+ Hourly</button><button data-toast="Minimum Fee Added">+ Minimum</button><button data-toast="Deposit Added">+ Deposit</button></div>
         <div class="plate part"><div class="ttl"><span class="pno">1</span><h3>Review Fee</h3><span class="grip" title="Drag To Reorder">⠿</span></div>
-          <div class="g g2"><div class="fl"><label for="fee">Per Bill</label><input class="in num" id="fee" type="number" min="0" step="50" value="500"></div>
+          <div class="g g2"><div class="fl"><label for="fee">Per Bill</label><span class="nf nf-money"><span class="nfu l">$</span><input class="in num" id="fee" type="text" inputmode="decimal" autocomplete="off" data-fmt="money" value="500.00"></span></div>
             <div class="fl"><span>If Successful</span><button class="tog" role="switch" aria-checked="true" id="creditTog"><i></i>Credit Toward Share</button></div></div>
           <div class="help">Always charged · due at signing</div></div>
         <div class="plate part"><div class="ttl"><span class="pno">2</span><h3>Savings Share</h3><span class="grip" title="Drag To Reorder">⠿</span></div>
-          <div class="g g2"><div class="fl"><label for="pct">Share %</label><input class="in num" id="pct" type="number" min="0" max="100" value="30"></div>
-            <div class="fl"><label for="months">Months</label><input class="in num" id="months" type="number" min="1" max="60" value="36"></div></div>
+          <div class="g g2"><div class="fl"><label for="pct">Share</label><span class="nf nf-pct"><input class="in num" id="pct" type="text" inputmode="decimal" autocomplete="off" data-fmt="pct" value="30"><span class="nfu r">%</span></span></div>
+            <div class="fl"><label for="months">Months</label><span class="nf nf-mo"><input class="in num" id="months" type="text" inputmode="decimal" autocomplete="off" data-fmt="mo" value="36"><span class="nfu r">Mo</span></span></div></div>
           <div class="help">Locked at first lower bill</div></div>
         <div class="plate part"><div class="ttl"><span class="pno">3</span><h3>Payment Options</h3><span class="grip" title="Drag To Reorder">⠿</span></div>
           <div class="g g3">
-            <div class="fl"><label for="disc">In Full · Off %</label><input class="in num" id="disc" type="number" min="0" max="50" value="10"></div>
-            <div class="fl"><label for="npay">Monthly · Payments</label><input class="in num" id="npay" type="number" min="2" max="36" value="12"></div>
-            <div class="fl"><label for="paygm">As You Save · Mo</label><input class="in num" id="paygm" type="number" value="36" disabled></div></div></div>
+            <div class="fl"><label for="disc">In Full · Discount</label><span class="nf nf-pct"><input class="in num" id="disc" type="text" inputmode="decimal" autocomplete="off" data-fmt="pct" value="10"><span class="nfu r">%</span></span></div>
+            <div class="fl"><label for="npay">Monthly · Payments</label><span class="nf nf-int"><input class="in num" id="npay" type="text" inputmode="decimal" autocomplete="off" data-fmt="int" value="12"></span></div>
+            <div class="fl"><label for="paygm">As You Save</label><span class="nf nf-mo"><input class="in num" id="paygm" type="text" inputmode="decimal" autocomplete="off" data-fmt="mo" value="36" disabled><span class="nfu r">Mo</span></span></div></div></div>
       </div>
       <div class="g">
         <div class="plate"><div class="ttl"><h3>Try It</h3><span class="chip c-mute">Example</span></div>
-          <div class="g g2"><div class="fl"><label for="bills">Bills</label><input class="in num" id="bills" type="number" min="0" value="6"></div>
-            <div class="fl"><label for="sav">Savings / Mo</label><input class="in num" id="sav" type="number" min="0" step="50" value="1000"></div></div>
+          <div class="g g2"><div class="fl"><label for="bills">Bills</label><span class="nf nf-int"><input class="in num" id="bills" type="text" inputmode="decimal" autocomplete="off" data-fmt="int" value="6"></span></div>
+            <div class="fl"><label for="sav">Savings / Mo</label><span class="nf nf-money"><span class="nfu l">$</span><input class="in num" id="sav" type="text" inputmode="decimal" autocomplete="off" data-fmt="money" value="1,000.00"></span></div></div>
           <div class="g g2" id="stats" style="margin-top:14px"></div></div>
         <div class="plate"><div class="ttl"><h3>Client Pays</h3></div><div class="g" id="pays"></div></div>
         <div class="plate"><div class="ttl"><h3>Client Sees</h3></div><div class="kv" id="preview"></div></div>
@@ -251,7 +258,7 @@ tr.retired .nm{text-decoration:line-through;text-decoration-color:var(--red)}
       <div class="g">
         <div class="plate"><div class="ttl"><h3>Price</h3></div>
           <div class="g g3" id="vs"></div>
-          <div class="g g2" style="margin-top:14px"><div class="fl"><label for="pk-price">Bundle Price</label><input class="in num" id="pk-price" type="number" step="100" value="5500"></div>
+          <div class="g g2" style="margin-top:14px"><div class="fl"><label for="pk-price">Bundle Price</label><span class="nf nf-money"><span class="nfu l">$</span><input class="in num" id="pk-price" type="text" inputmode="decimal" autocomplete="off" data-fmt="money" value="5,500.00"></span></div>
             <div class="fl"><label for="pk-show">On Estimate</label><select class="in" id="pk-show"><option>Each Item + Discount</option><option>One Line</option></select></div></div>
           <div class="help">+ 30% share if savings</div></div>
         <div class="plate"><div class="ttl"><h3>Other Packages</h3></div><div class="g" id="otherPk"></div></div>
@@ -302,6 +309,14 @@ tr.retired .nm{text-decoration:line-through;text-decoration-color:var(--red)}
 <div class="toast" id="toast" role="status"></div>
 
 <script>
+// Currency fields: $ tab, 2 decimals + commas when you leave the box. Percent fields: % tab. Raw number while typing.
+const num = (sel) => { const el = typeof sel === "string" ? document.querySelector(sel) : sel; const n = parseFloat(String(el?.value ?? "").replace(/[^\d.-]/g, "")); return Number.isFinite(n) ? n : 0; };
+const fmtField = (el) => { const k = el.dataset.fmt, raw = String(el.value).replace(/[^\d.-]/g, ""); if (raw === "") return; const n = parseFloat(raw); if (!Number.isFinite(n)) return;
+  el.value = k === "money" ? n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : k === "pct" ? String(+n.toFixed(2)) : String(Math.round(n)); };
+document.addEventListener("focusin", (e) => { const el = e.target; if (el.dataset?.fmt === "money") el.value = String(num(el)); });
+document.addEventListener("focusout", (e) => { if (e.target.dataset?.fmt) fmtField(e.target); });
+document.addEventListener("input", (e) => { const el = e.target; if (el.dataset?.fmt) { const c = el.value.replace(/[^\d.,-]/g, ""); if (c !== el.value) el.value = c; } });
+
 {
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -355,7 +370,7 @@ function itemDrawer(code) {
 }
 
 // ── Bill audit recipe math (shared)
-const R = () => ({ fee: +$("#fee").value || 0, credit: $("#creditTog").getAttribute("aria-checked") === "true", pct: (+$("#pct").value || 0) / 100, months: +$("#months").value || 0, disc: (+$("#disc").value || 0) / 100, n: Math.max(1, +$("#npay").value || 1) });
+const R = () => ({ fee: num("#fee") || 0, credit: $("#creditTog").getAttribute("aria-checked") === "true", pct: (num("#pct") || 0) / 100, months: num("#months") || 0, disc: (num("#disc") || 0) / 100, n: Math.max(1, num("#npay") || 1) });
 function calc(bills, sav, r = R()) {
   const review = bills * r.fee, share = sav * r.months * r.pct, credit = r.credit ? Math.min(review, share) : 0, after = Math.max(0, share - credit);
   const full = after * (1 - r.disc), per = after / r.n, payg = sav * r.pct;
@@ -363,8 +378,8 @@ function calc(bills, sav, r = R()) {
   return { review, share, credit, after, full, per, payg, covered, coveredWhole, paygPays: Math.max(0, r.months - Math.ceil(covered - 1e-9)), r, sav, bills };
 }
 function drawEditor() {
-  $("#paygm").value = $("#months").value;
-  const m = calc(+$("#bills").value || 0, +$("#sav").value || 0), r = m.r, P = Math.round(r.pct * 100) + "%";
+  $("#paygm").value = String(num("#months"));
+  const m = calc(num("#bills") || 0, num("#sav") || 0), r = m.r, P = Math.round(r.pct * 100) + "%";
   $("#stats").innerHTML = [["Review Fees", money(m.review), ""], ["Share", money(m.share), ""], ["Credit", money(-m.credit), "color:var(--lime)"], ["Share Owed", money(m.after), "color:var(--gink)"]].map(([l, v, st]) => `<div class="stat"><div class="eb">${l}</div><div class="big mono" style="${st}">${v}</div></div>`).join("");
   const opts = [["Pay In Full", money(m.full), `${Math.round(r.disc * 100)}% Off · One Payment`, m.review + m.full, true], [`${r.n} Payments`, `${money(m.per)}/Mo`, "No Discount", m.review + m.after], ["As You Save", `${money(m.payg)}/Mo`, m.credit > 0 ? `First ${m.coveredWhole} Mo Covered` : `${r.months} Months`, m.review + m.after]];
   $("#pays").innerHTML = opts.map(([a, b, c, you, best]) => `<div class="opt${best ? " best" : ""}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b>${a}</b><span class="mono" style="font-size:12px;color:var(--mut)">You: ${money(you)}</span></div><div class="big mono money">${b}</div><small>${c}</small></div>`).join("");
@@ -373,10 +388,10 @@ function drawEditor() {
 
 // ── Package builder
 let comps = [{ code: "EA-100", q: 1 }, { code: "BR-100", q: 6, label: "Bill Review" }];
-const compRate = (c) => c.code === "BR-100" ? (+$("#fee").value || 500) : byCode(c.code).rate;
+const compRate = (c) => c.code === "BR-100" ? (num("#fee") || 500) : byCode(c.code).rate;
 function drawPackage() {
   $("#comps").innerHTML = comps.map((c, i) => { const x = byCode(c.code); return `<div class="comp"><div><span class="code">${c.code}</span><b>${esc(c.label || x.name)}</b></div><input class="in num" type="number" min="1" value="${c.q}" data-q="${i}" aria-label="Quantity"><span class="mono pr money" style="text-align:right">${money(c.q * compRate(c))}</span><button class="x" data-rmc="${i}" aria-label="Remove">✕</button></div>`; }).join("");
-  const sep = comps.reduce((a, c) => a + c.q * compRate(c), 0), price = +$("#pk-price").value || 0;
+  const sep = comps.reduce((a, c) => a + c.q * compRate(c), 0), price = num("#pk-price") || 0;
   $("#vs").innerHTML = `<div class="stat"><div class="eb">Separate</div><div class="big mono">${money(sep)}</div></div><div class="stat"><div class="eb">Bundle</div><div class="big mono money">${money(price)}</div></div><div class="stat"><div class="eb">Client Saves</div><div class="big mono" style="color:var(--lime)">${money(Math.max(0, sep - price))}</div></div>`;
   $("#otherPk").innerHTML = [["PK-200", "Process Starter", "$4,000", "$3,400"], ["PK-300", "Audit + Implementation", "$8,000", "$7,200"]].map(([c, n, a, b]) => `<button class="opt" data-toast="${n}" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><div><span class="mono" style="font-size:11px;color:var(--acc)">${c}</span><b style="display:block">${n}</b></div><div style="text-align:right"><s class="mono" style="color:var(--faint);font-size:12px">${a}</s><div class="mono money" style="font-weight:800;font-size:18px">${b}</div></div></button>`).join("");
 }
@@ -387,9 +402,9 @@ const EST = { bills: 6, sav: 1000 };
 function addItem(code) {
   const x = byCode(code), L = (o) => lines.push({ id: ++seq, isNew: true, kind: "now", ...o });
   const share = () => L({ code: "BR-100", d: "Savings Share · 30% × 36 Mo", q: 1, rate: null, kind: "share" });
-  if (code === "BR-100") { L({ code, d: "Bill Review", q: EST.bills, rate: +$("#fee").value || 500 }); share(); }
+  if (code === "BR-100") { L({ code, d: "Bill Review", q: EST.bills, rate: num("#fee") || 500 }); share(); }
   else if (code === "PK-100") {
-    const sep = comps.reduce((a, c) => a + c.q * compRate(c), 0), price = +$("#pk-price").value || 5500;
+    const sep = comps.reduce((a, c) => a + c.q * compRate(c), 0), price = num("#pk-price") || 5500;
     comps.forEach((c) => L({ code: c.code, d: c.label || byCode(c.code).name, q: c.q, rate: compRate(c) }));
     L({ code, d: "Bundle Discount", q: 1, rate: -(sep - price) }); share();
   } else L({ code, d: x.name, q: 1, rate: x.rate });
