@@ -356,13 +356,13 @@
 .side-me .btn.icon { min-height: 34px; width: 34px; background: none; border-color: var(--sl-side-line); }
 /* Drop-down menus (Forge More + account) */
 .tmore, .tacct { position: relative; }
-.tmenu { position: absolute; left: 0; top: calc(100% + 8px); min-width: 220px; max-width: calc(100vw - 24px); padding: 6px; display: grid; gap: 2px; background: var(--sl-panel); color: var(--sl-text); border: 1px solid var(--sl-line-strong); border-radius: var(--sl-radius); box-shadow: var(--sl-shadow); z-index: 60; }
-.tmenu.r { left: auto; right: 0; }
-.tmenu a, .tmenu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: 0; border-radius: var(--sl-radius-sm); background: none; color: var(--sl-text); text-decoration: none; font-weight: 600; font-size: 13.5px; text-align: left; white-space: nowrap; }
-.tmenu a:hover, .tmenu button:hover { background: var(--sl-surface-2); }
-.tmenu a.on { color: var(--sl-yellow-ink); background: color-mix(in srgb, var(--sl-yellow) 12%, transparent); }
-.tmenu-who { padding: 8px 12px 10px; border-bottom: 1px solid var(--sl-line); margin-bottom: 4px; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tmenu form { margin: 0; }
+.tbmenu { position: absolute; left: 0; top: calc(100% + 8px); min-width: 220px; max-width: calc(100vw - 24px); padding: 6px; display: grid; gap: 2px; background: var(--sl-panel); color: var(--sl-text); border: 1px solid var(--sl-line-strong); border-radius: var(--sl-radius); box-shadow: var(--sl-shadow); z-index: 60; }
+.tbmenu.r { left: auto; right: 0; }
+.tbmenu a, .tbmenu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: 0; border-radius: var(--sl-radius-sm); background: none; color: var(--sl-text); text-decoration: none; font-weight: 600; font-size: 13.5px; text-align: left; white-space: nowrap; }
+.tbmenu a:hover, .tbmenu button:hover { background: var(--sl-surface-2); }
+.tbmenu a.on { color: var(--sl-yellow-ink); background: color-mix(in srgb, var(--sl-yellow) 12%, transparent); }
+.tbmenu-who { padding: 8px 12px 10px; border-bottom: 1px solid var(--sl-line); margin-bottom: 4px; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tbmenu form { margin: 0; }
 /* Small number badge on top-bar and tab-bar items */
 .tcnt { position: absolute; top: 1px; right: 4px; min-width: 17px; height: 17px; padding: 0 5px; border-radius: 999px; display: grid; place-items: center; font: 700 10px/1 var(--sl-font); letter-spacing: 0; background: var(--sl-yellow); color: var(--sl-on-yellow); box-shadow: 0 0 0 2px var(--sl-side-bg); }
 
@@ -407,7 +407,7 @@
 :root[data-layout="forge"] .app { grid-template-columns: minmax(0,1fr); align-content: start; }
 :root[data-layout="forge"] .mtop { display: none; }
 :root[data-layout="forge"] .tbar {
-  display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 45; min-height: 64px;
+  display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 70; min-height: 64px;
   padding: calc(8px + env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) 8px max(24px, env(safe-area-inset-left, 0px));
   background: linear-gradient(var(--sl-side-bg), var(--sl-side-bg)), var(--sl-bg); color: var(--sl-side-text); border-bottom: 1px solid var(--sl-side-line);
 }
@@ -598,3 +598,9 @@
 .ap-lay.command .b i:not(:first-child) { box-shadow: inset 0 1px 0 var(--sl-edge), 0 0 10px -4px var(--sl-yellow); }
 /* Classic: square side menu with a gold edge on the page you're on */
 .ap-lay.classic .n { border-radius: 4px; background-image: linear-gradient(90deg, var(--sl-yellow) 0 2px, color-mix(in srgb, var(--sl-yellow) 25%, transparent) 2px); background-position: 0 22px; background-size: 100% 9px; }
+
+/* Side-menu layouts: pin the menu and the page to their own columns so nothing a page adds can push the page into the menu column. */
+@media (min-width: 901px) {
+  :root:not([data-layout="forge"]) .app > .side { grid-column: 1; grid-row: 1; }
+  :root:not([data-layout="forge"]) .app > .main { grid-column: 2; grid-row: 1; }
+}

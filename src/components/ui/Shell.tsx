@@ -163,7 +163,7 @@ function MoreMenu({ items, path, on }: { items: Item[]; path: string; on: boolea
         <Icon name="dots" /><span className="nl">More</span>
       </button>
       {open && (
-        <div className="tmenu" role="menu">
+        <div className="tbmenu" role="menu">
           {items.map((it) => <Link key={it.href} role="menuitem" href={it.href} className={isOn(path, it.href) ? "on" : ""}><Icon name={it.icon} />{it.label}</Link>)}
         </div>
       )}
@@ -182,8 +182,8 @@ function AccountMenu({ name }: { name: string }) {
         <span className="sh-av">{initials(name)}</span><span className="nl"><b>{name.split("@")[0]}</b><small>Admin</small></span>
       </button>
       {open && (
-        <div className="tmenu r" role="menu">
-          <div className="tmenu-who"><b>{name}</b></div>
+        <div className="tbmenu r" role="menu">
+          <div className="tbmenu-who"><b>{name}</b></div>
           <Link role="menuitem" href="/settings"><Icon name="gear" />Settings</Link>
           <form action="/auth/signout" method="post"><button type="submit" role="menuitem"><Icon name="logout" />Sign Out</button></form>
         </div>
