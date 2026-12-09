@@ -1,4 +1,5 @@
-/* Selah app styles (DESIGN.md section 2b): Classic, Aurora Glass, Clean Studio, Ironwood. "Classic" is tokens.css with no data-style set.
+/* Selah app styles (DESIGN.md section 2b): Forge (the default), Atelier, Command Center, Classic, Aurora Glass, Clean Studio, Ironwood.
+   "Classic" is tokens.css with no data-style set; with nothing saved, the init script sets data-style="forge".
    Optional styles switch with <html data-style="…">, chosen in Settings → Appearance (saved per device, like Light/Dark).
    Each style only redefines --sl-* tokens plus a few shell rules, so every page and shared component follows automatically.
    No live backdrop blur: big blur layers blank the screen on some iPad / Safari setups (see design/mockups/theme-b-round2.html). */
@@ -242,3 +243,234 @@
 /* Picker previews + color chips for Ironwood */
 .ap-prev.ironwood { background: linear-gradient(140deg, #3B4651, #191F25); } .ap-prev.ironwood i { background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.12); } .ap-prev.ironwood span i:first-child { background: #C8733A; width: 50%; border-radius: 99px; }
 .ap-mood[data-m="copper"] { --m: #C8733A; } .ap-mood[data-m="hunter"] { --m: #2F6B50; } .ap-mood[data-m="oxblood"] { --m: #7A2A31; }
+
+/* ======================================================================
+   Shared by Forge, Atelier and Command Center: Cinzel titles at their real weight (the shared bold rule above is for Inter styles).
+   ====================================================================== */
+:root:is([data-style="forge"], [data-style="atelier"], [data-style="command"]) .head h1 { font-weight: 600; letter-spacing: .03em; }
+:root:is([data-style="forge"], [data-style="atelier"], [data-style="command"]) .c-h h3 { font-weight: 600; letter-spacing: .03em; }
+/* Calm mono eyebrow on card headers */
+:root:is([data-style="forge"], [data-style="atelier"]) .c-h .meta { font-size: 10.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--sl-faint); }
+:root[data-style="forge"] .c-h .meta { color: var(--sl-yellow-ink); }
+
+/* ======================================================================
+   Forge (the default) — brushed-metal plates with rivets, one accent metal (data-pal): copper (default), hunter & brass, oxblood & gold.
+   Source: design/mockups/crm-blend-forge.html (list pages) + design/mockups/command-center-pages.html (detail pages). Pure CSS metal: no images.
+   ====================================================================== */
+:root[data-style="forge"] {
+  --fg-1: #3B4651;  --fg-2: #2A333C;  --fg-3: #191F25;  --fg-deep: #12171C;  --fg-hi: #C8733A;  --fg-hi-ink: #FFFFFF;
+  --fg-lt-bg: #F1F2F3;  --fg-lt-tint: #E7E9EC;  --fg-lt-acc: #A85A28;
+  --fg-card: linear-gradient(180deg, rgba(255,255,255,.055), rgba(0,0,0,.12));
+  --fg-rivet: rgba(255,255,255,.22);
+  --fg-sunk: rgba(0,0,0,.22);
+  --fg-bar: color-mix(in srgb, var(--fg-deep) 88%, transparent);
+  --sl-bg: var(--fg-3);      --sl-panel: var(--fg-2);
+  --sl-surface: rgba(0,0,0,.10);      --sl-surface-2: rgba(255,255,255,.08);
+  --sl-line: rgba(255,255,255,.11);   --sl-line-strong: rgba(255,255,255,.22);
+  --sl-text: #FFFFFF;        --sl-muted: rgba(255,255,255,.80);   --sl-faint: rgba(255,255,255,.64);
+  --sl-yellow: var(--fg-hi);  --sl-yellow-ink: #E3C88E;  --sl-on-yellow: var(--fg-hi-ink);
+  --sl-lime: #4CC98A;  --sl-blue: #8FB3EA;  --sl-blue-soft: #A9C6F2;  --sl-red: #FF7A7A;  --sl-on-red: #1A0B0B;  --sl-amber: #F0A65A;  --sl-violet: #C7B2F0;
+  --sl-glow: 0 0 0 1px color-mix(in srgb, var(--fg-hi) 60%, transparent), 0 10px 24px -12px var(--fg-hi);
+  --sl-glow-soft: 0 10px 24px -12px var(--fg-hi);
+  --sl-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 18px 40px -24px rgba(0,0,0,.65);
+  --sl-rail-a: rgba(255,255,255,.08);  --sl-rail-b: rgba(255,255,255,.02);  --sl-rail-text: #FFFFFF;
+  --sl-side-bg: color-mix(in srgb, var(--fg-deep) 78%, transparent);  --sl-side-text: #FFFFFF;  --sl-side-muted: rgba(255,255,255,.76);  --sl-side-line: rgba(255,255,255,.10);
+  --sl-champagne: #E3C88E;
+  --sl-nav-on-bg: rgba(0,0,0,.30);  --sl-nav-on-ink: color-mix(in srgb, var(--fg-hi) 62%, #fff);
+  --sl-scrim: rgba(0,0,0,.5);
+  --sl-radius: 18px;  --sl-radius-sm: 12px;  --sl-gap: 14px;
+  color-scheme: dark;
+}
+:root[data-style="forge"][data-pal="hunter"]  { --fg-1: #24543F; --fg-2: #1A3F30; --fg-3: #0F2A20; --fg-deep: #0A1F17; --fg-hi: #C9A45C; --fg-hi-ink: #1B1508; --fg-lt-bg: #EEF3EF; --fg-lt-tint: #E1EAE4; --fg-lt-acc: #1F4D3A; }
+:root[data-style="forge"][data-pal="oxblood"] { --fg-1: #5C2328; --fg-2: #45181D; --fg-3: #2B0E11; --fg-deep: #1F090B; --fg-hi: #D9B26A; --fg-hi-ink: #1B1508; --fg-lt-bg: #F6F0EF; --fg-lt-tint: #EEE3E1; --fg-lt-acc: #6E242A; }
+@media (prefers-color-scheme: light) {
+  :root[data-style="forge"]:not([data-theme="dark"]) {
+    --fg-card: none;  --fg-rivet: rgba(0,0,0,.12);  --fg-sunk: #FFFFFF;  --fg-bar: rgba(255,255,255,.94);
+    --sl-bg: var(--fg-lt-bg);  --sl-panel: #FFFFFF;  --sl-surface: #FFFFFF;  --sl-surface-2: var(--fg-lt-bg);
+    --sl-line: #E3E5E8;  --sl-line-strong: #D2D5DA;
+    --sl-text: #1F2226;  --sl-muted: #55595F;  --sl-faint: #6B6F76;
+    --sl-yellow: var(--fg-lt-acc);  --sl-yellow-ink: #8C6A2C;  --sl-on-yellow: #FFFFFF;  --sl-champagne: #8C6A2C;
+    --sl-lime: #1E8A4F;  --sl-blue: #2F5FB0;  --sl-blue-soft: #2F5FB0;  --sl-red: #C83A3A;  --sl-on-red: #FFFFFF;  --sl-amber: #A3600F;  --sl-violet: #6B4FA0;
+    --sl-glow: 0 0 0 1px var(--fg-lt-acc);  --sl-glow-soft: 0 8px 20px -10px var(--fg-lt-acc);
+    --sl-shadow: 0 1px 2px rgba(0,0,0,.04), 0 12px 30px -24px rgba(0,0,0,.3);
+    --sl-rail-a: var(--fg-lt-tint);  --sl-rail-b: var(--fg-lt-bg);  --sl-rail-text: #1F2226;
+    --sl-side-bg: rgba(255,255,255,.92);  --sl-side-text: #1F2226;  --sl-side-muted: #55595F;  --sl-side-line: #E3E5E8;
+    --sl-nav-on-bg: #1F2226;  --sl-nav-on-ink: #FFFFFF;
+    --sl-scrim: rgba(20,22,26,.35);
+    color-scheme: light;
+  }
+}
+:root[data-style="forge"][data-theme="light"] {
+  --fg-card: none;  --fg-rivet: rgba(0,0,0,.12);  --fg-sunk: #FFFFFF;  --fg-bar: rgba(255,255,255,.94);
+  --sl-bg: var(--fg-lt-bg);  --sl-panel: #FFFFFF;  --sl-surface: #FFFFFF;  --sl-surface-2: var(--fg-lt-bg);
+  --sl-line: #E3E5E8;  --sl-line-strong: #D2D5DA;
+  --sl-text: #1F2226;  --sl-muted: #55595F;  --sl-faint: #6B6F76;
+  --sl-yellow: var(--fg-lt-acc);  --sl-yellow-ink: #8C6A2C;  --sl-on-yellow: #FFFFFF;  --sl-champagne: #8C6A2C;
+  --sl-lime: #1E8A4F;  --sl-blue: #2F5FB0;  --sl-blue-soft: #2F5FB0;  --sl-red: #C83A3A;  --sl-on-red: #FFFFFF;  --sl-amber: #A3600F;  --sl-violet: #6B4FA0;
+  --sl-glow: 0 0 0 1px var(--fg-lt-acc);  --sl-glow-soft: 0 8px 20px -10px var(--fg-lt-acc);
+  --sl-shadow: 0 1px 2px rgba(0,0,0,.04), 0 12px 30px -24px rgba(0,0,0,.3);
+  --sl-rail-a: var(--fg-lt-tint);  --sl-rail-b: var(--fg-lt-bg);  --sl-rail-text: #1F2226;
+  --sl-side-bg: rgba(255,255,255,.92);  --sl-side-text: #1F2226;  --sl-side-muted: #55595F;  --sl-side-line: #E3E5E8;
+  --sl-nav-on-bg: #1F2226;  --sl-nav-on-ink: #FFFFFF;
+  --sl-scrim: rgba(20,22,26,.35);
+  color-scheme: light;
+}
+/* Brushed metal behind everything (dark): fine horizontal grain + a soft sheen top-right over the metal gradient */
+:root[data-style="forge"]:not([data-theme="light"]) body {
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.014) 0 1px, transparent 1px 3px),
+    radial-gradient(900px 500px at 85% -10%, rgba(255,255,255,.07), transparent 60%),
+    linear-gradient(140deg, var(--fg-1) 0%, var(--fg-2) 48%, var(--fg-3) 100%);
+  background-attachment: fixed;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-style="forge"]:not([data-theme="dark"]) body { background: linear-gradient(180deg, var(--fg-lt-tint) 0%, var(--fg-lt-bg) 340px) no-repeat, var(--fg-lt-bg); }
+}
+:root[data-style="forge"][data-theme="light"] body { background: linear-gradient(180deg, var(--fg-lt-tint) 0%, var(--fg-lt-bg) 340px) no-repeat, var(--fg-lt-bg); }
+/* Plates: cards and KPI tiles get the brushed gradient and four corner rivets (rivets hidden in light, like the mockup) */
+:root[data-style="forge"] .card, :root[data-style="forge"] .kpi { background-image: var(--fg-card); }
+:root[data-style="forge"] .kpi { position: relative; }
+:root[data-style="forge"] .card::before, :root[data-style="forge"] .kpi::before {
+  content: ""; position: absolute; inset: 7px; pointer-events: none; border-radius: 12px;
+  background:
+    radial-gradient(circle at 0 0, var(--fg-rivet) 1.6px, transparent 2.2px) 0 0/100% 100% no-repeat,
+    radial-gradient(circle at 100% 0, var(--fg-rivet) 1.6px, transparent 2.2px) 0 0/100% 100% no-repeat,
+    radial-gradient(circle at 0 100%, var(--fg-rivet) 1.6px, transparent 2.2px) 0 0/100% 100% no-repeat,
+    radial-gradient(circle at 100% 100%, var(--fg-rivet) 1.6px, transparent 2.2px) 0 0/100% 100% no-repeat;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-style="forge"]:not([data-theme="dark"]) :is(.card, .kpi)::before { display: none; }
+}
+:root[data-style="forge"][data-theme="light"] :is(.card, .kpi)::before { display: none; }
+:root[data-style="forge"] .tile.tbare > .card { background: none; }
+:root[data-style="forge"] .tile.tbare > .card::before { display: none; }
+/* Sunk inputs, like a stamped plate */
+:root[data-style="forge"] :is(.inp, .sel, .nf) { background-color: var(--fg-sunk); }
+/* Page you're on: a sunk plate with a metal edge (dark), a solid dark pill (light) */
+:root[data-style="forge"] .nav a.on { box-shadow: inset 3px 0 0 var(--sl-yellow); }
+:root[data-style="forge"] .nav a.on .navcnt { background: var(--sl-yellow); color: var(--sl-on-yellow); }
+@media (prefers-color-scheme: light) {
+  :root[data-style="forge"]:not([data-theme="dark"]) .nav a.on { box-shadow: 0 6px 16px -8px rgba(0,0,0,.35); }
+}
+:root[data-style="forge"][data-theme="light"] .nav a.on { box-shadow: 0 6px 16px -8px rgba(0,0,0,.35); }
+:root[data-style="forge"] .side .navlab { color: var(--sl-champagne); }
+:root[data-style="forge"] .mtop { background: var(--fg-bar); }
+:root[data-style="forge"] .side.open { background: var(--sl-panel); } /* phone drawer: solid, so the page doesn't show through */
+:root[data-style="forge"] .dp { background: linear-gradient(160deg, var(--fg-1), var(--fg-2) 45%, var(--fg-3)); }
+@media (prefers-color-scheme: light) {
+  :root[data-style="forge"]:not([data-theme="dark"]) .dp { background: var(--sl-panel); }
+}
+:root[data-style="forge"][data-theme="light"] .dp { background: var(--sl-panel); }
+
+/* ======================================================================
+   Atelier (Theme C) — Clean Studio editorial white, graphite dark, a brushed-slate band on KPI tiles. Navy pill; gold for money and main actions.
+   Source: design/mockups/crm-blend-atelier.html.
+   ====================================================================== */
+:root[data-style="atelier"] {
+  --at-a: #3B4651;  --at-b: #2A333C;  --at-c: #191F25;
+  --sl-bg: #F4F4F4;          --sl-panel: #FFFFFF;
+  --sl-surface: #FFFFFF;     --sl-surface-2: #F6F6F7;
+  --sl-line: #E6E6EA;        --sl-line-strong: #D6D6DC;
+  --sl-text: #15171D;        --sl-muted: #5C606A;   --sl-faint: #6C707A;
+  --sl-yellow: #C5A059;      --sl-yellow-ink: #8C6A2C;  --sl-on-yellow: #111A2E;
+  --sl-lime: #2F7D52;  --sl-blue: #2F5FB0;  --sl-blue-soft: #2F5FB0;  --sl-red: #B4443A;  --sl-on-red: #FFFFFF;  --sl-amber: #A3600F;  --sl-violet: #6B4FA0;
+  --sl-glow: 0 0 0 1px rgba(197,160,89,.65), 0 8px 18px -10px rgba(197,160,89,.6);
+  --sl-glow-soft: 0 8px 18px -10px rgba(197,160,89,.55);
+  --sl-shadow: 0 1px 2px rgba(17,26,46,.04), 0 12px 30px -24px rgba(17,26,46,.28);
+  --sl-rail-a: #F4F4F6;  --sl-rail-b: #EDEDF0;  --sl-rail-text: #15171D;
+  --sl-side-bg: #FFFFFF;  --sl-side-text: #15171D;  --sl-side-muted: #5C606A;  --sl-side-line: #E6E6EA;
+  --sl-champagne: #8C6A2C;
+  --sl-nav-on-bg: #111A2E;   --sl-nav-on-ink: #FFFFFF;
+  --sl-scrim: rgba(17,26,46,.30);
+  --sl-radius: 20px;  --sl-radius-sm: 12px;  --sl-gap: 16px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-style="atelier"]:not([data-theme="light"]) {
+    --at-a: #2E3741;  --at-b: #20272F;  --at-c: #121619;
+    --sl-bg: #0F1012;  --sl-panel: #17181B;  --sl-surface: #17181B;  --sl-surface-2: #1E1F23;
+    --sl-line: #2A2B30;  --sl-line-strong: #37383E;
+    --sl-text: #F1EEE6;  --sl-muted: #A9ABB3;  --sl-faint: #8E9199;
+    --sl-yellow-ink: #E3C88E;  --sl-champagne: #E3C88E;
+    --sl-lime: #6CC191;  --sl-blue: #8FB3EA;  --sl-blue-soft: #8FB3EA;  --sl-red: #E37064;  --sl-on-red: #111A2E;  --sl-amber: #E09A50;  --sl-violet: #B79CE6;
+    --sl-shadow: none;
+    --sl-rail-a: #1E1F23;  --sl-rail-b: #17181B;  --sl-rail-text: #F1EEE6;
+    --sl-side-bg: #131416;  --sl-side-text: #F1EEE6;  --sl-side-muted: #A9ABB3;  --sl-side-line: #26272C;
+    --sl-nav-on-bg: #F1EEE6;  --sl-nav-on-ink: #111A2E;
+    --sl-scrim: rgba(0,0,0,.55);
+    color-scheme: dark;
+  }
+}
+:root[data-style="atelier"][data-theme="dark"] {
+  --at-a: #2E3741;  --at-b: #20272F;  --at-c: #121619;
+  --sl-bg: #0F1012;  --sl-panel: #17181B;  --sl-surface: #17181B;  --sl-surface-2: #1E1F23;
+  --sl-line: #2A2B30;  --sl-line-strong: #37383E;
+  --sl-text: #F1EEE6;  --sl-muted: #A9ABB3;  --sl-faint: #8E9199;
+  --sl-yellow-ink: #E3C88E;  --sl-champagne: #E3C88E;
+  --sl-lime: #6CC191;  --sl-blue: #8FB3EA;  --sl-blue-soft: #8FB3EA;  --sl-red: #E37064;  --sl-on-red: #111A2E;  --sl-amber: #E09A50;  --sl-violet: #B79CE6;
+  --sl-shadow: none;
+  --sl-rail-a: #1E1F23;  --sl-rail-b: #17181B;  --sl-rail-text: #F1EEE6;
+  --sl-side-bg: #131416;  --sl-side-text: #F1EEE6;  --sl-side-muted: #A9ABB3;  --sl-side-line: #26272C;
+  --sl-nav-on-bg: #F1EEE6;  --sl-nav-on-ink: #111A2E;
+  --sl-scrim: rgba(0,0,0,.55);
+  color-scheme: dark;
+}
+/* The brushed-slate metric band: KPI tiles are slate plates with light text in both modes */
+:root[data-style="atelier"] .kpi {
+  --sl-text: #F4F1EA;  --sl-muted: rgba(244,241,234,.80);  --sl-faint: rgba(244,241,234,.66);
+  --sl-line: rgba(255,255,255,.14);  --sl-surface-2: rgba(255,255,255,.08);
+  --sl-yellow: #C5A059;  --sl-yellow-ink: #E3C88E;
+  --sl-lime: #7CD3A2;  --sl-blue: #A9C6F2;  --sl-blue-soft: #A9C6F2;  --sl-red: #F2928A;  --sl-amber: #F0B35A;  --sl-violet: #CDB8F0;
+  color: var(--sl-text);
+  border-color: transparent;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.022) 0 1px, transparent 1px 3px),
+    linear-gradient(135deg, var(--at-a), var(--at-b) 50%, var(--at-c));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 -1px 0 rgba(0,0,0,.4), 0 18px 40px -26px rgba(17,26,46,.8);
+}
+:root[data-style="atelier"] .side .navlab { font-size: 10.5px; letter-spacing: .1em; }
+
+/* ======================================================================
+   Command Center (Theme D) — the Selah navy and gold with the glowing V2 look: gold pill, gold-lit tabs, lit card edges.
+   Source: Option B · Command Center V2 in design/mockups/company-crm-options.html. Colors are the Classic tokens (tokens.css).
+   ====================================================================== */
+:root[data-style="command"] {
+  --sl-nav-on-bg: var(--sl-yellow);  --sl-nav-on-ink: var(--sl-on-yellow);
+  --cc-edge: rgba(227,200,142,.10);
+}
+@media (prefers-color-scheme: light) {
+  :root[data-style="command"]:not([data-theme="dark"]) { --cc-edge: rgba(255,255,255,.9); }
+}
+:root[data-style="command"][data-theme="light"] { --cc-edge: rgba(255,255,255,.9); }
+:root[data-style="command"] .topo { display: block; }
+:root[data-style="command"]:not([data-theme="light"]) body {
+  background:
+    radial-gradient(60% 50% at 100% 0%, rgba(197,160,89,.10), transparent 70%),
+    radial-gradient(50% 45% at 0% 100%, rgba(79,127,214,.08), transparent 70%),
+    var(--sl-bg);
+  background-attachment: fixed;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-style="command"]:not([data-theme="dark"]) body { background: var(--sl-bg); }
+}
+:root[data-style="command"][data-theme="light"] body { background: var(--sl-bg); }
+:root[data-style="command"] .nav a.on { box-shadow: var(--sl-glow-soft); }
+:root[data-style="command"] :is(.card, .kpi) { box-shadow: inset 0 1px 0 var(--cc-edge), var(--sl-shadow); }
+:root[data-style="command"] .card:hover { box-shadow: inset 0 1px 0 var(--cc-edge), var(--sl-glow-soft); }
+:root[data-style="command"] .tile.tbare > .card { box-shadow: none; }
+:root[data-style="command"] .tab.on { background: var(--sl-yellow); color: var(--sl-on-yellow); border-color: transparent; }
+:root[data-style="command"] .tab.on .cnt { color: inherit; opacity: .75; }
+:root[data-style="command"] .btn.primary { box-shadow: var(--sl-glow), 0 0 14px rgba(197,160,89,.28); }
+:root[data-style="command"] .tbl thead th:not(.sorted) { box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--sl-yellow) 35%, transparent); }
+
+/* Picker previews for the three */
+.ap-prev.forge { background: repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px), linear-gradient(140deg, #3B4651, #2A333C 48%, #191F25); }
+.ap-prev.forge i { background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(0,0,0,.18)); border: 1px solid rgba(255,255,255,.12); }
+.ap-prev.forge span i:first-child { background: #C8733A; width: 50%; border-radius: 99px; border: 0; }
+.ap-prev.atelier { background: #F4F4F4; } .ap-prev.atelier i { background: #FFFFFF; border: 1px solid #E6E6EA; }
+.ap-prev.atelier span i:nth-child(2) { background: linear-gradient(135deg, #3B4651, #191F25); border: 0; }
+.ap-prev.atelier span i:first-child { background: #111A2E; width: 50%; border-radius: 99px; border: 0; }
+.ap-prev.command { background: radial-gradient(70% 70% at 100% 0%, rgba(197,160,89,.25), transparent 70%), #0B1222; }
+.ap-prev.command i { background: #111A2E; border: 1px solid rgba(197,160,89,.35); box-shadow: 0 0 10px rgba(197,160,89,.18); }
+.ap-prev.command > i { background: #0A1120; }
+.ap-prev.command span i:first-child { background: #C5A059; width: 50%; border-radius: 99px; box-shadow: 0 0 12px rgba(197,160,89,.6); }

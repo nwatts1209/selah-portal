@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
-import { APP_STYLES, MOODS, PALETTES, currentMood, currentPalette, currentStyle, setMood, setPalette, setStyle, type AppStyle, type Mood, type Palette } from "@/lib/appearance";
+import { APP_STYLES, DEFAULT_STYLE, HAS_PALETTE, MOODS, PALETTES, currentMood, currentPalette, currentStyle, setMood, setPalette, setStyle, type AppStyle, type Mood, type Palette } from "@/lib/appearance";
 
-/** Settings → Appearance: pick the app style (and Aurora's mood). Saved on this device, like Light/Dark. */
+/** Settings → Appearance: pick the app style (plus Aurora's mood or the Forge/Ironwood metal). Saved on this device, like Light/Dark. */
 export function AppearanceCard() {
-  const [style, set] = useState<AppStyle>("classic");
+  const [style, set] = useState<AppStyle>(DEFAULT_STYLE);
   const [mood, setM] = useState<Mood>("gold");
   const [pal, setP] = useState<Palette>("copper");
   useEffect(() => { set(currentStyle()); setM(currentMood()); setP(currentPalette()); }, []);
@@ -34,10 +34,10 @@ export function AppearanceCard() {
           <p className="note" style={{ margin: "12px 0 0" }}>Changes the glow, buttons and highlights everywhere.</p>
         </section>
       )}
-      {style === "ironwood" && (
+      {HAS_PALETTE.includes(style) && (
         <section className="card size-xl">
-          <div className="c-h"><span className="dot" /><h3>Color</h3><span className="meta">Ironwood</span></div>
-          <div className="ap-moods" role="group" aria-label="Ironwood Color">
+          <div className="c-h"><span className="dot" /><h3>Metal</h3><span className="meta">{APP_STYLES.find((s) => s.key === style)?.label}</span></div>
+          <div className="ap-moods" role="group" aria-label="Metal Color">
             {PALETTES.map((p) => <button key={p.key} type="button" className="ap-mood" data-m={p.key} aria-pressed={pal === p.key} onClick={() => pickPal(p.key)}><i />{p.label}</button>)}
           </div>
           <p className="note" style={{ margin: "12px 0 0" }}>Changes the background, buttons and highlights everywhere.</p>

@@ -1,14 +1,23 @@
 /**
- * App style (Classic / Aurora Glass / Clean Studio / Ironwood), Aurora's mood color and Ironwood's color.
- * Saved per device like Light/Dark, applied as <html data-style / data-mood> (see src/theme/styles.css and the init script in app/layout.tsx).
+ * App style, Aurora's mood color and the metal color (Forge / Ironwood).
+ * Saved per device like Light/Dark, applied as <html data-style / data-mood / data-pal> (see src/theme/styles.css and the init script in app/layout.tsx).
+ * Forge is the default: with nothing saved, the init script sets data-style="forge". Classic is saved as "classic" and means no data-style.
  */
 export const APP_STYLES = [
-  { key: "classic", label: "Classic", blurb: "Navy and gold, the original Selah look." },
-  { key: "aurora", label: "Aurora Glass", blurb: "Frosted panels over soft light. Pick a mood color below." },
-  { key: "studio", label: "Clean Studio", blurb: "Airy and white with a black pill. Calm and easy to read." },
-  { key: "ironwood", label: "Ironwood", blurb: "Dark and rugged with one metal accent. Pick a color below." },
+  { key: "forge", label: "Forge", blurb: "Brushed metal and rivets. Default." },
+  { key: "atelier", label: "Atelier", blurb: "Editorial white, slate metric band." },
+  { key: "command", label: "Command Center", blurb: "Navy and gold, softly glowing." },
+  { key: "classic", label: "Classic", blurb: "The original navy and gold." },
+  { key: "aurora", label: "Aurora Glass", blurb: "Frosted panels. Pick a mood." },
+  { key: "studio", label: "Clean Studio", blurb: "Airy white, black pill." },
+  { key: "ironwood", label: "Ironwood", blurb: "Dark, rugged, one metal accent." },
 ] as const;
 export type AppStyle = (typeof APP_STYLES)[number]["key"];
+export const DEFAULT_STYLE: AppStyle = "forge";
+/** Styles that set data-style (every style but Classic). */
+const STYLED: string[] = APP_STYLES.map((s) => s.key).filter((k) => k !== "classic");
+/** Styles that show the metal color picker (data-pal). */
+export const HAS_PALETTE: readonly AppStyle[] = ["forge", "ironwood"];
 
 export const MOODS = [
   { key: "gold", label: "Gold" }, { key: "ocean", label: "Ocean" }, { key: "ember", label: "Ember" },
@@ -17,18 +26,21 @@ export const MOODS = [
 export type Mood = (typeof MOODS)[number]["key"];
 
 export const PALETTES = [
-  { key: "copper", label: "Slate & Copper" }, { key: "hunter", label: "Hunter Green" }, { key: "oxblood", label: "Oxblood" },
+  { key: "copper", label: "Copper" }, { key: "hunter", label: "Hunter & Brass" }, { key: "oxblood", label: "Oxblood & Gold" },
 ] as const;
 export type Palette = (typeof PALETTES)[number]["key"];
 
 const STYLE_KEY = "sl-style", MOOD_KEY = "sl-mood", PAL_KEY = "sl-pal";
 
-/** Runs before the page paints (inlined in the root layout) so there's no flash of the wrong style. */
-export const appearanceInit = `try{var s=localStorage.getItem('${STYLE_KEY}');if(s==='aurora'||s==='studio'||s==='ironwood')document.documentElement.dataset.style=s;var m=localStorage.getItem('${MOOD_KEY}');if(m&&m!=='gold')document.documentElement.dataset.mood=m;var p=localStorage.getItem('${PAL_KEY}');if(p&&p!=='copper')document.documentElement.dataset.pal=p}catch(e){}`;
+/**
+ * Runs before the page paints (inlined in the root layout) so there's no flash of the wrong style.
+ * Nothing saved (or storage blocked) → Forge. "classic" → no data-style.
+ */
+export const appearanceInit = `;(function(){var d=document.documentElement,s=null,m=null,p=null;try{s=localStorage.getItem('${STYLE_KEY}');m=localStorage.getItem('${MOOD_KEY}');p=localStorage.getItem('${PAL_KEY}')}catch(e){}if(s!=='classic')d.dataset.style=${JSON.stringify(STYLED)}.indexOf(s)>=0?s:'${DEFAULT_STYLE}';if(m&&m!=='gold')d.dataset.mood=m;if(p&&p!=='copper')d.dataset.pal=p})();`;
 
 export function currentStyle(): AppStyle {
   const s = typeof document !== "undefined" ? document.documentElement.dataset.style : undefined;
-  return s === "aurora" || s === "studio" || s === "ironwood" ? s : "classic";
+  return (STYLED.find((k) => k === s) ?? "classic") as AppStyle;
 }
 export function currentMood(): Mood {
   const m = typeof document !== "undefined" ? document.documentElement.dataset.mood : undefined;
