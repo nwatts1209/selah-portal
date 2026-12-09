@@ -1,5 +1,5 @@
 <title>Command Center Pages</title>
-<meta name="claude:search" content="The Command Center V2 layout from the company profile applied to other portal pages: an engagement detail page, a contact detail page, a service detail page, and the Engagements and Contacts list pages. Each has an identity rail, customizable metric cards, next best actions, tiles, tasks split by who owes what, pinned files, a tabbed card and an activity feed. Tap anything for details. Made-up sample data.">
+<meta name="claude:search" content="The Command Center V2 layout in the Forge style (brushed metal, rivets, Copper / Hunter / Oxblood accent), kept short and scannable, applied to other portal pages: an engagement detail page, a contact detail page, a service detail page, and the Engagements and Contacts list pages. Each has an identity rail, customizable metric cards, next best actions, tiles, tasks split by who owes what, pinned files, a tabbed card and an activity feed. Tap anything for details. Made-up sample data.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -235,6 +235,93 @@ tbody tr:hover td{background:var(--sur2)}
   .stack-t thead{display:none}.stack-t tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack-t td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 4px;text-align:right}.stack-t td::before{content:attr(data-l);color:var(--faint);font-size:12px;text-align:left}.stack-t td.n{white-space:normal}
   .dp{top:auto;width:100vw;max-height:84vh;border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;transform:translateY(105%)}.dp.on{transform:none}
   .hb{grid-template-columns:minmax(0,1fr) 60px auto}}
+/* ── FORGE LAYER: brushed metal, rivets, one metal accent (matches the Forge design) ── */
+:root{--p1:#3B4651;--p2:#2A333C;--p3:#191F25;--pdeep:#12171C;--phi:#C8733A;--phi-ink:#fff;--lt-bg:#F1F2F3;--lt-tint:#E7E9EC;--lt-acc:#A85A28}
+html[data-pal=hunter]{--p1:#24543F;--p2:#1A3F30;--p3:#0F2A20;--pdeep:#0A1F17;--phi:#C9A45C;--phi-ink:#1B1508;--lt-bg:#EEF3EF;--lt-tint:#E1EAE4;--lt-acc:#1F4D3A}
+html[data-pal=oxblood]{--p1:#5C2328;--p2:#45181D;--p3:#2B0E11;--pdeep:#1F090B;--phi:#D9B26A;--phi-ink:#1B1508;--lt-bg:#F6F0EF;--lt-tint:#EEE3E1;--lt-acc:#6E242A}
+:root{--acc:var(--phi);--on-acc:var(--phi-ink);--bg:linear-gradient(140deg,var(--p1) 0%,var(--p2) 48%,var(--p3) 100%);--panel:var(--pdeep);--plate:linear-gradient(180deg,rgba(255,255,255,.055),rgba(0,0,0,.16));--sur:rgba(0,0,0,.2);--sur2:rgba(255,255,255,.06);--line:rgba(255,255,255,.11);--line2:rgba(255,255,255,.2);--ink:#fff;--mut:rgba(255,255,255,.8);--faint:rgba(255,255,255,.6);--railink:#fff;--railmut:rgba(255,255,255,.6);--rivet:rgba(255,255,255,.22);--topbg:color-mix(in srgb,var(--pdeep) 92%,transparent);--hudbg:color-mix(in srgb,var(--pdeep) 85%,transparent);--canvas:var(--p3);--shadow:inset 0 1px 0 rgba(255,255,255,.07),0 18px 40px -24px rgba(0,0,0,.65)}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--acc:var(--lt-acc);--on-acc:#fff;--bg:linear-gradient(180deg,var(--lt-tint) 0%,var(--lt-bg) 340px);--panel:#fff;--plate:#fff;--sur:#fff;--sur2:var(--lt-bg);--line:#E3E5E8;--line2:#D2D5DA;--ink:#1F2226;--mut:#55595F;--faint:#7C8087;--railink:#1F2226;--railmut:#7C8087;--rivet:transparent;--topbg:#fff;--hudbg:#fff;--canvas:var(--lt-bg);--shadow:0 1px 2px rgba(0,0,0,.04),0 12px 30px -24px rgba(0,0,0,.3)}}
+:root[data-theme=light]{--acc:var(--lt-acc);--on-acc:#fff;--bg:linear-gradient(180deg,var(--lt-tint) 0%,var(--lt-bg) 340px);--panel:#fff;--plate:#fff;--sur:#fff;--sur2:var(--lt-bg);--line:#E3E5E8;--line2:#D2D5DA;--ink:#1F2226;--mut:#55595F;--faint:#7C8087;--railink:#1F2226;--railmut:#7C8087;--rivet:transparent;--topbg:#fff;--hudbg:#fff;--canvas:var(--lt-bg);--shadow:0 1px 2px rgba(0,0,0,.04),0 12px 30px -24px rgba(0,0,0,.3)}
+html{background:var(--canvas)}
+body{background:var(--bg) no-repeat;min-height:100vh}
+.top{background:var(--topbg);border-bottom:1px solid var(--line)}
+.seg button.on{background:var(--acc);color:var(--on-acc);box-shadow:none}
+.btn.pri{background:var(--acc);color:var(--on-acc);border-color:transparent;box-shadow:0 10px 24px -10px var(--acc)}
+.btn:hover,.pchip:hover,.sl:hover{border-color:var(--acc)}
+.tabs button.on{color:var(--ink);border-color:var(--acc)}
+.mt button.on{background:var(--acc);color:var(--on-acc)}
+.chip.on{border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.custom:hover,.custom.on{color:var(--acc);border-color:var(--acc)}
+.kstrip.edit .kp{border-color:var(--acc)}
+.kbar{border-color:var(--acc);color:var(--ink);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+th{color:var(--faint);background:none;border-bottom:1px solid var(--line2);font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+/* plates + rivets */
+.card,.kp,.tb,.rail{position:relative;background:var(--plate);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:18px}
+.card::before,.kp::before,.tb::before,.rail::before{content:"";position:absolute;inset:7px;pointer-events:none;border-radius:12px;background:radial-gradient(circle at 0 0,var(--rivet) 1.6px,transparent 2.2px) 0 0/100% 100% no-repeat,radial-gradient(circle at 100% 0,var(--rivet) 1.6px,transparent 2.2px) 0 0/100% 100% no-repeat,radial-gradient(circle at 0 100%,var(--rivet) 1.6px,transparent 2.2px) 0 0/100% 100% no-repeat,radial-gradient(circle at 100% 100%,var(--rivet) 1.6px,transparent 2.2px) 0 0/100% 100% no-repeat}
+.card{padding:18px 20px}
+.ch h3{font-size:15px;letter-spacing:.04em}
+.dot{display:none}
+.rail{background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 24%,transparent),transparent 55%),var(--plate);color:var(--railink);position:sticky;top:76px}
+@media (max-width:900px){.rail{position:static}}
+.rail hr{border-top-color:var(--line)}
+.rail .sub{color:var(--railmut)}
+.logo{background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 55%,#000));color:var(--on-acc)}
+.qa button{border-color:var(--line2);background:var(--sur2);color:var(--ink)}
+.qa button svg{color:var(--acc)}
+.qa button:hover{background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.ring svg text{fill:var(--ink)}
+.ring b{font-size:15px}
+.fact span{color:var(--acc)!important}
+.fact .v{font-size:14px}
+.rlist button{color:var(--ink)}
+.rlist button:hover,.rlist button.on{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.rlist b{color:var(--acc)}
+/* calmer type, bigger numbers */
+.intro{padding-block:18px 12px}
+.intro h2{font-size:24px}
+.kstrip{gap:14px;margin-bottom:18px}
+.kp{padding:16px 18px}
+.kp .l{font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.kp .v{font:700 clamp(24px,2.2vw,32px)/1.15 Inter;color:var(--ink);text-shadow:none;margin-top:6px;letter-spacing:-.01em}
+.kp .v::after{content:"";display:block;width:26px;height:3px;border-radius:2px;background:var(--c);margin-top:10px}
+/* next best actions: one line + one button */
+.nba{gap:14px;margin-bottom:18px}
+.nb{flex-direction:row;align-items:center;gap:10px;padding:12px 14px;background:var(--plate);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:14px}
+.nb .ni{color:var(--c);display:grid}
+.nb b{flex:1;font-size:14px}
+.nb .btn{flex:none}
+.V2top,.V2mid{gap:14px;margin-bottom:18px}
+/* tiles */
+.ppl{display:grid;gap:8px}
+.pp1{display:flex;gap:10px;align-items:center;border:0;background:none;text-align:left;padding:4px;border-radius:10px}
+.pp1:hover{background:var(--sur2)}
+.pp1 b{display:block;font-size:14px}
+.pp1 small{color:var(--faint);font-size:12px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;border:0;background:none;text-align:left;padding:0}
+.nums small{display:block;font:600 10px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.nums b{font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.hb{grid-template-columns:minmax(60px,90px) minmax(0,1fr) auto;padding:5px 2px}
+.more{display:inline-flex;margin-top:12px;border:0;background:none;padding:0;font-size:12.5px;font-weight:700;color:var(--acc)}
+.more:hover{text-decoration:underline}
+.task{grid-template-columns:22px minmax(0,1fr) auto;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 2px}
+.task .tt{font-weight:600}
+.pchip{padding:6px 12px 6px 6px}
+.phase{grid-template-columns:28px minmax(0,1fr) auto;padding:7px 4px}
+.phase b.n{border-color:var(--acc);color:var(--acc)}
+/* feed: one line */
+.ev{grid-template-columns:30px minmax(0,1fr) auto;align-items:center;padding:8px 4px}
+.ev .t{font-weight:600;font-size:13.5px}
+td{padding:11px 8px}
+.tag{font-size:11.5px}
+/* telemetry blade keeps Selah gold for the active stage */
+.tb{margin-bottom:18px}
+.hud{background:var(--hudbg)}
+.tbf{font-size:13px}
+/* metal switcher */
+.metal{display:flex;gap:6px;align-items:center}
+.metal button{width:26px;height:26px;border-radius:50%;border:2px solid var(--line2);padding:0}
+.metal button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--acc)}
+@media (max-width:600px){.nums b{font-size:16px}.card{padding:16px}.kp .v{font-size:24px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
@@ -263,7 +350,7 @@ tbody tr:hover td{background:var(--sur2)}
 </svg>
 
 <div class="top"><div class="wrap">
-  <h1>Command Center · Other Pages</h1>
+  <h1>Command Center · Forge</h1>
   <div class="seg" id="seg">
     <button data-p="eng" class="on">Engagement</button>
     <button data-p="con">Contact</button>
@@ -271,7 +358,7 @@ tbody tr:hover td{background:var(--sur2)}
     <button data-p="engs">Engagements List</button>
     <button data-p="cons">Contacts List</button>
   </div>
-  <button class="btn" id="theme">Light / Dark</button>
+  <div class="metal" aria-label="Metal"><button data-pal="copper" aria-pressed="true" title="Slate & Copper" aria-label="Slate & Copper" style="background:#C8733A"></button><button data-pal="hunter" aria-pressed="false" title="Hunter & Brass" aria-label="Hunter & Brass" style="background:#24543F"></button><button data-pal="oxblood" aria-pressed="false" title="Oxblood & Gold" aria-label="Oxblood & Gold" style="background:#5C2328"></button></div><button class="btn" id="theme">Light / Dark</button>
 </div></div>
 <main class="wrap" id="main"></main>
 <div class="scrim" id="scrim"></div>
@@ -283,8 +370,8 @@ tbody tr:hover td{background:var(--sur2)}
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const ic = (n) => `<svg class="icon"><use href="#i-${n}"/></svg>`;
 let tt; const toast = (m) => { const t = $("#toast"); t.textContent = m; t.style.display = "block"; clearTimeout(tt); tt = setTimeout(() => t.style.display = "none", 1600); };
-const ring = (v, col, label, sub, d) => `<button class="ring" data-d="${d}"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" stroke="rgba(160,178,214,.2)" stroke-width="8" fill="none"/><circle cx="40" cy="40" r="32" stroke="${col}" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="${(201 * (1 - v / 100)).toFixed(0)}" transform="rotate(-90 40 40)"/><text x="40" y="46" text-anchor="middle" fill="#F1EEE6" font-family="Inter" font-weight="700" font-size="19">${v}</text></svg><div><b>${label}</b><div class="k" style="font-size:12.5px">${sub}</div></div></button>`;
-const fact = (i, k, v, mono) => `<div class="fact"><span style="color:#E3C88E">${ic(i)}</span><div><div class="k">${k}</div><div class="v${mono ? " mono" : ""}">${v}</div></div></div>`;
+const ring = (v, col, label, sub, d) => `<button class="ring" data-d="${d}"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" stroke="rgba(160,178,214,.2)" stroke-width="8" fill="none"/><circle cx="40" cy="40" r="32" stroke="${col}" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="${(201 * (1 - v / 100)).toFixed(0)}" transform="rotate(-90 40 40)"/><text x="40" y="46" text-anchor="middle" font-family="Inter" font-weight="700" font-size="19">${v}</text></svg><div><b>${label}</b><div class="k" style="font-size:12.5px;color:var(--railmut)">${sub}</div></div></button>`;
+const fact = (i, k, v, mono) => `<div class="fact"><span>${ic(i)}</span><div><div class="k">${k}</div><div class="v${mono ? " mono" : ""}">${v}</div></div></div>`;
 const qa = (list) => `<div class="qa">${list.map(([i, l]) => `<button data-toast="${l} Opened">${ic(i)}${l}</button>`).join("")}</div>`;
 const AVC = ["#E3C88E", "#8FB3EA", "#6CC191", "#B79CE6", "#E09A50"];
 
@@ -316,210 +403,205 @@ function bladeFull(e) {
   const vern = e.M.slice(0, 6).map((m) => { const a = X(m.wE) * 10, b = X(m.aE) * 10, off = Math.abs(a - b) > .5; return `<line x1="${a}" y1="0" x2="${b}" y2="14" stroke="${off ? "var(--red)" : "var(--line2)"}" stroke-width="${off ? 1.5 : 1}" vector-effect="non-scaling-stroke"/>`; }).join("");
   const labs = e.M.map((m) => `<button class="sl ${m.st}${m.late ? " late" : ""}" data-d="${det("stage" + m.i, "Stage " + (m.i + 1) + " Of 7", m.n, [["Status", m.st === "d" ? (m.late ? `Done · ${m.late} Days Late` : "Done") : m.st === "c" ? `In Progress · ${e.pct}%` : "Upcoming"], [m.st === "f" ? "Planned Start" : "Started", fmtD(addD(m.aS))], [m.st === "d" ? "Finished" : "Due", fmtD(addD(m.aE))], ["Planned", m.p + " Days"], ["Actual", m.st === "d" ? (m.aE - m.aS) + " Days" : m.st === "c" ? Math.round(m.p * e.pct / 100) + " So Far" : "—"]])}"><b><span class="ln">${m.n}</span><span class="sn">${m.sn}</span></b><small>${m.st === "d" ? (m.late ? `+${m.late}d · ` : "") + fmtD(addD(m.aE)) : m.st === "c" ? `${e.pct}% · ${fmtD(addD(m.aE))}` : fmtD(addD(m.aS))}</small></button>`).join("");
   return `<section class="tb"><div class="tbh"><div class="big">${e.overall}%<small>Overall</small></div><div class="kv2"><span>Day</span><b>${e.day} / ${e.span}</b></div><div class="kv2"><span>Finish</span><b>${fmtD(e.finish)}</b></div>${healthTag(e)}</div>
-    <div class="inst" style="--x:${X(e.elapsed)}%"><div class="hud"><b>${e.c.n} · ${e.pct}%</b><small>Due ${fmtD(addD(e.c.aE))} · Today Day ${e.day}</small></div><div class="hair"></div>
+    <div class="inst" style="--x:${X(e.elapsed)}%"><div class="hud"><b>${e.c.n} · ${e.pct}%</b><small>Due ${fmtD(addD(e.c.aE))}</small></div><div class="hair"></div>
       <div class="planl"><em>PLAN</em>${e.M.slice(0, 6).map((m) => `<i style="left:${X(m.wE)}%"></i>`).join("")}</div>
       <svg class="vern" viewBox="0 0 1000 14" preserveAspectRatio="none" aria-hidden="true">${vern}</svg>
       <div class="blade">${bladeSegs(e)}</div></div>
     <div class="slabs">${labs}</div>
-    <div class="tbf"><span>${e.next ? `Next <b>${e.next.n} · Starts ${fmtD(addD(e.next.aS))}</b>` : "<b>Final Stage</b>"}</span><span>Started <b class="mono">${fmtD(START)}</b></span><span>Red Ticks = Where The Schedule Shifted</span></div></section>`;
+    <div class="tbf"><span>${e.next ? `Next <b>${e.next.n} · ${fmtD(addD(e.next.aS))}</b>` : "<b>Final Stage</b>"}</span></div></section>`;
 }
 const bladeRow = (e) => `<div class="blade sm">${bladeSegs(e, true)}</div><div class="rtx"><b>${e.c.n} · ${e.pct}%</b><span class="mono" style="color:var(--faint)">${fmtD(e.finish)}</span></div>`;
 
 /* ====================== PAGE DATA ====================== */
+// Cards stay short: labels, numbers, dates. Every longer explanation lives in the Details panel (det).
 const P = {};
 
 // ---------- ENGAGEMENT ----------
 P.eng = {
-  title: "Engagement Page", desc: "One engagement: Vendor & Bill Cost Audit for Harbor & Pine Bakery. The Telemetry Blade progress bar (your Round 2 pick) sits on top. Findings, discovery and hours live in the tabs.",
-  rail: `<div class="logo">HP</div><h2 class="nm">Vendor &amp; Bill Cost Audit</h2><div class="sub">Harbor &amp; Pine Bakery Co. · ENG-2041</div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><span class="tag">Audit Stage</span><span class="tag m">Bend, OR</span></div>
+  title: "Engagement",
+  rail: `<div class="logo">HP</div><h2 class="nm">Bill Cost Audit</h2><div class="sub">Harbor &amp; Pine · ENG-2041</div>
     ${qa([["note", "Note"], ["check", "Task"], ["cal", "Meet"], ["file", "Upload"]])}<hr>
-    ${ring(64, "#E09A50", "Engagement Health", "3 days behind · client replies in about 2 days", det("e-health", "Health Score", "Engagement Health · 64", [["Schedule", "3 Days Behind"], ["Client Response Time", "About 2 Days"], ["Open Asks Of Client", "3"], ["Budget Used", "62% Of Hours"]], ["Discovery ran 3 days long waiting on merchant statements.", "Audit is on pace if statements arrive this week."]))}<hr>
-    <div class="facts">${fact("cal", "Started · Target Finish", "Jul 28 · Nov 12", 1)}${fact("money", "Fee", "$6,000 Fixed · $3,000 Paid", 1)}${fact("users", "Client Lead", "Maya Okafor · Owner")}${fact("eye", "Client Portal", "Shared · 4 Findings Visible")}</div><hr>
-    <div style="display:flex;justify-content:space-between;font-size:12.5px"><span class="k">Discovery Collected</span><b>14 Of 19 Vendors</b></div><div class="bar" style="margin-top:6px;background:rgba(160,178,214,.2)"><i style="width:74%"></i></div>`,
+    ${ring(64, "#E09A50", "Health", "Needs Attention", det("e-health", "Health Score", "Engagement Health · 64", [["Schedule", "3 Days Behind"], ["Client Replies", "About 2 Days"], ["Open Asks", "3"], ["Hours Used", "62%"]], ["Discovery ran 3 days long waiting on merchant statements.", "Audit is on pace if statements arrive this week."]))}<hr>
+    <div class="facts">${fact("money", "Fee", "$6,000", 1)}${fact("users", "Client Lead", "Maya Okafor")}${fact("cal", "Finish", "Nov 12", 1)}</div>`,
   top: () => bladeFull(eng(3, 62, 2, 3)),
   kpis: [
-    { id: "sav", l: "Savings Found", v: "$18,400/Yr", c: "--lime", bars: [20, 35, 42, 60, 74, 100], rows: [["Waste Hauling", "$6,900"], ["Merchant Fees", "$5,200"], ["Phone Lines", "$2,540"], ["Insurance", "$3,760"]] },
-    { id: "ven", l: "Vendors Reviewed", v: "14 / 19", c: "--gink", note: "74% · 5 Waiting On Bills", rows: [["Reviewed", "14"], ["Waiting On Bills", "5"], ["Total Spend Reviewed", "$212,600/Yr"]] },
-    { id: "hrs", l: "Hours Logged", v: "38.5", c: "--blue", note: "Of 60 Planned · Internal", rows: [["Planned", "60"], ["Logged", "38.5"], ["Effective Rate", "$156/Hr"]] },
-    { id: "mar", l: "Margin", v: "71%", c: "--lime", note: "Internal Only", rows: [["Fee", "$6,000"], ["Costs", "$1,740"], ["Margin", "71%"]] }],
-  lib: [{ id: "dl", l: "Days Left", v: "53", c: "--blue", note: "Finish Nov 12", rows: [["Target Finish", "Nov 12"]] }, { id: "of", l: "Open Findings", v: "7", c: "--amber", note: "3 Not Yet Shown To Client", rows: [["Shown To Client", "4"], ["Internal", "3"]] }, { id: "wc", l: "Waiting On Client", v: "3", c: "--red", note: "Oldest 9 Days", rows: [["Merchant Statements", "9 Days"], ["Insurance Policy", "4 Days"], ["Lease Copy", "2 Days"]] }, { id: "roi", l: "Client ROI", v: "3.1×", c: "--gink", note: "Savings ÷ Fee", rows: [["Savings Year One", "$18,400"], ["Fee", "$6,000"]] }],
+    { id: "sav", l: "Savings Found", v: "$18.4K", c: "--lime", rows: [["Per Year", "$18,400"], ["Waste Hauling", "$6,900"], ["Merchant Fees", "$5,200"], ["Insurance", "$3,760"], ["Phone Lines", "$2,540"]] },
+    { id: "ven", l: "Vendors Done", v: "14/19", c: "--gink", rows: [["Reviewed", "14"], ["Waiting On Bills", "5"], ["Spend Reviewed", "$212,600/Yr"]] },
+    { id: "hrs", l: "Hours", v: "38.5", c: "--blue", rows: [["Planned", "60"], ["Logged", "38.5"], ["Effective Rate", "$156/Hr"], ["Visible To", "Admin Only"]] },
+    { id: "mar", l: "Margin", v: "71%", c: "--lime", rows: [["Fee", "$6,000"], ["Costs", "$1,740"], ["Visible To", "Admin Only"]] }],
+  lib: [{ id: "dl", l: "Days Left", v: "53", c: "--blue", rows: [["Finish", "Nov 12"]] }, { id: "of", l: "Open Findings", v: "7", c: "--amber", rows: [["Shown To Client", "4"], ["Internal", "3"]] }, { id: "wc", l: "Waiting On Client", v: "3", c: "--red", rows: [["Merchant Statements", "9 Days"], ["Insurance Policy", "4 Days"], ["Lease Copy", "2 Days"]] }, { id: "roi", l: "Client ROI", v: "3.1×", c: "--gink", rows: [["Savings Year One", "$18,400"], ["Fee", "$6,000"]] }],
   nba: [
-    { c: "--amber", i: "eye", h: "Ready To Share", t: "3 findings are done but hidden from the client", b: "Show To Client", d: det("n-share", "Next Best Action", "Share 3 Findings", [["Findings", "3"], ["Annual Impact", "$9,740"]], ["Waste hauler rate above market", "Four unused phone lines", "Duplicate card-reader rental"]) },
-    { c: "--red", i: "clock", h: "Waiting 9 Days", t: "Last 3 merchant processing statements", b: "Nudge Luis", d: det("n-nudge", "Next Best Action", "Merchant Statements", [["Asked", "Sep 6"], ["Asked Of", "Luis Ortega"], ["Blocks", "Merchant Fee Finding"]]) },
-    { c: "--blue", i: "cal", h: "Audit Due Sep 28", t: "2 of 4 audit steps left: savings estimate, findings draft", b: "Open Checklist", d: det("n-audit", "Next Best Action", "Audit Checklist", [["Due", "Sep 28"], ["Done", "2 Of 4"]], ["✓ Statements For Every Vendor", "✓ Rates Checked Against Market", "Savings Estimated", "Findings Drafted"]) }],
+    { c: "--amber", i: "eye", h: "Share 3 Findings", b: "Share", d: det("n-share", "Next Best Action", "Share 3 Findings", [["Findings", "3"], ["Annual Impact", "$9,740"]], ["Done but still hidden from the client.", "Waste hauler rate above market", "Four unused phone lines", "Duplicate card-reader rental"]) },
+    { c: "--red", i: "clock", h: "Statements 9 Days Late", b: "Nudge", d: det("n-nudge", "Next Best Action", "Merchant Statements", [["Asked", "Sep 6"], ["Asked Of", "Luis Ortega"], ["Blocks", "Merchant Fee Finding"]], ["Last 3 merchant processing statements are still missing."]) },
+    { c: "--blue", i: "cal", h: "Audit Due Sep 28", b: "Checklist", d: det("n-audit", "Next Best Action", "Audit Checklist", [["Due", "Sep 28"], ["Done", "2 Of 4"]], ["✓ Statements For Every Vendor", "✓ Rates Checked Against Market", "Savings Estimated", "Findings Drafted"]) }],
   tiles: [
-    ["Key People", "--blue", `<div class="stack" style="margin-bottom:10px">${["MO", "LO", "PS"].map((x, i) => `<span class="av" style="background:${AVC[i]}">${x}</span>`).join("")}</div><div class="kv"><div class="tap" data-d="${det("p-maya", "Contact", "Maya Okafor", [["Role", "Owner · Decision Maker"], ["Mobile", "(541) 555-0187"], ["Prefers", "Text, Mornings"]])}"><div class="k">Decision Maker</div><div class="v">Maya Okafor · Owner</div></div><div class="tap" data-d="${det("p-luis", "Contact", "Luis Ortega", [["Role", "Ops Manager · Day-To-Day"], ["Open Asks", "2"], ["Portal", "Not Activated"]])}"><div class="k">Sends Us Documents</div><div class="v">Luis Ortega · Ops Manager</div></div></div>`],
-    ["Money", "--lime", `<div class="kv"><div><div class="k">Fee · Paid</div><div class="v mono">$6,000 · $3,000</div></div><div><div class="k">Next Invoice</div><div class="v mono">$3,000 · At Findings Review</div></div><div><div class="k">Savings Found</div><div class="v mono" style="color:var(--lime)">$18,400/Yr</div></div></div>`],
-    ["Savings By Category", "--gold", [["Waste Hauling", 6900], ["Merchant Fees", 5200], ["Insurance", 3760], ["Phone Lines", 2540]].map(([n, v]) => `<div class="hb tap" data-d="${det("cat-" + n, "Savings Category", n, [["Annual Savings", "$" + v.toLocaleString()], ["Status", "Identified"]])}"><span class="ell">${n}</span><div class="bar"><i style="width:${v / 69}%;--c:var(--lime)"></i></div><b class="mono">$${(v / 1000).toFixed(1)}k</b></div>`).join("")]],
-  tasks: [["Estimate savings for all 14 vendors", "us", "Sep 24", "--amber"], ["Draft findings report", "us", "Sep 28", "--blue"], ["Book findings review with Maya", "us", "Sep 30", "--blue"], ["Send last 3 merchant statements", "client", "Overdue 9d", "--red"], ["Upload insurance policy", "client", "Sep 26", "--amber"], ["Copy of building lease", "client", "Sep 29", "--blue"]],
-  pinsTitle: "Pinned Files", pins: [["PDF", "#E37064", "Signed Proposal", "Aug 6"], ["XLS", "#6CC191", "Vendor List", "19 Vendors"], ["PDF", "#8FB3EA", "Merchant Statements", "9 Of 12"], ["DOC", "#E3C88E", "Findings Draft", "Edited Today"]],
-  tabs: [["Findings", 7, () => tbl(["Finding", "Category", "Annual Impact", "Effort", "Priority", "Client Sees"], [["Waste hauler rate 22% above market", "Waste", "$6,900", "Low", "High", "Yes"], ["Merchant fee tier mismatch", "Payments", "$5,200", "Medium", "High", "Yes"], ["Insurance overlap on vehicles", "Insurance", "$3,760", "Medium", "Medium", "No"], ["Four unused phone lines", "Telecom", "$2,540", "Low", "Medium", "No"], ["Duplicate card-reader rental", "Payments", "$1,180", "Low", "Low", "No"]], [2], "Finding")],
-    ["Discovery", 19, () => tbl(["Vendor", "Category", "Monthly", "Bills In"], [["Cascade Waste Co.", "Waste", "$1,840", "12 Of 12"], ["Summit Card Services", "Payments", "$1,310", "9 Of 12"], ["High Desert Mutual", "Insurance", "$960", "Policy Pending"], ["Ridgeline Telecom", "Telecom", "$690", "12 Of 12"], ["Pacific Linen Supply", "Linens", "$540", "12 Of 12"]], [2], "Vendor")],
-    ["Hours", null, () => tbl(["Week", "Work", "Hours"], [["Sep 15", "Rate checks, vendor calls", "9.5"], ["Sep 8", "Statement review", "11.0"], ["Sep 1", "Discovery follow-ups", "6.0"]], [2], "Hours")],
-    ["Calculators", 3, () => `<div class="kv"><div class="tap" data-d="${det("calc1", "Calculator", "Merchant Fee Calculator", [["Effective Rate Now", "3.1%"], ["Market Rate", "2.6%"], ["Annual Savings", "$5,200"]])}"><div class="k">Merchant Fee Calculator</div><div class="v">3.1% Now → 2.6% Market</div></div><div><div class="k">Waste Pickup Right-Sizer</div><div class="v">6 Pickups → 4 Pickups</div></div><div><div class="k">Phone Line Counter</div><div class="v">11 Lines · 4 Unused</div></div></div>`]],
-  feed: [["email", "mail", "--blue", "Emailed Luis about statements", "Second reminder · no reply yet", "2h"], ["task", "check", "--lime", "Rates Checked Against Market done", "Audit step 2 of 4", "Yesterday"], ["file", "file", "--gold", "Maya uploaded Ridgeline bills", "12 PDFs via client portal", "Sep 18"], ["meet", "cal", "--violet", "Discovery wrap-up call", "40 min · notes saved", "Sep 15"], ["note", "note", "--amber", "Insurance renews in March", "Good time to rebid", "Sep 12"]]
+    ["Key People", "--blue", people([["MO", "Maya Okafor", "Owner", det("p-maya", "Contact", "Maya Okafor", [["Role", "Owner · Decision Maker"], ["Mobile", "(541) 555-0187"], ["Prefers", "Text, Mornings"]])], ["LO", "Luis Ortega", "Ops Manager", det("p-luis", "Contact", "Luis Ortega", [["Role", "Ops Manager · Sends Documents"], ["Open Asks", "2"], ["Portal", "Not Activated"]])]])],
+    ["Money", "--lime", nums([["Fee", "$6,000"], ["Paid", "$3,000"], ["Next Bill", "Sep 30"]], det("money", "Money", "Fees & Invoices", [["Fee", "$6,000 Fixed"], ["Paid", "$3,000 · Aug 6"], ["Next Invoice", "$3,000 · At Findings Review"], ["Savings Found", "$18,400/Yr"]]))],
+    ["Savings", "--gold", hbars([["Waste", 6900], ["Merchant", 5200], ["Insurance", 3760]], (v) => "$" + (v / 1000).toFixed(1) + "K", "cat") + more(det("cat-all", "Savings By Category", "All Categories", [["Waste Hauling", "$6,900"], ["Merchant Fees", "$5,200"], ["Insurance", "$3,760"], ["Phone Lines", "$2,540"], ["Total", "$18,400/Yr"]]))]],
+  tasks: [["Estimate savings", "us", "Sep 24", "--amber"], ["Draft findings", "us", "Sep 28", "--blue"], ["Book review", "us", "Sep 30", "--blue"], ["Merchant statements", "client", "9d Late", "--red"], ["Insurance policy", "client", "Sep 26", "--amber"], ["Lease copy", "client", "Sep 29", "--blue"]],
+  pinsTitle: "Pinned Files", pins: [["PDF", "#E37064", "Signed Proposal", "Signed Aug 6"], ["XLS", "#6CC191", "Vendor List", "19 Vendors"], ["DOC", "#E3C88E", "Findings Draft", "Edited Today"]],
+  tabs: [["Findings", 7, () => tbl(["Finding", "Impact", "Priority"], [["Waste Hauler Rate", "$6,900", pill("High", "r")], ["Merchant Fee Tier", "$5,200", pill("High", "r")], ["Vehicle Insurance", "$3,760", pill("Med", "a")], ["Unused Phone Lines", "$2,540", pill("Med", "a")]], [1], "Finding", [["Waste Hauler Rate", "22% above market · Low effort · Client sees it"], ["Merchant Fee Tier", "Tier mismatch · Medium effort · Client sees it"], ["Vehicle Insurance", "Coverage overlap · Medium effort · Internal"], ["Unused Phone Lines", "4 lines unused · Low effort · Internal"]])],
+    ["Vendors", 19, () => tbl(["Vendor", "Monthly", "Bills"], [["Cascade Waste", "$1,840", "12/12"], ["Summit Card", "$1,310", "9/12"], ["High Desert Mutual", "$960", "0/1"], ["Ridgeline Telecom", "$690", "12/12"]], [1, 2], "Vendor")],
+    ["Hours", 3, () => tbl(["Week", "Hours"], [["Sep 15", "9.5"], ["Sep 8", "11.0"], ["Sep 1", "6.0"]], [1], "Hours", [["Sep 15", "Rate checks, vendor calls"], ["Sep 8", "Statement review"], ["Sep 1", "Discovery follow-ups"]])]],
+  feed: [["email", "mail", "--blue", "Emailed Luis", "2h", "Second reminder about statements · no reply yet"], ["task", "check", "--lime", "Rate check done", "1d", "Audit step 2 of 4"], ["file", "file", "--gold", "12 bills uploaded", "Sep 18", "Maya uploaded Ridgeline bills via the client portal"], ["meet", "cal", "--violet", "Discovery call", "Sep 15", "40 min · notes saved"], ["note", "note", "--amber", "Insurance note", "Sep 12", "Insurance renews in March · good time to rebid"]]
 };
 
 // ---------- CONTACT ----------
 P.con = {
-  title: "Contact Page", desc: "One person: Maya Okafor, owner of Harbor & Pine. Leads with how warm the relationship is, how she likes to be reached, and who reports to her.",
-  rail: `<div class="logo round">MO</div><h2 class="nm">Maya Okafor</h2><div class="sub">Owner · Harbor &amp; Pine Bakery Co.</div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><span class="tag">Decision Maker</span><span class="tag m">Prefers Text</span></div>
+  title: "Contact",
+  rail: `<div class="logo round">MO</div><h2 class="nm">Maya Okafor</h2><div class="sub">Owner · Harbor &amp; Pine</div>
     ${qa([["phone", "Call"], ["msg", "Text"], ["mail", "Email"], ["note", "Note"]])}<hr>
-    ${ring(82, "#6CC191", "Relationship Warmth", "Warm · last touch 2 days ago · replies same day", det("c-warm", "Warmth Score", "Relationship Warmth · 82", [["Last Touch", "2 Days Ago"], ["Average Reply", "Same Day"], ["Meetings This Year", "6"], ["Sentiment", "Positive"]]))}<hr>
-    <div class="facts">${fact("phone", "Mobile", "(541) 555-0187", 1)}${fact("mail", "Email", "maya@harborpine.example")}${fact("clock", "Best Time", "Weekday Mornings")}${fact("bldg", "Office", "Bend, OR")}${fact("eye", "Client Portal", "Active · Last Login 3 Days Ago")}</div>`,
+    ${ring(82, "#6CC191", "Warmth", "Warm", det("c-warm", "Warmth Score", "Relationship Warmth · 82", [["Last Touch", "2 Days Ago"], ["Average Reply", "Same Day"], ["Meetings This Year", "6"], ["Sentiment", "Positive"]]))}<hr>
+    <div class="facts">${fact("phone", "Mobile", "(541) 555-0187", 1)}${fact("mail", "Email", "maya@harborpine.example")}${fact("clock", "Best Time", "Mornings")}</div>`,
   kpis: [
-    { id: "lt", l: "Last Touch", v: "2 Days", c: "--lime", note: "Text · Sep 18", rows: [["Channel", "Text"], ["Topic", "Merchant statements"]] },
-    { id: "rp", l: "Average Reply", v: "Same Day", c: "--gink", note: "Fastest By Text", rows: [["Text", "2 Hrs"], ["Email", "1 Day"]] },
-    { id: "mt", l: "Meetings This Year", v: "6", c: "--blue", bars: [1, 0, 1, 2, 1, 1].map((x) => x * 45 + 10), rows: [["Next", "Thu Sep 30 · Findings Review"]] },
-    { id: "oa", l: "Open Asks", v: "2", c: "--red", note: "Oldest 4 Days", rows: [["Insurance policy", "4 Days"], ["Lease copy", "2 Days"]] }],
-  lib: [{ id: "sv", l: "Savings Found For Her", v: "$18,400/Yr", c: "--lime", rows: [["Engagement", "Vendor & Bill Cost Audit"]] }, { id: "ref", l: "Referrals Given", v: "1", c: "--gink", rows: [["Copperline Dental Group", "Feb"]] }, { id: "pl", l: "Portal Logins", v: "14", c: "--blue", rows: [["Last", "3 Days Ago"]] }],
+    { id: "lt", l: "Last Touch", v: "2 Days", c: "--lime", rows: [["Channel", "Text"], ["Date", "Sep 18"], ["Topic", "Merchant statements"]] },
+    { id: "rp", l: "Replies", v: "Same Day", c: "--gink", rows: [["By Text", "2 Hrs"], ["By Email", "1 Day"]] },
+    { id: "mt", l: "Meetings", v: "6", c: "--blue", rows: [["This Year", "6"], ["Next", "Thu Sep 30 · Findings Review"]] },
+    { id: "oa", l: "Open Asks", v: "2", c: "--red", rows: [["Insurance Policy", "4 Days"], ["Lease Copy", "2 Days"]] }],
+  lib: [{ id: "sv", l: "Savings Found", v: "$18.4K", c: "--lime", rows: [["Engagement", "Vendor & Bill Cost Audit"]] }, { id: "ref", l: "Referrals", v: "1", c: "--gink", rows: [["Copperline Dental Group", "Feb"]] }, { id: "pl", l: "Portal Logins", v: "14", c: "--blue", rows: [["Last", "3 Days Ago"]] }],
   nba: [
-    { c: "--lime", i: "star", h: "Ask For A Referral", t: "Savings over $15k and she's happy. She referred once before.", b: "Draft Ask", d: det("cn1", "Next Best Action", "Ask For A Referral", [["Savings Found", "$18,400/Yr"], ["Past Referrals", "1"]]) },
-    { c: "--blue", i: "cal", h: "Meeting Thursday", t: "Findings review. She likes numbers first, short summary.", b: "Prep Brief", d: det("cn2", "Next Best Action", "Findings Review Prep", [["When", "Thu Sep 30 · 9:00 AM"], ["Where", "Video"]], ["Lead with total savings", "One page summary", "Decide on waste hauler first"]) },
-    { c: "--amber", i: "users", h: "Portal Not Used", t: "Luis (reports to Maya) never activated his portal invite", b: "Resend Invite", d: det("cn3", "Next Best Action", "Luis Ortega Portal Invite", [["Sent", "Aug 7"], ["Status", "Not Activated"]]) }],
+    { c: "--lime", i: "star", h: "Ask For Referral", b: "Draft", d: det("cn1", "Next Best Action", "Ask For A Referral", [["Savings Found", "$18,400/Yr"], ["Past Referrals", "1"]], ["Savings over $15K and she's happy.", "She referred once before."]) },
+    { c: "--blue", i: "cal", h: "Review Thursday", b: "Prep", d: det("cn2", "Next Best Action", "Findings Review Prep", [["When", "Thu Sep 30 · 9:00 AM"], ["Where", "Video"]], ["Lead with total savings", "One-page summary", "Decide on waste hauler first"]) },
+    { c: "--amber", i: "users", h: "Luis Portal Unused", b: "Resend", d: det("cn3", "Next Best Action", "Luis Ortega Portal Invite", [["Sent", "Aug 7"], ["Status", "Not Activated"]]) }],
   tiles: [
-    ["Engagements", "--gold", `<div class="kv"><div class="tap" data-d="${det("ce1", "Engagement", "Vendor & Bill Cost Audit", [["Stage", "Audit · 62%"], ["Role", "Decision Maker"], ["Finish", "Nov 12"]])}"><div class="k">Active · Audit Stage</div><div class="v">Vendor &amp; Bill Cost Audit</div><div class="bar" style="margin-top:6px"><i style="width:50%"></i></div></div><div><div class="k">Closed · Jan</div><div class="v">Front Counter Process Review</div></div></div>`],
-    ["Reporting", "--blue", `<div class="org"><span class="p">Reports To: Board Of Owners</span><span class="ln"></span><span class="p me">Maya Okafor</span><span class="ln"></span><div class="row">${["Luis Ortega", "Priya Shah", "Dev Kumar"].map((n) => `<span class="p" data-d="${det("rp-" + n, "Contact", n, [["Reports To", "Maya Okafor"]])}">${n}</span>`).join("")}</div></div>`],
-    ["Preferences", "--violet", `<div class="kv"><div><div class="k">Reach Her By</div><div class="v">Text, Then Email</div></div><div><div class="k">Decides</div><div class="v">Fast, Numbers First</div></div><div><div class="k">Personal Notes</div><div class="v">Runs a 5K every spring · Two kids</div></div></div>`]],
-  tasks: [["Send findings summary before Thursday", "us", "Sep 29", "--amber"], ["Thank-you note after review", "us", "Oct 1", "--blue"], ["Upload insurance policy", "client", "Sep 26", "--amber"], ["Copy of building lease", "client", "Sep 29", "--blue"]],
+    ["Engagements", "--gold", nums([["Active", "1"], ["Closed", "1"], ["Stage", "Audit"]], det("ce1", "Engagements", "Maya's Engagements", [["Vendor & Bill Cost Audit", "Audit · 62%"], ["Front Counter Review", "Closed · Jan"]]))],
+    ["Team", "--blue", people([["LO", "Luis Ortega", "Ops", det("rp-lo", "Contact", "Luis Ortega", [["Reports To", "Maya Okafor"], ["Role", "Ops Manager"]])], ["PS", "Priya Shah", "Bookkeeper", det("rp-ps", "Contact", "Priya Shah", [["Reports To", "Maya Okafor"], ["Role", "Bookkeeper"]])], ["DK", "Dev Kumar", "Baker", det("rp-dk", "Contact", "Dev Kumar", [["Reports To", "Maya Okafor"], ["Role", "Head Baker"]])]])],
+    ["Preferences", "--violet", nums([["Reach By", "Text"], ["Decides", "Fast"], ["Likes", "Numbers"]], det("pref", "Preferences", "How Maya Works", [["Reach By", "Text, Then Email"], ["Best Time", "Weekday Mornings"], ["Decides", "Fast, Numbers First"]], ["Runs a 5K every spring", "Two kids"]))]],
+  tasks: [["Send summary", "us", "Sep 29", "--amber"], ["Thank-you note", "us", "Oct 1", "--blue"], ["Insurance policy", "client", "Sep 26", "--amber"], ["Lease copy", "client", "Sep 29", "--blue"]],
   pinsTitle: "Pinned Files", pins: [["PDF", "#E37064", "Signed Proposal", "Signed By Maya"], ["DOC", "#E3C88E", "Meeting Notes", "Sep 15"], ["PDF", "#8FB3EA", "Intro Deck", "Viewed 3×"]],
-  tabs: [["Conversations", 23, () => tbl(["When", "Channel", "Summary"], [["Sep 18", "Text", "Statements coming Friday"], ["Sep 15", "Meeting", "Discovery wrap-up"], ["Sep 9", "Email", "Sent vendor list"], ["Aug 30", "Call", "Questions on scope"]], [], "Conversation")],
-    ["Meetings", 6, () => tbl(["Date", "Meeting", "Length"], [["Sep 30", "Findings Review (Upcoming)", "60 Min"], ["Sep 15", "Discovery Wrap-Up", "40 Min"], ["Aug 6", "Proposal Walkthrough", "30 Min"]], [2], "Meeting")],
-    ["Notes", 4, () => `<div class="kv"><div><div class="k">Sep 12</div><div class="v">Worried about losing her waste hauler if she switches.</div></div><div><div class="k">Aug 30</div><div class="v">Wants savings shared with partners as a one-pager.</div></div></div>`],
-    ["Portal Activity", 14, () => tbl(["When", "Did"], [["Sep 21", "Viewed 4 findings"], ["Sep 18", "Uploaded 12 bills"], ["Sep 2", "Signed in"]], [], "Activity")]],
-  feed: [["text", "msg", "--lime", "Text from Maya", "\"Statements coming Friday, Luis is on it\"", "2d"], ["meet", "cal", "--violet", "Findings review booked", "Thu Sep 30 · 9:00 AM", "3d"], ["email", "mail", "--blue", "You sent the vendor list", "Opened twice", "Sep 9"], ["note", "note", "--amber", "Note: waste hauler worry", "Wants to keep same driver", "Sep 12"]]
+  tabs: [["Conversations", 23, () => tbl(["Date", "Channel"], [["Sep 18", "Text"], ["Sep 15", "Meeting"], ["Sep 9", "Email"], ["Aug 30", "Call"]], [], "Conversation", [["Sep 18", "Statements coming Friday"], ["Sep 15", "Discovery wrap-up"], ["Sep 9", "Sent vendor list"], ["Aug 30", "Questions on scope"]])],
+    ["Meetings", 6, () => tbl(["Date", "Meeting", "Length"], [["Sep 30", "Findings Review", "60m"], ["Sep 15", "Wrap-Up", "40m"], ["Aug 6", "Proposal", "30m"]], [2], "Meeting")],
+    ["Notes", 4, () => tbl(["Date", "Note"], [["Sep 12", "Hauler Worry"], ["Aug 30", "Wants One-Pager"]], [], "Note", [["Sep 12", "Worried about losing her waste hauler if she switches"], ["Aug 30", "Wants savings shared with partners as a one-pager"]])]],
+  feed: [["text", "msg", "--lime", "Text from Maya", "2d", "\"Statements coming Friday, Luis is on it\""], ["meet", "cal", "--violet", "Review booked", "3d", "Thu Sep 30 · 9:00 AM"], ["email", "mail", "--blue", "Vendor list sent", "Sep 9", "Opened twice"], ["note", "note", "--amber", "Hauler note", "Sep 12", "Wants to keep the same driver"]]
 };
 
 // ---------- SERVICE ----------
 P.svc = {
-  title: "Service Page", desc: "One offering: Vendor & Bill Cost Audit. Shows how it sells and performs (win rate, savings, margin), its phases and deliverables template, and every engagement using it.",
-  rail: `<div class="logo">VB</div><h2 class="nm">Vendor &amp; Bill Cost Audit</h2><div class="sub">Core Service · Since 2024</div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><span class="tag">Shown To Clients</span><span class="tag m">Cost Audits</span></div>
+  title: "Service",
+  rail: `<div class="logo">VB</div><h2 class="nm">Bill Cost Audit</h2><div class="sub">Core Service</div>
     ${qa([["edit", "Edit"], ["copy", "Copy"], ["eye", "Preview"], ["file", "Proposal"]])}<hr>
-    ${ring(68, "#C5A059", "Win Rate", "9 won of 13 proposals this year", det("s-win", "Win Rate", "Win Rate · 68%", [["Leads", "14"], ["Proposals Sent", "13"], ["Won", "9"], ["Lost On Price", "2"]]))}<hr>
-    <div class="facts">${fact("money", "Pricing Model", "Fixed Fee")}${fact("money", "Price", "From $6,000", 1)}${fact("clock", "Timeline", "12–16 Weeks")}${fact("layers", "Phases · Steps", "5 Phases · 21 Steps")}${fact("check", "Used This Year", "9 Engagements")}</div>`,
+    ${ring(68, "#C5A059", "Win Rate", "9 Of 13", det("s-win", "Win Rate", "Win Rate · 68%", [["Leads", "14"], ["Proposals Sent", "13"], ["Won", "9"], ["Lost On Price", "2"]]))}<hr>
+    <div class="facts">${fact("money", "Price", "From $6,000", 1)}${fact("clock", "Timeline", "12–16 Weeks")}${fact("layers", "Phases", "5")}</div>`,
   kpis: [
-    { id: "ae", l: "Active Engagements", v: "4", c: "--gink", note: "2 In Audit", rows: [["Discovery", "1"], ["Audit", "2"], ["Implementation", "1"]] },
-    { id: "as", l: "Average Savings Found", v: "$16,200/Yr", c: "--lime", bars: [40, 55, 48, 70, 62, 100], rows: [["Best", "$31,900/Yr"], ["Lowest", "$7,400/Yr"]] },
-    { id: "am", l: "Average Margin", v: "68%", c: "--lime", note: "Internal Only", rows: [["Average Fee", "$6,400"], ["Average Hours", "41"]] },
-    { id: "al", l: "Average Length", v: "104 Days", c: "--blue", note: "Plan Says 98", rows: [["Planned", "98 Days"], ["Actual", "104 Days"]] }],
-  lib: [{ id: "rev", l: "Revenue This Year", v: "$57,600", c: "--gink", rows: [["Engagements", "9"]] }, { id: "roi", l: "Average Client ROI", v: "2.5×", c: "--lime", rows: [["Savings ÷ Fee", "2.5×"]] }, { id: "po", l: "Proposals Out", v: "2", c: "--amber", rows: [["Saltmarsh Outfitters", "6 Days"], ["Northwind Print Shop", "2 Days"]] }],
+    { id: "ae", l: "Active", v: "4", c: "--gink", rows: [["Discovery", "1"], ["Audit", "2"], ["Implementation", "1"]] },
+    { id: "as", l: "Avg Savings", v: "$16.2K", c: "--lime", rows: [["Per Year", "$16,200"], ["Best", "$31,900/Yr"], ["Lowest", "$7,400/Yr"]] },
+    { id: "am", l: "Avg Margin", v: "68%", c: "--lime", rows: [["Average Fee", "$6,400"], ["Average Hours", "41"], ["Visible To", "Admin Only"]] },
+    { id: "al", l: "Avg Length", v: "104d", c: "--blue", rows: [["Planned", "98 Days"], ["Actual", "104 Days"]] }],
+  lib: [{ id: "rev", l: "Revenue", v: "$57.6K", c: "--gink", rows: [["This Year", "$57,600"], ["Engagements", "9"]] }, { id: "roi", l: "Client ROI", v: "2.5×", c: "--lime", rows: [["Savings ÷ Fee", "2.5×"]] }, { id: "po", l: "Proposals Out", v: "2", c: "--amber", rows: [["Saltmarsh Outfitters", "6 Days"], ["Northwind Print Shop", "2 Days"]] }],
   nba: [
-    { c: "--lime", i: "money", h: "Price Check", t: "Last 4 deals signed at full price. Consider $6,500.", b: "Review Pricing", d: det("sn1", "Next Best Action", "Price Check", [["Last 4 Deals", "Full Price"], ["Average ROI", "2.5×"]]) },
-    { c: "--amber", i: "layers", h: "Template Gap", t: "2 engagements added a \"Telecom Contracts\" step by hand", b: "Add To Template", d: det("sn2", "Next Best Action", "Add Step To Template", [["Step", "Telecom Contracts"], ["Added By Hand In", "2 Engagements"]]) },
-    { c: "--red", i: "clock", h: "Proposal Quiet 6 Days", t: "Saltmarsh Outfitters hasn't opened the proposal", b: "Follow Up", d: det("sn3", "Next Best Action", "Saltmarsh Outfitters Proposal", [["Sent", "Sep 15"], ["Opened", "No"], ["Value", "$6,000"]]) }],
+    { c: "--lime", i: "money", h: "Raise Price?", b: "Review", d: det("sn1", "Next Best Action", "Price Check", [["Last 4 Deals", "Full Price"], ["Average ROI", "2.5×"], ["Try", "$6,500"]]) },
+    { c: "--amber", i: "layers", h: "Template Missing Step", b: "Add", d: det("sn2", "Next Best Action", "Add Step To Template", [["Step", "Telecom Contracts"], ["Added By Hand", "2 Engagements"]]) },
+    { c: "--red", i: "clock", h: "Saltmarsh Quiet 6d", b: "Follow Up", d: det("sn3", "Next Best Action", "Saltmarsh Outfitters Proposal", [["Sent", "Sep 15"], ["Opened", "No"], ["Value", "$6,000"]]) }],
   tiles: [
-    ["Pricing", "--lime", `<div class="kv"><div><div class="k">Model</div><div class="v">Fixed Fee · 50% Up Front</div></div><div><div class="k">Price</div><div class="v mono">From $6,000</div></div><div><div class="k">Typical Expenses</div><div class="v mono">$150 · Data Pulls</div></div></div>`],
-    ["Results", "--gold", [["Waste", 34], ["Merchant Fees", 28], ["Telecom", 18], ["Insurance", 14], ["Other", 6]].map(([n, v]) => `<div class="hb tap" data-d="${det("sr-" + n, "Savings Share", n, [["Share Of All Savings", v + "%"]])}"><span class="ell">${n}</span><div class="bar"><i style="width:${v * 2.6}%;--c:var(--lime)"></i></div><b class="mono">${v}%</b></div>`).join("")],
+    ["Pricing", "--lime", nums([["Model", "Fixed"], ["From", "$6,000"], ["Deposit", "50%"]], det("price", "Pricing", "Bill Cost Audit Pricing", [["Model", "Fixed Fee"], ["Price", "From $6,000"], ["Deposit", "50% Up Front"], ["Typical Expenses", "$150 · Data Pulls"]]))],
+    ["Results", "--gold", hbars([["Waste", 34], ["Merchant", 28], ["Telecom", 18]], (v) => v + "%", "sr") + more(det("sr-all", "Results", "Share Of All Savings", [["Waste", "34%"], ["Merchant Fees", "28%"], ["Telecom", "18%"], ["Insurance", "14%"], ["Other", "6%"]]))],
     ["Win Funnel", "--blue", `<div class="funnel">${[["Leads", 14, 100], ["Proposals", 13, 93], ["Won", 9, 64]].map(([n, v, w]) => `<div><span>${n}</span><div class="bar"><i style="width:${w}%"></i></div><b class="mono">${v}</b></div>`).join("")}</div>`]],
-  midLeft: ["Scope & Timeline", "--gold", [["Discovery", "Collect 12 months of bills, vendor list", "3 Weeks · 5 Steps"], ["Audit", "Check every rate against market", "3 Weeks · 4 Steps"], ["Recommendations", "Findings report and review meeting", "2 Weeks · 3 Steps"], ["Implementation", "Vendor letters, new contracts", "4–6 Weeks · 6 Steps"], ["Closeout", "Final report, savings confirmed", "1 Week · 3 Steps"]].map(([n, s, t], i) => `<div class="phase" data-d="${det("ph" + i, "Phase " + (i + 1), n, [["Length", t.split(" · ")[0]], ["Steps", t.split(" · ")[1]]], [s])}"><b class="n">${i + 1}</b><div><b>${n}</b><div class="note">${s}</div></div><span class="note mono">${t}</span></div>`).join("")],
-  pinsTitle: "Templates", pins: [["DOC", "#E3C88E", "Proposal Template", "v4"], ["DOC", "#6CC191", "Findings Report", "v3"], ["XLS", "#8FB3EA", "Files To Request", "11 Items"], ["PPT", "#E37064", "Kickoff Deck", "12 Slides"]],
-  tabs: [["Used In", 9, () => tbl(["Client", "Stage", "Fee", "Savings"], [["Harbor & Pine Bakery Co.", "Audit", "$6,000", "$18,400"], ["Mesa Verde Auto Care", "Implementation", "$6,500", "$22,100"], ["Juniper Ridge Vet Clinic", "Discovery", "$6,000", "—"], ["Bluewater Marina", "Audit", "$7,000", "$9,800"], ["Copperline Dental Group", "Closed", "$6,000", "$31,900"]], [2, 3], "Engagement")],
-    ["Deliverables", 5, () => `<ul class="dl"><li>Vendor & Spend Map</li><li>Findings Report With Annual Impact</li><li>Vendor Letters (Ready To Send)</li><li>Savings Tracker</li><li>Final Savings Report</li></ul>`],
-    ["Files To Request", 11, () => `<div class="chips">${["12 Months Of Bills", "Vendor List", "Merchant Statements", "Insurance Policies", "Leases", "Phone Bills", "Waste Contract", "Utility Bills", "Software List", "Payroll Provider", "Bank Fees"].map((x) => `<span class="chip">${x}</span>`).join("")}</div>`],
-    ["Internal Notes", null, () => `<div class="kv"><div><div class="k">Line Detail</div><div class="v">Plan 41 hrs: Discovery 10, Audit 16, Recs 7, Implementation 6, Close 2</div></div><div><div class="k">Note</div><div class="v">Merchant fee findings land best with restaurants and retail.</div></div></div>`]],
-  feed: [["deal", "check", "--lime", "Won: Bluewater Marina", "$7,000 · Traverse City, MI", "3d"], ["edit", "edit", "--gold", "Template updated", "Added 'Bank Fees' to files to request", "Sep 14"], ["deal", "mail", "--blue", "Proposal sent: Saltmarsh Outfitters", "$6,000 · not opened", "Sep 15"], ["deal", "alert", "--red", "Lost: Northpass Brewing", "Chose in-house review", "Aug 28"]]
+  midLeft: ["Phases", "--gold", [["Discovery", "3 Wks"], ["Audit", "3 Wks"], ["Recommendations", "2 Wks"], ["Implementation", "4–6 Wks"]].map(([n, t], i) => `<div class="phase" data-d="${det("ph" + i, "Phase " + (i + 1), n, [["Length", t]], [["Collect 12 months of bills, vendor list", "Check every rate against market", "Findings report and review meeting", "Vendor letters, new contracts"][i]])}"><b class="n">${i + 1}</b><b>${n}</b><span class="note mono">${t}</span></div>`).join("") + more(det("ph-all", "Phases", "All 5 Phases", [["Discovery", "3 Weeks · 5 Steps"], ["Audit", "3 Weeks · 4 Steps"], ["Recommendations", "2 Weeks · 3 Steps"], ["Implementation", "4–6 Weeks · 6 Steps"], ["Closeout", "1 Week · 3 Steps"]]))],
+  pinsTitle: "Templates", pins: [["DOC", "#E3C88E", "Proposal", "v4"], ["DOC", "#6CC191", "Findings Report", "v3"], ["XLS", "#8FB3EA", "File Requests", "11 Items"]],
+  tabs: [["Used In", 9, () => tbl(["Client", "Stage", "Savings"], [["Harbor & Pine", "Audit", "$18.4K"], ["Mesa Verde Auto", "Implement", "$22.1K"], ["Bluewater Marina", "Audit", "$9.8K"], ["Copperline Dental", "Closed", "$31.9K"]], [2], "Engagement")],
+    ["Deliverables", 5, () => `<ul class="dl">${["Vendor & Spend Map", "Findings Report", "Vendor Letters", "Savings Tracker"].map((x) => `<li>${x}</li>`).join("")}</ul>${more(det("dlv", "Deliverables", "All 5 Deliverables", [], ["Vendor & Spend Map", "Findings Report With Annual Impact", "Vendor Letters (Ready To Send)", "Savings Tracker", "Final Savings Report"]))}`],
+    ["File Requests", 11, () => `<div class="chips">${["12 Months Of Bills", "Vendor List", "Merchant Statements", "Insurance"].map((x) => `<span class="chip">${x}</span>`).join("")}</div>${more(det("frq", "File Requests", "All 11 Files", [], ["12 Months Of Bills", "Vendor List", "Merchant Statements", "Insurance Policies", "Leases", "Phone Bills", "Waste Contract", "Utility Bills", "Software List", "Payroll Provider", "Bank Fees"]))}`]],
+  feed: [["deal", "check", "--lime", "Won: Bluewater", "3d", "$7,000 · Traverse City, MI"], ["deal", "mail", "--blue", "Proposal: Saltmarsh", "Sep 15", "$6,000 · not opened"], ["edit", "edit", "--gold", "Template updated", "Sep 14", "Added 'Bank Fees' to file requests"], ["deal", "alert", "--red", "Lost: Northpass", "Aug 28", "Chose an in-house review"]]
 };
 
 // ---------- ENGAGEMENTS LIST ----------
-const ENGS = [["Harbor & Pine Bakery Co.", "Vendor & Bill Cost Audit", "Audit", 50, "3 Days Behind", "r", "$18,400", "Nov 12", [3, 62, 2, 3]], ["Mesa Verde Auto Care", "Vendor & Bill Cost Audit", "Implementation", 78, "On Track", "l", "$22,100", "Oct 20", [5, 20]], ["Copperline Dental Group", "Process Consulting", "Recommendations", 64, "On Track", "l", "$11,300", "Oct 31", [4, 40]], ["Juniper Ridge Vet Clinic", "Vendor & Bill Cost Audit", "Discovery", 22, "Waiting On Client", "a", "—", "Dec 18", [2, 30]], ["Saltmarsh Outfitters", "Efficiency Audit", "Proposal", 8, "Proposal Out", "b", "—", "Jan 9", [1, 50]], ["Bluewater Marina", "Vendor & Bill Cost Audit", "Audit", 46, "On Track", "l", "$9,800", "Nov 30", [3, 40]], ["Northwind Print Shop", "Process Consulting", "Discovery", 30, "2 Days Behind", "r", "—", "Dec 4", [2, 60, 1, 2]]];
+const ENGS = [["Harbor & Pine Bakery Co.", "Vendor & Bill Cost Audit", "Audit", 50, "3d Behind", "r", "$18.4K", "Nov 12", [3, 62, 2, 3]], ["Mesa Verde Auto Care", "Vendor & Bill Cost Audit", "Implementation", 78, "On Track", "l", "$22.1K", "Oct 20", [5, 20]], ["Copperline Dental Group", "Process Consulting", "Recommendations", 64, "On Track", "l", "$11.3K", "Oct 31", [4, 40]], ["Juniper Ridge Vet Clinic", "Vendor & Bill Cost Audit", "Discovery", 22, "Waiting", "a", "—", "Dec 18", [2, 30]], ["Saltmarsh Outfitters", "Efficiency Audit", "Proposal", 8, "Proposal Out", "b", "—", "Jan 9", [1, 50]], ["Bluewater Marina", "Vendor & Bill Cost Audit", "Audit", 46, "On Track", "l", "$9.8K", "Nov 30", [3, 40]], ["Northwind Print Shop", "Process Consulting", "Discovery", 30, "2d Behind", "r", "—", "Dec 4", [2, 60, 1, 2]]];
 P.engs = {
-  title: "Engagements Page", desc: "Every engagement at once. The rail becomes a pipeline you can filter by stage; the table shows each one's Telemetry Blade list-row bar.",
-  rail: `<div class="logo">${ic("layers").replace('class="icon"', 'class="icon" style="width:30px;height:30px;color:#111A2E"')}</div><h2 class="nm">Engagements</h2><div class="sub">7 Active · 2 Closed This Quarter</div>
+  title: "Engagements",
+  rail: `<div class="logo">${ic("layers").replace('class="icon"', 'class="icon" style="width:30px;height:30px"')}</div><h2 class="nm">Engagements</h2><div class="sub">7 Active</div>
     ${qa([["plus", "New"], ["filter", "Filter"], ["file", "Export"], ["cal", "Calendar"]])}<hr>
-    ${ring(71, "#6CC191", "On Track", "5 of 7 on schedule · 2 behind", det("es-health", "Pipeline Health", "On Track · 5 Of 7", [["On Track", "5"], ["Behind", "2"], ["Waiting On Client", "1"]]))}<hr>
-    <div class="k" style="font-size:11.5px;margin-bottom:6px">By Stage · Tap To Filter</div>
+    ${ring(71, "#6CC191", "On Track", "5 Of 7", det("es-health", "Pipeline Health", "On Track · 5 Of 7", [["On Track", "5"], ["Behind", "2"], ["Waiting On Client", "1"]]))}<hr>
     <div class="rlist" id="stageF">${[["All", 7, "#C5A059"], ["Proposal", 1, "#8FB3EA"], ["Discovery", 2, "#B79CE6"], ["Audit", 2, "#C5A059"], ["Recommendations", 1, "#E09A50"], ["Implementation", 1, "#6CC191"]].map(([n, c, col], i) => `<button data-stage="${n}" class="${i ? "" : "on"}" style="--c:${col}"><i></i>${n}<b>${c}</b></button>`).join("")}</div>`,
   kpis: [
-    { id: "ac", l: "Active", v: "7", c: "--gink", note: "2 Starting In Oct", rows: [["Proposal", "1"], ["In Progress", "6"]] },
-    { id: "sf", l: "Savings Found", v: "$61,600/Yr", c: "--lime", bars: [30, 42, 51, 64, 80, 100], rows: [["This Quarter", "$61,600"], ["Last Quarter", "$44,900"]] },
-    { id: "bh", l: "Behind Schedule", v: "2", c: "--red", note: "Harbor & Pine, Northwind", rows: [["Harbor & Pine", "3 Days"], ["Northwind Print", "2 Days"]] },
-    { id: "fo", l: "Fees Still To Bill", v: "$21,500", c: "--blue", note: "Next: $3,000 Sep 30", rows: [["Due This Month", "$3,000"], ["Due Next Month", "$9,500"]] }],
-  lib: [{ id: "hl", l: "Hours This Week", v: "26", c: "--blue", rows: [["Most Hours", "Harbor & Pine"]] }, { id: "wc", l: "Waiting On Clients", v: "6", c: "--amber", rows: [["Oldest", "9 Days"]] }, { id: "ad", l: "Average Days To Close", v: "104", c: "--gink", rows: [["Plan", "98"]] }],
+    { id: "ac", l: "Active", v: "7", c: "--gink", rows: [["Proposal", "1"], ["In Progress", "6"], ["Starting In Oct", "2"]] },
+    { id: "sf", l: "Savings Found", v: "$61.6K", c: "--lime", rows: [["This Quarter", "$61,600/Yr"], ["Last Quarter", "$44,900/Yr"]] },
+    { id: "bh", l: "Behind", v: "2", c: "--red", rows: [["Harbor & Pine", "3 Days"], ["Northwind Print", "2 Days"]] },
+    { id: "fo", l: "To Bill", v: "$21.5K", c: "--blue", rows: [["Due This Month", "$3,000"], ["Due Next Month", "$9,500"], ["Next", "$3,000 · Sep 30"]] }],
+  lib: [{ id: "hl", l: "Hours This Week", v: "26", c: "--blue", rows: [["Most Hours", "Harbor & Pine"]] }, { id: "wc", l: "Waiting On Clients", v: "6", c: "--amber", rows: [["Oldest", "9 Days"]] }, { id: "ad", l: "Avg Days", v: "104", c: "--gink", rows: [["Plan", "98"]] }],
   nba: [
-    { c: "--red", i: "alert", h: "2 Behind Schedule", t: "Both are waiting on client documents", b: "See Both", d: det("en1", "Next Best Action", "Behind Schedule", [["Harbor & Pine", "3 Days · Merchant Statements"], ["Northwind Print", "2 Days · Software List"]]) },
-    { c: "--amber", i: "clock", h: "Proposal Quiet 6 Days", t: "Saltmarsh Outfitters hasn't opened it", b: "Follow Up", d: det("en2", "Next Best Action", "Saltmarsh Outfitters", [["Sent", "Sep 15"], ["Value", "$6,000"]]) },
-    { c: "--lime", i: "money", h: "Ready To Invoice", t: "Mesa Verde hit Implementation: $3,250 milestone", b: "Create Invoice", d: det("en3", "Next Best Action", "Mesa Verde Milestone", [["Amount", "$3,250"], ["Milestone", "Implementation Start"]]) }],
+    { c: "--red", i: "alert", h: "2 Behind Schedule", b: "View", d: det("en1", "Next Best Action", "Behind Schedule", [["Harbor & Pine", "3 Days · Merchant Statements"], ["Northwind Print", "2 Days · Software List"]], ["Both are waiting on client documents."]) },
+    { c: "--amber", i: "clock", h: "Saltmarsh Quiet 6d", b: "Follow Up", d: det("en2", "Next Best Action", "Saltmarsh Outfitters", [["Sent", "Sep 15"], ["Opened", "No"], ["Value", "$6,000"]]) },
+    { c: "--lime", i: "money", h: "Invoice Mesa Verde", b: "Invoice", d: det("en3", "Next Best Action", "Mesa Verde Milestone", [["Amount", "$3,250"], ["Milestone", "Implementation Start"]]) }],
   table: true,
-  feed: [["task", "check", "--lime", "Mesa Verde: vendor letters sent", "Implementation step 2 of 6", "1h"], ["file", "file", "--gold", "Harbor & Pine uploaded bills", "12 PDFs", "Sep 18"], ["deal", "mail", "--blue", "Saltmarsh proposal sent", "$6,000", "Sep 15"], ["meet", "cal", "--violet", "Copperline findings review", "Decided on 3 of 4 changes", "Sep 14"]]
+  feed: [["task", "check", "--lime", "Mesa Verde letters sent", "1h", "Implementation step 2 of 6"], ["file", "file", "--gold", "Harbor & Pine bills", "Sep 18", "12 PDFs uploaded"], ["deal", "mail", "--blue", "Saltmarsh proposal", "Sep 15", "$6,000 sent"], ["meet", "cal", "--violet", "Copperline review", "Sep 14", "Decided on 3 of 4 changes"]]
 };
 
 // ---------- CONTACTS LIST ----------
-const CONS = [["Maya Okafor", "Harbor & Pine Bakery Co.", "Owner", "2 Days", 82], ["Luis Ortega", "Harbor & Pine Bakery Co.", "Ops Manager", "9 Days", 48], ["Rosa Lind", "Copperline Dental Group", "Practice Manager", "Today", 90], ["Ken Tanaka", "Mesa Verde Auto Care", "Owner", "5 Days", 74], ["Ada Whitfield", "Juniper Ridge Vet Clinic", "Office Lead", "18 Days", 35], ["Sam Reyes", "Saltmarsh Outfitters", "General Manager", "6 Days", 55], ["Jo Brandt", "Bluewater Marina", "Owner", "3 Days", 70]];
+const CONS = [["Maya Okafor", "Harbor & Pine Bakery Co.", "Owner", "2d", 82], ["Luis Ortega", "Harbor & Pine Bakery Co.", "Ops Manager", "9d", 48], ["Rosa Lind", "Copperline Dental Group", "Practice Manager", "Today", 90], ["Ken Tanaka", "Mesa Verde Auto Care", "Owner", "5d", 74], ["Ada Whitfield", "Juniper Ridge Vet Clinic", "Office Lead", "18d", 35], ["Sam Reyes", "Saltmarsh Outfitters", "General Manager", "6d", 55], ["Jo Brandt", "Bluewater Marina", "Owner", "3d", 70]];
 P.cons = {
-  title: "Contacts Page", desc: "Everyone you work with. The rail groups people by role and warmth; the table shows a warmth bar and last touch so you can see who's going cold.",
-  rail: `<div class="logo">${ic("users").replace('class="icon"', 'class="icon" style="width:30px;height:30px;color:#111A2E"')}</div><h2 class="nm">Contacts</h2><div class="sub">26 People · 9 Companies</div>
+  title: "Contacts",
+  rail: `<div class="logo">${ic("users").replace('class="icon"', 'class="icon" style="width:30px;height:30px"')}</div><h2 class="nm">Contacts</h2><div class="sub">26 People</div>
     ${qa([["plus", "New"], ["filter", "Filter"], ["mail", "Email"], ["file", "Import"]])}<hr>
-    ${ring(69, "#6CC191", "Warm Or Better", "18 of 26 touched in the last 2 weeks", det("cs-warm", "Warmth", "Warm Or Better · 18 Of 26", [["Hot", "6"], ["Warm", "12"], ["Cooling", "4"], ["Cold", "4"]]))}<hr>
-    <div class="k" style="font-size:11.5px;margin-bottom:6px">By Role · Tap To Filter</div>
-    <div class="rlist">${[["All", 26, "#C5A059"], ["Decision Makers", 9, "#E3C88E"], ["Day-To-Day", 11, "#8FB3EA"], ["Referral Partners", 3, "#6CC191"], ["Former", 3, "#98A1B3"]].map(([n, c, col], i) => `<button class="${i ? "" : "on"}" data-toast="Filtered: ${n}" style="--c:${col}"><i></i>${n}<b>${c}</b></button>`).join("")}</div>`,
+    ${ring(69, "#6CC191", "Warm", "18 Of 26", det("cs-warm", "Warmth", "Warm Or Better · 18 Of 26", [["Hot", "6"], ["Warm", "12"], ["Cooling", "4"], ["Cold", "4"]], ["Warm = touched in the last 2 weeks."]))}<hr>
+    <div class="rlist">${[["All", 26, "#C5A059"], ["Decision Makers", 9, "#E3C88E"], ["Day-To-Day", 11, "#8FB3EA"], ["Referral Partners", 3, "#6CC191"]].map(([n, c, col], i) => `<button class="${i ? "" : "on"}" data-toast="Filtered: ${n}" style="--c:${col}"><i></i>${n}<b>${c}</b></button>`).join("")}</div>`,
   kpis: [
-    { id: "tc", l: "Contacts", v: "26", c: "--gink", note: "3 Added This Month", rows: [["Added This Month", "3"]] },
-    { id: "gc", l: "Going Cold", v: "4", c: "--red", note: "No Touch In 14+ Days", rows: [["Ada Whitfield", "18 Days"], ["Luis Ortega", "9 Days (Cooling)"]] },
-    { id: "pu", l: "Portal Users", v: "12", c: "--blue", note: "3 Never Logged In", rows: [["Active", "9"], ["Invited, Not Active", "3"]] },
-    { id: "mw", l: "Meetings This Week", v: "5", c: "--lime", bars: [20, 60, 40, 80, 100], rows: [["Thu", "Maya Okafor · Findings Review"]] }],
-  lib: [{ id: "rf", l: "Referrals This Year", v: "4", c: "--lime", rows: [["Top", "Maya Okafor"]] }, { id: "nr", l: "Unanswered Emails", v: "3", c: "--amber", rows: [["Oldest", "4 Days"]] }],
+    { id: "tc", l: "Contacts", v: "26", c: "--gink", rows: [["Added This Month", "3"], ["Companies", "9"]] },
+    { id: "gc", l: "Going Cold", v: "4", c: "--red", rows: [["Ada Whitfield", "18 Days"], ["Pat Moore", "16 Days"], ["Lee Hart", "15 Days"], ["Gus Rana", "14 Days"]] },
+    { id: "pu", l: "Portal Users", v: "12", c: "--blue", rows: [["Active", "9"], ["Invited, Not Active", "3"]] },
+    { id: "mw", l: "Meetings", v: "5", c: "--lime", rows: [["This Week", "5"], ["Thu", "Maya Okafor · Findings Review"]] }],
+  lib: [{ id: "rf", l: "Referrals", v: "4", c: "--lime", rows: [["This Year", "4"], ["Top", "Maya Okafor"]] }, { id: "nr", l: "Unanswered", v: "3", c: "--amber", rows: [["Oldest", "4 Days"]] }],
   nba: [
-    { c: "--red", i: "clock", h: "4 Going Cold", t: "Ada Whitfield hasn't heard from you in 18 days", b: "Send Check-In", d: det("cc1", "Next Best Action", "Going Cold", [["Ada Whitfield", "18 Days"], ["Pat Moore", "16 Days"], ["Lee Hart", "15 Days"], ["Gus Rana", "14 Days"]]) },
-    { c: "--amber", i: "eye", h: "3 Never Used The Portal", t: "Including Luis Ortega at Harbor & Pine", b: "Resend Invites", d: det("cc2", "Next Best Action", "Portal Invites", [["Luis Ortega", "Aug 7"], ["Dev Kumar", "Aug 7"], ["Sam Reyes", "Sep 15"]]) },
-    { c: "--lime", i: "star", h: "Referral Moment", t: "Rosa Lind just saw $31,900 in savings", b: "Ask Rosa", d: det("cc3", "Next Best Action", "Ask Rosa For A Referral", [["Savings", "$31,900/Yr"], ["Warmth", "90"]]) }],
+    { c: "--red", i: "clock", h: "4 Going Cold", b: "Check In", d: det("cc1", "Next Best Action", "Going Cold", [["Ada Whitfield", "18 Days"], ["Pat Moore", "16 Days"], ["Lee Hart", "15 Days"], ["Gus Rana", "14 Days"]]) },
+    { c: "--amber", i: "eye", h: "3 Portal Invites Unused", b: "Resend", d: det("cc2", "Next Best Action", "Portal Invites", [["Luis Ortega", "Aug 7"], ["Dev Kumar", "Aug 7"], ["Sam Reyes", "Sep 15"]]) },
+    { c: "--lime", i: "star", h: "Ask Rosa For Referral", b: "Ask", d: det("cc3", "Next Best Action", "Ask Rosa For A Referral", [["Savings", "$31,900/Yr"], ["Warmth", "90"]], ["Rosa just saw her savings report."]) }],
   table: true,
-  feed: [["text", "msg", "--lime", "Rosa Lind replied", "\"Loved the report!\"", "Today"], ["meet", "cal", "--violet", "Ken Tanaka meeting booked", "Mon · Implementation check-in", "1d"], ["email", "mail", "--blue", "Emailed Sam Reyes", "Proposal follow-up", "2d"], ["note", "note", "--amber", "New contact: Jo Brandt", "Bluewater Marina owner", "3d"]]
+  feed: [["text", "msg", "--lime", "Rosa replied", "Today", "\"Loved the report!\""], ["meet", "cal", "--violet", "Ken meeting booked", "1d", "Mon · Implementation check-in"], ["email", "mail", "--blue", "Emailed Sam", "2d", "Proposal follow-up"], ["note", "note", "--amber", "Added Jo Brandt", "3d", "Bluewater Marina owner"]]
 };
 
 /* ====================== RENDER ====================== */
-function tbl(head, rows, numCols, kind) {
-  return `<div><table class="stack-t"><thead><tr>${head.map((h, i) => `<th class="${numCols.includes(i) ? "n" : ""}">${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r, k) => `<tr data-d="${det("t" + kind + k + r[0], kind, r[0], head.slice(1).map((h, i) => [h, r[i + 1]]))}">${r.map((c, i) => `<td data-l="${head[i]}" class="${numCols.includes(i) ? "n mono" : ""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+function pill(t, k) { return `<span class="tag ${k}">${t}</span>`; }
+function more(d) { return `<button class="more" data-d="${d}">View All →</button>`; }
+function people(list) { return `<div class="ppl">${list.map(([ini, n, r, d], i) => `<button class="pp1" data-d="${d}"><span class="av" style="background:${AVC[i % 5]}">${ini}</span><span><b>${n}</b><small>${r}</small></span></button>`).join("")}</div>`; }
+function nums(list, d) { return `<button class="nums" data-d="${d}">${list.map(([k, v]) => `<span><small>${k}</small><b>${v}</b></span>`).join("")}</button>`; }
+function hbars(list, f, key) { const mx = Math.max(...list.map((x) => x[1])); return list.map(([n, v]) => `<div class="hb tap" data-d="${det(key + n, "Category", n, [["Value", f(v)]])}"><span class="ell">${n}</span><div class="bar"><i style="width:${(v / mx * 100).toFixed(0)}%;--c:var(--lime)"></i></div><b class="mono">${f(v)}</b></div>`).join(""); }
+function tbl(head, rows, numCols, kind, extra) {
+  return `<div><table class="stack-t"><thead><tr>${head.map((h, i) => `<th class="${numCols.includes(i) ? "n" : ""}">${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r, k) => { const ex = extra && extra[k]; return `<tr data-d="${det("t" + kind + k + r[0], kind, r[0], head.slice(1).map((h, i) => [h, String(r[i + 1]).replace(/<[^>]+>/g, "")]), ex ? [ex[1]] : null)}">${r.map((c, i) => `<td data-l="${head[i]}" class="${numCols.includes(i) ? "n mono" : ""}">${c}</td>`).join("")}</tr>`; }).join("")}</tbody></table>${more(det("all" + kind, kind, "All " + kind + "s", [["Showing", rows.length + " Of More"]]))}</div>`;
 }
-const kpiHTML = (pk, k, all) => `<div class="kp" style="--c:var(${k.c})" data-d="${det(pk + "-k-" + k.id, "Metric", k.l + " · " + k.v, k.rows || [])}" role="button" tabindex="0"><div class="l">${k.l}</div><div class="v">${k.v}</div>${k.bars ? `<div class="mini">${k.bars.map((h) => `<i style="height:${h}%"></i>`).join("")}</div>` : `<div class="note">${k.note || ""}</div>`}
+const kpiHTML = (pk, k, all) => `<div class="kp" style="--c:var(${k.c})" data-d="${det(pk + "-k-" + k.id, "Metric", k.l + " · " + k.v, k.rows || [])}" role="button" tabindex="0"><div class="l">${k.l}</div><div class="v">${k.v}</div>
   <div class="kedit"><button data-move="-1" aria-label="Move Left">◀</button><select data-swap aria-label="Swap Metric">${all.map((o) => `<option value="${o.id}"${o.id === k.id ? " selected" : ""}>${o.l}</option>`).join("")}</select><button data-move="1" aria-label="Move Right">▶</button></div></div>`;
 const order = {};
 function drawK(pk) {
   const p = P[pk], all = [...p.kpis, ...p.lib], ids = order[pk] ||= p.kpis.map((k) => k.id);
   $(`#k-${pk}`).innerHTML = ids.map((id) => kpiHTML(pk, all.find((k) => k.id === id), all)).join("");
 }
-const taskHTML = (t) => `<label class="task"><input type="checkbox"><div><div class="tt">${t[0]}</div><div class="s">${t[1] === "us" ? "Due From Us" : "Due From Client"}</div></div><span class="date" style="--c:var(${t[3]})">${t[2]}</span></label>`;
-const evHTML = (e) => `<div class="ev" data-type="${e[0]}" data-d="${det("ev" + e[3], "Activity", e[3], [["When", e[5]], ["Detail", e[4]]])}"><span class="ic" style="--c:var(${e[2]})">${ic(e[1])}</span><div><div class="t">${e[3]}</div><div class="s">${e[4]}</div></div><span class="w">${e[5]}</span></div>`;
+const taskHTML = (t) => `<label class="task"><input type="checkbox"><span class="tt">${t[0]}</span><span class="date" style="--c:var(${t[3]})">${t[2]}</span></label>`;
+const evHTML = (e) => `<div class="ev" data-type="${e[0]}" data-d="${det("ev" + e[3], "Activity", e[3], [["When", e[4]]], [e[5]])}"><span class="ic" style="--c:var(${e[2]})">${ic(e[1])}</span><div class="t ell">${e[3]}</div><span class="w">${e[4]}</span></div>`;
 
 function page(pk) {
   const p = P[pk];
-  const types = [...new Set(p.feed.map((e) => e[0]))];
   const mid = p.table ? "" : `<div class="V2mid">
-      ${p.midLeft ? card(p.midLeft[0], p.midLeft[1], `<div style="display:grid;gap:2px">${p.midLeft[2]}</div>`) : `<section class="card"><div class="ch"><span class="dot" style="--c:var(--red)"></span><h3>Tasks</h3><div class="mt" data-tseg="${pk}"><button class="on" data-w="us">Due From Us</button><button data-w="client">Due From Client</button></div></div><div style="display:grid;gap:8px" id="tasks-${pk}"></div></section>`}
-      <section class="card"><div class="ch"><span class="dot" style="--c:var(--blue)"></span><h3>${p.pinsTitle}</h3><button class="btn sm" data-toast="All Files Opened">Show All</button></div><div class="pchips">${p.pins.map(([t, g, n, s]) => `<button class="pchip" data-d="${det("pin" + n, "Pinned File", n, [["Type", t], ["Info", s]])}"><i style="--g:${g}">${t}</i><span>${n}<small>${s}</small></span></button>`).join("")}</div></section></div>`;
+      ${p.midLeft ? card(p.midLeft[0], p.midLeft[1], `<div style="display:grid;gap:2px">${p.midLeft[2]}</div>`) : `<section class="card"><div class="ch"><span class="dot" style="--c:var(--red)"></span><h3>Tasks</h3><div class="mt" data-tseg="${pk}"><button class="on" data-w="us">Us</button><button data-w="client">Client</button></div></div><div style="display:grid;gap:8px" id="tasks-${pk}"></div>${more(det("tasks-" + pk, "Tasks", "All Tasks", p.tasks.map((t) => [t[0], (t[1] === "us" ? "Us · " : "Client · ") + t[2]])))}</section>`}
+      <section class="card"><div class="ch"><span class="dot" style="--c:var(--blue)"></span><h3>${p.pinsTitle}</h3></div><div class="pchips">${p.pins.map(([t, g, n, s]) => `<button class="pchip" data-d="${det("pin" + n, "Pinned File", n, [["Type", t], ["Info", s]])}"><i style="--g:${g}">${t}</i><span class="ell">${n}</span></button>`).join("")}</div>${more(det("pins-" + pk, p.pinsTitle, "All " + p.pinsTitle, p.pins.map((x) => [x[2], x[3]])))}</section></div>`;
   const tabs = p.table ? listTable(pk) : `<section class="card"><div class="tabs" data-tabs>${p.tabs.map(([n, c], i) => `<button class="${i ? "" : "on"}" data-t="${i}">${n}${c != null ? ` <span class="cnt">${c}</span>` : ""}</button>`).join("")}</div>${p.tabs.map(([, , f], i) => `<div data-pane="${i}" ${i ? "hidden" : ""} style="padding-top:10px">${f()}</div>`).join("")}</section>`;
   return `<section class="page" id="pg-${pk}">
-    <div class="intro"><h2>${p.title}</h2><p>${p.desc}</p><span class="tag">Sample Data</span></div>
+    <div class="intro"><h2>${p.title}</h2></div>
     <div class="A">
       <aside class="rail">${p.rail}</aside>
       <div>
         ${p.top ? p.top() : ""}
-        <div class="ch" style="margin-bottom:8px"><span class="dot"></span><h3>Key Numbers</h3><button class="custom" data-kedit="${pk}" title="Rearrange Metrics" aria-label="Rearrange Metrics">${ic("layers")}</button></div>
-        <div class="kbar" id="kb-${pk}"><span>Rearrange Metrics: move with ◀ ▶, swap with the menu.</span><button class="btn sm" data-kreset="${pk}">Reset</button><button class="btn sm pri" data-kedit="${pk}">Save</button></div>
+        <div class="ch" style="margin-bottom:8px"><h3>Key Numbers</h3><button class="custom" data-kedit="${pk}" title="Rearrange Metrics" aria-label="Rearrange Metrics">${ic("layers")}</button></div>
+        <div class="kbar" id="kb-${pk}"><span>◀ ▶ Move · Menu Swaps</span><button class="btn sm" data-kreset="${pk}">Reset</button><button class="btn sm pri" data-kedit="${pk}">Save</button></div>
         <div class="kstrip" id="k-${pk}"></div>
-        <div class="ch"><span class="dot" style="--c:var(--amber)"></span><h3>Next Best Actions</h3><span class="note">Suggested from tasks, dates and activity</span></div>
-        <div class="nba">${p.nba.map((n) => `<div class="nb" style="--c:var(${n.c})" data-d="${n.d}"><div class="h">${ic(n.i)}${n.h}</div><div class="t">${n.t}</div><div class="acts"><button class="btn sm pri" data-toast="${n.b}: Started">${n.b}</button><button class="btn sm" data-dismiss>Not Now</button></div></div>`).join("")}</div>
+        <div class="ch" style="margin-bottom:8px"><h3>Next Best Actions</h3></div>
+        <div class="nba">${p.nba.map((n) => `<div class="nb" style="--c:var(${n.c})" data-d="${n.d}"><span class="ni">${ic(n.i)}</span><b class="ell">${n.h}</b><button class="btn sm pri" data-toast="${n.b}: Started">${n.b}</button></div>`).join("")}</div>
         ${p.tiles ? `<div class="V2top">${p.tiles.map(([t, c, h]) => card(t, c, h)).join("")}</div>` : ""}
         ${mid}
         ${tabs}
       </div>
       <aside class="card feed"><div class="ch"><span class="dot" style="--c:var(--blue)"></span><h3>Activity</h3><button class="btn sm" data-toast="Log Form Opened">${ic("plus")}Log</button></div>
-        <div class="chips" style="margin-bottom:8px" data-fchips="${pk}"><button class="chip on" data-f="all">All</button>${types.map((t) => `<button class="chip" data-f="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join("")}</div>
-        <div class="tl">${p.feed.map(evHTML).join("")}</div></aside>
+        <div class="tl">${p.feed.map(evHTML).join("")}</div>${more(det("feed-" + pk, "Activity", "All Activity", p.feed.map((e) => [e[3], e[4]])))}</aside>
     </div></section>`;
 }
 const card = (t, c, h) => `<section class="card"><div class="ch"><span class="dot" style="--c:var(${c})"></span><h3>${t}</h3></div>${h}</section>`;
 
 function listTable(pk) {
-  if (pk === "engs") return `<section class="card"><div class="ch"><span class="dot"></span><h3>All Engagements</h3><span class="note" id="engCount">7 Shown</span></div><table class="stack-t"><thead><tr><th>Client</th><th style="width:34%">Progress</th><th>Health</th><th class="n">Savings</th></tr></thead><tbody>${ENGS.map((r, k) => `<tr data-stage="${r[2]}" data-d="${det("eng" + k, "Engagement", r[0], [["Service", r[1]], ["Stage", r[2]], ["Overall", r[3] + "%"], ["Health", r[4]], ["Savings Found", r[6]], ["Finish", r[7]]])}"><td data-l="Client"><b>${r[0]}</b><div class="note">${r[1]}</div></td><td data-l="Progress"><div style="width:100%;min-width:120px">${bladeRow(eng(...r[8]))}</div></td><td data-l="Health"><span class="tag ${r[5]}">${r[4]}</span></td><td data-l="Savings" class="n mono">${r[6]}</td></tr>`).join("")}</tbody></table></section>`;
-  return `<section class="card"><div class="ch"><span class="dot"></span><h3>All Contacts</h3></div><table class="stack-t"><thead><tr><th>Name</th><th>Company</th><th>Role</th><th class="n">Last Touch</th><th style="min-width:120px">Warmth</th></tr></thead><tbody>${CONS.map((r, k) => { const col = r[4] >= 70 ? "--lime" : r[4] >= 50 ? "--amber" : "--red"; return `<tr data-d="${det("con" + k, "Contact", r[0], [["Company", r[1]], ["Role", r[2]], ["Last Touch", r[3]], ["Warmth", r[4]]])}"><td data-l="Name"><div style="display:flex;gap:8px;align-items:center"><span class="av" style="background:${AVC[k % 5]};width:28px;height:28px;font-size:11px">${r[0].split(" ").map((x) => x[0]).join("")}</span><b>${r[0]}</b></div></td><td data-l="Company">${r[1]}</td><td data-l="Role">${r[2]}</td><td data-l="Last Touch" class="n mono">${r[3]}</td><td data-l="Warmth"><div style="display:flex;gap:8px;align-items:center;min-width:110px"><div class="bar" style="flex:1"><i style="width:${r[4]}%;--c:var(${col})"></i></div><b class="mono" style="font-size:12px">${r[4]}</b></div></td></tr>`; }).join("")}</tbody></table></section>`;
+  if (pk === "engs") return `<section class="card"><div class="ch"><span class="dot"></span><h3>All Engagements</h3><span class="note" id="engCount">7 Shown</span></div><table class="stack-t"><thead><tr><th>Client</th><th style="width:40%">Progress</th><th>Health</th><th class="n">Savings</th></tr></thead><tbody>${ENGS.map((r, k) => `<tr data-stage="${r[2]}" data-d="${det("eng" + k, "Engagement", r[0], [["Service", r[1]], ["Stage", r[2]], ["Overall", r[3] + "%"], ["Health", r[4]], ["Savings Found", r[6]], ["Finish", r[7]]])}"><td data-l="Client"><b>${r[0]}</b></td><td data-l="Progress"><div style="width:100%;min-width:120px">${bladeRow(eng(...r[8]))}</div></td><td data-l="Health"><span class="tag ${r[5]}">${r[4]}</span></td><td data-l="Savings" class="n mono">${r[6]}</td></tr>`).join("")}</tbody></table></section>`;
+  return `<section class="card"><div class="ch"><span class="dot"></span><h3>All Contacts</h3></div><table class="stack-t"><thead><tr><th>Name</th><th>Company</th><th class="n">Last Touch</th><th style="min-width:120px">Warmth</th></tr></thead><tbody>${CONS.map((r, k) => { const col = r[4] >= 70 ? "--lime" : r[4] >= 50 ? "--amber" : "--red"; return `<tr data-d="${det("con" + k, "Contact", r[0], [["Company", r[1]], ["Role", r[2]], ["Last Touch", r[3]], ["Warmth", r[4]]])}"><td data-l="Name"><div style="display:flex;gap:8px;align-items:center"><span class="av" style="background:${AVC[k % 5]};width:28px;height:28px;font-size:11px">${r[0].split(" ").map((x) => x[0]).join("")}</span><b>${r[0]}</b></div></td><td data-l="Company" class="ell">${r[1]}</td><td data-l="Last Touch" class="n mono">${r[3]}</td><td data-l="Warmth"><div style="display:flex;gap:8px;align-items:center;min-width:110px"><div class="bar" style="flex:1"><i style="width:${r[4]}%;--c:var(${col})"></i></div><b class="mono" style="font-size:12px">${r[4]}</b></div></td></tr>`; }).join("")}</tbody></table></section>`;
 }
 
 $("#main").innerHTML = Object.keys(P).map(page).join("");
 Object.keys(P).forEach((pk) => { drawK(pk); drawTasks(pk, "us"); });
-function drawTasks(pk, w) { const el = $(`#tasks-${pk}`); if (el) el.innerHTML = P[pk].tasks.filter((t) => t[1] === w).map(taskHTML).join(""); }
+function drawTasks(pk, w) { const el = $(`#tasks-${pk}`); if (el) el.innerHTML = P[pk].tasks.filter((t) => t[1] === w).slice(0, 3).map(taskHTML).join(""); }
 
 /* ====================== BEHAVIOR ====================== */
 function show(pk) { $$("#seg button").forEach((b) => b.classList.toggle("on", b.dataset.p === pk)); $$(".page").forEach((s) => s.classList.toggle("on", s.id === "pg-" + pk)); try { history.replaceState(null, "", "#" + pk); } catch {} scrollTo(0, 0); }
@@ -543,6 +625,7 @@ document.addEventListener("change", (e) => {
 document.addEventListener("click", (e) => {
   const t = e.target;
   const seg = t.closest("#seg button"); if (seg) return show(seg.dataset.p);
+  const mp = t.closest(".metal [data-pal]"); if (mp) { document.documentElement.dataset.pal = mp.dataset.pal; $$(".metal button").forEach((b) => b.setAttribute("aria-pressed", b === mp)); return; }
   const ke = t.closest("[data-kedit]"); if (ke) { const pk = ke.dataset.kedit, on = !$(`#k-${pk}`).classList.contains("edit"); $(`#k-${pk}`).classList.toggle("edit", on); $(`#kb-${pk}`).classList.toggle("on", on); $(`.custom[data-kedit="${pk}"]`).classList.toggle("on", on); if (!on) toast("Metrics Saved"); return; }
   const kr = t.closest("[data-kreset]"); if (kr) { const pk = kr.dataset.kreset; order[pk] = P[pk].kpis.map((k) => k.id); drawK(pk); $(`#k-${pk}`).classList.add("edit"); return; }
   const mv = t.closest("[data-move]"); if (mv) { const pk = mv.closest(".page").id.slice(3), ids = order[pk], kp = mv.closest(".kp"), i = [...kp.parentElement.children].indexOf(kp), j = i + +mv.dataset.move; if (j >= 0 && j < ids.length) { [ids[i], ids[j]] = [ids[j], ids[i]]; drawK(pk); $(`#k-${pk}`).classList.add("edit"); } return; }
