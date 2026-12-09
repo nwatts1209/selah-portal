@@ -1,0 +1,273 @@
+<title>Engagement Progress Options</title>
+<meta name="claude:search" content="Five design options for an engagement progress bar in a consulting portal: a segmented journey track, a climbing summit trail, an orbit ring, a plan versus actual calendar strip, and a guided chevron path with a stage checklist. A slider moves the engagement through its stages so every design updates live; each shows a full version and a compact list-row version. Uses made-up sample data.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: one component, five takes, judged side by side
+   IDEA a client engagement as a journey with a schedule: where we are, how far, on time or not
+   PICTURE each design drawn large, driven by one shared stage slider
+   COLOUR Selah navy ground, metallic gold progress, champagne ink, lime on-time, red late
+   TYPE Cinzel titles + Inter text + JetBrains Mono for dates
+   LAYOUT slider bar on top, then five stacked cards; each card: full version, then a list-row version */
+:root{--bg:#0B1222;--panel:#111A2E;--sur:rgba(17,26,46,.94);--sur2:rgba(25,36,60,.9);--line:rgba(160,178,214,.16);--line2:rgba(160,178,214,.3);--ink:#F1EEE6;--mut:#B4BAC6;--faint:#98A1B3;--gold:#C5A059;--gink:#E3C88E;--lime:#6CC191;--red:#E37064;--amber:#E09A50;--blue:#8FB3EA;--shadow:0 10px 30px rgba(0,0,0,.35);--glow:0 0 0 1px rgba(197,160,89,.5),0 0 18px rgba(197,160,89,.28);--mtn:#1A2540;--mtn2:#141D33;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#F4F4F4;--panel:#fff;--sur:#fff;--sur2:#F7F6F2;--line:rgba(17,26,46,.12);--line2:rgba(17,26,46,.24);--ink:#1F2433;--mut:#50555F;--faint:#696E78;--gink:#8C6A2C;--lime:#2F7D52;--red:#B4443A;--amber:#A3600F;--blue:#2F5FB0;--shadow:0 8px 24px rgba(17,26,46,.08);--glow:0 0 0 1px rgba(197,160,89,.55),0 0 14px rgba(197,160,89,.22);--mtn:#E7E2D6;--mtn2:#EFEBE2;color-scheme:light}}
+:root[data-theme=light]{--bg:#F4F4F4;--panel:#fff;--sur:#fff;--sur2:#F7F6F2;--line:rgba(17,26,46,.12);--line2:rgba(17,26,46,.24);--ink:#1F2433;--mut:#50555F;--faint:#696E78;--gink:#8C6A2C;--lime:#2F7D52;--red:#B4443A;--amber:#A3600F;--blue:#2F5FB0;--shadow:0 8px 24px rgba(17,26,46,.08);--glow:0 0 0 1px rgba(197,160,89,.55),0 0 14px rgba(197,160,89,.22);--mtn:#E7E2D6;--mtn2:#EFEBE2;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;font-weight:600;margin:0;letter-spacing:.02em}
+button{font:inherit;color:inherit;cursor:pointer}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.wrap{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+.top{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding-block:10px}
+.top h1{font-size:18px}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.ctl label{font-size:12.5px;color:var(--mut);font-weight:600;white-space:nowrap}
+.ctl output{font-weight:700;color:var(--gink);white-space:nowrap;min-width:150px}
+input[type=range]{width:100%;accent-color:#C5A059;height:28px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:var(--sur2);font-weight:600;white-space:nowrap}
+.btn:hover{border-color:var(--gold)}
+.btn.pri{background:var(--gold);color:#111A2E;border-color:var(--gold)}
+.lead{padding-block:18px 6px;color:var(--mut);max-width:820px}
+.lead b{color:var(--ink)}
+.opt{background:var(--sur);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);margin-block:16px;overflow:hidden}
+.oh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px 18px 0}
+.oh h2{font-size:19px}
+.oh .num{font:700 13px Inter;color:#111A2E;background:var(--gold);border-radius:8px;padding:1px 8px}
+.oh p{margin:0;color:var(--mut);flex:1 1 320px}
+.pick{margin-left:auto}
+.pick.on{background:var(--gold);color:#111A2E;border-color:var(--gold);box-shadow:var(--glow)}
+.full{padding:18px}
+.lab{font-size:11.5px;font-weight:700;color:var(--faint);letter-spacing:.04em;margin-bottom:8px}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) auto;gap:16px;align-items:center;padding:12px 18px;border-top:1px dashed var(--line2);background:var(--sur2)}
+.row .n b{display:block}
+.row .n span{font-size:12.5px;color:var(--faint)}
+.row .v{font-weight:700;white-space:nowrap}
+.chip{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.chip.late{color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}
+.chip.ok{color:var(--lime);background:color-mix(in srgb,var(--lime) 14%,transparent)}
+.meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:var(--mut)}
+.meta b{color:var(--ink)}
+/* 1 Journey Track */
+.jt{display:flex;gap:6px;padding-top:30px}
+.js{flex:var(--w) 1 0;position:relative;border-radius:10px;padding:8px 10px;background:var(--sur2);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--faint)}
+.js small{display:block;font-weight:500;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.js span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
+.js.d{background:linear-gradient(135deg,#C5A059,#8C6A2C);color:#111A2E;border-color:transparent}
+.js.d small{color:#111A2E;opacity:.75}
+.js.c{border:1.5px solid var(--gold);color:var(--gink);background:var(--sur)}
+.js .f{position:absolute;inset:0 auto 0 0;border-radius:9px 0 0 9px;overflow:hidden;background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 36%,transparent),color-mix(in srgb,var(--gold) 12%,transparent));border-right:2px solid var(--gold)}
+.js .f::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);background-size:200% 100%;animation:sh 2.4s linear infinite}
+@keyframes sh{from{background-position:200% 0}to{background-position:-100% 0}}
+.js.c small{position:relative}
+.here{position:absolute;top:-28px;transform:translateX(-50%);background:var(--gold);color:#111A2E;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap;box-shadow:var(--glow);z-index:2}
+.here::after{content:"";position:absolute;left:50%;bottom:-4px;width:8px;height:8px;background:var(--gold);transform:translateX(-50%) rotate(45deg)}
+.mjt{display:flex;gap:3px;height:8px}
+.mjt i{flex:var(--w) 1 0;border-radius:4px;background:var(--line2);position:relative;overflow:hidden}
+.mjt i.d{background:var(--gold)}
+.mjt i.c b{position:absolute;inset:0 auto 0 0;background:var(--gold);border-radius:4px}
+/* 2 Summit Trail */
+.trail{position:relative;height:230px}
+.trail svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tl-lab{position:absolute;transform:translate(-50%,0);font-size:11.5px;font-weight:700;color:var(--faint);text-align:center;white-space:nowrap;line-height:1.25}
+.tl-lab small{display:block;font-weight:500}
+.tl-lab.d{color:var(--gink)}
+.tl-lab.c{color:#111A2E;background:var(--gold);padding:3px 9px;border-radius:999px;box-shadow:var(--glow)}
+.tl-lab.c small{color:#111A2E;opacity:.8}
+/* 3 Orbit */
+.orb{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;align-items:center}
+.orb svg{width:240px;height:240px}
+.ol{display:grid;gap:6px}
+.ol div{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 10px;border-radius:10px;font-weight:600;color:var(--faint)}
+.ol i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;font-size:10px;font-style:normal;color:#111A2E}
+.ol .d{color:var(--ink)}.ol .d i{background:var(--gold);border-color:var(--gold)}
+.ol .c{color:var(--gink);background:color-mix(in srgb,var(--gold) 12%,transparent)}.ol .c i{border-color:var(--gold);box-shadow:var(--glow)}
+.ol span:last-child{font-size:12px;font-weight:500}
+/* 4 Plan vs Actual */
+.gantt{position:relative;padding-top:22px}
+.ax{position:relative;height:18px;margin-left:70px;font-size:11px;color:var(--faint)}
+.ax span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.lane{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:center;margin-top:8px}
+.lane>b{font-size:12px;color:var(--mut);text-align:right}
+.trk{position:relative;height:30px;border-radius:8px;background:var(--sur2);border:1px solid var(--line)}
+.bar{position:absolute;top:3px;bottom:3px;border-radius:6px;font-size:11px;font-weight:700;display:flex;align-items:center;padding:0 7px;overflow:hidden;white-space:nowrap}
+.bar.p{background:transparent;border:1.5px dashed var(--line2);color:var(--faint)}
+.bar.a{background:linear-gradient(135deg,#C5A059,#8C6A2C);color:#111A2E}
+.bar.a.late{background:linear-gradient(135deg,#E8A496,#E37064)}
+.bar.a.now{background:repeating-linear-gradient(-45deg,#C5A059 0 8px,#B48F4C 8px 16px);box-shadow:var(--glow)}
+.today{position:absolute;top:0;bottom:-6px;width:2px;background:var(--red);z-index:3}
+.today::before{content:"Today";position:absolute;top:-2px;left:50%;transform:translate(-50%,-100%);font-size:10.5px;font-weight:800;color:#fff;background:var(--red);padding:1px 6px;border-radius:999px}
+.mg{position:relative;height:10px;border-radius:999px;background:var(--line);overflow:visible}
+.mg b{position:absolute;inset:0 auto 0 0;border-radius:999px;background:var(--gold)}
+.mg i{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--red)}
+/* 5 Guided Path */
+.path{display:flex;gap:4px}
+.chev{flex:1 1 0;position:relative;height:46px;border:0;background:var(--sur2);color:var(--faint);font-weight:700;font-size:12.5px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%,14px 50%);padding:0 18px 0 22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev:first-child{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%);border-radius:10px 0 0 10px;padding-left:14px}
+.chev:last-child{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,14px 50%);border-radius:0 10px 10px 0}
+.chev.d{background:color-mix(in srgb,var(--gold) 30%,var(--sur2));color:var(--gink)}
+.chev.c{background:linear-gradient(135deg,#C5A059,#8C6A2C);color:#111A2E}
+.chev.sel{outline:none;box-shadow:inset 0 -3px 0 var(--ink)}
+.guide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:18px;margin-top:14px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--sur2);align-items:start}
+.guide h3{font-size:14px;margin-bottom:8px}
+.ck{display:flex;gap:8px;align-items:center;font-size:13px;padding:3px 0}
+.ck i{width:18px;height:18px;border-radius:5px;border:2px solid var(--line2);display:grid;place-items:center;font-size:11px;font-style:normal;flex:none}
+.ck.y i{background:var(--lime);border-color:var(--lime);color:#111A2E}
+.ck.y{color:var(--mut)}
+.mpath{display:flex;gap:2px}
+.mpath i{flex:1;height:12px;background:var(--line2);clip-path:polygon(0 0,calc(100% - 5px) 0,100% 50%,calc(100% - 5px) 100%,0 100%,5px 50%)}
+.mpath i.d{background:color-mix(in srgb,var(--gold) 55%,transparent)}
+.mpath i.c{background:var(--gold)}
+.foot{padding-block:8px 40px;color:var(--faint);font-size:12.5px}
+@media (max-width:900px){.top .wrap{grid-template-columns:minmax(0,1fr) auto}.ctl{grid-column:1/-1;grid-row:2}.orb{grid-template-columns:minmax(0,1fr);justify-items:center}.orb .ol{width:100%}.guide{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) auto}.row .bx{grid-column:1/-1;grid-row:2}}
+@media (max-width:700px){.jt{flex-wrap:wrap;row-gap:34px}.js{flex:1 1 30%}.path{flex-wrap:wrap}.chev{flex:1 1 30%;clip-path:none!important;border-radius:10px!important;padding:0 10px!important;height:40px}.ctl output{min-width:0}.ctl label{display:none}.ctl{grid-template-columns:minmax(0,1fr) auto}}
+@media (prefers-reduced-motion:reduce){.js .f::after{animation:none}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <h1>Engagement Progress · 5 Options</h1>
+    <div class="ctl"><label for="stage">Try Any Point</label><input type="range" id="stage" min="0" max="699" value="362" aria-label="Move The Engagement Through Its Stages"><output id="out"></output></div>
+    <button class="btn" id="theme">Light / Dark</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="lead">Same engagement, five ways to show its progress. Drag the slider to move it through the stages and watch every design update. Each option shows the <b>full version</b> (top of an engagement page) and the <b>list-row version</b> (the Engagements list). Tap <b>Pick This One</b> on your favorite. Sample engagement: Harbor &amp; Pine Bakery · Vendor &amp; Bill Cost Audit.</p>
+
+  <section class="opt" data-o="1"><div class="oh"><span class="num">1</span><h2>Journey Track</h2><p>Stage blocks sized by how long each one takes. Finished stages turn solid gold; the current one fills up with a "You Are Here" marker.</p><button class="btn pick">Pick This One</button></div>
+    <div class="full"><div class="lab">ENGAGEMENT PAGE</div><div id="o1"></div><div class="meta" data-meta></div></div>
+    <div class="row"><div class="n"><b>Vendor &amp; Bill Cost Audit</b><span>Harbor &amp; Pine Bakery Co.</span></div><div class="bx" id="m1"></div><div class="v" data-rowv></div></div></section>
+
+  <section class="opt" data-o="2"><div class="oh"><span class="num">2</span><h2>Summit Trail</h2><p>The engagement as a climb. Gold trail behind you, dashed trail ahead, Closed at the summit. The current stage rides the trail as a badge.</p><button class="btn pick">Pick This One</button></div>
+    <div class="full"><div class="lab">ENGAGEMENT PAGE</div><div class="trail" id="o2"></div><div class="meta" data-meta></div></div>
+    <div class="row"><div class="n"><b>Vendor &amp; Bill Cost Audit</b><span>Harbor &amp; Pine Bakery Co.</span></div><div class="bx" id="m2"></div><div class="v" data-rowv></div></div></section>
+
+  <section class="opt" data-o="3"><div class="oh"><span class="num">3</span><h2>Orbit Ring</h2><p>A ring of seven arcs with the big numbers in the middle: current stage, overall percent, and days left. Compact enough for a dashboard tile.</p><button class="btn pick">Pick This One</button></div>
+    <div class="full"><div class="lab">ENGAGEMENT PAGE</div><div class="orb"><div id="o3"></div><div class="ol" id="o3l"></div></div></div>
+    <div class="row"><div class="n"><b>Vendor &amp; Bill Cost Audit</b><span>Harbor &amp; Pine Bakery Co.</span></div><div class="bx" id="m3"></div><div class="v" data-rowv></div></div></section>
+
+  <section class="opt" data-o="4"><div class="oh"><span class="num">4</span><h2>Plan Vs Actual</h2><p>A real calendar. The dashed lane is the plan you promised; the gold lane is what actually happened, with a Today line. Late stages turn red, so you see slipping before the client does.</p><button class="btn pick">Pick This One</button></div>
+    <div class="full"><div class="lab">ENGAGEMENT PAGE</div><div class="gantt" id="o4"></div><div class="meta" data-meta></div></div>
+    <div class="row"><div class="n"><b>Vendor &amp; Bill Cost Audit</b><span>Harbor &amp; Pine Bakery Co.</span></div><div class="bx" id="m4"></div><div class="v" data-rowv></div></div></section>
+
+  <section class="opt" data-o="5"><div class="oh"><span class="num">5</span><h2>Guided Path</h2><p>Bold arrows you can click. Each stage opens its checklist of what has to be true to move on, with a Mark Complete button. Progress that also tells you what to do.</p><button class="btn pick">Pick This One</button></div>
+    <div class="full"><div class="lab">ENGAGEMENT PAGE</div><div class="path" id="o5"></div><div id="o5g"></div></div>
+    <div class="row"><div class="n"><b>Vendor &amp; Bill Cost Audit</b><span>Harbor &amp; Pine Bakery Co.</span></div><div class="bx" id="m5"></div><div class="v" data-rowv></div></div></section>
+
+  <p class="foot">Whichever you pick goes on the Engagements page and each engagement's page. The Engagement Journey card on Command Center V2 stays as it is.</p>
+</main>
+
+<script>
+{
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// Sample plan: days planned per stage, and days it actually took (finished stages).
+const S = [
+  { n: "Lead", p: 7, a: 7, ck: ["First call held", "Needs noted", "Fit confirmed"] },
+  { n: "Proposal", p: 10, a: 10, ck: ["Scope written", "Price set", "Proposal signed"] },
+  { n: "Discovery", p: 21, a: 24, ck: ["Intake complete", "Vendor list collected", "Bills for 12 months"] },
+  { n: "Audit", p: 21, a: null, ck: ["Statements for every vendor", "Rates checked against market", "Savings estimated", "Findings drafted"] },
+  { n: "Recommendations", p: 10, a: null, ck: ["Findings review held", "Client picks changes", "Savings signed off"] },
+  { n: "Implementation", p: 30, a: null, ck: ["Vendor letters sent", "New contracts in place", "First lower bill seen"] },
+  { n: "Closed", p: 5, a: null, ck: ["Final report delivered", "Final invoice paid", "Review requested"] }];
+const START = new Date(2026, 6, 28);
+const addD = (d) => { const x = new Date(START); x.setDate(x.getDate() + Math.round(d)); return x; };
+const fmt = (d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const PLAN = S.reduce((a, s) => a + s.p, 0);
+let cur = 3, pct = 62, sel = null;
+
+function model() {
+  let planStart = 0, actStart = 0;
+  return S.map((s, i) => {
+    const st = i < cur ? "d" : i === cur ? "c" : "f";
+    const len = st === "d" ? s.a : s.p;
+    const m = { ...s, i, st, planStart, planEnd: planStart + s.p, actStart, actEnd: actStart + (st === "f" ? s.p : st === "c" ? Math.max(len, s.p * pct / 100) : len) };
+    planStart += s.p; actStart += st === "c" ? s.p : len;
+    return m;
+  });
+}
+const stats = (M) => {
+  const done = M.filter((m) => m.st === "d"), c = M[cur];
+  const slip = done.reduce((a, m) => a + (m.a - m.p), 0);
+  const elapsed = done.reduce((a, m) => a + m.a, 0) + c.p * pct / 100;
+  const overall = Math.round(Math.min(100, (elapsed / (PLAN + slip)) * 100));
+  const left = Math.max(0, Math.round(PLAN + slip - elapsed));
+  return { slip, elapsed, overall, left, day: Math.round(elapsed), finish: addD(PLAN + slip), next: M[cur + 1] };
+};
+const status = (st) => st.slip > 0 ? `<span class="chip late">${st.slip} Days Behind</span>` : `<span class="chip ok">On Schedule</span>`;
+
+function draw() {
+  const M = model(), st = stats(M), c = M[cur];
+  $("#out").textContent = `${c.n} · ${pct}% Through`;
+  $$("[data-meta]").forEach((el) => el.innerHTML = `<span>Day <b>${st.day}</b> of ${PLAN + st.slip}</span><span>Overall <b>${st.overall}%</b></span><span>${st.next ? `Next <b>${st.next.n} · ${fmt(addD(c.actStart + c.p))}</b>` : "<b>Final Stage</b>"}</span><span>Finish <b>${fmt(st.finish)}</b></span>${status(st)}`);
+  $$("[data-rowv]").forEach((el) => el.innerHTML = status(st));
+
+  // 1 Journey Track
+  $("#o1").innerHTML = `<div class="jt">${M.map((m) => `<div class="js ${m.st}" style="--w:${m.p}">${m.st === "c" ? `<div class="f" style="width:${pct}%"></div><div class="here" style="left:${Math.max(8, Math.min(92, pct))}%">You Are Here · ${pct}%</div>` : ""}<span>${m.st === "d" ? "✓ " : ""}${esc(m.n)}</span><small>${m.st === "d" ? fmt(addD(m.actEnd)) : m.st === "c" ? `Due ${fmt(addD(m.actStart + m.p))}` : fmt(addD(m.planEnd + st.slip))}</small></div>`).join("")}</div>`;
+  $("#m1").innerHTML = `<div style="display:grid;gap:5px"><div class="mjt">${M.map((m) => `<i class="${m.st}" style="--w:${m.p}">${m.st === "c" ? `<b style="width:${pct}%"></b>` : ""}</i>`).join("")}</div><span style="font-size:12px;color:var(--gink);font-weight:700">${esc(c.n)} · ${st.overall}%</span></div>`;
+
+  // 2 Summit Trail: points along a climbing curve, placed by cumulative planned time
+  const box = $("#o2"), W = box.clientWidth || 900, H = box.clientHeight || 230;
+  const pad = 40, xs = (f) => pad + f * (W - pad * 2), ys = (f) => H - 40 - Math.pow(f, 1.35) * (H - 90) - Math.sin(f * 9) * 10 * (1 - f);
+  const pts = []; for (let k = 0; k <= 60; k++) { const f = k / 60; pts.push([xs(f), ys(f)]); }
+  const toF = (d) => d / (PLAN + st.slip);
+  const nowF = toF(st.elapsed);
+  const line = (a, b) => pts.filter((p, k) => k / 60 >= a && k / 60 <= b).map((p, k) => `${k ? "L" : "M"}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" ");
+  const mtn = `M0 ${H} L${W * .12} ${H * .55} L${W * .28} ${H * .7} L${W * .5} ${H * .32} L${W * .66} ${H * .5} L${W * .86} ${H * .08} L${W} ${H * .3} L${W} ${H}Z`;
+  let marks = "", labs = "";
+  let acc = 0; M.forEach((m) => { const endF = toF(acc + (m.st === "d" ? m.a : m.p)); acc += m.st === "d" ? m.a : m.p; const f = m.st === "c" ? nowF : endF; const x = xs(f), y = ys(f);
+    marks += m.st === "c" ? `<circle cx="${x}" cy="${y}" r="11" fill="#C5A059" opacity=".25"/><circle cx="${x}" cy="${y}" r="7" fill="#C5A059" stroke="#111A2E" stroke-width="2"/>` : `<circle cx="${x}" cy="${y}" r="${m.i === 6 ? 7 : 5}" fill="${m.st === "d" ? "#C5A059" : "var(--sur)"}" stroke="${m.st === "d" ? "#C5A059" : "var(--line2)"}" stroke-width="2"/>`;
+    if (m.i === 6) marks += `<path d="M${x} ${y - 7} V${y - 34}" stroke="var(--gink)" stroke-width="2"/><path d="M${x} ${y - 34} l18 6 l-18 6z" fill="#C5A059"/>`;
+    const below = m.i % 2 === 0;
+    labs += `<div class="tl-lab ${m.st}" style="left:${Math.max(36, Math.min(W - 36, x))}px;top:${below ? y + 12 : y - 44}px">${esc(m.n)}<small>${m.st === "d" ? fmt(addD(m.actEnd)) : m.st === "c" ? `${pct}% · Now` : fmt(addD(m.planEnd + st.slip))}</small></div>`; });
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-label="Summit trail"><path d="${mtn}" fill="var(--mtn2)"/><path d="M0 ${H} L${W * .2} ${H * .62} L${W * .42} ${H * .78} L${W * .7} ${H * .4} L${W} ${H * .62} L${W} ${H}Z" fill="var(--mtn)"/><path d="${line(nowF, 1)}" fill="none" stroke="var(--line2)" stroke-width="3" stroke-dasharray="6 7" stroke-linecap="round"/><path d="${line(0, nowF)}" fill="none" stroke="#C5A059" stroke-width="5" stroke-linecap="round"/>${marks}</svg>${labs}`;
+  $("#m2").innerHTML = `<svg viewBox="0 0 200 34" style="width:100%;max-width:280px;height:34px" aria-hidden="true"><path d="M4 30 Q60 28 90 18 T196 4" fill="none" stroke="var(--line2)" stroke-width="2.5" stroke-dasharray="4 4"/><path d="M4 30 Q60 28 90 18 T196 4" fill="none" stroke="#C5A059" stroke-width="3.5" pathLength="100" stroke-dasharray="${st.overall} 100"/><path d="M196 4 v-0" /></svg><div style="font-size:12px;color:var(--gink);font-weight:700">${esc(c.n)} · ${st.overall}% Up The Trail</div>`;
+
+  // 3 Orbit Ring
+  const R = 92, C = 120, gap = 4, tot = 360 - gap * 7; let ang = -90;
+  const arc = (a0, a1, r) => { const p = (a) => [C + r * Math.cos(a * Math.PI / 180), C + r * Math.sin(a * Math.PI / 180)]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`; };
+  let arcs = ""; M.forEach((m) => { const sw = (m.p / PLAN) * tot; arcs += `<path d="${arc(ang, ang + sw, R)}" stroke="var(--line)" stroke-width="18" fill="none"/>`;
+    if (m.st === "d") arcs += `<path d="${arc(ang, ang + sw, R)}" stroke="#C5A059" stroke-width="18" fill="none"/>`;
+    if (m.st === "c" && pct > 0) arcs += `<path d="${arc(ang, ang + sw * pct / 100, R)}" stroke="#E3C88E" stroke-width="18" fill="none"/><path d="${arc(ang, ang + sw, R + 14)}" stroke="#C5A059" stroke-width="2" fill="none" stroke-dasharray="3 4"/>`;
+    ang += sw + gap; });
+  $("#o3").innerHTML = `<svg viewBox="0 0 240 240" aria-label="Orbit ring">${arcs}<text x="120" y="98" text-anchor="middle" font-family="Cinzel" font-weight="600" font-size="14" fill="var(--gink)">${esc(c.n)}</text><text x="120" y="138" text-anchor="middle" font-family="Inter" font-weight="800" font-size="38" fill="var(--ink)">${st.overall}%</text><text x="120" y="160" text-anchor="middle" font-family="Inter" font-size="12" fill="var(--faint)">${st.left} Days Left</text></svg>`;
+  $("#o3l").innerHTML = M.map((m) => `<div class="${m.st}"><i>${m.st === "d" ? "✓" : ""}</i><span>${esc(m.n)}</span><span class="mono">${m.st === "d" ? fmt(addD(m.actEnd)) : m.st === "c" ? `${pct}%` : fmt(addD(m.planEnd + st.slip))}</span></div>`).join("") + `<div style="color:var(--mut)"><i style="border:0"></i><span>Status</span>${status(st)}</div>`;
+  const mr = 15; let ma = -90, mini = ""; M.forEach((m) => { const sw = (m.p / PLAN) * tot; const p = (a) => [18 + mr * Math.cos(a * Math.PI / 180), 18 + mr * Math.sin(a * Math.PI / 180)]; const seg = (a0, a1, col) => { const [x0, y0] = p(a0), [x1, y1] = p(a1); mini += `<path d="M${x0} ${y0} A${mr} ${mr} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1}" stroke="${col}" stroke-width="5" fill="none"/>`; };
+    seg(ma, ma + sw, "var(--line2)"); if (m.st === "d") seg(ma, ma + sw, "#C5A059"); if (m.st === "c" && pct) seg(ma, ma + sw * pct / 100, "#E3C88E"); ma += sw + gap; });
+  $("#m3").innerHTML = `<div style="display:flex;gap:10px;align-items:center"><svg viewBox="0 0 36 36" style="width:40px;height:40px;flex:none">${mini}</svg><div><b style="color:var(--gink)">${esc(c.n)}</b><div style="font-size:12px;color:var(--faint)">${st.overall}% · ${st.left} days left</div></div></div>`;
+
+  // 4 Plan vs Actual
+  const span = PLAN + Math.max(0, st.slip) + 4, X = (d) => (d / span) * 100;
+  const months = []; for (let d = 0; d <= span; d++) { const dt = addD(d); if (dt.getDate() === 1) months.push([d, dt.toLocaleDateString("en-US", { month: "short" })]); }
+  const short = (n) => n.length > 9 ? n.slice(0, 5) + "." : n;
+  $("#o4").innerHTML = `<div class="ax">${months.map(([d, l]) => `<span style="left:${X(d)}%">${l}</span>`).join("")}</div>
+   <div class="lane"><b>Plan</b><div class="trk">${M.map((m) => `<div class="bar p" style="left:${X(m.planStart)}%;width:calc(${X(m.p)}% - 2px)" title="${esc(m.n)}">${esc(short(m.n))}</div>`).join("")}</div></div>
+   <div class="lane"><b>Actual</b><div class="trk">${M.filter((m) => m.st !== "f").map((m) => `<div class="bar a ${m.st === "c" ? "now" : ""} ${m.st === "d" && m.a > m.p ? "late" : ""}" style="left:${X(m.actStart)}%;width:calc(${X(m.actEnd - m.actStart)}% - 2px)" title="${esc(m.n)}">${esc(short(m.n))}${m.st === "d" && m.a > m.p ? ` +${m.a - m.p}d` : ""}</div>`).join("")}<div class="today" style="left:${X(st.elapsed)}%"></div></div></div>`;
+  $("#m4").innerHTML = `<div style="display:grid;gap:5px"><div class="mg"><b style="width:${X(st.elapsed)}%"></b><i style="left:${X(c.planStart + c.p * pct / 100)}%" title="Where the plan says we should be"></i></div><span style="font-size:12px;color:var(--faint)"><b style="color:var(--gink)">${esc(c.n)}</b> · red tick = where the plan says we should be</span></div>`;
+
+  // 5 Guided Path
+  const shown = sel ?? cur, g = M[shown];
+  $("#o5").innerHTML = M.map((m) => `<button class="chev ${m.st} ${m.i === shown ? "sel" : ""}" data-s="${m.i}" title="${esc(m.n)}">${m.st === "d" ? "✓ " : ""}${esc(m.n)}</button>`).join("");
+  const nDone = g.st === "d" ? g.ck.length : g.st === "c" ? Math.round(g.ck.length * pct / 100) : 0;
+  $("#o5g").innerHTML = `<div class="guide"><div><h3>${g.st === "d" ? "Finished" : g.st === "c" ? "To Finish" : "Coming Up"}: ${esc(g.n)}</h3>${g.ck.map((k, i) => `<div class="ck ${i < nDone ? "y" : ""}"><i>${i < nDone ? "✓" : ""}</i>${esc(k)}</div>`).join("")}</div>
+    <div><h3>Key Dates</h3><div class="ck">Started <b class="mono" style="margin-left:auto">${fmt(addD(g.st === "f" ? g.planStart + st.slip : g.actStart))}</b></div><div class="ck">${g.st === "d" ? "Finished" : "Due"} <b class="mono" style="margin-left:auto">${fmt(addD(g.st === "d" ? g.actEnd : g.st === "c" ? g.actStart + g.p : g.planEnd + st.slip))}</b></div><div class="ck">Planned Length <b style="margin-left:auto">${g.p} Days</b></div><div class="ck">Status <span style="margin-left:auto">${status(st)}</span></div></div>
+    <div style="display:grid;gap:8px">${g.st === "c" ? `<button class="btn pri" id="markc">✓ Mark ${esc(g.n)} Complete</button>` : ""}${sel !== null && sel !== cur ? `<button class="btn" id="back">Back To Current Stage</button>` : ""}</div></div>`;
+  $("#m5").innerHTML = `<div style="display:grid;gap:5px"><div class="mpath">${M.map((m) => `<i class="${m.st}"></i>`).join("")}</div><span style="font-size:12px;color:var(--faint)"><b style="color:var(--gink)">${esc(c.n)}</b> · ${nDone}/${g === c ? g.ck.length : c.ck.length} steps done</span></div>`;
+}
+
+const rng = $("#stage");
+const fromR = () => { const v = +rng.value; cur = Math.floor(v / 100); pct = v % 100; sel = null; draw(); };
+rng.addEventListener("input", fromR);
+document.addEventListener("click", (e) => {
+  const ch = e.target.closest(".chev"); if (ch) { sel = +ch.dataset.s; draw(); }
+  if (e.target.closest("#back")) { sel = null; draw(); }
+  if (e.target.closest("#markc") && cur < 6) { cur++; pct = 0; sel = null; rng.value = cur * 100; draw(); }
+  const pk = e.target.closest(".pick"); if (pk) { $$(".pick").forEach((b) => { b.classList.toggle("on", b === pk); b.textContent = b === pk ? "✓ Your Pick" : "Pick This One"; }); }
+});
+$("#theme").onclick = () => { const r = document.documentElement; const curT = r.dataset.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); r.dataset.theme = curT === "light" ? "dark" : "light"; draw(); };
+const ro = new ResizeObserver(() => draw()); ro.observe($("#o2"));
+fromR();
+}
+</script>
