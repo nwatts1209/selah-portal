@@ -179,7 +179,7 @@ function buildForms(): Record<string, FieldDef[]> {
   services: [
     { name: "name", label: `${svc.singular} Name`, type: "text", required: true, full: true },
     { name: "code", label: "Code", type: "text", placeholder: "e.g. EA-100" },
-    { name: "kind", label: "Kind", type: "select", options: ["Core Service", "Add-On", "Expense"], required: true },
+    { name: "kind", label: "Type", type: "select", options: ["Core Service", "Add-On", "Hourly & Day Rate", "Package", "Expense"], required: true },
     { name: "engagement_type_id", label: `${eng.singular} Type`, type: "select" },
     { name: "pricing_model", label: "Pricing Model", type: "select", options: ["Fixed Fee", "Hourly", "Contingency", "Retainer", "Per Day", "Per Item", "Per Mile"] },
     { name: "price_min", label: "Price (From)", type: "money", help: `Used as the line rate on ${term("document").inSentencePlural}.` },
@@ -255,7 +255,7 @@ WRITABLE.engagement_meetings.push("engagement_id", "company_id");
 WRITABLE.discovery_questions.push("engagement_type_id", "archived");
 WRITABLE.engagements.push("client_now", "client_next");
 WRITABLE.file_requests = ["label", "status", "engagement_id", "company_id", "sort", "contact_id"];
-WRITABLE.services.push("sort_order");
+WRITABLE.services.push("sort_order", "pricing_recipe", "package_price", "retired");
 WRITABLE.pick_list_items = ["list_key", "value", "sort_order"];
 
 export const INTAKE_FIELDS = FORMS.companies.filter((f) => f.phase === "Intake").map((f) => f.name);

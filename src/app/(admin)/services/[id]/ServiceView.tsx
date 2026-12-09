@@ -12,6 +12,8 @@ import { Tiles, type TileDef } from "@/components/ui/Tiles";
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
 import { ServiceForm } from "@/components/crm/ServiceForm";
+import { RecipeEditor } from "@/components/catalog/RecipeEditor";
+import { PackageBuilder } from "@/components/catalog/PackageBuilder";
 import { saveRecord } from "@/lib/actions";
 import { term } from "@/lib/terms";
 import { KIND_PILL, phaseWeeks, priceText, scaleWeeks } from "@/lib/services";
@@ -85,6 +87,11 @@ export function ServiceView({ service: s, services, types, pickLists, uses, used
       {addons.length > 0 && <div><span className="svc-lbl">Add-Ons</span><div className="chips">{addons.map((a) => <Link key={a.id} href={`/services/${a.id}`} className="pill p-info svc-link">{a.name}</Link>)}</div></div>}
     </div>
   ) });
+  const migrated = s.retired !== undefined; // catalog columns exist (20261211 migration applied)
+  if (s.pricing_recipe || (s.pricing_model === "Contingency" && s.kind !== "Package" && !s.retired)) tiles.push({ id: "recipe", title: "Pricing Recipe", w: 24, color: "var(--sl-lime)",
+    meta: s.pricing_recipe ? priceText(s) : "Not Set", body: <RecipeEditor serviceId={s.id} recipe={s.pricing_recipe} migrated={migrated} /> });
+  if (s.kind === "Package") tiles.push({ id: "package", title: "Package", w: 24, color: "var(--sl-lime)",
+    meta: `${s.package_items?.length ?? 0} Items`, body: <PackageBuilder pkg={s} services={services} migrated={migrated} /> });
   if (ph.length) tiles.push({ id: "scope", title: "Scope & Timeline", w: 24, color: "var(--sl-blue-soft)",
     meta: [s.duration_label, `${ph.length} ${ph.length === 1 ? "Phase" : "Phases"}`].filter(Boolean).join(" · "),
     action: <button className="btn sm" onClick={() => setOpen(allOpen ? new Set() : new Set(ph.map((_, i) => i)))}>{allOpen ? "Collapse All" : "Expand All"}</button>,
@@ -170,7 +177,7 @@ export function ServiceView({ service: s, services, types, pickLists, uses, used
       sub={[s.code, typeName].filter(Boolean).join(" · ") || undefined}
       pills={<>
         <span className={`pill ${KIND_PILL[s.kind] ?? "p-mute"}`}>{s.kind}</span>
-        <span className={`pill ${s.active ? "p-done" : "p-mute"}`}>{s.active ? "Active" : "Archived"}</span>
+        <span className={`pill ${s.retired ? "p-bad" : s.active ? "p-done" : "p-mute"}`}>{s.retired ? "Retired" : s.active ? "Active" : "Archived"}</span>
         <span className={`pill ${s.client_visible ? "p-info" : "p-mute"}`}>{s.client_visible ? "Shown To Clients" : "Internal Only"}</span>
       </>}
       actions={[

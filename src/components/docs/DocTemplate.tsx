@@ -9,6 +9,7 @@ import { d, m2, pctFmt, qtyFmt } from "./format";
 import { term, pluralOf } from "@/lib/terms";
 import { fontFamily, sealTime, signerCode, type ESig } from "@/lib/esignTypes";
 import { OPTIONAL_FIELDS, savingsFieldValues } from "@/lib/savings";
+import { PayOptionsSection } from "./PayOptions";
 
 const PAPER_PILL: Record<string, string> = { Paid: "good", Accepted: "good", Signed: "good", Approved: "good", Completed: "good", Active: "good",
   Overdue: "bad", Declined: "bad", Expired: "bad", Void: "bad", "Partially Paid": "att", "Pending Approval": "att", Sent: "att" };
@@ -144,6 +145,7 @@ export function DocTemplate({ doc, totals: t, org, lookups, status, sourceNumber
             </div>{t.savings > 0 && <div className="dp-saved">You Saved {m2(t.savings)}</div>}</div>
           </div>
           <Schedule doc={doc} total={t.total} />
+          <PayOptionsSection doc={doc} />
           {s.as_agreement && doc.clauses.some((c) => c.included) && <section className="dp-sec"><h3>Terms Of Agreement</h3>
             <div className="dp-clauses">{doc.clauses.filter((c) => c.included).map((c) => (
               <div key={c.id} className="dp-clause"><h4>{c.title}</h4><RichHtml className="dp-rich" html={fillFields(c.body, { ...fieldValues(doc, org, lookups), client: clientName || "Client" })} /></div>
@@ -168,6 +170,7 @@ export function DocTemplate({ doc, totals: t, org, lookups, status, sourceNumber
             </div>
           </div>
           <Schedule doc={doc} total={t.total} />
+          <PayOptionsSection doc={doc} />
           <Signatures esign={esign} doc={doc} org={org} clientName={co?.name ?? ""} lead="Agreed and accepted by the parties below as of the Effective Date." />
         </>}
 
