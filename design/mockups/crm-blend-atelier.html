@@ -1,0 +1,862 @@
+<title>Atelier CRM</title>
+<meta name="claude:search" content="Atelier: a CRM design for the Selah portal blending the Clean Studio theme (airy white, hairline cards, labeled sidebar with a solid pill), the Ironwood theme (brushed-metal instrument strip and hero band) and the Command Center V2 company page (health ring, map, customizable metric strip, next best actions, key people, money, engagement journey, tasks split by who owes what, pinned files, tabbed intelligence card, activity feed). Shows Home, Company, Contacts and Engagements with a split list and detail view, a relationship story timeline, inline editable fields, a command palette and keyboard shortcuts. Made-up sample data.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a calm, editorial CRM for one consultant running many relationships
+   IDEA a tailor's atelier: clean white workroom, one brushed-metal instrument panel, every client a story
+   PICTURE hairline white cards + a dark brushed-slate KPI band + chapter-style relationship story
+   COLOUR Clean Studio white (light) / deep graphite (dark); navy pill; gold only for money + main actions; slate metal band
+   TYPE Cinzel titles, Inter text and numbers, JetBrains Mono eyebrows, dates, shortcuts
+   LAYOUT labeled sidebar | page; split list+detail for Contacts and Engagements; phone: top bar + bottom tabs + sheets */
+:root{--bg:#F4F4F4;--sur:#FFFFFF;--sur2:#F6F6F7;--line:#E6E6EA;--line2:#D6D6DC;--ink:#15171D;--mut:#5C606A;--faint:#80848E;--pill:#111A2E;--pill-ink:#FFFFFF;--gold:#C5A059;--gink:#8C6A2C;--good:#2F7D52;--bad:#B4443A;--amber:#A3600F;--blue:#2F5FB0;--track:#ECECEF;--shadow:0 1px 2px rgba(17,26,46,.04),0 12px 30px -24px rgba(17,26,46,.28);--metal-a:#3B4651;--metal-b:#2A333C;--metal-c:#191F25;--tint:.10;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0F1012;--sur:#17181B;--sur2:#1E1F23;--line:#2A2B30;--line2:#37383E;--ink:#F1EEE6;--mut:#A9ABB3;--faint:#868991;--pill:#F1EEE6;--pill-ink:#111A2E;--gink:#E3C88E;--good:#6CC191;--bad:#E37064;--amber:#E09A50;--blue:#8FB3EA;--track:#26272C;--shadow:none;--metal-a:#2E3741;--metal-b:#20272F;--metal-c:#121619;--tint:.16;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0F1012;--sur:#17181B;--sur2:#1E1F23;--line:#2A2B30;--line2:#37383E;--ink:#F1EEE6;--mut:#A9ABB3;--faint:#868991;--pill:#F1EEE6;--pill-ink:#111A2E;--gink:#E3C88E;--good:#6CC191;--bad:#E37064;--amber:#E09A50;--blue:#8FB3EA;--track:#26272C;--shadow:none;--metal-a:#2E3741;--metal-b:#20272F;--metal-c:#121619;--tint:.16;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:Cinzel,Georgia,serif;font-weight:600;margin:0;letter-spacing:.02em}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
+.icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.eb{font:600 10.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.eb.g{color:var(--gink)}
+.money{color:var(--gink);font-variant-numeric:tabular-nums}
+kbd{font:600 10px "JetBrains Mono",monospace;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--faint);background:var(--sur)}
+
+/* shell */
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh;background:linear-gradient(90deg,var(--sur) 235px,var(--line) 235px 236px,transparent 236px)}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;padding:18px 14px;border-right:1px solid var(--line);background:var(--sur)}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 8px 14px}
+.brand .mk{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:700 17px Cinzel,serif;color:#E3C88E;background:linear-gradient(150deg,var(--metal-a),var(--metal-c));box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.brand b{font:600 18px Cinzel,serif;letter-spacing:.06em}
+.brand small{display:block;font:600 9.5px "JetBrains Mono",monospace;letter-spacing:.12em;color:var(--faint)}
+.cmdk{display:flex;align-items:center;gap:8px;margin:0 2px 10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;color:var(--faint);background:var(--sur2);font-size:13px}
+.cmdk span{margin-right:auto}
+.nav{display:grid;gap:2px}
+.nav .grp{margin:14px 10px 4px}
+.nv{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:999px;font-weight:600;font-size:13.5px;color:var(--mut);transition:background .15s,color .15s}
+.nv:hover{background:var(--sur2);color:var(--ink)}
+.nv .k{margin-left:auto;display:flex;gap:2px;opacity:0;transition:opacity .15s}
+.nv:hover .k{opacity:1}
+.nv.on{background:var(--pill);color:var(--pill-ink)}
+.nv.on .k kbd{background:transparent;color:inherit;border-color:currentColor;opacity:.6}
+.nv.dim{opacity:.55}
+.side .foot{margin-top:auto;display:grid;gap:8px}
+.me{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:14px}
+.me b{display:block;font-size:13px}
+.me small{color:var(--faint);font-size:11.5px}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;color:#111A2E;flex:none;background:var(--c,#E3C88E)}
+.av.lg{width:64px;height:64px;font-size:22px;border-radius:20px}
+.main{display:flex;flex-direction:column;min-height:100vh}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:14px 28px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid transparent}
+.top.sc{border-bottom-color:var(--line)}
+.crumb{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--faint);margin-right:auto;min-width:0}
+.crumb b{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb button:hover{color:var(--ink)}
+.mtop{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 15px;border-radius:999px;border:1px solid var(--line2);background:var(--sur);font-weight:600;font-size:13px;white-space:nowrap;transition:border-color .15s,transform .15s}
+.btn:hover{border-color:var(--ink)}
+.btn.sm{min-height:32px;padding:0 12px;font-size:12.5px}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:#111A2E;position:relative;overflow:hidden}
+.btn.pri::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%);background-size:250% 100%;animation:shim 4s ease-in-out infinite}
+@keyframes shim{0%{background-position:150% 0}55%,100%{background-position:-60% 0}}
+.btn.ink{background:var(--pill);border-color:var(--pill);color:var(--pill-ink)}
+.ib{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line);background:var(--sur);color:var(--mut)}
+.ib:hover{color:var(--ink);border-color:var(--line2)}
+.page{padding:6px 28px 60px;display:grid;gap:18px;align-content:start;animation:in .3s cubic-bezier(.16,1,.3,1)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+
+/* cards */
+.card{background:var(--sur);border:1px solid var(--line);border-radius:20px;padding:16px 18px;box-shadow:var(--shadow)}
+.ch{display:flex;align-items:center;gap:10px;margin-bottom:12px;min-height:28px}
+.ch h3{font-size:15.5px;margin-right:auto}
+.ch .cnt{font:600 11px "JetBrains Mono",monospace;color:var(--faint)}
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--sur2);border:1px solid var(--line)}
+.seg button{padding:4px 11px;border-radius:999px;font-size:12px;font-weight:600;color:var(--mut);white-space:nowrap}
+.seg button.on{background:var(--pill);color:var(--pill-ink)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.chip.ok{color:var(--good);background:color-mix(in srgb,var(--good) 13%,transparent)}
+.chip.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 13%,transparent)}
+.chip.warn{color:var(--amber);background:color-mix(in srgb,var(--amber) 13%,transparent)}
+.chip.info{color:var(--blue);background:color-mix(in srgb,var(--blue) 13%,transparent)}
+.chip.n{color:var(--mut);background:var(--sur2)}
+.chip.n::before{display:none}
+.tag{font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--mut);white-space:nowrap}
+
+/* hero greeting */
+.hello{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-top:8px}
+.hello h1{font-size:clamp(26px,3vw,38px);line-height:1.1}
+.hello p{margin:6px 0 0;color:var(--mut);max-width:620px;font-size:15px}
+.hello p b{color:var(--ink)}
+.hello .r{margin-left:auto;display:flex;gap:8px}
+
+/* Ironwood instrument band (metric strip) */
+.band{container-type:inline-size;position:relative;border-radius:22px;padding:14px 16px 16px;color:#F4F1EA;background:repeating-linear-gradient(90deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px),linear-gradient(135deg,var(--metal-a),var(--metal-b) 50%,var(--metal-c));box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.4),0 18px 40px -26px rgba(17,26,46,.8);overflow:hidden}
+.band::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,#C5A059 30%,#E3C88E 50%,#C5A059 70%,transparent);opacity:.8}
+.band::after{content:"";position:absolute;width:320px;height:320px;right:-80px;top:-200px;border-radius:50%;background:radial-gradient(circle,rgba(227,200,142,.16),transparent 65%);pointer-events:none}
+.band-h{display:flex;align-items:center;gap:10px;margin-bottom:10px;position:relative;z-index:1}
+.band-h .eb{color:#C9CFD8}
+.band-h .hint{font-size:11.5px;color:rgba(244,241,234,.55);margin-right:auto}
+.stackbtn{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#E3C88E;border:1px solid rgba(227,200,142,.35);background:rgba(0,0,0,.18)}
+.stackbtn:hover,.stackbtn.on{background:#C5A059;color:#111A2E;border-color:#C5A059}
+.gauges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;position:relative;z-index:1}
+.ga{position:relative;padding:4px 16px 2px;border-left:1px solid rgba(255,255,255,.1);border-radius:12px;text-align:left;transition:background .15s;cursor:pointer}
+.ga:first-child{border-left:0;padding-left:4px}
+.ga:hover{background:rgba(255,255,255,.05)}
+.ga.w2{grid-column:span 2}
+.ga .l{font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#B9C0CB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ga .v{font-size:clamp(18px,3.4cqi,30px);font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ga .v.m{color:#E3C88E}
+.ga .v.b{color:#FF9C90}
+.ga .nt{font-size:12px;color:rgba(244,241,234,.66);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ga svg.sp{position:absolute;right:12px;bottom:6px;width:64px;height:24px;opacity:.85}
+.ga .gctl{display:none}
+.band.edit .ga{outline:1px dashed rgba(227,200,142,.55);outline-offset:-3px;background:rgba(0,0,0,.14);cursor:grab;margin:3px;border-left:0;padding-left:16px}
+.band.edit .ga.drag{opacity:.4}
+.band.edit .ga .gctl{display:flex;gap:4px;margin-top:6px}
+.gctl span{display:grid;place-items:center;min-width:26px;height:24px;padding:0 6px;border-radius:7px;font:600 10.5px "JetBrains Mono",monospace;background:rgba(255,255,255,.1);color:#F4F1EA;cursor:pointer}
+.gctl span:hover{background:#C5A059;color:#111A2E}
+.band.edit .ga svg.sp{display:none}
+@container (max-width:900px){.ga svg.sp{display:none}}
+.bedit{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);position:relative;z-index:1;font-size:12.5px;color:#C9CFD8}
+.bedit .add{padding:4px 10px;border-radius:999px;border:1px dashed rgba(227,200,142,.6);color:#E3C88E;font-size:12px;font-weight:600}
+.bedit .add:hover{background:rgba(227,200,142,.15)}
+.bedit .sp{margin-left:auto;display:flex;gap:6px}
+.bedit .btn{min-height:32px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#F4F1EA}
+.bedit .btn.pri{background:#C5A059;color:#111A2E}
+
+/* grids */
+.g2{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;align-items:start}
+.col{display:grid;gap:18px;align-content:start}
+
+/* next best actions */
+.nba{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.nb{position:relative;border-radius:16px;padding:12px 14px;background:color-mix(in srgb,var(--c) calc(var(--tint)*100%),var(--sur));border:1px solid color-mix(in srgb,var(--c) 22%,var(--line));display:grid;gap:6px;align-content:start;transition:opacity .25s,transform .25s;cursor:pointer}
+.nb .h{display:flex;align-items:center;gap:6px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.nb .t{font-weight:600;font-size:13.5px;line-height:1.35}
+.nb .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.nb.gone{opacity:0;transform:scale(.96)}
+
+/* agenda (Clean Studio calendar cards) */
+.agenda{display:grid;gap:8px}
+.ev{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center;cursor:pointer}
+.ev time{font:600 12px "JetBrains Mono",monospace;color:var(--mut);text-align:right}
+.ev .b{border-radius:14px;padding:9px 12px;background:color-mix(in srgb,var(--c) calc(var(--tint)*100% + 2%),var(--sur));border-left:3px solid var(--c);display:grid}
+.ev .b b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev .b small{color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev .faces{display:flex}
+.ev .faces .av{width:26px;height:26px;font-size:10px;border:2px solid var(--sur);margin-left:-6px}
+.ev.now time{color:var(--gink)}
+.nowline{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;align-items:center;font:600 10.5px "JetBrains Mono",monospace;color:var(--bad)}
+.nowline i{height:2px;background:var(--bad);border-radius:1px;position:relative}
+.nowline i::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--bad)}
+.week{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.week div{border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;display:grid;gap:6px}
+.week div.on{border-color:var(--ink)}
+.week b{font-size:20px}
+.week i{display:block;height:5px;border-radius:3px;background:var(--c);opacity:.85}
+
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.ps{border-radius:14px;padding:10px 10px 12px;background:var(--sur2);border:1px solid var(--line);display:grid;gap:4px;align-content:start;text-align:left;transition:border-color .15s,transform .15s}
+.ps:hover{border-color:var(--ink);transform:translateY(-2px)}
+.ps .n{font-size:22px;font-weight:800;line-height:1}
+.ps .bar{height:4px;border-radius:2px;background:var(--track);overflow:hidden;margin-top:4px}
+.ps .bar i{display:block;height:100%;background:var(--pill)}
+.ps .co{display:flex;margin-top:6px}
+.ps .co .av{width:22px;height:22px;font-size:9px;border:2px solid var(--sur2);margin-left:-5px}
+.ps .co .av:first-child{margin-left:0}
+
+/* tasks */
+.tasks{display:grid;gap:4px}
+.tk{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 6px;border-radius:12px;cursor:pointer}
+.tk:hover{background:var(--sur2)}
+.tk .cb{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line2);display:grid;place-items:center;color:#fff;transition:all .2s}
+.tk.done .cb{background:var(--good);border-color:var(--good)}
+.tk.done b{text-decoration:line-through;color:var(--faint)}
+.tk b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk small{color:var(--faint);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.due{font:600 11px "JetBrains Mono",monospace;color:var(--mut);white-space:nowrap}
+.due.late{color:var(--bad)}
+
+/* feed */
+.feed{display:grid;gap:0}
+.fi{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;position:relative;padding-bottom:14px}
+.fi::before{content:"";position:absolute;left:14px;top:30px;bottom:2px;width:1px;background:var(--line)}
+.fi:last-child::before{display:none}
+.fi .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,var(--sur));color:var(--c)}
+.fi .ic .icon{width:15px;height:15px}
+.fi b{font-size:13px;font-weight:600;display:block}
+.fi p{margin:1px 0 0;color:var(--mut);font-size:12.5px}
+.fi time{font:500 11px "JetBrains Mono",monospace;color:var(--faint)}
+.fchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.fchips button{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.fchips button.on{background:var(--pill);color:var(--pill-ink);border-color:var(--pill)}
+
+/* chevrons (mini + compact) */
+.mch{display:flex;gap:2px;height:12px;min-width:120px}
+.mch i{--cut:4px;flex:1 1 0;background:var(--track);clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% 50%,calc(100% - var(--cut)) 100%,0 100%,var(--cut) 50%);position:relative;overflow:hidden}
+.mch i.d{background:var(--good)}
+.mch i.c{flex-grow:2.2;background:color-mix(in srgb,var(--gold) 25%,var(--track))}
+.mch i.c b{position:absolute;left:0;top:0;bottom:0;background:var(--gold)}
+.rail{display:flex;gap:3px;height:62px}
+.cv{--cut:12px;position:relative;flex:1 1 0;display:flex;flex-direction:column;justify-content:center;padding:6px 10px 8px calc(var(--cut) + 8px);background:var(--sur2);clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% 50%,calc(100% - var(--cut)) 100%,0 100%,var(--cut) 50%);overflow:hidden;cursor:pointer;transition:flex-grow .4s cubic-bezier(.16,1,.3,1)}
+.cv:first-child{clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% 50%,calc(100% - var(--cut)) 100%,0 100%);padding-left:12px;border-radius:12px 0 0 12px}
+.cv:last-child{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,var(--cut) 50%);border-radius:0 12px 12px 0}
+.cv b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv small{font:500 10.5px "JetBrains Mono",monospace;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv.d b::before{content:"✓ ";color:var(--good)}
+.cv.c{flex-grow:2.4;background:color-mix(in srgb,var(--gold) 18%,var(--sur2))}
+.cv.c b{color:var(--gink);font-size:13.5px}
+.cv.f b{color:var(--faint);font-weight:600}
+.cv .lb{position:absolute;left:0;right:0;bottom:0;height:3px}
+.cv.d .lb{background:var(--good)}
+.cv.c .lb{background:linear-gradient(90deg,var(--gold) var(--p),var(--track) var(--p))}
+.pb-cap{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font:500 10.5px "JetBrains Mono",monospace;color:var(--faint)}
+
+/* Telemetry Blade */
+.tbl{position:relative;height:5px;border-radius:3px;background:var(--track);min-width:110px}
+.tbl.big{height:8px;border-radius:4px}
+.tbl i{position:absolute;top:0;bottom:0;border-radius:3px}
+.tbl i.d{background:var(--good);box-shadow:0 0 8px color-mix(in srgb,var(--good) 40%,transparent)}
+.tbl i.o{background:repeating-linear-gradient(135deg,var(--bad) 0 3px,color-mix(in srgb,var(--bad) 45%,transparent) 3px 6px)}
+.tbl i.c{background:color-mix(in srgb,var(--gold) 16%,transparent);outline:1px solid color-mix(in srgb,var(--gold) 40%,transparent)}
+.tbl i.f{background:linear-gradient(90deg,#8C6A2C,#C5A059 70%,#F4DFA8)}
+.tbl i.run{left:0;overflow:hidden;pointer-events:none}
+.tbl i.run b{position:absolute;top:0;bottom:0;width:70px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);mix-blend-mode:overlay;animation:run 2.8s linear infinite}
+@keyframes run{from{left:-70px}to{left:100%}}
+.tbl i.tip{width:9px;height:9px;top:50%;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#FFF3D2;box-shadow:0 0 0 2px rgba(197,160,89,.5),0 0 10px 3px rgba(197,160,89,.7);animation:tip 1.6s ease-in-out infinite}
+.tbl.big i.tip{width:13px;height:13px;margin:-6.5px 0 0 -6.5px}
+@keyframes tip{50%{box-shadow:0 0 0 5px rgba(197,160,89,.18),0 0 18px 7px rgba(197,160,89,.45)}}
+.li.on .tbl{background:rgba(127,127,127,.35)}
+.tblade{position:relative;padding-top:52px}
+.tblade .hud{position:absolute;top:0;left:clamp(70px,var(--x),calc(100% - 70px));transform:translateX(-50%);padding:4px 12px;border-radius:10px;text-align:center;white-space:nowrap;background:var(--sur);border:1px solid color-mix(in srgb,var(--gold) 60%,transparent);box-shadow:0 0 0 1px rgba(197,160,89,.2),0 0 18px rgba(197,160,89,.25)}
+.tblade .hud b{font-size:13px;color:var(--gink)}
+.tblade .hud small{display:block;font:500 10.5px "JetBrains Mono",monospace;color:var(--mut)}
+.tblade .hair{position:absolute;top:40px;bottom:0;left:var(--x);width:1px;background:linear-gradient(var(--gold),transparent)}
+.planl{position:relative;height:12px}
+.planl::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line2)}
+.planl span{position:absolute;left:0;top:-14px;font:600 9.5px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--faint)}
+.planl i{position:absolute;top:1px;width:1px;height:10px;background:var(--faint)}
+.vern{display:block;width:100%;height:12px;overflow:visible}
+.ovl{position:relative;height:0}
+.ovl em{position:absolute;bottom:4px;transform:translateX(-100%);font:700 10px "JetBrains Mono",monospace;font-style:normal;color:var(--bad);white-space:nowrap}
+.slabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}
+.sl{border:1px solid var(--line);border-radius:10px;padding:6px 8px;display:grid;text-align:left}
+.sl:hover{border-color:var(--ink)}
+.sl b{display:flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sl b::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--track);box-shadow:0 0 0 1px var(--line2)}
+.sl.d b::before{background:var(--good);box-shadow:none}
+.sl.late b::before{background:var(--bad)}
+.sl.c{border-color:var(--gold);box-shadow:0 0 0 1px rgba(197,160,89,.35),0 0 14px rgba(197,160,89,.22)}
+.sl.c b{color:var(--gink)}
+.sl.c b::before{background:var(--gold);box-shadow:0 0 6px var(--gold)}
+.sl small{font:500 10.5px "JetBrains Mono",monospace;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){.slabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* company hero (Ironwood metal) */
+.hero{position:relative;border-radius:24px;padding:20px 22px;color:#F4F1EA;background:repeating-linear-gradient(90deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px),linear-gradient(120deg,var(--metal-a),var(--metal-b) 55%,var(--metal-c));box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 24px 50px -30px rgba(17,26,46,.9);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;overflow:hidden}
+.hero::before{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,#C5A059,transparent)}
+.hero .logo{width:72px;height:72px;border-radius:22px;display:grid;place-items:center;font:700 26px Cinzel,serif;color:#111A2E;background:linear-gradient(150deg,#F1DDAE,#C5A059 60%,#8C6A2C);box-shadow:0 0 0 4px rgba(255,255,255,.06)}
+.hero h1{font-size:clamp(22px,2.6vw,32px);line-height:1.1}
+.hero .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.hero .tags span{font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.hero .tags span.g{color:#111A2E;background:#E3C88E;border-color:#E3C88E}
+.hero .qa{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.hero .qa button{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 13px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);font-size:12.5px;font-weight:600}
+.hero .qa button:hover{background:rgba(255,255,255,.16)}
+.hring{display:grid;justify-items:center;gap:2px;text-align:center}
+.hring svg{width:104px;height:104px}
+.hring small{font-size:11.5px;color:rgba(244,241,234,.7)}
+.hring .ringv{transition:stroke-dashoffset 1s cubic-bezier(.16,1,.3,1)}
+
+/* story */
+.story{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.story::before{content:"";position:absolute;left:12px;right:12px;top:15px;height:1px;background:linear-gradient(90deg,var(--line2) 0 80%,transparent 80%);background-size:auto}
+.chap{position:relative;display:grid;gap:4px;align-content:start;padding-top:2px;cursor:pointer}
+.chap .num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 12px Cinzel,serif;background:var(--sur);border:1.5px solid var(--line2);color:var(--mut);position:relative;z-index:1}
+.chap.d .num{background:var(--pill);border-color:var(--pill);color:var(--pill-ink)}
+.chap.c .num{background:var(--gold);border-color:var(--gold);color:#111A2E;box-shadow:0 0 0 5px color-mix(in srgb,var(--gold) 22%,transparent)}
+.chap.f .num{border-style:dashed}
+.chap time{font:600 10.5px "JetBrains Mono",monospace;color:var(--faint);margin-top:6px}
+.chap b{font:600 14px Cinzel,serif;line-height:1.2}
+.chap p{margin:0;font-size:12.5px;color:var(--mut);line-height:1.45}
+.chap.f b,.chap.f p{color:var(--faint)}
+.chap:hover b{color:var(--gink)}
+
+/* company layout */
+.cgrid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start}
+.map{position:relative;height:150px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--sur2)}
+.map svg{width:100%;height:100%;display:block}
+.facts{display:grid;gap:2px;margin-top:12px}
+.fact{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:center;padding:6px 4px;border-radius:10px}
+.fact .icon{color:var(--gink);width:16px;height:16px}
+.fact .k{font-size:11.5px;color:var(--faint)}
+.ie{display:flex;align-items:center;gap:6px;font-weight:600;font-size:13px;border-radius:8px;padding:1px 6px;margin-left:-6px;cursor:text;width:100%;text-align:left}
+.ie .icon{opacity:0;width:13px;height:13px;color:var(--faint);transition:opacity .15s}
+.ie:hover{background:var(--sur2)}
+.ie:hover .icon{opacity:1}
+.ie input{flex:1;font:600 13px Inter,sans-serif;color:var(--ink);background:var(--sur);border:1px solid var(--gold);border-radius:8px;padding:4px 8px;outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent);min-width:0}
+.ie.saved{animation:saved 1.2s}
+@keyframes saved{0%{background:color-mix(in srgb,var(--good) 25%,transparent)}}
+.meter{height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:3px;background:var(--pill)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.kv{display:grid;gap:10px}
+.kv .k{font-size:11.5px;color:var(--faint)}
+.kv .v{font-weight:600;font-size:13.5px}
+.faces{display:flex;margin-bottom:12px}
+.faces .av{border:2px solid var(--sur);margin-left:-7px}
+.faces .av:first-child{margin-left:0}
+.jr{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px;padding:3px 0;position:relative}
+.jr i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line2);background:var(--sur);z-index:1}
+.jr::before{content:"";position:absolute;left:6px;top:-6px;height:12px;width:1.5px;background:var(--line2)}
+.jr:first-child::before{display:none}
+.jr.d i{background:var(--good);border-color:var(--good)}
+.jr.d::before{background:var(--good)}
+.jr.c i{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 25%,transparent)}
+.jr.c{font-weight:700;color:var(--gink)}
+.jr.f{color:var(--faint)}
+.jr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jr small{font:500 11px "JetBrains Mono",monospace;color:var(--faint)}
+.pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.pin{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;padding:8px 10px;border-radius:14px;border:1px solid var(--line);cursor:pointer;transition:border-color .15s}
+.pin:hover{border-color:var(--ink)}
+.pin .fic{width:34px;height:40px;border-radius:7px;display:grid;place-items:center;font:700 9.5px "JetBrains Mono",monospace;color:#fff;background:var(--c);position:relative}
+.pin .fic::after{content:"";position:absolute;right:0;top:0;border:6px solid;border-color:var(--sur) var(--sur) rgba(0,0,0,.2) rgba(0,0,0,.2)}
+.pin b{font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pin small{font-size:11.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:-4px -18px 14px;padding:0 14px}
+.tabs button{padding:10px 10px;font-size:13px;font-weight:600;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+.tabs .cnt{font:600 10.5px "JetBrains Mono",monospace;color:var(--faint);margin-left:3px}
+.ins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.in{border:1px solid var(--line);border-radius:14px;padding:11px 13px;display:grid;gap:4px;cursor:pointer}
+.in:hover{border-color:var(--ink)}
+.in b{font-size:13px}
+.in p{margin:0;font-size:12.5px;color:var(--mut)}
+.lrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 4px;border-top:1px solid var(--line);font-size:13px;cursor:pointer}
+.lrow:first-child{border-top:0}
+.lrow:hover{background:var(--sur2)}
+.lrow small{display:block;color:var(--faint);font-size:12px}
+.sbar{height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+.sbar i{display:block;height:100%;background:var(--gold)}
+.radar{display:grid;gap:8px}
+.rd{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:12.5px}
+.rd .tl{position:relative;height:22px;border-radius:8px;background:var(--sur2);border:1px solid var(--line)}
+.rd .tl i{position:absolute;top:3px;bottom:3px;width:3px;border-radius:2px;background:var(--c)}
+.rd .tl span{position:absolute;top:2px;font:600 10.5px "JetBrains Mono",monospace;color:var(--c);white-space:nowrap}
+.months{display:grid;grid-template-columns:minmax(0,150px) repeat(6,minmax(0,1fr));gap:0 12px;font:600 10px "JetBrains Mono",monospace;color:var(--faint);margin-bottom:2px}
+
+/* split view */
+.split{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}
+.list{padding:12px;position:sticky;top:80px;max-height:calc(100vh - 100px);overflow:auto}
+.srch{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:0 10px;background:var(--sur2);margin-bottom:10px}
+.srch input{flex:1;border:0;background:none;font:16px Inter,sans-serif;color:var(--ink);outline:0;padding:9px 0;min-width:0}
+.filt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 8px;border-radius:14px;width:100%;transition:background .15s}
+.li:hover{background:var(--sur2)}
+.li.on{background:var(--pill);color:var(--pill-ink)}
+.li.on small,.li.on .lt{color:inherit;opacity:.7}
+.li b{font-size:13.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li small{font-size:12px;color:var(--faint);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .lt{font:500 10.5px "JetBrains Mono",monospace;color:var(--faint);display:grid;justify-items:end;gap:4px}
+.warm{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.li.eng{grid-template-columns:minmax(0,1fr) auto}
+.li.eng .bl{grid-column:1/-1;padding:4px 2px 2px}
+.li.on .chip{background:rgba(255,255,255,.16)!important;color:inherit}
+.dhead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center}
+.dhead h2{font-size:clamp(20px,2.2vw,28px);line-height:1.15}
+.dhead .sub{color:var(--mut);font-size:13px;margin-top:2px}
+.dhead .sub button{color:var(--gink);font-weight:600}
+.qrow{display:flex;gap:6px;flex-wrap:wrap}
+.qrow .ib{width:40px;height:40px;border-radius:50%}
+.warmth{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--sur2);border:1px solid var(--line)}
+.warmth svg{width:100%;height:42px;display:block}
+.warmth b{font-size:15px;display:block}
+.warmth small{display:block;color:var(--mut);font-size:12px}
+.loops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.loop{border-radius:14px;padding:10px 12px;border:1px solid var(--line);display:grid;gap:6px;align-content:start}
+.loop h4{font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.loop div{display:flex;gap:8px;font-size:13px;align-items:baseline}
+.loop div::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--c);transform:translateY(-2px)}
+.note{position:relative;padding:12px 14px 12px 16px;border-radius:4px 14px 14px 4px;background:color-mix(in srgb,var(--gold) calc(var(--tint)*100%),var(--sur));border-left:3px solid var(--gold);font:italic 500 13.5px/1.5 Georgia,serif;color:var(--ink)}
+.note small{display:block;font:500 11px "JetBrains Mono",monospace;font-style:normal;color:var(--faint);margin-top:4px}
+.dlist{display:grid;gap:4px}
+.dl{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 6px;border-radius:12px;cursor:pointer}
+.dl:hover{background:var(--sur2)}
+.dl .cb{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line2);display:grid;place-items:center;color:#fff}
+.dl.y .cb{background:var(--good);border-color:var(--good)}
+.dl.y span{color:var(--faint);text-decoration:line-through}
+.req{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.req:first-child{border-top:0}
+.req b{font-size:13px;display:block}
+.req small{color:var(--faint);font-size:12px}
+
+/* drawer, palette, toast */
+.scrim{position:fixed;inset:0;background:rgba(10,12,18,.42);opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+.scrim.on{opacity:1;pointer-events:auto}
+.dr{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--sur);border-left:1px solid var(--line);z-index:61;transform:translateX(105%);transition:transform .3s cubic-bezier(.16,1,.3,1),visibility 0s .3s;visibility:hidden;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.dr.on{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.16,1,.3,1)}
+.dr-h{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dr-h h3{font-size:18px;margin-right:auto}
+.dr-b{padding:16px 18px calc(24px + env(safe-area-inset-bottom,0px));overflow:auto;display:grid;gap:16px;align-content:start}
+.pal{position:fixed;left:50%;top:12vh;transform:translateX(-50%) scale(.97);width:min(560px,calc(100vw - 32px));background:var(--sur);border:1px solid var(--line);border-radius:18px;z-index:62;box-shadow:0 30px 80px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;overflow:hidden}
+.pal.on{opacity:1;pointer-events:auto;transform:translateX(-50%)}
+.pal input{width:100%;border:0;border-bottom:1px solid var(--line);background:none;font:16px Inter,sans-serif;color:var(--ink);padding:16px 18px;outline:0}
+.pal .res{max-height:50vh;overflow:auto;padding:6px}
+.pal .res button{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:9px 10px;border-radius:10px;font-size:13.5px}
+.pal .res button.on{background:var(--pill);color:var(--pill-ink)}
+.pal .res small{font:500 10.5px "JetBrains Mono",monospace;opacity:.6}
+.pal .ft{display:flex;gap:14px;padding:8px 14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--faint)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--sur);border:1px solid var(--gold);border-radius:999px;padding:9px 16px;font-weight:600;font-size:13px;box-shadow:0 12px 30px rgba(0,0,0,.2);opacity:0;transition:all .25s;z-index:70;display:flex;gap:8px;align-items:center;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast::before{content:"✓";color:var(--good);font-weight:800}
+.tabbar{display:none}
+.gseq{position:fixed;right:20px;bottom:20px;z-index:65;padding:6px 10px;border-radius:10px;background:var(--pill);color:var(--pill-ink);font:600 12px "JetBrains Mono",monospace;opacity:0;transition:opacity .15s}
+.gseq.on{opacity:1}
+
+/* responsive */
+@media (max-width:1180px){.cgrid{grid-template-columns:260px minmax(0,1fr)}.trio{grid-template-columns:1fr 1fr}.trio>:last-child{grid-column:1/-1}.split{grid-template-columns:290px minmax(0,1fr)}.nba{grid-template-columns:1fr 1fr}.nba>:nth-child(3){grid-column:1/-1}}
+@media (max-width:980px){.app{grid-template-columns:76px minmax(0,1fr)}.side{padding:18px 10px}.brand b,.brand small,.cmdk span,.cmdk kbd,.nv span,.nv .k,.nav .grp,.me div{display:none}.nv{justify-content:center;padding:11px}.cmdk{justify-content:center}.me{justify-content:center;padding:6px}.g2,.cgrid{grid-template-columns:minmax(0,1fr)}.gauges{grid-template-columns:repeat(2,minmax(0,1fr))}.ga{border-left:0;padding:8px 10px}.pipe{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;left:0;top:0;bottom:0;width:min(290px,84vw);z-index:63;transform:translateX(-105%);transition:transform .3s cubic-bezier(.16,1,.3,1);padding-top:calc(18px + env(safe-area-inset-top,0px))}
+  .side.on{transform:none;box-shadow:0 0 60px rgba(0,0,0,.35)}
+  .side .brand b,.side .brand small,.side .cmdk span,.side .nv span,.side .nav .grp,.side .me div{display:revert}
+  .side .nv{justify-content:flex-start;padding:10px 12px}.side .cmdk{justify-content:flex-start}
+  .top{display:none}
+  .mtop{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:30;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .mtop h2{font-size:16px;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .page{padding:12px 16px calc(96px + env(safe-area-inset-bottom,0px));gap:14px}
+  .tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:40;padding:6px;border-radius:22px;background:color-mix(in srgb,var(--sur) 92%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 14px 40px -10px rgba(0,0,0,.35)}
+  .tabbar button{display:grid;justify-items:center;gap:2px;padding:7px 0;border-radius:16px;font-size:10.5px;font-weight:600;color:var(--mut)}
+  .tabbar button.on{background:var(--pill);color:var(--pill-ink)}
+  .hello .r{margin-left:0}
+  .gauges{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ga.w2{grid-column:span 2}
+  .ga svg.sp{display:none}
+  .nba,.trio,.pins,.ins,.loops{grid-template-columns:minmax(0,1fr)}
+  .nba>:nth-child(3),.trio>:last-child{grid-column:auto}
+  .pipe{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .week{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.week div{padding:8px 2px}
+  .hero{grid-template-columns:auto minmax(0,1fr);padding:16px}
+  .hero .hring{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr);justify-items:start;align-items:center;gap:12px;text-align:left}
+  .hero .hring svg{width:64px;height:64px}
+  .hero .logo{width:56px;height:56px;font-size:20px;border-radius:16px}
+  .story{grid-template-columns:minmax(0,1fr);gap:0}
+  .story::before{left:14px;right:auto;top:8px;bottom:8px;width:1px;height:auto;background:var(--line2)}
+  .chap{grid-template-columns:30px minmax(0,1fr);column-gap:12px;padding-bottom:14px}
+  .chap .num{grid-row:span 3}
+  .chap time{margin-top:0}
+  .split{grid-template-columns:minmax(0,1fr)}
+  .split>.detail{display:none}
+  .list{position:static;max-height:none;overflow:visible}
+  .dhead{grid-template-columns:auto minmax(0,1fr)}
+  .dhead .qrow{grid-column:1/-1}
+  .lrow{grid-template-columns:minmax(0,1fr) auto}.lrow>:nth-child(2){display:none}
+  .rd,.months{grid-template-columns:minmax(0,96px) minmax(0,1fr)}.months span:nth-child(n+3){display:none}.months span:nth-child(2)::after{content:" → May"}
+  .dr{top:auto;width:100vw;height:88vh;border-left:0;border-top:1px solid var(--line);border-radius:22px 22px 0 0;transform:translateY(105%)}
+  .dr::before{content:"";width:40px;height:4px;border-radius:2px;background:var(--line2);margin:8px auto 0}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></symbol>
+<symbol id="i-bldg" viewBox="0 0 24 24"><path d="M4 21V4h11v17M15 9h5v12M2 21h20M8 8h3M8 12h3M8 16h3"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.8a3 3 0 0 1 0 6M18 14.2c1.9.7 3 2.9 3 5.8"/></symbol>
+<symbol id="i-brief" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM9 12h6M9 16h4"/></symbol>
+<symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 4.5-9 4.5-9-4.5zM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 10v4M12 17v.5"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h10v18H7zM10 8h4M10 12h4M10 16h2"/></symbol>
+<symbol id="i-dollar" viewBox="0 0 24 24"><path d="M12 3v18M16.5 7.5C16 6 14.5 5 12 5S7.5 6.2 7.5 8.2c0 4.3 9 2.5 9 7 0 2-2 3.3-4.5 3.3S7.5 17.5 7 16"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M8 7h7"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="side" id="side">
+    <div class="brand"><div class="mk">S</div><div><b>Selah</b><small>Atelier</small></div></div>
+    <button class="cmdk" data-act="palette"><svg class="icon"><use href="#i-search"/></svg><span>Search Or Jump</span><kbd>⌘K</kbd></button>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot">
+      <button class="nv" data-act="theme"><svg class="icon"><use href="#i-moon"/></svg><span>Light / Dark</span></button>
+      <div class="me"><span class="av" style="--c:#E3C88E">SC</span><div><b>Selah Consulting</b><small>Admin</small></div></div>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="top" id="top"><div class="crumb" id="crumb"></div>
+      <button class="btn" data-act="palette"><svg class="icon"><use href="#i-search"/></svg>Search<kbd>⌘K</kbd></button>
+      <button class="btn pri" data-toast="New Record Form Opened"><svg class="icon"><use href="#i-plus"/></svg>New</button>
+    </header>
+    <header class="mtop"><button class="ib" data-act="menu" aria-label="Menu"><svg class="icon"><use href="#i-menu"/></svg></button><h2 id="mtitle">Home</h2><button class="ib" data-act="palette" aria-label="Search"><svg class="icon"><use href="#i-search"/></svg></button><button class="ib" data-act="theme" aria-label="Light or dark"><svg class="icon"><use href="#i-moon"/></svg></button></header>
+    <div id="page" class="page"></div>
+  </div>
+</div>
+<nav class="tabbar" id="tabbar"></nav>
+<div class="scrim" id="scrim"></div>
+<aside class="dr" id="dr" role="dialog" aria-label="Details"><div class="dr-h"><h3 id="drT">Details</h3><button class="ib" data-act="close" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div><div class="dr-b" id="drB"></div></aside>
+<div class="pal" id="pal" role="dialog" aria-label="Search"><input id="palIn" placeholder="Search Companies, People, Engagements, Pages…" autocomplete="off"><div class="res" id="palRes"></div><div class="ft"><span><kbd>↑</kbd><kbd>↓</kbd> Move</span><span><kbd>↵</kbd> Open</span><span><kbd>G</kbd> Then <kbd>H</kbd>/<kbd>C</kbd>/<kbd>P</kbd>/<kbd>E</kbd> Jump</span></div></div>
+<div class="toast" id="toast"></div>
+<div class="gseq" id="gseq">G …</div>
+
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ic = (n, cls = "icon") => `<svg class="${cls}"><use href="#i-${n}"/></svg>`;
+const phone = () => matchMedia("(max-width:760px)").matches;
+const C = { gold: "#E3C88E", blue: "#8FB3EA", lime: "#6CC191", lilac: "#B79CE6", amber: "#E09A50", rose: "#E8A5A0", teal: "#7CC7C0" };
+
+/* ---------- sample data (all made up) ---------- */
+const STAGES = ["Lead", "Proposal", "Discovery", "Audit", "Recommendations", "Implementation", "Closed"];
+const COS = {
+  hp: { n: "Harbor & Pine Bakery Co.", i: "HP", c: C.gold, city: "Bend, OR" },
+  cd: { n: "Copperline Dental Group", i: "CD", c: C.blue, city: "Santa Fe, NM" },
+  so: { n: "Saltmarsh Outfitters", i: "SO", c: C.teal, city: "Duluth, MN" },
+  bb: { n: "Bitterroot Brewing", i: "BB", c: C.amber, city: "Bozeman, MT" },
+  tp: { n: "Tidewater Print Shop", i: "TP", c: C.lilac, city: "Astoria, OR" },
+  jr: { n: "Juniper Ridge Veterinary", i: "JR", c: C.lime, city: "Flagstaff, AZ" }};
+const ENGS = [
+  { id: "ENG-2041", co: "hp", svc: "Vendor & Bill Cost Audit", cur: 3, pct: 62, fee: "$6,000", sav: "$18,400/Yr", due: "Dec 17", st: ["bad", "3 Days Behind"], owner: "Selah", start: "Oct 6" },
+  { id: "ENG-2038", co: "cd", svc: "Process Consulting", cur: 4, pct: 40, fee: "$9,500", sav: "$22,800/Yr", due: "Dec 19", st: ["ok", "On Track"], owner: "Selah", start: "Sep 2" },
+  { id: "ENG-2044", co: "so", svc: "Efficiency Audit", cur: 2, pct: 20, fee: "$4,800", sav: "—", due: "Jan 6", st: ["ok", "On Track"], owner: "Selah", start: "Nov 17" },
+  { id: "ENG-2046", co: "bb", svc: "Vendor & Bill Cost Audit", cur: 1, pct: 70, fee: "$5,200", sav: "—", due: "Dec 12", st: ["warn", "Needs Signature"], owner: "Selah", start: "Nov 28" },
+  { id: "ENG-2032", co: "tp", svc: "Vendor & Bill Cost Audit", cur: 5, pct: 55, fee: "$4,500", sav: "$11,900/Yr", due: "Jan 23", st: ["warn", "At Risk"], owner: "Selah", start: "Aug 11" },
+  { id: "ENG-2047", co: "jr", svc: "Operational Efficiency Audit", cur: 0, pct: 50, fee: "$7,000", sav: "—", due: "Dec 15", st: ["info", "New Lead"], owner: "Selah", start: "Dec 4" }];
+const PEOPLE = [
+  { id: "maya", n: "Maya Okafor", i: "MO", c: C.gold, role: "Owner", co: "hp", tag: "Decision Maker", warm: ["good", "Warm"], last: "2d", email: "maya@harborpine.example", mob: "(541) 555-0188", ch: "Text First", best: "Before 7 AM Or After 2 PM", spark: [2, 3, 2, 4, 5, 3, 4, 6, 5, 7, 6, 8] },
+  { id: "luis", n: "Luis Ortega", i: "LO", c: C.blue, role: "Ops Manager", co: "hp", tag: "Day-To-Day", warm: ["amber", "Waiting 9 Days"], last: "9d", email: "luis@harborpine.example", mob: "(541) 555-0121", ch: "Email", best: "Mid-Morning", spark: [4, 5, 6, 5, 6, 4, 3, 2, 2, 1, 1, 1] },
+  { id: "priya", n: "Priya Shah", i: "PS", c: C.lime, role: "Bookkeeper", co: "hp", tag: "Sends Bills", warm: ["good", "Warm"], last: "4d", email: "priya@harborpine.example", mob: "(541) 555-0164", ch: "Email", best: "Afternoons", spark: [1, 2, 2, 3, 3, 4, 3, 4, 4, 5, 4, 5] },
+  { id: "elena", n: "Dr. Elena Ruiz", i: "ER", c: C.blue, role: "Owner", co: "cd", tag: "Decision Maker", warm: ["good", "Warm"], last: "1d", email: "elena@copperline.example", mob: "(505) 555-0139", ch: "Phone", best: "Lunch Hour", spark: [3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8] },
+  { id: "marcus", n: "Marcus Lindqvist", i: "ML", c: C.teal, role: "Owner", co: "so", tag: "Decision Maker", warm: ["good", "New"], last: "Today", email: "marcus@saltmarsh.example", mob: "(218) 555-0175", ch: "Video Call", best: "Mornings", spark: [0, 0, 0, 0, 0, 0, 1, 2, 3, 3, 4, 5] },
+  { id: "hannah", n: "Hannah Brooks", i: "HB", c: C.amber, role: "General Manager", co: "bb", tag: "Champion", warm: ["amber", "Cooling"], last: "6d", email: "hannah@bitterroot.example", mob: "(406) 555-0153", ch: "Email", best: "Tuesdays", spark: [5, 6, 6, 5, 4, 4, 3, 3, 2, 3, 2, 2] },
+  { id: "owen", n: "Owen Pryce", i: "OP", c: C.lilac, role: "Owner", co: "tp", tag: "Decision Maker", warm: ["bad", "Cold · 21 Days"], last: "21d", email: "owen@tidewater.example", mob: "(503) 555-0110", ch: "Phone", best: "Late Afternoon", spark: [6, 5, 5, 4, 3, 2, 2, 1, 1, 0, 0, 0] },
+  { id: "rosa", n: "Rosa Delgado", i: "RD", c: C.lime, role: "Practice Manager", co: "jr", tag: "First Contact", warm: ["good", "New"], last: "5d", email: "rosa@juniperridge.example", mob: "(928) 555-0146", ch: "Email", best: "Mornings", spark: [0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 3] }];
+
+/* metric library: id -> [label, value, note, kind(m=money,b=bad), details[]] */
+const M = {
+  active: ["Active Engagements", "6", "2 Need You Today", "", ENGS.map((e) => [COS[e.co].n, `${e.svc} · ${STAGES[e.cur]}`, e.st[1]])],
+  savings: ["Savings Found · Qtr", "$41,200", "+$9,800 This Month", "m", [["Copperline Dental Group", "Payroll + Supplies", "$22,800/Yr"], ["Harbor & Pine Bakery Co.", "Phones, Waste, Merchant Fees", "$18,400/Yr"]]],
+  unpaid: ["Unpaid Invoices", "$8,500", "2 Invoices · 1 Overdue", "b", [["INV-3108 · Tidewater Print Shop", "Due Nov 28 · 11 Days Overdue", "$2,250"], ["INV-3114 · Copperline Dental Group", "Due Dec 20", "$6,250"]]],
+  waiting: ["Waiting On Clients", "4", "Oldest: 9 Days", "", [["Merchant Statements", "Harbor & Pine · Luis Ortega · 9 Days", "Nudge"], ["Signed Proposal", "Bitterroot Brewing · 4 Days", "Nudge"], ["Payroll Export", "Copperline Dental · 3 Days", "Nudge"], ["Vendor List", "Saltmarsh Outfitters · 1 Day", "Nudge"]]],
+  tasks: ["My Open Tasks", "11", "3 Due Today", "", [["Draft Findings Summary", "Harbor & Pine", "Today"], ["Prep Discovery Call", "Saltmarsh Outfitters", "Today"], ["Send Proposal Reminder", "Bitterroot Brewing", "Today"]]],
+  meet: ["Meetings · 14 Days", "7", "Next: 9:30 AM Today", "", [["Discovery Call", "Saltmarsh Outfitters", "Today 9:30"], ["Proposal Review", "Bitterroot Brewing", "Today 2:00"], ["Findings Review", "Harbor & Pine", "Dec 18"]]],
+  props: ["Proposals Out", "$15,700", "3 Sent · 1 Opened Today", "m", [["Bitterroot Brewing", "Vendor & Bill Cost Audit", "$5,200"], ["Juniper Ridge Veterinary", "Efficiency Audit", "$7,000"], ["Alder Creek Fitness", "Process Consulting", "$3,500"]]],
+  leads: ["Open Leads", "5", "1 New This Week", "", [["Juniper Ridge Veterinary", "Flagstaff, AZ · Website Form", "New"], ["Alder Creek Fitness", "Boise, ID · Referral", "Warm"]]],
+  csav: ["Savings Found", "$18,400/Yr", "3.1× Our Fee", "m", [["Phone Lines", "4 Unused Lines", "$2,544/Yr"], ["Waste Hauling", "Rate Above Market", "$6,100/Yr"], ["Merchant Processing", "Pending Statements", "$9,756/Yr Est."]]],
+  spend: ["Spend Reviewed", "$212,600", "14 Of 19 Vendors · 74%", "m", [["Northfield Flour Supply", "Ingredients", "$84,000"], ["Cascade Waste", "Waste Hauling", "$21,600"], ["High Desert Power", "Utilities", "$38,400"]]],
+  renew: ["Days To Next Renewal", "41", "Cascade Waste · Jan 19", "", [["Cascade Waste", "Auto-Renews +6%", "Jan 19"], ["Summit Card Services", "Merchant Processing", "Mar 1"], ["Basin Telecom", "Phones + Internet", "Apr 12"]]],
+  ctasks: ["Open Tasks", "7", "4 Ours · 3 Theirs", "", [["Draft Findings Summary", "Due From Us", "Dec 12"], ["Send Merchant Statements", "Due From Client · Luis", "9 Days Late"]]],
+  fee: ["Our Fee · Paid", "$3,000 / $6,000", "Final Invoice At Close", "m", [["INV-3091 · Deposit", "Paid Oct 7", "$3,000"], ["Final Invoice", "Sent At Close", "$3,000"]]],
+  intake: ["Intake Complete", "85%", "2 Questions Left", "", [["Number Of Delivery Vans", "Intake", "Missing"], ["Second Location Lease", "Intake", "Missing"]]],
+  vend: ["Vendors On File", "19", "5 Still To Review", "", [["Northfield Flour Supply", "Ingredients", "Reviewed"], ["Basin Telecom", "Phones", "Reviewed"]]],
+  efee: ["Fee", "$6,000", "$3,000 Paid", "m", [["Deposit", "Paid Oct 7", "$3,000"], ["Final Invoice", "At Close", "$3,000"]]],
+  esav: ["Savings Found", "$18,400/Yr", "3.1× Fee", "m", [["Waste Hauling", "Renegotiate Or Switch", "$6,100/Yr"], ["Phone Lines", "Cancel 4 Lines", "$2,544/Yr"], ["Merchant Processing", "Estimated", "$9,756/Yr"]]],
+  edays: ["Days Left In Stage", "8", "Audit Due Dec 17", "", [["Audit Started", "Nov 24", ""], ["Audit Due", "Dec 17", "3 Days Behind"]]],
+  ereq: ["Waiting On Client", "2", "Oldest 9 Days", "b", [["Merchant Statements (3 Months)", "Luis Ortega · Asked Nov 30", "9 Days"], ["Second Location Lease", "Maya Okafor · Asked Dec 5", "4 Days"]]],
+  ehours: ["Hours Logged", "38.5", "Of 60 Estimated", "", [["Audit", "This Week", "9.5 Hrs"], ["Discovery", "Total", "16 Hrs"]]],
+  emargin: ["Margin · Internal", "71%", "Target 65%", "", [["Fee", "", "$6,000"], ["Est. Cost Of Time", "", "$1,740"]]]};
+const STRIPS = {
+  home: { on: ["active", "savings", "unpaid", "waiting"], lib: ["tasks", "meet", "props", "leads"] },
+  co: { on: ["csav", "spend", "renew", "ctasks"], lib: ["fee", "intake", "vend"] },
+  eng: { on: ["efee", "esav", "edays", "ereq"], lib: ["ehours", "emargin"] }};
+const SPARK = { savings: [2, 3, 3, 5, 6, 9], active: [3, 4, 4, 5, 5, 6], csav: [0, 2, 3, 5, 7, 9], spend: [2, 4, 6, 7, 8, 9], esav: [0, 2, 3, 5, 7, 9] };
+const strip = {}; for (const k in STRIPS) strip[k] = { on: [...STRIPS[k].on], big: new Set(), edit: false, snap: null };
+
+const TASKS = [
+  ["Draft Findings Summary", "Harbor & Pine Bakery Co.", "Today", "us", 0],
+  ["Prep Discovery Call Questions", "Saltmarsh Outfitters", "Today", "us", 0],
+  ["Send Proposal Reminder", "Bitterroot Brewing", "Today", "us", 0],
+  ["Book Findings Review", "Copperline Dental Group", "Dec 11", "us", 0],
+  ["Call Waste Hauler For Quote", "Harbor & Pine Bakery Co.", "Dec 12", "us", 0],
+  ["Merchant Statements · 3 Months", "Harbor & Pine · Luis Ortega", "9 Days Late", "client", 0],
+  ["Sign Proposal", "Bitterroot Brewing · Hannah Brooks", "4 Days Late", "client", 0],
+  ["Payroll Export", "Copperline Dental · Dr. Ruiz", "Dec 10", "client", 0],
+  ["Vendor List", "Saltmarsh Outfitters · Marcus", "Dec 12", "client", 0]];
+let taskSide = "us", feedF = "All", agendaV = "Day", coTab = "Intelligence";
+const FEED = [
+  ["mail", C.blue, "Email", "Maya Okafor Replied", "“Thursday works for the findings review.”", "2h", "hp"],
+  ["file", C.lime, "Files", "Priya Uploaded 6 Utility Bills", "High Desert Power · Jun–Nov", "5h", "hp"],
+  ["phone", C.gold, "Calls", "Call With Dr. Ruiz · 22 Min", "Agreed to 2 of 3 payroll changes", "Yesterday", "cd"],
+  ["note", C.lilac, "Notes", "Note On Waste Hauling", "Quote from Deschutes Haul is 28% lower", "Yesterday", "hp"],
+  ["bolt", C.amber, "Notes", "Proposal Opened · Bitterroot", "Viewed 3 times, no signature yet", "Mon", "bb"],
+  ["mail", C.blue, "Email", "Reminder Sent To Luis Ortega", "Merchant processing statements", "Dec 5", "hp"]];
+
+/* ---------- small renderers ---------- */
+const av = (i, c, cls = "") => `<span class="av ${cls}" style="--c:${c}">${esc(i)}</span>`;
+/* Telemetry Blade (Nathan's pick): thin light-blade on a time axis; green done, red hatched overrun, gold active with glowing tip, plan ticks above */
+const PD = [7, 10, 21, 21, 10, 30, 5];
+function blade(e, full) {
+  const late = e.id === "ENG-2041" ? { 2: 3 } : {};
+  let t = 0, w = 0;
+  const segs = PD.map((p, i) => { const lt = i < e.cur ? late[i] || 0 : 0, s = { i, p, aS: t, len: p + lt, late: lt, wE: w + p }; t += s.len; w += p; return s; });
+  const span = t, X = (d) => (d / span * 100).toFixed(3) + "%", c = segs[e.cur], now = c.aS + c.p * e.pct / 100;
+  let h = "";
+  segs.forEach((s) => {
+    if (s.i < e.cur) { h += `<i class="d" style="left:calc(${X(s.aS)} + 1px);width:calc(${X(s.p)} - 1px)"></i>`; if (s.late) h += `<i class="o" style="left:${X(s.aS + s.p)};width:calc(${X(s.late)} - 1px)"></i>`; }
+    else if (s.i === e.cur) h += `<i class="c" style="left:calc(${X(s.aS)} + 1px);width:calc(${X(s.p)} - 2px)"></i><i class="f" style="left:calc(${X(s.aS)} + 1px);width:${X(s.p * e.pct / 100)}"></i>`;
+  });
+  h += `<i class="run" style="width:${X(now)}"><b></b></i><i class="tip" style="left:${X(now)}"></i>`;
+  const bar = `<div class="tbl${full ? " big" : ""}">${h}</div>`;
+  if (!full) return bar;
+  const ticks = segs.slice(0, 6).map((s) => `<i style="left:${X(s.wE)}"></i>`).join("");
+  const vern = segs.slice(0, 6).map((s) => { const a = s.wE / span * 1000, b = (s.aS + s.len) / span * 1000, off = Math.abs(a - b) > .5; return `<line x1="${a.toFixed(1)}" y1="0" x2="${b.toFixed(1)}" y2="12" stroke="${off ? "var(--bad)" : "var(--line2)"}" stroke-width="${off ? 1.5 : 1}" vector-effect="non-scaling-stroke"/>`; }).join("");
+  const over = segs.filter((s) => s.late).map((s) => `<em style="left:${X(s.aS + s.len)}">+${s.late}d</em>`).join("");
+  const labs = segs.map((s) => `<button class="sl ${s.i < e.cur ? "d" : s.i === e.cur ? "c" : "f"}${s.late ? " late" : ""}" data-d="stage" data-t="${STAGES[s.i]}"><b>${["Lead", "Prop.", "Disc.", "Audit", "Recs", "Impl.", "Close"][s.i]}</b><small>${s.i < e.cur ? (s.late ? `+${s.late}d Late` : "Done") : s.i === e.cur ? `${e.pct}%` : `${s.p}d Plan`}</small></button>`).join("");
+  return `<div class="tblade" style="--x:${X(now)}"><div class="hud"><b>${STAGES[e.cur]} · ${e.pct}%</b><small>Due ${e.due}</small></div><div class="hair"></div>
+    <div class="planl"><span>Plan</span>${ticks}</div><svg class="vern" viewBox="0 0 1000 12" preserveAspectRatio="none" aria-hidden="true">${vern}</svg>
+    <div class="ovl">${over}</div>${bar}</div><div class="slabs">${labs}</div>`;
+}
+const spark = (a, col = "#E3C88E") => { const mx = Math.max(...a, 1), w = 64, h = 24, pts = a.map((v, k) => `${(k / (a.length - 1) * w).toFixed(1)},${(h - 2 - v / mx * (h - 4)).toFixed(1)}`).join(" "); return `<svg class="sp" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`; };
+function band(k) {
+  const s = strip[k];
+  const tile = (id, idx) => { const [l, v, nt, kind] = M[id]; return `<div class="ga ${s.big.has(id) ? "w2" : ""}" role="button" tabindex="0" data-metric="${id}" data-strip="${k}" draggable="${s.edit}"><div class="l">${l}</div><div class="v ${kind}">${v}</div><div class="nt">${nt}</div>${SPARK[id] ? spark(SPARK[id]) : ""}<div class="gctl"><span data-gc="left" title="Move Left">◀</span><span data-gc="right" title="Move Right">▶</span><span data-gc="size" title="Size">${s.big.has(id) ? "M" : "S"}</span><span data-gc="hide" title="Hide">✕</span></div></div>`; };
+  const lib = [...STRIPS[k].on, ...STRIPS[k].lib].filter((id) => !s.on.includes(id));
+  return `<section class="band ${s.edit ? "edit" : ""}" data-band="${k}"><div class="band-h"><span class="eb">Key Numbers</span><span class="hint">${s.edit ? "Drag, Or Use ◀ ▶ · Change Size · Hide" : "Tap Any Number For Details"}</span><button class="stackbtn ${s.edit ? "on" : ""}" data-act="edit" data-k="${k}" title="Rearrange Metrics" aria-label="Rearrange Metrics">${ic("layers")}</button></div>
+    <div class="gauges">${s.on.map(tile).join("")}</div>
+    ${s.edit ? `<div class="bedit"><span>Add A Metric:</span>${lib.length ? lib.map((id) => `<button class="add" data-add="${id}" data-k="${k}">+ ${M[id][0]}</button>`).join("") : "<span style='opacity:.6'>All Showing</span>"}<span class="sp"><button class="btn sm" data-act="reset" data-k="${k}">Reset</button><button class="btn sm" data-act="cancel" data-k="${k}">Cancel</button><button class="btn sm pri" data-act="save" data-k="${k}">Save</button></span></div>` : ""}</section>`;
+}
+const card = (title, body, extra = "", cls = "") => `<section class="card ${cls}"><div class="ch"><h3>${title}</h3>${extra}</div>${body}</section>`;
+function nba(list) {
+  return `<div class="nba">${list.map(([c, icn, h, t, a]) => `<div class="nb" style="--c:${c}" data-d="nba" data-t="${esc(t)}"><div class="h">${ic(icn)}${h}</div><div class="t">${t}</div><div class="acts"><button class="btn sm pri" data-toast="${esc(a)} · Started">${a}</button><button class="btn sm" data-dismiss>Not Now</button></div></div>`).join("")}</div>`;
+}
+const NBA_HOME = [["var(--bad)", "alert", "Waiting 9 Days", "Harbor & Pine still owes 3 months of merchant statements", "Nudge Luis"], ["var(--amber)", "cal", "Renewal In 41 Days", "Cascade Waste auto-renews Jan 19 at +6% for Harbor & Pine", "Draft Letter"], ["var(--good)", "bolt", "Proposal Opened", "Bitterroot Brewing viewed the proposal 3 times today", "Call Hannah"]];
+const NBA_CO = [["var(--amber)", "alert", "Renewal In 41 Days", "Waste hauler auto-renews Jan 19 at +6%", "Draft Letter"], ["var(--bad)", "file", "Waiting 9 Days", "Last 3 merchant processing statements", "Nudge Luis"], ["var(--good)", "bolt", "Quick Win", "Phone lines: 4 unused, $212/mo", "Add To Findings"]];
+function tasks(filterCo) {
+  const list = TASKS.filter((t) => t[3] === taskSide && (!filterCo || t[1].includes(filterCo)));
+  const n = (w) => TASKS.filter((t) => t[3] === w && !t[4] && (!filterCo || t[1].includes(filterCo))).length;
+  const seg = `<div class="seg"><button class="${taskSide === "us" ? "on" : ""}" data-side="us">Due From Us · ${n("us")}</button><button class="${taskSide === "client" ? "on" : ""}" data-side="client">Due From Client · ${n("client")}</button></div>`;
+  return card("Tasks", `<div class="tasks">${list.map((t) => { const k = TASKS.indexOf(t); return `<div class="tk ${t[4] ? "done" : ""}" data-task="${k}"><button class="cb" data-check="${k}" aria-label="Mark Done">${t[4] ? ic("check") : ""}</button><div><b>${t[0]}</b><small>${t[1]}</small></div><span class="due ${/Late/.test(t[2]) ? "late" : ""}">${t[2]}</span></div>`; }).join("") || "<p class='eb'>Nothing Here</p>"}</div>`, seg);
+}
+function feed(filterCo) {
+  const f = ["All", "Email", "Calls", "Files", "Notes"];
+  const items = FEED.filter((x) => (feedF === "All" || x[2] === feedF) && (!filterCo || x[6] === filterCo));
+  return card("Activity", `<div class="fchips">${f.map((x) => `<button class="${x === feedF ? "on" : ""}" data-feed="${x}">${x}</button>`).join("")}</div><div class="feed">${items.map((x) => `<div class="fi" style="--c:${x[1]}"><span class="ic">${ic(x[0])}</span><div><b>${x[3]}</b><p>${x[4]}</p><time>${x[5]}${filterCo ? "" : " · " + COS[x[6]].n}</time></div></div>`).join("") || "<p class='eb'>No Activity</p>"}</div>`, `<button class="btn sm" data-toast="Log Form Opened">${ic("plus")}Log</button>`);
+}
+const pins = (list) => `<div class="pins">${list.map(([t, s, c, ext]) => `<div class="pin" data-d="pin" data-t="${esc(t)}"><span class="fic" style="--c:${c}">${ext}</span><div><b>${t}</b><small>${s}</small></div></div>`).join("")}</div>`;
+const PINS_HP = [["Signed Proposal", "Oct 15 · Maya Okafor", "#2F7D52", "PDF"], ["Cascade Waste Contract", "Renews Jan 19", "#B4443A", "PDF"], ["Vendor Spend Sheet", "Updated Today", "#2F5FB0", "XLS"], ["Intake Answers", "85% Complete", "#8C6A2C", "DOC"]];
+
+/* ---------- pages ---------- */
+function pHome() {
+  const ev = [["9:30", C.teal, "Discovery Call", "Saltmarsh Outfitters · Video", ["ML", C.teal]], ["11:00", C.gold, "Findings Prep (Focus Time)", "Harbor & Pine Bakery Co.", null], ["2:00", C.amber, "Proposal Review", "Bitterroot Brewing · Phone", ["HB", C.amber]], ["4:15", C.lilac, "Follow-Up Call", "Tidewater Print Shop · Phone", ["OP", C.lilac]]];
+  const agenda = agendaV === "Day" ? `<div class="agenda">${ev.map((e, k) => `${k === 1 ? `<div class="nowline"><span>10:42</span><i></i></div>` : ""}<div class="ev ${k === 1 ? "now" : ""}" data-d="ev" data-t="${esc(e[2])}"><time>${e[0]}</time><div class="b" style="--c:${e[1]}"><b>${e[2]}</b><small>${e[3]}</small></div><div class="faces">${e[4] ? av(e[4][0], e[4][1]) : ""}${av("SC", C.gold)}</div></div>`).join("")}</div>` : `<div class="week">${[["Mon", 2, C.teal], ["Tue", 4, C.gold], ["Wed", 1, C.amber], ["Thu", 3, C.lilac], ["Fri", 1, C.blue]].map(([d, n, c], k) => `<div class="${k === 1 ? "on" : ""}"><span class="eb">${d}</span><b>${n}</b><i style="--c:${c}"></i></div>`).join("")}</div>`;
+  const pipe = STAGES.slice(0, 6).map((s, i) => { const es = ENGS.filter((e) => e.cur === i); const vals = [7000, 5200, 4800, 6000, 9500, 4500]; return `<button class="ps" data-stage="${i}"><span class="eb">${s === "Recommendations" ? "Recs" : s === "Implementation" ? "Implement" : s}</span><span class="n">${es.length}</span><span class="money mono" style="font-size:12px;font-weight:600">$${vals[i].toLocaleString()}</span><span class="bar"><i style="width:${(i + 1) / 6 * 100}%"></i></span><span class="co">${es.map((e) => av(COS[e.co].i, COS[e.co].c)).join("")}</span></button>`; }).join("");
+  const glance = ENGS.slice(0, 5).map((e) => `<div class="lrow" data-eng="${e.id}"><div><b>${COS[e.co].n}</b><small>${e.svc}</small></div><div>${blade(e)}<small style="margin-top:6px">${STAGES[e.cur]} · ${e.pct}%</small></div><span class="chip ${e.st[0]}">${e.st[1]}</span></div>`).join("");
+  return `<div class="hello"><div><span class="eb g">Tuesday · December 9</span><h1>Good Morning</h1><p>Three things need you today, <b>4 clients</b> owe you something, and you've found <b class="money">$41,200</b> in savings this quarter.</p></div><div class="r"><button class="btn" data-go="eng">${ic("brief")}Engagements</button><button class="btn pri" data-toast="New Engagement Started">${ic("plus")}Start Engagement</button></div></div>
+    ${band("home")}
+    <div class="g2"><div class="col">${card("Next Best Actions", nba(NBA_HOME), `<span class="cnt">From Tasks, Contracts And Activity</span>`)}
+      ${card("Pipeline", `<div class="pipe">${pipe}</div>`, `<span class="cnt mono money">$37,000 Open</span>`)}
+      ${card("Engagements At A Glance", glance, `<button class="btn sm" data-go="eng">Open All ${ic("chev")}</button>`)}</div>
+      <div class="col">${card("Today", agenda, `<div class="seg"><button class="${agendaV === "Day" ? "on" : ""}" data-agenda="Day">Day</button><button class="${agendaV === "Week" ? "on" : ""}" data-agenda="Week">Week</button></div>`)}${tasks()}${feed()}</div></div>`;
+}
+function pCompany() {
+  const chs = [["d", "Oct 6", "First Call", "Maya found our cost-audit guide and called about rising bills."], ["d", "Oct 15", "Proposal Signed", "Vendor & Bill Cost Audit · <span class='money'>$6,000</span> fee, half paid."], ["d", "Oct 27", "Discovery", "19 vendors, 12 months of bills, 3 locations mapped."], ["d", "Nov 20", "First Finding", "4 unused phone lines · <span class='money'>$2,544/Yr</span>."], ["c", "Now", "Audit · 62%", "<span class='money'>$18,400/Yr</span> found so far. Waiting on merchant statements."], ["f", "Dec 18", "Next: Findings Review", "Walk Maya through the savings and pick what to change."]];
+  const hp = ENGS[0];
+  const tabsList = [["Intelligence", ""], ["Vendors", 19], ["Contacts", 5], ["Locations", 3], ["Renewal Radar", 4]];
+  let tb = "";
+  if (coTab === "Intelligence") tb = `<div class="ins">${[["Bills Up 14% Since Spring", "Utility and waste costs rose faster than sales."], ["Waste Hauler Above Market", "Two local quotes are 22–28% lower."], ["Owner Prefers Texts", "Maya answers texts in under an hour; email in a day."], ["Second Location Lease Due", "Lease renewal in June is a good time to bundle services."]].map(([b, p]) => `<div class="in" data-d="in" data-t="${esc(b)}"><b>${b}</b><p>${p}</p></div>`).join("")}</div>`;
+  if (coTab === "Vendors") tb = [["Northfield Flour Supply", "Ingredients", 84000, "Reviewed"], ["High Desert Power", "Utilities", 38400, "Reviewed"], ["Cascade Waste", "Waste Hauling", 21600, "Over Market"], ["Summit Card Services", "Merchant Processing", 19800, "Waiting On Statements"], ["Basin Telecom", "Phones + Internet", 9600, "4 Unused Lines"]].map(([n, c, m, f]) => `<div class="lrow" data-d="vendor" data-t="${esc(n)}"><div><b>${n}</b><small>${c}</small></div><div><span class="sbar"><i style="width:${m / 84000 * 100}%"></i></span><small class="mono money">$${m.toLocaleString()}/Yr</small></div><span class="chip ${/Over|Unused/.test(f) ? "warn" : /Wait/.test(f) ? "info" : "ok"}">${f}</span></div>`).join("");
+  if (coTab === "Contacts") tb = PEOPLE.filter((p) => p.co === "hp").map((p) => `<div class="lrow" data-person="${p.id}"><div style="display:flex;gap:10px;align-items:center">${av(p.i, p.c)}<div><b>${p.n}</b><small>${p.role}</small></div></div><div><small>${p.tag}</small></div><span class="chip ${p.warm[0] === "amber" ? "warn" : p.warm[0] === "bad" ? "bad" : "ok"}">${p.warm[1]}</span></div>`).join("");
+  if (coTab === "Locations") tb = [["Larch Ave Bakery (Main)", "418 Larch Ave, Bend, OR", "18 Staff"], ["Old Mill Café", "62 Riverside Walk, Bend, OR", "10 Staff"], ["Commissary Kitchen", "9 Industrial Way, Redmond, OR", "6 Staff"]].map(([a, b, c]) => `<div class="lrow" data-d="loc" data-t="${esc(a)}"><div><b>${a}</b><small>${b}</small></div><div><small>${c}</small></div><span class="chip n">Open</span></div>`).join("");
+  if (coTab === "Renewal Radar") tb = `<div class="months"><span></span>${["Dec", "Jan", "Feb", "Mar", "Apr", "May"].map((m) => `<span>${m}</span>`).join("")}</div><div class="radar">${[["Cascade Waste", 30, "var(--bad)", "Jan 19 · +6%"], ["Summit Card Services", 48, "var(--amber)", "Mar 1"], ["Basin Telecom", 70, "var(--blue)", "Apr 12"], ["High Desert Power", 92, "var(--good)", "May 30"]].map(([n, x, c, t]) => `<div class="rd" style="--c:${c}" data-d="renew" data-t="${esc(n)}"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${n}</span><div class="tl"><i style="left:${x}%"></i><span style="${x > 70 ? `right:${100 - x + 2}%` : `left:calc(${x}% + 8px)`}">${t}</span></div></div>`).join("")}</div>`;
+  const facts = [["phone", "Main Phone", "(541) 555-0142"], ["mail", "Billing Email", "books@harborpine.example"], ["users", "Size", "34 Staff · 3 Locations"], ["dollar", "Revenue Band", "$2M – $5M"], ["cal", "Hours", "Daily 6 AM – 3 PM"]];
+  return `<section class="hero"><div class="logo">HP</div><div><span class="eb" style="color:#C9CFD8">Company · Client Since Oct 2026</span><h1>Harbor &amp; Pine Bakery Co.</h1><div class="tags"><span class="g">Client</span><span>Food &amp; Beverage</span><span>Bend, OR</span><span>ENG-2041 · Audit</span></div>
+      <div class="qa"><button data-toast="Call Logged">${ic("phone")}Call</button><button data-toast="Email Draft Opened">${ic("mail")}Email</button><button data-toast="Meeting Picker Opened">${ic("cal")}Meet</button><button data-toast="Note Added">${ic("note")}Note</button></div></div>
+      <div class="hring" data-d="health" data-t="Relationship Health" role="button" tabindex="0"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" stroke="rgba(255,255,255,.14)" stroke-width="7" fill="none"/><circle class="ringv" cx="40" cy="40" r="32" stroke="url(#rg)" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="44" transform="rotate(-90 40 40)"/><defs><linearGradient id="rg"><stop offset="0" stop-color="#6CC191"/><stop offset="1" stop-color="#E3C88E"/></linearGradient></defs><text x="40" y="46" text-anchor="middle" fill="#F4F1EA" font-family="Inter" font-weight="800" font-size="20">78</text></svg><div><b style="font-size:13px">Relationship Health</b><small style="display:block">Strong · Replies In ~1 Day</small></div></div></section>
+    ${card(`${ic("book")} The Story So Far`, `<div class="story">${chs.map(([s, d, b, p], k) => `<div class="chap ${s}" data-d="chap" data-t="${esc(b)}"><span class="num">${["I", "II", "III", "IV", "V", "VI"][k]}</span><time>${d}</time><b>${b}</b><p>${p}</p></div>`).join("")}</div>`, `<span class="cnt">Written From Activity · Updates Itself</span>`)}
+    <div class="cgrid"><div class="col">
+      <section class="card"><div class="map" data-d="map" data-t="Locations"><svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice"><rect width="300" height="150" fill="var(--sur2)"/><path d="M-10 110 C60 90 90 130 150 100 S250 60 320 80" stroke="color-mix(in srgb,var(--blue) 45%,transparent)" stroke-width="10" fill="none"/>${[20, 60, 100, 140].map((y) => `<path d="M0 ${y} H300" stroke="var(--line2)" stroke-width="1"/>`).join("")}${[40, 100, 170, 240].map((x) => `<path d="M${x} 0 V150" stroke="var(--line2)" stroke-width="1"/>`).join("")}<path d="M0 0 L300 150" stroke="var(--line2)" stroke-width="3"/>${[[104, 58, "#C5A059"], [182, 92, "#C5A059"], [252, 34, "#8C6A2C"]].map(([x, y, c]) => `<g><circle cx="${x}" cy="${y}" r="11" fill="${c}" opacity=".22"/><circle cx="${x}" cy="${y}" r="5.5" fill="${c}" stroke="#fff" stroke-width="2"/></g>`).join("")}</svg><span class="eb" style="position:absolute;left:10px;bottom:8px">Bend, OR · 3 Sites</span></div>
+        <div class="facts">${facts.map(([i, k, v]) => `<div class="fact">${ic(i)}<div><div class="k">${k}</div><button class="ie" data-ie="${esc(k)}"><span>${v}</span>${ic("edit")}</button></div></div>`).join("")}</div>
+        <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-top:12px"><span class="eb">Intake Complete</span><b>85%</b></div><div class="meter" style="margin-top:6px"><i style="width:85%"></i></div></section>
+      ${feed("hp")}</div>
+      <div class="col">${band("co")}${card("Next Best Actions", nba(NBA_CO))}
+        <div class="trio">${card("Key People", `<div class="faces">${PEOPLE.filter((p) => p.co === "hp").map((p) => av(p.i, p.c)).join("")}${av("+2", C.rose)}</div><div class="kv"><div><div class="k">Decision Maker</div><button class="v" data-person="maya">Maya Okafor · Owner</button></div><div><div class="k">Day-To-Day</div><button class="v" data-person="luis">Luis Ortega · Ops Manager</button></div></div>`)}
+          ${card("Money", `<div class="kv"><div><div class="k">Spend Reviewed</div><div class="v mono">$212,600/Yr</div></div><div><div class="k">Savings Found</div><div class="v mono money">$18,400/Yr</div></div><div><div class="k">Our Fee · Paid</div><div class="v mono">$6,000 · $3,000</div></div></div>`)}
+          ${card("Engagement Journey", `<div>${STAGES.slice(0, 6).map((s, i) => `<div class="jr ${i < hp.cur ? "d" : i === hp.cur ? "c" : "f"}"><i></i><span>${s}</span><small>${["Oct 6", "Oct 15", "Oct 27", "Now", "Dec 18", ""][i]}</small></div>`).join("")}</div>`)}</div>
+        <div class="g2">${tasks("Harbor")}${card("Pinned Files", pins(PINS_HP), `<button class="btn sm" data-toast="All Files Opened">Show All</button>`)}</div>
+        <section class="card"><div class="tabs">${tabsList.map(([t, n]) => `<button class="${t === coTab ? "on" : ""}" data-cotab="${t}">${t}${n !== "" ? `<span class="cnt">${n}</span>` : ""}</button>`).join("")}</div>${tb}</section>
+      </div></div>`;
+}
+let selP = "maya", selE = "ENG-2041", pFilter = "All", eFilter = "All";
+function personDetail(p) {
+  const co = COS[p.co], mx = Math.max(...p.spark, 1), w = 300, h = 42;
+  const pts = p.spark.map((v, k) => `${(k / 11 * w).toFixed(1)},${(h - 4 - v / mx * (h - 10)).toFixed(1)}`).join(" ");
+  const wc = p.warm[0] === "good" ? "var(--good)" : p.warm[0] === "amber" ? "var(--amber)" : "var(--bad)";
+  return `<section class="card"><div class="dhead">${av(p.i, p.c, "lg")}<div><span class="eb">${p.tag}</span><h2>${p.n}</h2><div class="sub">${p.role} · <button data-go="co">${co.n}</button> · ${co.city}</div></div>
+      <div class="qrow"><button class="ib" data-toast="Calling ${esc(p.n)}" aria-label="Call">${ic("phone")}</button><button class="ib" data-toast="Text Draft Opened" aria-label="Text">${ic("msg")}</button><button class="ib" data-toast="Email Draft Opened" aria-label="Email">${ic("mail")}</button><button class="ib" data-toast="Meeting Picker Opened" aria-label="Meet">${ic("cal")}</button></div></div></section>
+    <div class="warmth"><div><span class="eb">Warmth · 12 Weeks</span><b style="color:${wc}">${p.warm[1]}</b><small>Last Touch ${p.last} Ago · Prefers ${p.ch}</small></div><svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><linearGradient id="wg${p.id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${wc}" stop-opacity=".28"/><stop offset="1" stop-color="${wc}" stop-opacity="0"/></linearGradient></defs><polygon points="0,${h} ${pts} ${w},${h}" fill="url(#wg${p.id})"/><polyline points="${pts}" fill="none" stroke="${wc}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
+    <div class="g2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      ${card("Details", `<div class="facts" style="margin:0">${[["mail", "Email", p.email], ["phone", "Mobile", p.mob], ["msg", "Preferred Channel", p.ch], ["cal", "Best Time To Reach", p.best]].map(([i, k, v]) => `<div class="fact">${ic(i)}<div><div class="k">${k}</div><button class="ie" data-ie="${esc(k)}"><span>${esc(v)}</span>${ic("edit")}</button></div></div>`).join("")}</div>`, `<span class="cnt">Click Any Value To Edit</span>`)}
+      ${card("Open Loops", `<div class="loops"><div class="loop" style="--c:var(--gold)"><h4>We Owe ${p.n.split(" ")[0]}</h4><div>Findings summary · Dec 12</div><div>Waste quote comparison</div></div><div class="loop" style="--c:var(--bad)"><h4>${p.n.split(" ")[0]} Owes Us</h4>${p.id === "luis" ? "<div>Merchant statements · 9 days late</div>" : "<div>Second location lease</div>"}</div></div>`)}
+    </div>
+    <div class="note">“${p.id === "maya" ? "Up at 4 AM baking — texts before 7 or after 2 land best. Cares most about keeping staff hours, not just cutting costs." : p.id === "luis" ? "Swamped before the holidays. Offer to pull statements with him on a 10-minute call instead of emailing again." : "Likes a short agenda sent the day before any call."}”<small>Margin Note · Pinned · Edited Dec 3</small></div>
+    ${card("Conversations", `<div class="feed">${[["msg", C.gold, "Texted About Findings Review", "“Thursday works, 2:30?”", "2h"], ["phone", C.blue, "Call · 14 Min", "Walked through waste hauler quotes", "Dec 4"], ["mail", C.lilac, "Email · Intake Reminder", "Opened 3 times", "Nov 28"]].map((x) => `<div class="fi" style="--c:${x[1]}"><span class="ic">${ic(x[0])}</span><div><b>${x[2]}</b><p>${x[3]}</p><time>${x[4]}</time></div></div>`).join("")}</div>`, `<button class="btn sm" data-toast="Log Form Opened">${ic("plus")}Log</button>`)}`;
+}
+function pContacts() {
+  const fl = ["All", "Decision Makers", "Cooling", "New"];
+  const list = PEOPLE.filter((p) => pFilter === "All" || (pFilter === "Decision Makers" && p.tag === "Decision Maker") || (pFilter === "Cooling" && p.warm[0] !== "good") || (pFilter === "New" && /New/.test(p.warm[1])));
+  return `<div class="split"><section class="card list"><div class="srch">${ic("search")}<input placeholder="Search People" aria-label="Search People"><kbd>/</kbd></div><div class="filt">${fl.map((f) => `<button class="chip n ${f === pFilter ? "on" : ""}" style="${f === pFilter ? "background:var(--pill);color:var(--pill-ink)" : ""}" data-pf="${f}">${f}</button>`).join("")}</div>
+    ${list.map((p) => `<button class="li ${p.id === selP ? "on" : ""}" data-person="${p.id}">${av(p.i, p.c)}<div><b>${p.n}</b><small>${p.role} · ${COS[p.co].n}</small></div><span class="lt"><span class="warm" style="--c:${p.warm[0] === "good" ? "var(--good)" : p.warm[0] === "amber" ? "var(--amber)" : "var(--bad)"}"></span>${p.last}</span></button>`).join("")}</section>
+    <div class="detail col">${personDetail(PEOPLE.find((p) => p.id === selP))}</div></div>`;
+}
+function engDetail(e) {
+  const co = COS[e.co];
+  const steps = [["Statements For Every Vendor", 1], ["Rates Checked Against Market", 1], ["Savings Estimated", 0], ["Findings Drafted", 0]];
+  const rail = blade(e, true);
+  return `<section class="card"><div class="dhead">${av(co.i, co.c, "lg")}<div><span class="eb">${e.id} · ${e.svc}</span><h2>${co.n}</h2><div class="sub"><button data-go="co">Open Company</button> · ${co.city} · Owner ${e.owner}</div></div><div class="qrow"><span class="chip ${e.st[0]}">${e.st[1]}</span></div></div><div style="margin-top:16px">${rail}</div></section>
+    ${band("eng")}
+    <div class="g2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      ${card(`To Finish: ${STAGES[e.cur]}`, `<div class="dlist">${steps.map(([t, y], k) => `<div class="dl ${y ? "y" : ""}" data-step="${k}"><span class="cb">${y ? ic("check") : ""}</span><span>${t}</span>${!y && k === 2 ? `<span class="chip n" style="color:var(--gink)">Up Next</span>` : "<span></span>"}</div>`).join("")}</div>`, `<span class="cnt">2 Of 4</span>`)}
+      ${card("Waiting On Client", `<div>${[["Merchant Statements · 3 Months", "Luis Ortega · Asked Nov 30 · 9 Days"], ["Second Location Lease", "Maya Okafor · Asked Dec 5 · 4 Days"]].map(([b, s]) => `<div class="req"><div><b>${b}</b><small>${s}</small></div><button class="btn sm" data-toast="Reminder Sent">Nudge</button></div>`).join("")}</div>`, `<button class="btn sm" data-toast="File Request Started">${ic("plus")}Request</button>`)}
+    </div>
+    <div class="g2">${card("Pinned Files", pins(PINS_HP))}${card("Team & Contacts", `<div class="feed">${PEOPLE.filter((p) => p.co === e.co).slice(0, 3).map((p) => `<button class="li" data-person="${p.id}">${av(p.i, p.c)}<div><b>${p.n}</b><small>${p.role}</small></div><span class="lt">${p.last}</span></button>`).join("") || "<p class='eb'>No Contacts Yet</p>"}</div>`)}</div>`;
+}
+function pEng() {
+  const fl = ["All", "Needs Attention", "On Track"];
+  const list = ENGS.filter((e) => eFilter === "All" || (eFilter === "On Track" ? e.st[0] === "ok" : e.st[0] !== "ok"));
+  return `<div class="split"><section class="card list"><div class="srch">${ic("search")}<input placeholder="Search Engagements" aria-label="Search Engagements"><kbd>/</kbd></div><div class="filt">${fl.map((f) => `<button class="chip n" style="${f === eFilter ? "background:var(--pill);color:var(--pill-ink)" : ""}" data-ef="${f}">${f}</button>`).join("")}</div>
+    ${list.map((e) => `<button class="li eng ${e.id === selE ? "on" : ""}" data-eng="${e.id}"><div><small class="mono">${e.id} · ${e.svc}</small><b>${COS[e.co].n}</b></div><span class="lt"><span class="chip ${e.st[0]}">${e.st[1]}</span>${STAGES[e.cur] === "Recommendations" ? "Recs" : STAGES[e.cur]} · ${e.pct}%</span><div class="bl">${blade(e)}</div></button>`).join("")}</section>
+    <div class="detail col">${engDetail(ENGS.find((e) => e.id === selE))}</div></div>`;
+}
+
+/* ---------- shell + routing ---------- */
+const PAGES = { home: ["Home", "home", "h", pHome], co: ["Companies", "bldg", "c", pCompany], people: ["Contacts", "users", "p", pContacts], eng: ["Engagements", "brief", "e", pEng] };
+let page = "home";
+function navHTML() {
+  return `${Object.entries(PAGES).map(([k, [l, i, key]]) => `<button class="nv ${k === page ? "on" : ""}" data-go="${k}">${ic(i)}<span>${l}</span><span class="k"><kbd>G</kbd><kbd>${key.toUpperCase()}</kbd></span></button>`).join("")}<div class="grp eb">Not In This Mockup</div>${[["doc", "Proposals"], ["dollar", "Invoices"], ["cal", "Calendar"], ["file", "Documents"]].map(([i, l]) => `<button class="nv dim" data-toast="${l} Isn't Part Of This Mockup">${ic(i)}<span>${l}</span></button>`).join("")}`;
+}
+function render(keepScroll) {
+  const y = scrollY;
+  $("#nav").innerHTML = navHTML();
+  $("#tabbar").innerHTML = Object.entries(PAGES).map(([k, [l, i]]) => `<button class="${k === page ? "on" : ""}" data-go="${k}">${ic(i)}${l}</button>`).join("");
+  const title = page === "co" ? "Harbor & Pine Bakery Co." : PAGES[page][0];
+  $("#crumb").innerHTML = page === "co" ? `<button data-go="co">Companies</button>${ic("chev")}<b>Harbor &amp; Pine Bakery Co.</b>` : page === "home" ? `<b>Home</b>` : `<b>${PAGES[page][0]}</b><span class="mono">· ${page === "people" ? PEOPLE.length + " People" : ENGS.length + " Open"}</span>`;
+  $("#mtitle").textContent = title;
+  const pg = $("#page"); pg.innerHTML = PAGES[page][3](); if (!keepScroll) { pg.style.animation = "none"; pg.offsetHeight; pg.style.animation = ""; }
+  scrollTo(0, keepScroll ? y : 0);
+}
+function go(k) { page = k; $("#side").classList.remove("on"); closeDr(); render(false); }
+
+/* ---------- drawer ---------- */
+function openDr(t, html) { $("#drT").textContent = t; $("#drB").innerHTML = html; $("#dr").classList.add("on"); $("#scrim").classList.add("on"); }
+function closeDr() { $("#dr").classList.remove("on"); $("#scrim").classList.remove("on"); }
+const listHTML = (rows) => `<div>${rows.map(([a, b, c]) => `<div class="lrow" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${a}</b><small>${b}</small></div><span class="mono" style="font-size:12.5px;font-weight:600">${c}</span></div>`).join("")}</div>`;
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 1800); }
+
+/* ---------- command palette ---------- */
+let palIdx = 0, palItems = [];
+function palList(q) {
+  const all = [...Object.entries(PAGES).map(([k, [l, i]]) => ({ l, s: "Page", i, go: () => go(k) })),
+    ...Object.entries(COS).map(([k, c]) => ({ l: c.n, s: "Company · " + c.city, i: "bldg", go: () => go("co") })),
+    ...PEOPLE.map((p) => ({ l: p.n, s: `${p.role} · ${COS[p.co].n}`, i: "users", go: () => { selP = p.id; go("people"); } })),
+    ...ENGS.map((e) => ({ l: `${e.id} · ${COS[e.co].n}`, s: e.svc, i: "brief", go: () => { selE = e.id; go("eng"); } }))];
+  q = q.trim().toLowerCase(); palItems = all.filter((x) => !q || (x.l + " " + x.s).toLowerCase().includes(q)).slice(0, 9); palIdx = 0; drawPal();
+}
+function drawPal() { $("#palRes").innerHTML = palItems.map((x, k) => `<button class="${k === palIdx ? "on" : ""}" data-pal="${k}">${ic(x.i)}<span>${esc(x.l)}</span><small>${esc(x.s)}</small></button>`).join("") || `<p class="eb" style="padding:12px">No Matches</p>`; }
+function openPal() { $("#pal").classList.add("on"); $("#scrim").classList.add("on"); $("#palIn").value = ""; palList(""); setTimeout(() => $("#palIn").focus(), 30); }
+function closePal() { $("#pal").classList.remove("on"); if (!$("#dr").classList.contains("on")) $("#scrim").classList.remove("on"); }
+$("#palIn").addEventListener("input", (e) => palList(e.target.value));
+$("#palIn").addEventListener("keydown", (e) => { if (e.key === "ArrowDown") { palIdx = Math.min(palItems.length - 1, palIdx + 1); drawPal(); e.preventDefault(); } if (e.key === "ArrowUp") { palIdx = Math.max(0, palIdx - 1); drawPal(); e.preventDefault(); } if (e.key === "Enter" && palItems[palIdx]) { closePal(); palItems[palIdx].go(); } });
+
+/* ---------- metric strip editing ---------- */
+function stripAct(k, act, id) {
+  const s = strip[k];
+  if (act === "edit") { if (s.edit) return stripAct(k, "save"); s.snap = { on: [...s.on], big: new Set(s.big) }; s.edit = true; }
+  else if (act === "save") { s.edit = false; toast("Metrics Saved"); }
+  else if (act === "cancel") { s.on = s.snap.on; s.big = s.snap.big; s.edit = false; }
+  else if (act === "reset") { s.on = [...STRIPS[k].on]; s.big = new Set(); }
+  else if (act === "add") s.on.push(id);
+  else if (act === "hide") s.on = s.on.filter((x) => x !== id);
+  else if (act === "size") s.big.has(id) ? s.big.delete(id) : s.big.add(id);
+  else if (act === "left" || act === "right") { const i = s.on.indexOf(id), j = i + (act === "left" ? -1 : 1); if (j >= 0 && j < s.on.length) [s.on[i], s.on[j]] = [s.on[j], s.on[i]]; }
+  render(true);
+}
+let dragId = null;
+document.addEventListener("dragstart", (e) => { const g = e.target.closest?.(".band.edit .ga"); if (!g) return; dragId = g.dataset.metric; g.classList.add("drag"); e.dataTransfer.effectAllowed = "move"; });
+document.addEventListener("dragover", (e) => { if (dragId && e.target.closest(".band.edit .ga")) e.preventDefault(); });
+document.addEventListener("drop", (e) => { const g = e.target.closest(".band.edit .ga"); if (!g || !dragId) return; e.preventDefault(); const s = strip[g.dataset.strip]; const from = s.on.indexOf(dragId), to = s.on.indexOf(g.dataset.metric); if (from > -1 && to > -1) { s.on.splice(from, 1); s.on.splice(to, 0, dragId); } dragId = null; render(true); });
+document.addEventListener("dragend", () => { dragId = null; $$(".ga.drag").forEach((g) => g.classList.remove("drag")); });
+
+/* ---------- inline edit ---------- */
+function inlineEdit(b) {
+  if (b.querySelector("input")) return;
+  const span = b.querySelector("span"), old = span.textContent;
+  b.innerHTML = `<input value="${esc(old)}" aria-label="${esc(b.dataset.ie)}">`;
+  const inp = b.querySelector("input"); inp.focus(); inp.select();
+  const done = (save) => { const v = save ? inp.value.trim() || old : old; b.innerHTML = `<span>${esc(v)}</span>${ic("edit")}`; if (save && v !== old) { b.classList.remove("saved"); b.offsetWidth; b.classList.add("saved"); toast(`${b.dataset.ie} Saved`); } };
+  inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); inp.blur(); } if (e.key === "Escape") { inp.dataset.cancel = 1; inp.blur(); } });
+  inp.addEventListener("blur", () => done(!inp.dataset.cancel), { once: true });
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", (e) => {
+  const t = e.target;
+  const q = (s) => t.closest(s);
+  let el;
+  if ((el = q("[data-gc]"))) { e.stopPropagation(); const g = el.closest(".ga"); return stripAct(g.dataset.strip, el.dataset.gc, g.dataset.metric); }
+  if ((el = q("[data-add]"))) return stripAct(el.dataset.k, "add", el.dataset.add);
+  if ((el = q("[data-act]"))) { const a = el.dataset.act;
+    if (a === "palette") return openPal();
+    if (a === "theme") { const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; r.dataset.theme = dark ? "light" : "dark"; return; }
+    if (a === "menu") { $("#side").classList.add("on"); $("#scrim").classList.add("on"); return; }
+    if (a === "close") return closeDr();
+    if (el.dataset.k) return stripAct(el.dataset.k, a); }
+  if ((el = q("[data-pal]"))) { closePal(); return palItems[+el.dataset.pal].go(); }
+  if ((el = q("[data-dismiss]"))) { e.stopPropagation(); const n = el.closest(".nb"); n.classList.add("gone"); setTimeout(() => n.remove(), 250); return toast("Hidden For Now"); }
+  if ((el = q("[data-toast]"))) { e.stopPropagation(); return toast(el.dataset.toast); }
+  if ((el = q("[data-ie]"))) return inlineEdit(el);
+  if ((el = q("[data-check]"))) { e.stopPropagation(); const k = +el.dataset.check; TASKS[k][4] = !TASKS[k][4]; if (TASKS[k][4]) toast("Task Done"); return render(true); }
+  if ((el = q("[data-step]"))) { el.classList.toggle("y"); el.querySelector(".cb").innerHTML = el.classList.contains("y") ? ic("check") : ""; return toast(el.classList.contains("y") ? "Step Done" : "Step Reopened"); }
+  if ((el = q("[data-side]"))) { taskSide = el.dataset.side; return render(true); }
+  if ((el = q("[data-feed]"))) { feedF = el.dataset.feed; return render(true); }
+  if ((el = q("[data-agenda]"))) { agendaV = el.dataset.agenda; return render(true); }
+  if ((el = q("[data-cotab]"))) { coTab = el.dataset.cotab; return render(true); }
+  if ((el = q("[data-pf]"))) { pFilter = el.dataset.pf; return render(true); }
+  if ((el = q("[data-ef]"))) { eFilter = el.dataset.ef; return render(true); }
+  if ((el = q("[data-go]"))) return go(el.dataset.go);
+  if ((el = q("[data-person]"))) { selP = el.dataset.person; if (page !== "people") return go("people"); render(true); if (phone()) openDr(PEOPLE.find((p) => p.id === selP).n, personDetail(PEOPLE.find((p) => p.id === selP))); return; }
+  if ((el = q("[data-eng]"))) { selE = el.dataset.eng; if (page !== "eng") return go("eng"); render(true); if (phone()) { const en = ENGS.find((x) => x.id === selE); openDr(COS[en.co].n, engDetail(en)); } return; }
+  if ((el = q("[data-metric]"))) { if (el.closest(".band.edit")) return; const m = M[el.dataset.metric]; return openDr(m[0], `<div><span class="eb">${m[2]}</span><div style="font-size:32px;font-weight:800" class="${m[3] === "m" ? "money" : ""}">${m[1]}</div></div>${listHTML(m[4])}<button class="btn" data-toast="Full List Opened">Open Full List ${ic("chev")}</button>`); }
+  if ((el = q("[data-task]"))) { const tk = TASKS[+el.dataset.task]; return openDr("Task", `<div><span class="eb">${tk[3] === "us" ? "Due From Us" : "Due From Client"}</span><h3 style="font-size:20px;margin-top:4px">${tk[0]}</h3><p style="color:var(--mut);margin:4px 0 0">${tk[1]} · Due ${tk[2]}</p></div><button class="btn pri" data-check="${+el.dataset.task}">${ic("check")}Mark Done</button>`); }
+  if ((el = q("[data-stage]")) && el.classList.contains("ps")) { const i = +el.dataset.stage; return openDr(`${STAGES[i]} · Pipeline`, listHTML(ENGS.filter((x) => x.cur === i).map((x) => [COS[x.co].n, `${x.id} · ${x.svc}`, x.fee])) || "<p class='eb'>Empty</p>"); }
+  if ((el = q("[data-d]"))) { const d = el.dataset.d, tt = el.dataset.t || "Details";
+    const body = d === "health" ? listHTML([["Reply Speed", "Average Over 30 Days", "~1 Day"], ["Last Touch", "Text From Maya", "2 Days Ago"], ["Open Requests", "Waiting On Client", "2"], ["Payments", "On Time", "100%"]])
+      : d === "chap" ? `<p style="margin:0;color:var(--mut)">Every chapter is built from the activity feed: calls, signatures, uploads and findings. Tap a chapter to jump to what happened that day.</p>${listHTML([["Logged Items", "That Week", "6"], ["People Involved", "Maya, Luis, Priya", "3"]])}`
+      : listHTML([["Opened From", tt, ""], ["Related Company", "Harbor & Pine Bakery Co.", ""], ["Last Updated", "Today", "10:12 AM"]]);
+    return openDr(tt, body); }
+});
+document.addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); return $("#pal").classList.contains("on") ? closePal() : openPal(); }
+  if (e.key === "Escape") { closePal(); closeDr(); $("#side").classList.remove("on"); $("#scrim").classList.remove("on"); return; }
+  if (e.target.matches("input,textarea")) return;
+  if (e.key === "/" ) { const s = $(".srch input"); if (s) { e.preventDefault(); s.focus(); } return; }
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches("[role=button]")) { e.preventDefault(); e.target.click(); return; }
+  if (e.key === "g" && !e.metaKey && !e.ctrlKey) { keydown.g = Date.now(); $("#gseq").classList.add("on"); setTimeout(() => $("#gseq").classList.remove("on"), 1200); return; }
+  if (keydown.g && Date.now() - keydown.g < 1200) { const m = { h: "home", c: "co", p: "people", e: "eng" }[e.key]; keydown.g = 0; $("#gseq").classList.remove("on"); if (m) go(m); }
+});
+function keydown() {}
+$("#scrim").onclick = () => { closeDr(); closePal(); $("#side").classList.remove("on"); $("#scrim").classList.remove("on"); };
+addEventListener("scroll", () => $("#top").classList.toggle("sc", scrollY > 4), { passive: true });
+render(false);
+}
+</script>
