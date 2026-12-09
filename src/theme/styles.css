@@ -345,7 +345,7 @@
    ###################################################################### */
 
 /* --- Pieces every layout shares (hidden until a layout turns them on) --- */
-.tbar, .tabbar, .side-me { display: none; }
+.app > .tbar, .app > .tabbar, .side-me { display: none; } /* scoped to the shell so a page's own .tbar can't show it */
 .sh-av { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 12.5px; color: var(--sl-on-yellow); background: var(--sl-yellow); }
 .side .nl, .tnav .nl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Side-menu user card (Atelier, Command Center): who's signed in + Light/Dark */

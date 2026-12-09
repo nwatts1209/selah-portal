@@ -178,7 +178,7 @@ export function CalculatorView({ calcId, defaults, companies, engagements, saved
           <section className="card" style={{ "--c": "var(--sl-lime)" } as React.CSSProperties}>
             <div className="c-h"><span className="dot" /><h3>Breakdown</h3></div>
             {r.bar && barTotal > 0 && <>
-              <div className="tbar">{r.bar.map(([x, c, l]) => <i key={l} style={{ width: `${(Math.max(0, x) / barTotal) * 100}%`, background: c }} />)}</div>
+              <div className="calc-bar">{r.bar.map(([x, c, l]) => <i key={l} style={{ width: `${(Math.max(0, x) / barTotal) * 100}%`, background: c }} />)}</div>
               <div className="tlegend">{r.bar.map(([x, c, l]) => <span key={l} style={{ "--lc": c } as React.CSSProperties}>{l} ${Math.round(x).toLocaleString("en-US")}</span>)}</div>
             </>}
             <div className="trows">{r.rows.map(([a, b, tot]) => <div key={a} className={tot ? "tot" : ""}><span>{a}</span><span>{b}</span></div>)}</div>
