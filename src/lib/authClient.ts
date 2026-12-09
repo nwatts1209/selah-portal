@@ -24,7 +24,9 @@ export async function microsoftEnabled(): Promise<boolean | null> {
 export async function startMicrosoft(next: string, mode: "signin" | "link"): Promise<string | null> {
   if ((await microsoftEnabled()) === false) return friendlyAuthError("provider is not enabled");
   const auth = supabaseBrowser().auth;
-  const options = { scopes: MS_SCOPES, redirectTo: callbackUrl(next) };
+  // Always show Microsoft's account picker, so a browser already signed in to another Microsoft account
+  // (e.g. a personal or other-business one) doesn't get used without asking.
+  const options = { scopes: MS_SCOPES, redirectTo: callbackUrl(next), queryParams: { prompt: "select_account" } };
   const { error } = mode === "link" ? await auth.linkIdentity({ provider: "azure", options }) : await auth.signInWithOAuth({ provider: "azure", options });
   return error ? friendlyAuthError(error) : null;
 }
