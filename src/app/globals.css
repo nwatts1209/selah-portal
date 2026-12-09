@@ -136,7 +136,7 @@ button.tag.on{border-color:var(--sl-yellow)}
 .tboard{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));grid-auto-rows:4px;column-gap:16px;row-gap:0;grid-auto-flow:row}
 /* Each tile owns its 16px bottom gap; the card fills the rest so every bottom edge sits exactly on the 4px grid. */
 .tile{position:relative;min-width:0;min-height:0;padding-bottom:16px}
-.tile>.card{height:100%;overflow:hidden}
+.tile>.card{height:100%;overflow:hidden;overflow:clip} /* clip, not a scroll box, so sticky bulk bars inside still stick */
 .tmeasure{display:flex;flex-direction:column;min-width:0;flex:none}
 /* Bare tiles (metric cards): the tile is the KPI itself, no card frame. Edit mode shows a dashed outline to grab. */
 .tile.tbare>.card{padding:0;background:none;border-color:transparent;box-shadow:none;overflow:visible}
@@ -191,7 +191,8 @@ button.tag.on{border-color:var(--sl-yellow)}
 .tpill .tsz.on{background:var(--sl-yellow);color:var(--sl-on-yellow)}
 .tpill-more{display:none;align-items:center;gap:2px}
 .tile.active .tpill-more{display:flex}
-.tile.active{z-index:4}
+.tile.active{z-index:12}
+.tile:has(.tmenu){z-index:13}
 .tmenu{position:absolute;top:30px;left:50%;transform:translateX(-50%);z-index:20;display:flex;flex-direction:column;gap:1px;padding:6px;min-width:220px;border-radius:12px;background:var(--sl-panel);border:1px solid var(--sl-line-strong);box-shadow:var(--sl-shadow)}
 .tmenu .btn{justify-content:flex-start;border:0}
 /* Moving: the tile's spot becomes a gold "lands here" slot; a floating copy follows the pointer. */
@@ -204,6 +205,30 @@ body.tdragging,body.tdragging *{cursor:grabbing!important;user-select:none!impor
 .sizehud{position:absolute;right:10px;bottom:10px;z-index:6;font-family:var(--sl-font-mono);font-size:11px;padding:2px 7px;border-radius:6px;background:var(--sl-yellow);color:var(--sl-on-yellow)}
 .editbar{align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 14px;margin-bottom:14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--sl-yellow) 50%,transparent);background:color-mix(in srgb,var(--sl-yellow) 8%,transparent);font-size:13.5px;display:flex}
 .hidden-tray{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-width:0}
+.editbar-r{display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-width:0}
+.tclip{font-family:var(--sl-font-mono);font-size:12px;color:var(--sl-muted);white-space:nowrap}
+/* Pick boxes (Paste To Picked): a checkbox in each tile's pill; picked tiles get an accent ring. */
+.tpill .tpick{width:24px;min-width:24px;padding:0;border:2px solid var(--sl-line-strong);border-radius:7px;background:transparent}
+.tpill .tpick.on{background:var(--sl-yellow);border-color:var(--sl-yellow);color:var(--sl-on-yellow)}
+.tpill .tpick svg{width:13px;height:13px}
+.tedit .tile.picked>.card{border-style:solid;border-color:var(--sl-yellow);box-shadow:0 0 0 2px var(--sl-yellow),var(--sl-shadow)}
+.tedit .tile.tbare.picked>.card{outline:2px solid var(--sl-yellow);box-shadow:0 0 0 2px var(--sl-yellow)}
+.tmenu .btn:disabled{opacity:.5}
+/* Page boards (list pages): metric tiles and normal tiles share one board. */
+.board-wrap{min-width:0}
+.tile .c-b>.tlist{min-width:0}
+/* MiniList: 3–5 records in a supporting tile (few words: name, one short line, a value or pill). */
+.mini{list-style:none;margin:0;padding:0;display:grid;gap:2px;min-width:0}
+.mini li{min-width:0}
+.mini a,.mini button,.mini li>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 12px;align-items:center;width:100%;padding:7px 8px;border-radius:10px;color:inherit;text-decoration:none;background:none;border:0;font:inherit;text-align:left;min-width:0}
+.mini a,.mini button{cursor:pointer}
+.mini a:hover,.mini button:hover,.mini a:focus-visible,.mini button:focus-visible{background:var(--sl-surface-2)}
+.mini .mt{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mini .ms{grid-column:1;font-size:12.5px;color:var(--sl-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mini .mv{grid-column:2;grid-row:1/span 2;font-family:var(--sl-font-mono);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mini .pill.mv{font-family:var(--sl-font)}
+.mini .mb{grid-column:1/-1;height:6px;border-radius:6px;background:var(--sl-line);overflow:hidden;margin-top:5px}
+.mini .mb i{display:block;height:100%;border-radius:6px;background:var(--c,var(--sl-yellow))}
 @media (max-width:860px){
   .tboard{display:flex;flex-direction:column}
   .tile{height:auto!important}
@@ -212,6 +237,10 @@ body.tdragging,body.tdragging *{cursor:grabbing!important;user-select:none!impor
   .tilebtn{display:none!important}
   .tboard.kpiboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:var(--sl-gap);margin-bottom:var(--sl-gap)}
   .tboard.kpiboard .tile{grid-column:auto!important;grid-row:auto!important;padding-bottom:0}
+  /* Page boards on phones: metric tiles two across, every other tile full width. */
+  .tboard.mixboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;column-gap:var(--sl-gap)}
+  .tboard.mixboard .tile{grid-column:1/-1!important;grid-row:auto!important}
+  .tboard.mixboard .tile.tbare{grid-column:auto!important}
 }
 
 /* ---------- KPI flip tiles ---------- */
@@ -1284,3 +1313,29 @@ textarea.mono-ish{font-family:var(--sl-font-mono);font-size:13px;line-height:1.5
 .hold-btn .hold-hint{font-size:10.5px;font-weight:600;opacity:.75;margin-left:6px;text-transform:uppercase;letter-spacing:.06em}
 .leave-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;width:100%}
 @media (max-width:560px){.leave-acts{flex-direction:column-reverse}.leave-acts .btn{width:100%;justify-content:center}}
+
+/* ---------- Command palette (Ctrl K / ⌘ K) — design/mockups/services-tile-board.html ---------- */
+.pal-btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 10px 0 12px;border-radius:var(--sl-radius-sm);border:1px solid var(--sl-line-strong);background:var(--sl-surface-2);color:var(--sl-muted);font:500 13.5px var(--sl-font);cursor:pointer;min-width:0}
+.pal-btn:hover,.pal-btn:focus-visible{border-color:var(--sl-yellow);color:var(--sl-text)}
+.pal-btn .pal-btn-t{white-space:nowrap}
+.pal-btn kbd,.pal kbd{font:600 12px var(--sl-font);border:1px solid var(--sl-line-strong);border-radius:6px;padding:1px 6px;color:var(--sl-muted);white-space:nowrap;background:transparent}
+@media (max-width:760px){.pal-btn .pal-btn-t,.pal-btn kbd{display:none}.pal-btn{width:40px;justify-content:center;padding:0}}
+.pal-scrim{position:fixed;inset:0;z-index:120;background:var(--sl-scrim);display:flex;justify-content:center;align-items:flex-start;padding:min(12vh,110px) max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));animation:dpfade .15s ease}
+.pal{width:min(640px,100%);max-height:calc(100dvh - min(12vh,110px) - 16px);display:flex;flex-direction:column;background:var(--sl-panel);color:var(--sl-text);border:1px solid var(--sl-line-strong);border-radius:var(--sl-radius);box-shadow:var(--sl-shadow),0 0 0 1px color-mix(in srgb,var(--sl-yellow) 30%,transparent);overflow:hidden;min-width:0}
+.pal-in{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--sl-line);color:var(--sl-muted);flex:none}
+.pal-in input{flex:1;min-width:0;background:none;border:0;outline:0;font:500 17px var(--sl-font);color:var(--sl-text);min-height:32px}
+.pal-in input::placeholder{color:var(--sl-faint)}
+.pal-busy{font-size:12.5px;color:var(--sl-faint);white-space:nowrap}
+.pal-res{overflow-y:auto;overflow-x:hidden;padding:6px;min-height:0;flex:1 1 auto;max-height:min(440px,60dvh);overscroll-behavior:contain}
+.pal-grp{font:600 11.5px var(--sl-font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--sl-yellow-ink);padding:10px 10px 4px}
+.pal-it{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer;min-width:0}
+.pal-it[aria-selected="true"]{background:color-mix(in srgb,var(--sl-yellow) 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sl-yellow) 40%,transparent)}
+.pal-ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--sl-surface-2);color:var(--sl-yellow-ink)}
+.pal-tx{min-width:0;display:flex;flex-direction:column}
+.pal-tx b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pal-tx small{font-size:12.5px;color:var(--sl-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pal-it mark{background:none;color:var(--sl-yellow-ink);font-weight:800}
+.pal-none{padding:16px;margin:0;color:var(--sl-faint)}
+.pal-foot{display:flex;flex-wrap:wrap;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--sl-line);font-size:12.5px;color:var(--sl-faint);flex:none}
+@media (max-width:760px){.pal-foot{display:none}.pal-scrim{padding-top:12px}.pal{max-height:calc(100dvh - 24px)}}
+@media (prefers-reduced-motion:reduce){.pal-scrim{animation:none}}

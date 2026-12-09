@@ -3,7 +3,8 @@ import { CompanyName, companyText } from "@/components/crm/CompanyName";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { IdCard, KeyNumbers } from "@/components/ui/RecordLayout";
+import { IdCard } from "@/components/ui/RecordLayout";
+import { PageBoard, listTile, usePageBoard } from "@/components/ui/PageBoard";
 import { SplitList, useWide } from "@/components/ui/SplitList";
 import type { TileDef } from "@/components/ui/Tiles";
 import { CompanyLogo } from "@/components/crm/CompanyLogo";
@@ -44,6 +45,7 @@ export function EngagementsView({ engagements, types, companies, contacts, roles
   const [q, setQ] = useState(""); const [type, setType] = useState(""); const [status, setStatus] = useState("Active");
   const [adding, setAdding] = useState(openNew);
   const router = useRouter();
+  const board = usePageBoard();
   const eng = term("engagement"), co = term("company");
   const typeById = Object.fromEntries(types.map((t) => [t.id, t]));
   const coById = Object.fromEntries(companies.map((c) => [c.id, c]));
@@ -96,25 +98,28 @@ export function EngagementsView({ engagements, types, companies, contacts, roles
     { key: "target_end_date", label: "Target End", width: 1.4, text: (e) => fmtDate(e.target_end_date), sortValue: (e) => e.target_end_date ?? "9", render: (e) => <span className="mono">{fmtDate(e.target_end_date)}</span> },
   ];
 
-  return (
-    <>
-      <PageHeader eyebrow={`${active.length} Active · ${money(booked)} Booked`} title={eng.plural}
-        actions={<button className="btn primary shimmer" onClick={() => setAdding(true)}><Icon name="plus" />New {eng.singular}</button>} />
-      <KeyNumbers pageKey="engagements-keys" tiles={keyTiles} />
-      <section className="card" style={{ margin: "var(--sl-gap) 0" }}>
-        <div className="c-h"><span className="dot" /><h3>Where Every {eng.singular} Stands</h3><span className="meta">{stage ? `Showing ${stage}` : "Tap A Stage To Filter"}</span></div>
-        <Pipeline stages={STAGES} counts={counts} values={values} active={stage} onPick={setStage} title={`Where Every ${eng.singular} Stands`} />
-      </section>
+  // Supporting tiles: what is due soon and the newest work.
+  const engById = Object.fromEntries(engagements.map((e) => [e.id, e]));
+  const dueRows = tasks.filter((t) => t.status !== "Done" && t.due_date && t.due_date <= weekOut).sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? ""))
+    .map((t, i) => { const e = engById[t.engagement_id]; const late = (t.due_date ?? "") < today;
+      return { id: t.id ?? `t${i}`, title: t.title ?? term("task").singular, sub: coById[e?.company_id ?? ""]?.name ?? e?.name, value: fmtDate(t.due_date), valueColor: late ? "var(--sl-red)" : undefined, group: late ? "Late" : "This Week", href: `/engagements/${t.engagement_id}?tab=tasks` }; });
+  const endingSoon = active.filter((e) => e.target_end_date && e.stage !== "Closed").sort((a, b) => (a.target_end_date ?? "").localeCompare(b.target_end_date ?? ""))
+    .map((e) => ({ ...engagementRow(e, coById[e.company_id]?.name), value: fmtDate(e.target_end_date), valueColor: (e.target_end_date ?? "") < today ? "var(--sl-red)" : undefined, pill: undefined, href: `/engagements/${e.id}` }));
+  const tiles: TileDef[] = [
+    ...keyTiles,
+    { id: "pipeline", title: `Where Every ${eng.singular} Stands`, meta: stage ? `Showing ${stage}` : "Tap A Stage", w: 24, body:
+      <Pipeline stages={STAGES} counts={counts} values={values} active={stage} onPick={setStage} title={`Where Every ${eng.singular} Stands`} /> },
+    { id: "list", title: `All ${eng.plural}`, meta: `${rows.length} Shown`, w: 24, body: <>
       <div className="toolbar">
         <div className="grow field-row"><label className="fl" htmlFor="eq">Search {eng.plural}</label><input id="eq" className="inp" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Name, ${co.inSentence} or type`} /></div>
         <div className="field-row"><label className="fl" htmlFor="et">Type</label><select id="et" className="sel" value={type} onChange={(e) => setType(e.target.value)}><option value="">All Types</option>{types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></div>
         <div className="field-row"><label className="fl" htmlFor="es">Status</label><select id="es" className="sel" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All Statuses</option>{["Active", "On Hold", "Complete", "Lost"].map((s) => <option key={s}>{s}</option>)}</select></div>
       </div>
-      <SplitList id="engagements" list={<section className="card"><DataTable tableKey="engagements-list" rows={rows} onRowClick={(e) => (wide ? setSel(e.id) : router.push(`/engagements/${e.id}`))}
+      <SplitList id="engagements" list={<DataTable tableKey="engagements-list" rows={rows} onRowClick={(e) => (wide ? setSel(e.id) : router.push(`/engagements/${e.id}`))}
           rowClass={(e) => (wide && picked?.id === e.id ? "pv-cur" : "")}
           bulk={{ table: "engagements", noun: "engagement", nameOf: (e) => e.name, ctx: { pickLists, options: { engagement_type_id: types.map((t) => ({ value: t.id, label: t.name })) } } }}
           empty={engagements.length ? `No ${eng.inSentencePlural} match these filters.` : `No ${eng.inSentencePlural} yet. Use New ${eng.singular} to add your first one.`}
-          columns={columns} /></section>}
+          columns={columns} />}
         preview={wide && picked ? (() => {
           const cp = coById[picked.company_id]; const t = typeById[picked.engagement_type_id ?? ""]; const open = openTasks(picked.id); const late = open.filter((x) => x.due_date && x.due_date < today).length;
           return <IdCard preview avatar={<CompanyLogo company={{ name: cp?.name ?? picked.name, brand_color: null }} big />}
@@ -136,6 +141,16 @@ export function EngagementsView({ engagements, types, companies, contacts, roles
             ]}
             foot={<Link className="btn primary" href={`/engagements/${picked.id}`}>Open {eng.singular}</Link>} />;
         })() : null} />
+    </> },
+    listTile({ id: "due", title: "Due Soon", meta: "Next 7 Days", w: 12, color: "var(--sl-red)", empty: "Nothing due this week.", rows: dueRows, details: { groups: ["Late", "This Week"] } }),
+    listTile({ id: "ending", title: "Ending Soon", meta: "Target End", w: 12, color: "var(--sl-blue-soft)", empty: "No target dates set.", rows: endingSoon }),
+  ];
+
+  return (
+    <>
+      <PageHeader eyebrow={`${active.length} Active · ${money(booked)} Booked`} title={eng.plural}
+        actions={<><button className="btn primary shimmer" onClick={() => setAdding(true)}><Icon name="plus" />New {eng.singular}</button>{board.button}</>} />
+      <PageBoard pageKey="engagements" board={board} tiles={tiles} />
       {adding && <StartEngagement initialCompanyId={newCompany} companies={companies} contacts={contacts} roles={roles} pickLists={pickLists} presetTypeId={newType}
         onClose={() => setAdding(false)} onCreated={async (list) => {
           if (fromCalc && list[0]) await linkCalculation(fromCalc, list[0].id);

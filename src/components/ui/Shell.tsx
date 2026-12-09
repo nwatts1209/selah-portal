@@ -8,6 +8,7 @@ import { term } from "@/lib/terms";
 import { useToast } from "./Toast";
 import { useNotifications } from "@/lib/notifications";
 import { UnsavedHost } from "./UnsavedHost";
+import { CommandPalette } from "./CommandPalette";
 
 type Item = { href: string; label: string; icon: string; soon?: boolean; badge?: "all" | "leads" };
 /** Built at render time so renamed terms show up in the menu. */
@@ -77,6 +78,7 @@ export function Shell({ children, userName, userId }: { children: React.ReactNod
       {open && <div className="scrim" onClick={() => setOpen(false)} />}
       <main className="main" data-user={userName}>{children}</main>
       <UnsavedHost userId={userId} />
+      <CommandPalette nav={[...sections().flatMap((s) => s.items).filter((it) => !it.soon), { href: "/settings", label: "Settings", icon: "gear" }]} />
     </div>
   );
 }

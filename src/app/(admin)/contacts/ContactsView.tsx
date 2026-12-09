@@ -2,7 +2,8 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { IdCard, KeyNumbers } from "@/components/ui/RecordLayout";
+import { IdCard } from "@/components/ui/RecordLayout";
+import { PageBoard, listTile, usePageBoard } from "@/components/ui/PageBoard";
 import { SplitList, useWide } from "@/components/ui/SplitList";
 import { KpiTile } from "@/components/ui/KpiTile";
 import type { TileDef } from "@/components/ui/Tiles";
@@ -20,7 +21,7 @@ import { companyText } from "@/components/crm/CompanyName";
 import { cascadeNote } from "@/lib/bulk";
 import { term, pluralOf } from "@/lib/terms";
 import type { CompanyLite, Contact, PickLists, Role } from "@/lib/types";
-import { fullName, initials } from "@/lib/types";
+import { fmtDate, fullName, initials } from "@/lib/types";
 
 const byName = (a: Contact, b: Contact) => fullName(a).toLowerCase().localeCompare(fullName(b).toLowerCase());
 
@@ -30,6 +31,7 @@ export function ContactsView({ contacts, roles, pickLists, companies, openNew = 
   const [deleting, setDeleting] = useState<Contact | null>(null);
   const [prefs, setPrefs] = useCardView("contacts");
   const router = useRouter();
+  const board = usePageBoard();
   const toast = useToast();
   /** Existing contacts open their full details page; "new" opens the quick form. */
   const openContact = (id: string) => (id === "new" ? setOpen("new") : router.push(`/contacts/${id}`));
@@ -73,19 +75,21 @@ export function ContactsView({ contacts, roles, pickLists, companies, openNew = 
   ];
   const emptyText = contacts.length ? `No ${ct.inSentencePlural} match these filters.` : `No ${ct.inSentencePlural} yet. Use New ${ct.singular} to add your first one.`;
 
-  return (
-    <>
-      <PageHeader eyebrow={`${live.length} ${live.length === 1 ? ct.singular : ct.plural} · ${coCount} ${coCount === 1 ? cw.singular : cw.plural}`} title={ct.plural}
-        actions={<button className="btn primary shimmer" onClick={() => setOpen("new")}><Icon name="plus" />New {ct.singular}</button>} />
-      <KeyNumbers pageKey="contacts-keys" tiles={keyTiles} />
-      <div className="toolbar" style={{ marginTop: "var(--sl-gap)" }}>
+  // Supporting tiles: recently changed people and the companies with the most people.
+  const recentlyUpdated = live.filter((c) => c.updated_at).sort((a, b) => (b.updated_at ?? "").localeCompare(a.updated_at ?? ""))
+    .map((c) => ({ ...contactRow(c, coOf(c.company_id)?.name), value: fmtDate(c.updated_at ?? null), pill: undefined, href: `/contacts/${c.id}` }));
+  const perCo = Object.entries(live.reduce<Record<string, number>>((m, c) => { if (c.company_id) m[c.company_id] = (m[c.company_id] ?? 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]);
+  const maxPer = Math.max(1, ...perCo.map(([, n]) => n));
+  const byCompany = perCo.map(([id, n]) => ({ id, title: coOf(id)?.name ?? cw.singular, value: String(n), progress: (n / maxPer) * 100, href: `/companies/${id}` }));
+  const listBody = <>
+      <div className="toolbar">
         <div className="grow field-row"><label className="fl" htmlFor="cq">Search {ct.plural}</label><input id="cq" className="inp" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Name, title, ${cw.inSentence} or email`} /></div>
         <div className="field-row"><label className="fl" htmlFor="cr">{term("role").short}</label><select id="cr" className="sel" value={role} onChange={(e) => setRole(e.target.value)}><option value="">All {pluralOf(term("role").short)}</option>{roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></div>
         <div className="field-row"><label className="fl" htmlFor="cc">{cw.singular}</label><select id="cc" className="sel" value={co} onChange={(e) => setCo(e.target.value)}><option value="">All {cw.plural}</option>{companies.filter((c) => !c.deleted_at || c.id === co).map((c) => <option key={c.id} value={c.id}>{c.deleted_at ? `${c.name} (Deleted)` : c.name}</option>)}<option value="none">No {cw.singular}</option></select></div>
         <CardViewControls id="contacts" prefs={prefs} set={setPrefs} groupLabel={cw.singular} />
       </div>
-      {!cards && <SplitList id="contacts" list={<section className="card"><ContactsTable tableKey="contacts-list" compact contacts={rows} allContacts={contacts} roles={roles} companies={companies} onOpen={pick} empty={emptyText}
-          rowClass={(c) => (wide && picked?.id === c.id ? "pv-cur" : "")} /></section>}
+      {!cards && <SplitList id="contacts" list={<ContactsTable tableKey="contacts-list" compact contacts={rows} allContacts={contacts} roles={roles} companies={companies} onOpen={pick} empty={emptyText}
+          rowClass={(c) => (wide && picked?.id === c.id ? "pv-cur" : "")} />}
         preview={wide && picked ? <ContactPreview c={picked} company={coOf(picked.company_id)} roles={rolesOfContact(picked, roles)} boss={picked.reports_to_id ? contacts.find((x) => x.id === picked.reports_to_id) : undefined} onEdit={() => setOpen(picked.id)} /> : null} />}
       {cards && (
         <CardGrid viewKey="contacts" rows={cardRows} size={prefs.size} groupOf={prefs.group ? groupOf : undefined}
@@ -99,6 +103,19 @@ export function ContactsView({ contacts, roles, pickLists, companies, openNew = 
             { label: `Delete ${ct.singular}`, icon: <Icon name="trash" />, danger: true, onSelect: () => setDeleting(c) },
           ]} />
       )}
+  </>;
+  const tiles: TileDef[] = [
+    ...keyTiles,
+    { id: "list", title: `All ${ct.plural}`, meta: `${rows.length} Shown`, w: 24, body: listBody },
+    listTile({ id: "recent", title: "Recently Updated", w: 12, color: "var(--sl-blue-soft)", empty: `No ${ct.inSentencePlural} yet.`, rows: recentlyUpdated }),
+    listTile({ id: "bycompany", title: `Most ${ct.plural}`, meta: `By ${cw.singular}`, w: 12, empty: "None yet.", rows: byCompany }),
+  ];
+
+  return (
+    <>
+      <PageHeader eyebrow={`${live.length} ${live.length === 1 ? ct.singular : ct.plural} · ${coCount} ${coCount === 1 ? cw.singular : cw.plural}`} title={ct.plural}
+        actions={<><button className="btn primary shimmer" onClick={() => setOpen("new")}><Icon name="plus" />New {ct.singular}</button>{board.button}</>} />
+      <PageBoard pageKey="contacts" board={board} tiles={tiles} />
       {open && (
         <ContactForm key={open} contact={open === "new" ? null : contacts.find((c) => c.id === open) ?? null} defaults={{ status: "Active" }}
           roles={roles} ctx={{ pickLists, companies, contacts }} allContacts={contacts} onClose={() => setOpen(null)} onOpen={openContact} />

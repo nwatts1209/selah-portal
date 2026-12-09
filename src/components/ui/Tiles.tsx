@@ -3,6 +3,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
 import { useLayoutStore } from "@/lib/useLayout";
 import { useToast } from "./Toast";
+import { clipLabel, pasteSize, sameColumn, sameRow, type SizeClip, type TileBox } from "@/lib/tileGroups";
+import { registerRearrange } from "@/lib/boardRegistry";
 
 export type TileDef = {
   id: string; title: string; body: React.ReactNode;
@@ -54,7 +56,9 @@ export function Tiles({ pageKey, tiles, editing, setEditing, className = "", hid
   const [autoRows, setAutoRows] = useState<Record<string, number>>({});
   const [hud, setHud] = useState<{ id: string; text: string } | null>(null);
   const [menu, setMenu] = useState<string | null>(null);
-  const clip = useRef<{ w: number; h: number | null } | null>(null);
+  // Copied size (shown in the edit bar) and the tiles picked with their checkboxes, for Paste To Picked.
+  const [clip, setClip] = useState<SizeClip | null>(null);
+  const [picked, setPicked] = useState<string[]>([]);
   const board = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState<string | null>(null);
   const flip = useRef<Map<string, DOMRect> | null>(null);
@@ -68,7 +72,12 @@ export function Tiles({ pageKey, tiles, editing, setEditing, className = "", hid
 
   const savedKey = JSON.stringify(saved);
   useEffect(() => { if (!editing) setLayout(normalize(JSON.parse(savedKey))); }, [savedKey, editing]);
-  useEffect(() => { if (editing) before.current = layoutRef.current; }, [editing]);
+  useEffect(() => { if (editing) before.current = layoutRef.current; else setPicked([]); }, [editing]);
+  useEffect(() => { // Esc closes a tile's size menu
+    if (!menu) return;
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(null); };
+    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
+  }, [menu]);
 
   // Tiles that are new since the layout was saved go at the end.
   const orderOf = (l: Layout) => [...l.order.filter((id) => tiles.some((t) => t.id === id)), ...tiles.map((t) => t.id).filter((id) => !l.order.includes(id))];
@@ -187,7 +196,7 @@ export function Tiles({ pageKey, tiles, editing, setEditing, className = "", hid
         lastKey = key;
         set((l) => { if (nw != null) l.w[id] = nw; if (nbNew) nbs.forEach((n, i) => { l.w[n.id] = nbNew![i]; }); if (px != null) l.h[id] = rowsFor(px); return l; });
       }
-      setHud({ id, text: `${nw ?? sw}/24 Wide · ${Math.round(px ?? card.offsetHeight)}px Tall${lined ? " · Lined Up ✓" : ""}${nbNew && nbs.length && nbNew.some((v, i) => v !== nbs[i].w) ? ` · ${nbs.length > 1 ? `${nbs.length} Tiles Beside` : "Next Tile"} ${nbNew[0]}/24` : ""}` });
+      setHud({ id, text: `${nw ?? sw} / 24 · ${Math.round(px ?? card.offsetHeight)}px${lined ? " · Lined Up ✓" : ""}${nbNew && nbs.length && nbNew.some((v, i) => v !== nbs[i].w) ? ` · ${nbs.length > 1 ? `${nbs.length} Beside` : "Next"} ${nbNew[0]} / 24` : ""}` });
     };
     const move = (ev: PointerEvent) => { lastX = ev.clientX; lastY = ev.clientY; if (!frame) frame = requestAnimationFrame(apply); };
     const up = () => {
@@ -274,6 +283,20 @@ export function Tiles({ pageKey, tiles, editing, setEditing, className = "", hid
       const a = l.order.indexOf(id), b = l.order.indexOf(vis[j]); [l.order[a], l.order[b]] = [l.order[b], l.order[a]]; return l; });
   }
 
+  /** Where every visible tile sits on screen right now, for Paste To This Row / Column. */
+  const boxes = (): TileBox[] => [...(board.current?.querySelectorAll<HTMLElement>(".tile[data-tile]") ?? [])].map((el) => {
+    const r = (el.querySelector<HTMLElement>(".card") ?? el).getBoundingClientRect();
+    return { id: el.dataset.tile!, top: r.top, left: r.left, right: r.right, bottom: r.bottom };
+  });
+  function pasteTo(ids: string[], what: "both" | "w" | "h" = "both") {
+    if (!clip) return toast("Copy A Size First", true);
+    if (!ids.length) return toast("Pick Some Tiles First", true);
+    remember();
+    set((l) => { const r = pasteSize(ids, clip, l.w, l.h, isBare, what); l.w = r.w; l.h = r.h; return l; });
+    toast(`Pasted To ${ids.length} ${ids.length === 1 ? "Tile" : "Tiles"}`);
+  }
+  const togglePick = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+
   const hiddenIds = hiddenOf(layout);
   const hiddenTiles = tiles.filter((t) => hiddenIds.includes(t.id));
   const visible = order.filter((id) => !hiddenIds.includes(id));
@@ -287,7 +310,9 @@ export function Tiles({ pageKey, tiles, editing, setEditing, className = "", hid
               <button key={t.id} className="btn sm" onClick={() => set((l) => { l.hidden = l.hidden.filter((x) => x !== t.id); l.order = [...l.order.filter((x) => x !== t.id), t.id]; return l; })}><Icon name="plus" />{t.title}</button>
             ))}</> : hint ? <span>{hint}</span> : <span>Drag a tile by its <b>✥</b> or its title to move it; a gold slot shows where it lands. Drag an edge to resize; heights snap to line up with neighbors.</span>}
           </div>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <div className="editbar-r">
+            <span className="tclip" aria-live="polite">{clipLabel(clip, COLS, pxFor)}{picked.length ? ` · ${picked.length} Picked` : ""}</span>
+            <button className="btn sm" disabled={!clip || !picked.length} onClick={() => pasteTo(picked.filter((id) => visible.includes(id)))} title="Give The Picked Tiles The Copied Size"><Icon name="copy" />Paste To Picked</button>
             <button className="btn sm ghost" onClick={() => { remember(); setLayout(defaults); toast("Back To Original — Save To Keep It"); }} title="Put every tile back to its original size and place"><Icon name="refresh" />Reset To Original</button>
             <button className="btn sm" onClick={() => { setLayout(before.current); setEditing(false); }}>Cancel</button>
             <button className="btn sm primary" onClick={() => { const l = { ...layout, v: 2, order, hidden: hiddenIds }; save(l); setEditing(false); toast("Layout Saved"); }}>Save Layout</button>
@@ -300,7 +325,7 @@ export function Tiles({ pageKey, tiles, editing, setEditing, className = "", hid
           const fr = fixedRows(id); const rows = fr ?? autoRows[id] ?? 100; const w = widthOf(id);
           const isActive = !dragging && (resizing ?? active ?? menu) === id;
           return (
-            <div key={id} data-tile={id} className={`tile ${t.bare ? "tbare" : ""} ${fr ? "fixed" : "auto"} ${dragging === id ? "dragging" : ""} ${isActive ? "active" : ""}`}
+            <div key={id} data-tile={id} className={`tile ${t.bare ? "tbare" : ""} ${fr ? "fixed" : "auto"} ${dragging === id ? "dragging" : ""} ${isActive ? "active" : ""} ${editing && picked.includes(id) ? "picked" : ""}`}
               onPointerEnter={() => { if (editing && !resizing && !dragging) hoverTile(id); }}
               onPointerLeave={() => { if (!resizing) leaveTile(id); }}
               style={{ gridColumn: `span ${w}`, gridRow: `span ${rows}`, "--tile-h": `${pxFor(rows)}px` } as React.CSSProperties}>
@@ -317,6 +342,7 @@ export function Tiles({ pageKey, tiles, editing, setEditing, className = "", hid
               {editing && (
                 <div className="tpill" role="toolbar" aria-label={`${t.title} Tile Tools`}>
                   <button className="tgrip" onPointerDown={(e) => startDrag(id, e)} title="Drag To Move (Esc Cancels)" aria-label={`Move ${t.title}`}><Icon name="move" /></button>
+                  <button className={`tpick ${picked.includes(id) ? "on" : ""}`} role="checkbox" aria-checked={picked.includes(id)} onClick={() => togglePick(id)} title="Pick For Paste To Picked" aria-label={`Pick ${t.title}`}>{picked.includes(id) && <Icon name="check" />}</button>
                   <span className="tpill-more">
                     {SIZES.map(([l, n]) => <button key={l} className={`tsz ${w === n ? "on" : ""}`} onClick={() => { remember(); set((x) => { x.w[id] = n; return x; }); }} title={`${l}: ${n}/24 Wide`}>{l}</button>)}
                     <button className="tico" onClick={() => setMenu(menu === id ? null : id)} title="Size And Order Options" aria-label="Size And Order Options" aria-expanded={menu === id}><Icon name="ruler" /></button>
@@ -326,15 +352,20 @@ export function Tiles({ pageKey, tiles, editing, setEditing, className = "", hid
                     <div className="tmenu" onMouseLeave={() => setMenu(null)}>
                       {([
                         ...(t.bare ? [] : [["Auto Height" + (fr ? "" : " ✓"), () => set((x) => { x.h[id] = null; return x; })]]),
-                        ["Copy Size", () => { clip.current = { w, h: fr }; toast("Size Copied"); }],
-                        ["Paste Size", () => clip.current && set((x) => { x.w[id] = clip.current!.w; x.h[id] = clip.current!.h; return x; })],
-                        ["Paste Width Only", () => clip.current && set((x) => { x.w[id] = clip.current!.w; return x; })],
-                        ...(t.bare ? [] : [["Paste Height Only", () => clip.current && set((x) => { x.h[id] = clip.current!.h; return x; })]]),
+                        ["Copy Size", () => { setClip({ w, h: fr }); toast("Size Copied"); }],
+                        ...(clip ? [
+                          ["Paste Size", () => pasteTo([id])],
+                          ["Paste Width Only", () => pasteTo([id], "w")],
+                          ...(t.bare ? [] : [["Paste Height Only", () => pasteTo([id], "h")]]),
+                          ["Paste To This Row", () => pasteTo(sameRow(boxes(), id))],
+                          ["Paste To This Column", () => pasteTo(sameColumn(boxes(), id))],
+                          ["Paste To Picked" + (picked.length ? ` (${picked.length})` : ""), () => pasteTo(picked.filter((p) => visible.includes(p)))],
+                        ] : []),
                         ["Match All Tiles To This Width", () => set((x) => { order.forEach((o) => (x.w[o] = w)); return x; })],
                         ...(vi > 0 ? [["Move Earlier", () => nudge(id, -1)]] : []),
                         ...(vi < visible.length - 1 ? [["Move Later", () => nudge(id, 1)]] : []),
                       ] as [string, () => void][]).map(([label, fn]) => (
-                        <button key={label} className="btn sm ghost" onClick={() => { remember(); fn(); setMenu(null); }}>{label}</button>
+                        <button key={label} className="btn sm ghost" onClick={() => { remember(); fn(); setMenu(null); }} disabled={label.startsWith("Paste To Picked") && !picked.length}>{label}</button>
                       ))}
                     </div>
                   )}
@@ -352,5 +383,8 @@ export function Tiles({ pageKey, tiles, editing, setEditing, className = "", hid
 
 /** The small, out-of-the-way button that turns on Rearrange Tiles (hidden on phones, where tiles stack). */
 export function RearrangeButton({ onClick, label = "Rearrange Tiles" }: { onClick: () => void; label?: string }) {
+  // Lets the command palette offer "Rearrange Tiles" while this button is on screen.
+  const fn = useRef(onClick); fn.current = onClick;
+  useEffect(() => registerRearrange({ label, start: () => fn.current() }), [label]);
   return <span className="tilebtn"><button type="button" className="kebab" title={label} aria-label={label} onClick={onClick}><Icon name="layers" size={16} /></button></span>;
 }
