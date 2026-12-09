@@ -1,0 +1,294 @@
+<title>Services Tile Board</title>
+<meta name="claude:search" content="A mockup of a services catalog page built as a tile board: drag tiles to move them, drag a corner to resize with snapping, and copy one tile's size to its row, its column or picked tiles. Includes a command palette opened with Ctrl or Cmd plus K that searches pages, services and actions. Forge metal theme with light and dark modes. Also called a dashboard layout editor, gridstack or quick search.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a catalog Nathan arranges like a workbench, then jumps around with the keyboard
+   IDEA a forged pegboard: metal plates hung on a grid, moved and cut to size, snapping to their neighbours
+   PICTURE the board itself: catalog table, metric plates, most-used bars, packages, needs-a-price
+   COLOUR Forge metal ground (copper / hunter & brass / oxblood & gold), white ink, one metal accent
+   TYPE Cinzel plate titles + Inter
+   LAYOUT laptop: 12-column board under a compact header; phone: one column, move by drag, width fixed */
+:root{color-scheme:dark;--p1:#3B4651;--p2:#2A333C;--p3:#191F25;--acc:#C8733A;--on-acc:#fff;--lt-acc:#A85A28;--lt-tint:#E7E9EC;--lt-bg:#F1F2F3;
+  --text:#fff;--muted:rgba(255,255,255,.8);--faint:rgba(255,255,255,.62);--line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.22);
+  --card:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.18));--solid:#232B33;--sunk:rgba(0,0,0,.22);--chip:rgba(255,255,255,.08);
+  --good:#4CC98A;--warn:#F0A65A;--info:#8FB3EA;--bad:#FF7A7A;--rivet:rgba(255,255,255,.22);
+  --shadow:inset 0 1px 0 rgba(255,255,255,.07),0 18px 40px -24px rgba(0,0,0,.7);
+  --bg:linear-gradient(140deg,var(--p1) 0%,var(--p2) 48%,var(--p3) 100%)}
+:root[data-pal=hunter]{--p1:#24543F;--p2:#1A3F30;--p3:#0F2A20;--acc:#C9A45C;--on-acc:#1B1508;--lt-acc:#1F4D3A;--lt-tint:#E1EAE4;--lt-bg:#EEF3EF;--solid:#183A2C}
+:root[data-pal=oxblood]{--p1:#5C2328;--p2:#45181D;--p3:#2B0E11;--acc:#D9B26A;--on-acc:#1B1508;--lt-acc:#6E242A;--lt-tint:#EEE3E1;--lt-bg:#F6F0EF;--solid:#3E161A}
+:root[data-theme=light]{color-scheme:light;--acc:var(--lt-acc);--on-acc:#fff;--text:#1F2226;--muted:#55595F;--faint:#6E737A;--line:#E3E5E8;--line2:#D2D5DA;
+  --card:#fff;--solid:#fff;--sunk:var(--lt-bg);--chip:var(--lt-tint);--good:#1E8A4F;--warn:#A3600F;--info:#2F5FB0;--bad:#C83A3A;--rivet:transparent;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 14px 30px -22px rgba(0,0,0,.35);--bg:linear-gradient(180deg,var(--lt-tint) 0%,var(--lt-bg) 360px)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--p3);background-image:var(--bg);background-attachment:fixed;color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;min-height:100vh}
+:root[data-theme=light] body{background-color:var(--lt-bg)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:8px}
+.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:1320px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:14px;border-bottom:1px solid var(--line)}
+.brand{font:700 18px Cinzel,serif;letter-spacing:.04em}
+.nav{display:flex;gap:4px;flex-wrap:wrap;margin-right:auto}
+.nav a{padding:6px 12px;border-radius:999px;color:var(--muted);text-decoration:none;font-weight:600;font-size:14px}
+.nav a.on{background:var(--acc);color:var(--on-acc)}
+.srch{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 12px;border-radius:12px;background:var(--sunk);border:1px solid var(--line2);color:var(--faint);min-width:min(240px,100%)}
+.srch span{margin-right:auto}
+kbd{font:600 12px Inter,sans-serif;border:1px solid var(--line2);border-radius:6px;padding:1px 6px;color:var(--muted);white-space:nowrap}
+.dots{display:flex;gap:6px}.dots button{width:22px;height:22px;border-radius:50%;border:2px solid var(--line2)}
+.dots button[aria-pressed=true]{border-color:var(--text)}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:12px;font-weight:700;border:1px solid var(--line2);white-space:nowrap;font-size:14px}
+.btn.pri{background:var(--acc);color:var(--on-acc);border-color:transparent}
+.btn.sm{padding:6px 11px;font-size:13px}
+.hd{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between;padding-block:20px 14px}
+.eb{font-size:13px;font-weight:600;color:var(--faint)}
+h1{font:700 clamp(26px,3.4vw,36px)/1.1 Cinzel,serif;margin:2px 0 0}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+/* Edit bar */
+.ebar{display:none;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 14px;margin-bottom:12px;border-radius:14px;border:1px dashed color-mix(in srgb,var(--acc) 70%,transparent);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.editing .ebar{display:flex}
+.ebar .tip{color:var(--muted);font-size:14px;margin-right:auto}
+.ebar .clip{font-size:13px;color:var(--faint);white-space:nowrap}
+/* Board */
+.board{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:8px;gap:0 14px;grid-auto-flow:row dense;padding-bottom:40px}
+.tile{position:relative;margin-bottom:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px 16px;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+.tile::before,.tile::after{content:"";position:absolute;top:8px;width:4px;height:4px;border-radius:50%;background:var(--rivet)}
+.tile::before{left:8px}.tile::after{right:8px}
+.th{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.th h3{font:700 15px/1.2 Cinzel,serif;margin:0;margin-right:auto;letter-spacing:.01em}
+.th .meta{font-size:13px;color:var(--faint);white-space:nowrap}
+.body{flex:1;overflow:auto;min-height:0}
+.kpi{padding:12px 14px}
+.kpi small{display:block;color:var(--faint);font-size:13px;font-weight:600}
+.kpi b{display:block;font-size:clamp(22px,2.4vw,28px);font-weight:800;line-height:1.15;white-space:nowrap}
+.kpi i{font-style:normal;font-size:13px;color:var(--good)}
+.kpi i.w{color:var(--warn)}
+/* edit chrome */
+.grip,.pick,.corner,.tmenu{display:none}
+.editing .tile{border-style:dashed;border-color:color-mix(in srgb,var(--acc) 55%,transparent);cursor:grab;touch-action:none}
+.editing .tile .body{pointer-events:none}
+.editing .grip{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--sunk);cursor:grab}
+.editing .pick{display:inline-flex;width:22px;height:22px;border-radius:6px;border:2px solid var(--line2);align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.tile.picked .pick{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.tile.picked{box-shadow:var(--shadow),0 0 0 2px var(--acc)}
+.editing .tmenu{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px}
+.editing .corner{display:block;position:absolute;right:4px;bottom:4px;width:22px;height:22px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,var(--acc) 50% 60%,transparent 60% 70%,var(--acc) 70% 80%,transparent 80%)}
+.tile.drag{opacity:.35}
+.ghost{position:fixed;z-index:20;pointer-events:none;border-radius:18px;border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--solid));box-shadow:0 30px 60px -20px rgba(0,0,0,.6);display:grid;place-items:center;font:700 15px Cinzel,serif}
+.slot{margin-bottom:14px;border-radius:18px;border:2px dashed var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.hud{position:absolute;right:30px;bottom:8px;background:var(--acc);color:var(--on-acc);font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.pop{position:absolute;right:10px;top:44px;z-index:12;background:var(--solid);border:1px solid var(--line2);border-radius:12px;padding:6px;display:grid;min-width:220px;box-shadow:0 20px 40px -16px rgba(0,0,0,.6)}
+.pop button{text-align:left;padding:8px 10px;border-radius:8px;font-size:14px;font-weight:500}
+.pop button:hover{background:var(--chip)}
+.pop hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+/* content */
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pill{padding:5px 12px;border-radius:999px;border:1px solid var(--line2);font-weight:600;font-size:13px;color:var(--muted)}
+.pill[aria-pressed=true]{border-color:var(--acc);color:var(--text);background:color-mix(in srgb,var(--acc) 22%,transparent)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:13px;color:var(--faint);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line2)}
+td{padding:9px 8px;border-bottom:1px solid var(--line)}
+td.c{color:var(--acc);font-weight:700;white-space:nowrap;font-size:13px}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th.n{text-align:right}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--chip);white-space:nowrap}
+.bars{display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:14px}
+.bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .tr{grid-column:1/-1;height:8px;border-radius:5px;background:var(--sunk);overflow:hidden}
+.bar .tr i{display:block;height:100%;border-radius:5px;background:var(--acc)}
+.pk{display:grid;gap:8px}
+.pk div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px;border-radius:12px;background:var(--sunk);font-size:14px}
+.pk s{color:var(--faint);font-size:13px}
+.pk small{color:var(--faint)}
+.need{display:grid;gap:8px}
+.need div{display:flex;align-items:center;gap:10px;font-size:14px}
+.need div span{margin-right:auto}
+.feed{list-style:none;margin:0;padding:0;font-size:14px;display:grid;gap:8px}
+.feed li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.feed time{color:var(--faint);font-size:13px;white-space:nowrap}
+/* Palette */
+.scrim{position:fixed;inset:0;z-index:30;background:rgba(5,8,12,.55);backdrop-filter:blur(3px);display:flex;justify-content:center;align-items:flex-start;padding:min(12vh,110px) 16px 16px}
+.pal{width:min(640px,100%);background:var(--solid);border:1px solid var(--line2);border-radius:18px;box-shadow:0 40px 80px -30px rgba(0,0,0,.7),0 0 0 1px color-mix(in srgb,var(--acc) 30%,transparent);overflow:hidden}
+.pin{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.pin input{flex:1;background:none;border:0;outline:0;font-size:17px}
+.res{max-height:min(420px,60vh);overflow:auto;padding:6px}
+.grp{font-size:13px;font-weight:700;color:var(--faint);padding:8px 10px 4px}
+.it{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 10px;border-radius:10px}
+.it .ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--chip);color:var(--acc)}
+.it b{font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it small{color:var(--faint);font-size:13px}
+.it[aria-selected=true]{background:color-mix(in srgb,var(--acc) 20%,transparent)}
+.it mark{background:none;color:var(--acc);font-weight:800}
+.pfoot{display:flex;flex-wrap:wrap;gap:12px;padding:10px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--faint)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--p3);padding:9px 16px;border-radius:999px;font-weight:600;z-index:40}
+:root[data-theme=light] .toast{color:#fff}
+.note{color:var(--faint);font-size:13px;padding-bottom:24px}
+@media(max-width:760px){.board{grid-template-columns:minmax(0,1fr)}.tile{grid-column:1/-1!important}.editing .corner{cursor:ns-resize}.kpiwrap{display:contents}.nav{display:none}.srch{order:3;flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-go" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.4"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">Selah</div>
+    <nav class="nav" aria-label="Main"><a href="#">Home</a><a href="#">Companies</a><a href="#">Contacts</a><a href="#">Engagements</a><a href="#" class="on">Services</a><a href="#">Documents</a></nav>
+    <button class="srch" id="openPal" aria-label="Search or jump to"><svg class="ico"><use href="#i-search"/></svg><span>Search Or Jump To</span><kbd id="kk">Ctrl K</kbd></button>
+    <div class="dots" id="pals" aria-label="Metal"></div>
+    <button class="btn sm" id="modeBtn">Light</button>
+  </header>
+  <div class="hd">
+    <div><div class="eb">14 Items · 4 Packages</div><h1>Services</h1></div>
+    <div class="acts"><button class="btn" id="editBtn"><svg class="ico"><use href="#i-grid"/></svg>Rearrange Tiles</button><button class="btn pri" data-toast="New Item"><svg class="ico"><use href="#i-plus"/></svg>New Item</button></div>
+  </div>
+  <div id="page">
+    <div class="ebar" role="region" aria-label="Rearrange tiles">
+      <span class="tip" id="tip">Drag a tile to move it. Drag its corner to resize. Tap ☐ to pick tiles.</span>
+      <span class="clip" id="clip">No Size Copied</span>
+      <button class="btn sm" id="pastePicked" disabled>Paste To Picked</button>
+      <button class="btn sm" id="resetBtn">Reset To Original</button>
+      <button class="btn sm" id="cancelBtn">Cancel</button>
+      <button class="btn sm pri" id="saveBtn">Save</button>
+    </div>
+    <div class="board" id="board"></div>
+  </div>
+  <p class="note">Sample data. Rearrange, resize and the palette all work here. Your layout saves per user.</p>
+</div>
+
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const ROW = 8, GAP = 14;
+const money = (n) => "$" + n.toLocaleString("en-US");
+const ITEMS = [["EA-100", "Operational Efficiency Audit", "Core", "From $3,500", 4], ["BR-100", "Bill & Vendor Cost Audit", "Core", "$500 / Bill", 6], ["PC-100", "Process Mapping & SOPs", "Core", "$2,500", 3], ["TR-100", "Technology & Software Review", "Core", "$2,500", 2], ["IM-200", "Implementation Support", "Core", "$1,500 / Mo", 2], ["PC-110", "Additional SOP", "Add-On", "$450", 1], ["IM-100", "Consulting Hour", "Rate", "$150 / Hr", 5], ["EA-110", "Site Visit Day", "Rate", "$1,200 / Day", 3], ["HR-120", "Travel Time", "Rate", "—", 0], ["PK-100", "Cost & Efficiency Bundle", "Package", "$5,500", 0], ["PK-200", "Process Starter", "Package", "$3,400", 0], ["EXP-100", "Travel & Mileage", "Expense", "$0.70 / Mi", 4]];
+let filt = "All";
+const catalog = () => `<div class="pills">${["All", "Core", "Add-On", "Rate", "Package", "Expense"].map((f) => `<button class="pill" data-f="${f}" aria-pressed="${f === filt}">${{ All: "All", Core: "Services", "Add-On": "Add-Ons", Rate: "Rates", Package: "Packages", Expense: "Expenses" }[f]}</button>`).join("")}</div>
+  <div style="overflow-x:auto"><table><thead><tr><th>Code</th><th>Item</th><th class="n">Price</th><th class="n">Used</th></tr></thead><tbody>${ITEMS.filter((r) => filt === "All" || r[2] === filt).map((r) => `<tr><td class="c">${r[0]}</td><td>${r[1]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join("")}</tbody></table></div>`;
+const TILES = [
+  { id: "k1", t: "Active Items", w: 3, kpi: ["11", "+2 This Month"] },
+  { id: "k2", t: "Booked This Year", w: 3, kpi: ["$48,900", "+18% Vs Last"] },
+  { id: "k3", t: "Avg. Engagement", w: 3, kpi: ["$4,075", "+6%"] },
+  { id: "k4", t: "Needs A Price", w: 3, kpi: ["2", "Set Before Use", "w"] },
+  { id: "cat", t: "Catalog", w: 8, h: 470, meta: "12 Items", body: catalog },
+  { id: "most", t: "Most Used", w: 4, h: 230, meta: "This Year", body: () => `<div class="bars">${[...ITEMS].sort((a, b) => b[4] - a[4]).slice(0, 5).map((r) => `<div class="bar"><span>${r[1]}</span><b>${r[4]}</b><div class="tr"><i style="width:${r[4] / 6 * 100}%"></i></div></div>`).join("")}</div>` },
+  { id: "pk", t: "Packages", w: 4, h: 226, meta: "2 Off", body: () => `<div class="pk"><div><b>Cost & Efficiency Bundle</b><b>$5,500</b><small>EA-100 + 6 Bills</small><s>$6,500</s></div><div><b>Process Starter</b><b>$3,400</b><small>PC-100 + 2 SOPs + 4 Hrs</small><s>$4,000</s></div></div>` },
+  { id: "need", t: "Needs A Price", w: 6, h: 150, body: () => `<div class="need"><div><span>Travel Time</span><span class="tag">Suggested $75 / Hr</span><button class="btn sm" data-toast="Price Set">Set</button></div><div><span>Rush / After-Hours</span><span class="tag">Suggested $225 / Hr</span><button class="btn sm" data-toast="Price Set">Set</button></div></div>` },
+  { id: "chg", t: "Recently Changed", w: 6, h: 150, body: () => `<ul class="feed"><li><span>BR-100 Pricing Recipe Saved</span><time>Dec 9</time></li><li><span>BR-200 Retired</span><time>Dec 9</time></li><li><span>PK-200 Created</span><time>Dec 8</time></li></ul>` }];
+const DEF = () => ({ order: TILES.map((t) => t.id), w: Object.fromEntries(TILES.map((t) => [t.id, t.w])), h: Object.fromEntries(TILES.map((t) => [t.id, t.h ?? 96])) });
+let L = DEF(), saved = JSON.parse(JSON.stringify(L)), editing = false, clip = null, picked = new Set();
+const T = (id) => TILES.find((t) => t.id === id);
+const phone = () => matchMedia("(max-width:760px)").matches;
+const tileHTML = (id) => { const t = T(id); return `<section class="tile${t.kpi ? " kpi" : ""}${picked.has(id) ? " picked" : ""}" data-id="${id}" style="grid-column:span ${L.w[id]};grid-row:span ${Math.round((L.h[id] + GAP) / ROW)};height:${L.h[id]}px">
+  ${t.kpi ? `<div class="th" style="margin:0"><small style="margin-right:auto">${t.t}</small><button class="pick" data-pick="${id}" aria-label="Pick ${t.t}">${picked.has(id) ? "✓" : ""}</button><button class="tmenu" data-menu="${id}" aria-label="Size options"><svg class="ico"><use href="#i-dots"/></svg></button></div><b>${t.kpi[0]}</b><i class="${t.kpi[2] || ""}">${t.kpi[1]}</i>`
+  : `<div class="th"><span class="grip" aria-hidden="true"><svg class="ico"><use href="#i-move"/></svg></span><h3>${t.t}</h3>${t.meta ? `<span class="meta">${t.meta}</span>` : ""}<button class="pick" data-pick="${id}" aria-label="Pick ${t.t}">${picked.has(id) ? "✓" : ""}</button><button class="tmenu" data-menu="${id}" aria-label="Size options"><svg class="ico"><use href="#i-dots"/></svg></button></div><div class="body">${t.body()}</div>`}
+  <span class="corner" data-rs="${id}" aria-label="Resize"></span></section>`; };
+function draw() { $("#board").innerHTML = L.order.map(tileHTML).join(""); $("#pastePicked").disabled = !(clip && picked.size); }
+// FLIP so tiles glide when others make room
+function flip(fn) { const a = new Map([...document.querySelectorAll(".tile")].map((e) => [e.dataset.id, e.getBoundingClientRect()])); fn(); document.querySelectorAll(".tile").forEach((e) => { const r = a.get(e.dataset.id); if (!r || e.classList.contains("drag")) return; const b = e.getBoundingClientRect(), dx = r.left - b.left, dy = r.top - b.top; if (dx || dy) e.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.8,.2,1)" }); }); }
+function setEdit(on) { editing = on; $("#page").classList.toggle("editing", on); $("#editBtn").hidden = on; picked.clear(); draw(); }
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 1600); }
+const colPx = () => { const b = $("#board"); return (b.clientWidth - GAP * 11) / 12 + GAP; };
+
+// Move: drag anywhere on a tile; the tile under the pointer decides before/after, the rest make room
+$("#board").addEventListener("pointerdown", (e) => {
+  if (!editing || e.button) return;
+  const rs = e.target.closest("[data-rs]"); if (rs) return resize(e, rs.dataset.rs);
+  if (e.target.closest("button")) return;
+  const el = e.target.closest(".tile"); if (!el) return;
+  e.preventDefault(); const id = el.dataset.id, r = el.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top;
+  const g = document.createElement("div"); g.className = "ghost"; g.textContent = T(id).t; Object.assign(g.style, { width: r.width + "px", height: Math.min(r.height, 160) + "px", left: r.left + "px", top: r.top + "px" }); document.body.append(g);
+  el.classList.add("drag"); let last = 0;
+  const mv = (ev) => { g.style.left = ev.clientX - ox + "px"; g.style.top = ev.clientY - Math.min(oy, 80) + "px";
+    if (performance.now() - last < 160) return;
+    const over = document.elementsFromPoint(ev.clientX, ev.clientY).find((x) => x.classList?.contains("tile") && x.dataset.id !== id); if (!over) return;
+    const b = over.getBoundingClientRect(), after = phone() || b.height > b.width ? ev.clientY > b.top + b.height / 2 : ev.clientX > b.left + b.width / 2;
+    const o = L.order.filter((x) => x !== id), k = o.indexOf(over.dataset.id) + (after ? 1 : 0); o.splice(k, 0, id);
+    if (o.join() !== L.order.join()) { last = performance.now(); flip(() => { L.order = o; draw(); $(`.tile[data-id="${id}"]`).classList.add("drag"); }); } };
+  const up = () => { removeEventListener("pointermove", mv); g.remove(); document.querySelectorAll(".tile.drag").forEach((x) => x.classList.remove("drag")); };
+  addEventListener("pointermove", mv); addEventListener("pointerup", up, { once: true });
+});
+// Resize: whole columns across, 8px rows down, bottom edge snaps to a neighbour's bottom within 12px
+function resize(e, id) {
+  e.preventDefault(); const el = $(`.tile[data-id="${id}"]`), r = el.getBoundingClientRect(), w0 = L.w[id], h0 = L.h[id], x0 = e.clientX, y0 = e.clientY;
+  const bottoms = [...document.querySelectorAll(".tile")].filter((x) => x !== el).map((x) => x.getBoundingClientRect().bottom - r.top);
+  const hud = document.createElement("span"); hud.className = "hud"; el.append(hud);
+  const mv = (ev) => { const w = phone() ? w0 : Math.max(2, Math.min(12, w0 + Math.round((ev.clientX - x0) / colPx())));
+    let h = Math.max(80, Math.round((h0 + ev.clientY - y0) / ROW) * ROW - 0); const near = bottoms.find((b) => Math.abs(b - h) < 12); if (near) h = Math.round(near);
+    if (w !== L.w[id] || h !== L.h[id]) { L.w[id] = w; L.h[id] = h; el.style.gridColumn = `span ${w}`; el.style.gridRow = `span ${Math.round((h + GAP) / ROW)}`; el.style.height = h + "px"; }
+    hud.textContent = `${w} / 12 · ${h}px${near ? " · Lined Up" : ""}`; };
+  const up = () => { removeEventListener("pointermove", mv); hud.remove(); };
+  addEventListener("pointermove", mv); addEventListener("pointerup", up, { once: true });
+}
+// Size menu: copy, paste here, paste to this row / column / picked
+const sameRow = (id) => { const t = $(`.tile[data-id="${id}"]`).getBoundingClientRect().top; return L.order.filter((x) => Math.abs($(`.tile[data-id="${x}"]`).getBoundingClientRect().top - t) < 4); };
+const sameCol = (id) => { const l = $(`.tile[data-id="${id}"]`).getBoundingClientRect().left; return L.order.filter((x) => Math.abs($(`.tile[data-id="${x}"]`).getBoundingClientRect().left - l) < 4); };
+const paste = (ids, what = "both") => { if (!clip) return toast("Copy A Size First"); flip(() => { ids.forEach((x) => { if (what !== "h") L.w[x] = clip.w; if (what !== "w") L.h[x] = clip.h; }); draw(); }); toast(`Pasted To ${ids.length} ${ids.length === 1 ? "Tile" : "Tiles"}`); };
+function menu(id, btn) {
+  document.querySelector(".pop")?.remove();
+  const p = document.createElement("div"); p.className = "pop";
+  const A = [["Copy Size", () => { clip = { w: L.w[id], h: L.h[id] }; $("#clip").textContent = `Copied ${clip.w} / 12 · ${clip.h}px`; draw(); toast("Size Copied"); }], 0, ["Paste Here", () => paste([id])], ["Paste Width Only", () => paste([id], "w")], ["Paste Height Only", () => paste([id], "h")], 0, ["Paste To This Row", () => paste(sameRow(id))], ["Paste To This Column", () => paste(sameCol(id))], ["Paste To Picked", () => paste([...picked])], 0, ["Hide Tile", () => { L.order = L.order.filter((x) => x !== id); draw(); toast("Hidden. Reset To Bring Back"); }]];
+  p.innerHTML = A.map((a, k) => a ? `<button data-a="${k}">${a[0]}</button>` : "<hr>").join("");
+  p.onclick = (ev) => { const b = ev.target.closest("[data-a]"); if (!b) return; p.remove(); A[+b.dataset.a][1](); };
+  btn.closest(".tile").append(p);
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("button"); if (!e.target.closest(".pop")) document.querySelector(".pop")?.remove(); if (!t) return;
+  if (t.dataset.menu) return menu(t.dataset.menu, t);
+  if (t.dataset.pick) { const id = t.dataset.pick; picked.has(id) ? picked.delete(id) : picked.add(id); draw(); return; }
+  if (t.dataset.f) { filt = t.dataset.f; draw(); return; }
+  if (t.dataset.toast) return toast(t.dataset.toast);
+  if (t.dataset.pal !== undefined) { document.documentElement.dataset.pal = t.dataset.pal; document.querySelectorAll("#pals button").forEach((b) => b.setAttribute("aria-pressed", b === t)); return; }
+  ({ editBtn: () => { saved = JSON.parse(JSON.stringify(L)); setEdit(true); }, saveBtn: () => { setEdit(false); toast("Layout Saved"); }, cancelBtn: () => { L = JSON.parse(JSON.stringify(saved)); setEdit(false); },
+     resetBtn: () => { flip(() => { L = DEF(); draw(); }); toast("Back To Original. Save To Keep It"); }, pastePicked: () => paste([...picked]), openPal: openPal, modeBtn: toggleMode })[t.id]?.();
+});
+function toggleMode() { const r = document.documentElement, l = r.dataset.theme !== "light"; r.dataset.theme = l ? "light" : "dark"; $("#modeBtn").textContent = l ? "Dark" : "Light"; }
+
+// Command palette: pages, records and actions in one search
+const P = [
+  ...["Home", "Companies", "Contacts", "Engagements", "Services", "Documents", "Invoices", "Settings"].map((n) => ({ g: "Go To", n, s: "Page", ic: "go", run: () => toast(`Opening ${n}`) })),
+  ...ITEMS.map((r) => ({ g: "Services", n: `${r[0]} · ${r[1]}`, s: r[3], ic: "tag", run: () => toast(`Opening ${r[0]}`) })),
+  ...[["Juniper Ridge Bakery", "Company · Flagstaff, AZ"], ["Harbor Light Dental", "Company · Eugene, OR"], ["Marisol Vega", "Contact · Owner, Juniper Ridge"], ["ENG-1042 · Bill Audit", "Engagement · Juniper Ridge"]].map(([n, s]) => ({ g: "Records", n, s, ic: "go", run: () => toast(`Opening ${n}`) })),
+  ...[["New Service", "Create"], ["New Estimate", "Create"], ["New Invoice", "Create"], ["Rearrange Tiles", "This Page"], ["Reset Tiles To Original", "This Page"], ["Switch Light / Dark", "Appearance"]].map(([n, s]) => ({ g: "Actions", n, s, ic: n.startsWith("Switch") ? "moon" : "bolt", run: () => n === "Rearrange Tiles" ? $("#editBtn").click() : n.startsWith("Reset") ? (setEdit(true), $("#resetBtn").click()) : n.startsWith("Switch") ? toggleMode() : toast(n) }))];
+let sel = 0, shown = [];
+const mac = /Mac|iPhone|iPad/.test(navigator.platform); $("#kk").textContent = mac ? "⌘ K" : "Ctrl K";
+const esc = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+function score(n, q) { const a = n.toLowerCase(); if (!q) return 1; if (a.startsWith(q)) return 3; if (a.includes(q)) return 2; let i = 0; for (const c of a) if (c === q[i]) i++; return i === q.length ? 1 : 0; }
+function openPal() {
+  if ($(".scrim")) return;
+  const s = document.createElement("div"); s.className = "scrim";
+  s.innerHTML = `<div class="pal" role="dialog" aria-label="Search Or Jump To"><div class="pin"><svg class="ico"><use href="#i-search"/></svg><input id="pq" placeholder="Search Pages, Records, Actions" autocomplete="off" aria-label="Search"><kbd>Esc</kbd></div><div class="res" id="res" role="listbox"></div><div class="pfoot"><span><kbd>↑</kbd> <kbd>↓</kbd> Move</span><span><kbd>Enter</kbd> Open</span><span><kbd>Esc</kbd> Close</span></div></div>`;
+  document.body.append(s); const q = $("#pq"); q.focus(); sel = 0; list("");
+  q.oninput = () => { sel = 0; list(q.value.trim().toLowerCase()); };
+  q.onkeydown = (e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); sel = (sel + (e.key === "ArrowDown" ? 1 : -1) + shown.length) % shown.length; list(q.value.trim().toLowerCase(), true); } if (e.key === "Enter" && shown[sel]) { const r = shown[sel]; close(); r.run(); } };
+  s.onclick = (e) => { if (e.target === s) close(); const b = e.target.closest("[data-i]"); if (b) { const r = shown[+b.dataset.i]; close(); r.run(); } };
+}
+function list(q, keep) {
+  shown = q ? P.map((r) => [r, score(r.n, q)]).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([r]) => r).slice(0, 12) : [P[4], P[0], P[9], ...P.filter((r) => r.g === "Actions").slice(0, 4)];
+  const hl = (n) => { if (!q) return esc(n); const k = n.toLowerCase().indexOf(q); return k < 0 ? esc(n) : esc(n.slice(0, k)) + `<mark>${esc(n.slice(k, k + q.length))}</mark>` + esc(n.slice(k + q.length)); };
+  let g = "";
+  $("#res").innerHTML = shown.length ? shown.map((r, i) => { const h = (q ? r.g : "Recent & Suggested") !== g ? `<div class="grp">${(g = q ? r.g : "Recent & Suggested")}</div>` : ""; return `${h}<button class="it" data-i="${i}" role="option" aria-selected="${i === sel}"><span class="ic"><svg class="ico"><use href="#i-${r.ic}"/></svg></span><span><b>${hl(r.n)}</b><small>${esc(r.s)}</small></span>${i === sel ? "<kbd>Enter</kbd>" : ""}</button>`; }).join("") : `<p style="padding:16px;color:var(--faint);margin:0">No Matches. Try A Code Like BR-100.</p>`;
+  if (keep) $("#res [aria-selected=true]")?.scrollIntoView({ block: "nearest" });
+}
+function close() { $(".scrim")?.remove(); }
+addEventListener("keydown", (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $(".scrim") ? close() : openPal(); } if (e.key === "Escape") { close(); document.querySelector(".pop")?.remove(); } });
+
+$("#pals").innerHTML = [["", "#C8733A"], ["hunter", "#C9A45C"], ["oxblood", "#D9B26A"]].map(([p, c], j) => `<button data-pal="${p}" aria-label="${["Copper", "Hunter & Brass", "Oxblood & Gold"][j]}" aria-pressed="${!j}" style="background:${c}"></button>`).join("");
+const pre = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+document.documentElement.dataset.theme = pre; $("#modeBtn").textContent = pre === "light" ? "Dark" : "Light";
+draw();
+}
+</script>

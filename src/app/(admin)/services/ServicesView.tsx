@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { KpiTile } from "@/components/ui/KpiTile";
-import { DetailsPanel, KpiGroup, type DetailRow, type Details } from "@/components/ui/DetailsPanel";
+import { DetailsPanel, type DetailRow, type Details } from "@/components/ui/DetailsPanel";
+import { PageBoard, listTile, usePageBoard } from "@/components/ui/PageBoard";
+import type { TileDef } from "@/components/ui/Tiles";
 import { DataTable } from "@/components/ui/DataTable";
 import { Icon } from "@/components/ui/Icon";
 import { ServiceForm } from "@/components/crm/ServiceForm";
@@ -14,7 +16,7 @@ import type { ServiceUse } from "@/lib/data";
 import type { CatalogService, EngagementType, PickLists } from "@/lib/types";
 import { fmtDate } from "@/lib/types";
 
-/** Cost Item Catalog: every item Selah sells, by type (Core Services, Add-Ons, Rates, Packages, Expenses). */
+/** Cost Item Catalog: every item Selah sells, by type (Core Services, Add-Ons, Rates, Packages, Expenses). A tile board. */
 export function ServicesView({ services, types, pickLists, usedThisYear, uses, openNew }: {
   services: CatalogService[]; types: EngagementType[]; pickLists: PickLists; usedThisYear: Record<string, number>;
   /** Documents and engagements that use each item (any year). */
@@ -26,6 +28,7 @@ export function ServicesView({ services, types, pickLists, usedThisYear, uses, o
   const [adding, setAdding] = useState(openNew);
   const [sel, setSel] = useState<CatalogService | null>(null);
   const router = useRouter();
+  const board = usePageBoard();
   const T = term("catalogService");
 
   const live = services.filter(isPickable);
@@ -54,19 +57,28 @@ export function ServicesView({ services, types, pickLists, usedThisYear, uses, o
     };
   }
 
-  return (
-    <>
-      <PageHeader eyebrow="Work" title={T.plural}
-        actions={<><Link className="btn" href="/services/questions"><Icon name="edit" />{term("question").singular} Library</Link><button className="btn primary shimmer" onClick={() => setAdding(true)}><Icon name="plus" />New Item</button></>} />
-      <KpiGroup>
-        <KpiTile title="Items" value={live.length} back="Everything you can add to a document." details={() => ({ rows: live.map(svcRow), groups: CATALOG_TYPES.map((t) => t.plural) })} />
-        <KpiTile title="Services" value={count("Core Service")} back="Your main offers." details={() => ({ rows: live.filter((s) => s.kind === "Core Service").map(svcRow) })} />
-        <KpiTile title="Packages" value={count("Package")} back="Items bundled at one price." details={() => ({ rows: live.filter((s) => s.kind === "Package").map(svcRow), empty: "No packages on yet." })} />
-        <KpiTile title="Rates" value={count("Hourly & Day Rate")} back="Hourly and day rates." details={() => ({ rows: live.filter((s) => s.kind === "Hourly & Day Rate").map(svcRow), empty: "No rates yet." })} />
-        <KpiTile title="In Documents" value={inDocs} color="var(--sl-blue-soft)" back={`Times an item was used. ${Object.values(usedThisYear).reduce((a, b) => a + b, 0)} this year.`}
-          details={() => { const r = live.filter((s) => uses[s.id]?.length).sort((a, b) => uses[b.id].length - uses[a.id].length); const max = Math.max(1, ...r.map((s) => uses[s.id].length));
-            return { rows: r.map((s) => ({ ...svcRow(s), value: `${uses[s.id].length}×`, progress: (uses[s.id].length / max) * 100 })), empty: "Nothing used yet." }; }} />
-      </KpiGroup>
+  // Supporting tiles, all from what the page already loads.
+  const usedYear = Object.values(usedThisYear).reduce((a, b) => a + b, 0);
+  const noPrice = live.filter((s) => s.kind !== "Expense" && !priceText(s));
+  const mostUsed = live.filter((s) => usedThisYear[s.id]).sort((a, b) => usedThisYear[b.id] - usedThisYear[a.id]);
+  const maxUsed = Math.max(1, ...mostUsed.map((s) => usedThisYear[s.id]));
+  const packages = live.filter((s) => s.kind === "Package");
+  const recent = live.flatMap((s) => (uses[s.id] ?? []).filter((u) => u.date).map((u) => ({ s, u })))
+    .sort((a, b) => (b.u.date ?? "").localeCompare(a.u.date ?? ""));
+  const metric = (id: string, title: string, body: React.ReactNode, startHidden = false): TileDef => ({ id, title, bare: true, w: 6, startHidden, body });
+  const docs = term("document").plural, engs = term("engagement").plural;
+
+  const tiles: TileDef[] = [
+    metric("k-items", "Items", <KpiTile title="Items" value={live.length} back="Everything you can add to a document." details={() => ({ rows: live.map(svcRow), groups: CATALOG_TYPES.map((t) => t.plural) })} />),
+    metric("k-used", "In Documents", <KpiTile title="In Documents" value={inDocs} color="var(--sl-blue-soft)" back={`Times an item was used. ${usedYear} this year.`}
+      details={() => { const r = live.filter((s) => uses[s.id]?.length).sort((a, b) => uses[b.id].length - uses[a.id].length); const max = Math.max(1, ...r.map((s) => uses[s.id].length));
+        return { rows: r.map((s) => ({ ...svcRow(s), value: `${uses[s.id].length}×`, progress: (uses[s.id].length / max) * 100 })), empty: "Nothing used yet." }; }} />),
+    metric("k-packages", "Packages", <KpiTile title="Packages" value={count("Package")} back="Items bundled at one price." details={() => ({ rows: packages.map(svcRow), empty: "No packages on yet." })} />),
+    metric("k-noprice", "Needs A Price", <KpiTile title="Needs A Price" value={noPrice.length} color={noPrice.length ? "var(--sl-amber)" : "var(--sl-lime)"} back="Items with no price set yet."
+      details={() => ({ rows: noPrice.map(svcRow), empty: "Every item has a price." })} />),
+    metric("k-services", "Services", <KpiTile title="Services" value={count("Core Service")} back="Your main offers." details={() => ({ rows: live.filter((s) => s.kind === "Core Service").map(svcRow) })} />, true),
+    metric("k-rates", "Rates", <KpiTile title="Rates" value={count("Hourly & Day Rate")} back="Hourly and day rates." details={() => ({ rows: live.filter((s) => s.kind === "Hourly & Day Rate").map(svcRow), empty: "No rates yet." })} />, true),
+    { id: "catalog", title: "Catalog", meta: `${items.length} ${items.length === 1 ? "Item" : "Items"}`, w: 16, body: <>
       <div className="svc-bar">
         <div className="chips" role="group" aria-label="Filter By Type">
           <button className={`chip ${!kind ? "on" : ""}`} aria-pressed={!kind} onClick={() => setKind("")}>All</button>
@@ -77,7 +89,6 @@ export function ServicesView({ services, types, pickLists, usedThisYear, uses, o
           <label className="svc-search"><span className="sr-only">Search Catalog</span><Icon name="search" /><input className="inp" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search…" /></label>
         </div>
       </div>
-
       <DataTable tableKey="services-catalog" rows={items} onRowClick={setSel}
         groups={kind ? undefined : { of: (s) => s.kind, label: (k) => CATALOG_TYPES.find((t) => t.kind === k)?.plural ?? k }}
         bulk={{ table: "services", noun: "catalogService", nameOf: (s) => s.name, ctx: { pickLists, options: { engagement_type_id: types.map((t) => ({ value: t.id, label: t.name })) } } }}
@@ -89,6 +100,23 @@ export function ServicesView({ services, types, pickLists, usedThisYear, uses, o
           { key: "price", label: "Price", width: 2.2, text: (s) => priceText(s), sortValue: (s) => s.package_price ?? s.price_min ?? s.default_rate ?? 0 },
           { key: "used", label: "Used", width: 0.9, numeric: true, text: (s) => String(uses[s.id]?.length ?? 0), sortValue: (s) => uses[s.id]?.length ?? 0 },
         ]} />
+    </> },
+    listTile({ id: "most", title: "Most Used", meta: "This Year", empty: "Nothing used this year yet.",
+      rows: mostUsed.map((s) => ({ ...svcRow(s), sub: undefined, value: String(usedThisYear[s.id]), progress: (usedThisYear[s.id] / maxUsed) * 100 })) }),
+    listTile({ id: "packages", title: "Packages", meta: `${packages.length} On`, empty: "No packages on yet.",
+      rows: packages.map((p) => { const x = expandPackage(p, services); return { ...svcRow(p), sub: [`${x.parts.length} ${x.parts.length === 1 ? "Item" : "Items"}`, x.discount ? `Saves $${x.discount.toLocaleString("en-US")}` : null].filter(Boolean).join(" · ") }; }) }),
+    listTile({ id: "noprice", title: "Needs A Price", w: 12, color: "var(--sl-amber)", empty: "Every item has a price.",
+      rows: noPrice.map((s) => ({ ...svcRow(s), value: undefined, pill: { text: "Set Price", tone: "amber" as const }, href: `/services/${s.id}`, onClick: undefined })) }),
+    listTile({ id: "recent", title: "Recently Used", w: 12, color: "var(--sl-blue-soft)", empty: "Nothing used yet.",
+      rows: recent.map(({ s, u }) => ({ id: `${s.id}-${u.kind}-${u.id}`, title: s.name, sub: [u.label, u.company].filter(Boolean).join(" · "), value: fmtDate(u.date), href: u.href, group: u.kind === "document" ? docs : engs })),
+      details: { groups: [docs, engs] } }),
+  ];
+
+  return (
+    <>
+      <PageHeader eyebrow={`${live.length} Items · ${count("Package")} Packages`} title={T.plural}
+        actions={<><Link className="btn" href="/services/questions"><Icon name="edit" />{term("question").singular} Library</Link><button className="btn primary shimmer" onClick={() => setAdding(true)}><Icon name="plus" />New Item</button>{board.button}</>} />
+      <PageBoard pageKey="services" board={board} tiles={tiles} />
       {sel && <DetailsPanel list={[detailsOf(sel)]} index={0} onClose={() => setSel(null)} />}
       {adding && <ServiceForm service={null} services={services} types={types} pickLists={pickLists} onClose={() => setAdding(false)} onSaved={(id) => router.push(`/services/${id}`)} />}
     </>

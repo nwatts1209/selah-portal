@@ -2,8 +2,9 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { IdCard, KeyNumbers } from "@/components/ui/RecordLayout";
+import { IdCard } from "@/components/ui/RecordLayout";
 import { SplitList, useWide } from "@/components/ui/SplitList";
+import { PageBoard, listTile, usePageBoard } from "@/components/ui/PageBoard";
 import type { TileDef } from "@/components/ui/Tiles";
 import Link from "next/link";
 import { KpiTile } from "@/components/ui/KpiTile";
@@ -43,6 +44,7 @@ export function CompaniesView({ companies, contacts, roles, pickLists, logos, pl
   const [deleting, setDeleting] = useState<Company | null>(null);
   const [prefs, setPrefs] = useCardView("companies");
   const router = useRouter();
+  const board = usePageBoard();
   const co = term("company");
   const poc = roles.find((r) => r.name === "Primary POC");
   const pocOf = (c: Company) => contacts.find((x) => x.company_id === c.id && poc && x.role_ids.includes(poc.id));
@@ -116,12 +118,13 @@ export function CompaniesView({ companies, contacts, roles, pickLists, logos, pl
       details={() => ({ rows: live.filter(isWebsiteLead).map((c) => companyRow(c)), empty: "None yet." })} /> },
   ];
 
-  return (
-    <>
-      <PageHeader eyebrow={`${live.length} ${live.length === 1 ? co.singular : co.plural} · ${live.filter((c) => c.status === "Client").length} Clients`} title={co.plural}
-        actions={<button className="btn primary shimmer" onClick={() => setAdding(true)}><Icon name="plus" />New {co.singular}</button>} />
-      <KeyNumbers pageKey="companies-keys" tiles={keyTiles} />
-      <div className="tabs" role="tablist" aria-label={`${co.plural} View`} style={{ marginTop: "var(--sl-gap)" }}>
+  // Supporting tiles: newest records and the ones missing a main point of contact.
+  const recentlyAdded = [...live].sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .map((c) => ({ ...companyRow(c), value: fmtDate(c.created_at), pill: undefined, href: `/companies/${c.id}` }));
+  const needsPoc = live.filter((c) => ["Client", "Prospect", "Lead"].includes(c.status) && !pocOf(c)).sort((a, b) => a.name.localeCompare(b.name))
+    .map((c) => ({ ...companyRow(c), href: `/companies/${c.id}` }));
+  const listBody = <>
+      <div className="tabs" role="tablist" aria-label={`${co.plural} View`}>
         {VIEWS.map((x) => <button key={x.k} role="tab" aria-selected={view === x.k} className={`tab ${view === x.k ? "on" : ""}`} onClick={() => setView(x.k)}>
           {x.k === "web" && <Icon name="star" />}{x.k === "deleted" && <Icon name="trash" />}{x.label} <span className="cnt">{companies.filter(x.test).length}</span></button>)}
       </div>
@@ -131,8 +134,8 @@ export function CompaniesView({ companies, contacts, roles, pickLists, logos, pl
         <div className="field-row"><label className="fl" htmlFor="coi">Industry</label><select id="coi" className="sel" value={industry} onChange={(e) => setIndustry(e.target.value)}><option value="">All Industries</option>{[...new Set(companies.map((c) => c.industry).filter(Boolean))].map((s) => <option key={s!}>{s}</option>)}</select></div>
         <CardViewControls id="companies" prefs={prefs} set={setPrefs} groupLabel="Status" />
       </div>
-      {!cards && <SplitList id="companies" list={<section className="card"><DataTable tableKey="companies-list" rows={rows} onRowClick={(c) => (wide ? setSel(c.id) : router.push(`/companies/${c.id}`))} bulk={bulk} empty={empty} columns={columns}
-          rowClass={(c) => (wide && picked?.id === c.id ? "pv-cur" : "")} /></section>}
+      {!cards && <SplitList id="companies" list={<DataTable tableKey="companies-list" rows={rows} onRowClick={(c) => (wide ? setSel(c.id) : router.push(`/companies/${c.id}`))} bulk={bulk} empty={empty} columns={columns}
+          rowClass={(c) => (wide && picked?.id === c.id ? "pv-cur" : "")} />}
         preview={wide && picked ? <CompanyPreview c={picked} logo={logos[picked.id]} poc={pocOf(picked)} contacts={contactCount[picked.id] ?? 0} intake={intakePct(picked)} place={places[picked.id]}
           onEdit={() => setEditing(picked)} onRestore={() => restore([picked], () => {})} /> : null} />}
       {cards && (
@@ -148,6 +151,19 @@ export function CompaniesView({ companies, contacts, roles, pickLists, logos, pl
               { label: `Delete ${co.singular}`, icon: <Icon name="trash" />, danger: true, onSelect: () => setDeleting(c) },
             ]} />
       )}
+  </>;
+  const tiles: TileDef[] = [
+    ...keyTiles,
+    { id: "list", title: `All ${co.plural}`, meta: `${rows.length} Shown`, w: 24, body: listBody },
+    listTile({ id: "recent", title: "Recently Added", w: 12, color: "var(--sl-blue-soft)", empty: `No ${co.inSentencePlural} yet.`, rows: recentlyAdded }),
+    listTile({ id: "nopoc", title: "Needs A POC", w: 12, color: "var(--sl-amber)", empty: "Every one has a POC.", rows: needsPoc }),
+  ];
+
+  return (
+    <>
+      <PageHeader eyebrow={`${live.length} ${live.length === 1 ? co.singular : co.plural} · ${live.filter((c) => c.status === "Client").length} Clients`} title={co.plural}
+        actions={<><button className="btn primary shimmer" onClick={() => setAdding(true)}><Icon name="plus" />New {co.singular}</button>{board.button}</>} />
+      <PageBoard pageKey="companies" board={board} tiles={tiles} />
       {adding && (
         <RecordForm table="companies" title={`New ${co.singular}`} fields={FORMS.companies.filter((f) => ["name", "website", "status", "lead_source", "industry", "main_phone", "description"].includes(f.name))}
           initial={{ status: "Lead" }} ctx={{ pickLists }} onClose={() => setAdding(false)} googleLookup

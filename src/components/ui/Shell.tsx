@@ -10,6 +10,7 @@ import { useToast } from "./Toast";
 import { useNotifications } from "@/lib/notifications";
 import { NotificationBell } from "./NotificationBell";
 import { UnsavedHost } from "./UnsavedHost";
+import { CommandPalette } from "./CommandPalette";
 
 type Item = { href: string; label: string; short?: string; icon: string; soon?: boolean; badge?: "all" | "leads"; top?: boolean; tab?: boolean };
 /**
@@ -132,6 +133,7 @@ export function Shell({ children, userName, userId }: { children: React.ReactNod
         <button type="button" className={tabMoreOn ? "on" : ""} onClick={() => setOpen(true)} aria-label="More Menu Items"><Icon name="dots" size={20} /><span>More</span></button>
       </nav>
       <UnsavedHost userId={userId} />
+      <CommandPalette nav={[...sections().flatMap((s) => s.items).filter((it) => !it.soon), { href: "/settings", label: "Settings", icon: "gear" }]} />
     </div>
   );
 }
