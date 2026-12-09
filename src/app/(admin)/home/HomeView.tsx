@@ -6,9 +6,9 @@ import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { KpiTile } from "@/components/ui/KpiTile";
 import { DetailsButton, KpiGroup } from "@/components/ui/DetailsPanel";
-import { docRow, engagementRow, taskRow } from "@/lib/details";
+import { companyRow, docRow, engagementRow, taskRow } from "@/lib/details";
 import { Pipeline } from "@/components/ui/Pipeline";
-import { Tiles } from "@/components/ui/Tiles";
+import { Tiles, type TileDef } from "@/components/ui/Tiles";
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
 import { saveRecord } from "@/lib/actions";
@@ -27,6 +27,7 @@ export function HomeView({ userName, engagements, types, companies, contacts, do
 }) {
   const [q, setQ] = useState(""); const [hi, setHi] = useState(0);
   const [editing, setEditing] = useState(false);
+  const [editingKpis, setEditingKpis] = useState(false);
   const [doneIds, setDoneIds] = useState<string[]>([]);
   const router = useRouter(); const toast = useToast();
   const co = term("company"), ct = term("contact"), eng = term("engagement"), inv = term("invoice");
@@ -122,6 +123,43 @@ export function HomeView({ userName, engagements, types, companies, contacts, do
       })() },
   ];
 
+  // Metric tiles: the first four show by default; the rest can be added from Rearrange Metrics.
+  const open = invoices.filter((d) => Number(d.balance_due ?? 0) > 0);
+  const openBal = open.reduce((a, d) => a + Number(d.balance_due ?? 0), 0);
+  const savingsTotal = savingsRows.reduce((a, r) => a + r.v, 0);
+  const lateTasks = myTasks.filter((t) => t.due_date && t.due_date < today).length;
+  const clients = companies.filter((c) => !c.deleted_at && c.status === "Client");
+  const stageList = (st: string) => active.filter((e) => e.stage === st);
+  const kpis: TileDef[] = [
+    { id: "active", title: `Active ${eng.plural}`, bare: true, w: 6, body: <KpiTile title={`Active ${eng.plural}`} value={active.length} back={`Across ${new Set(active.map((e) => e.company_id)).size} ${co.inSentencePlural} and ${types.filter((t) => active.some((e) => e.engagement_type_id === t.id)).length} ${term("catalogService").inSentence} types.`}
+          details={() => ({ rows: active.map((e) => engagementRow(e, coById[e.company_id]?.name)), groups: [...STAGES], fullHref: "/engagements", fullLabel: `Open ${eng.plural}` })} /> },
+    { id: "pipeline", title: "Pipeline Value", bare: true, w: 6, body: <KpiTile title="Pipeline Value" value={money(pipelineValue)} color="var(--sl-blue-soft)" back="Expected fees from active Leads and Proposals."
+          details={() => { const p = active.filter((e) => ["Lead", "Proposal"].includes(e.stage)).map((e) => ({ e, v: expectedValue(e) })).sort((a, b) => b.v - a.v); const max = Math.max(1, ...p.map((x) => x.v));
+            return { sub: `${p.length} Open`, rows: p.map(({ e, v }) => engagementRow(e, coById[e.company_id]?.name, { value: v, max })), empty: "No open Leads or Proposals.", fullHref: "/engagements", fullLabel: `Open ${eng.plural}` }; }} /> },
+    { id: "invoiced", title: "Invoiced This Month", bare: true, w: 6, body: <KpiTile title="Invoiced This Month" value={money(invoicedMonth)} color="var(--sl-lime)" back={`${inv.plural} issued this month (not drafts or voided).`}
+          details={() => { const m = invoices.filter((d) => (d.issue_date ?? "").startsWith(month)).sort((a, b) => (b.issue_date ?? "").localeCompare(a.issue_date ?? ""));
+            return { sub: `${m.length} ${m.length === 1 ? inv.singular : inv.plural}`, rows: m.map((d) => docRow(d, coById[d.company_id ?? ""]?.name, "total", today)), empty: `No ${inv.inSentencePlural} issued yet this month.`, fullHref: "/documents", fullLabel: `Open ${term("document").plural}` }; }} /> },
+    { id: "overdue", title: "Overdue", bare: true, w: 6, body: <KpiTile title="Overdue" value={money(overdueAmt)} color={overdueAmt ? "var(--sl-red)" : "var(--sl-yellow-ink)"} back={`${overdue.length} ${overdue.length === 1 ? inv.inSentence : inv.inSentencePlural} past due with a balance.`}
+          details={() => ({ sub: `${overdue.length} ${overdue.length === 1 ? inv.singular : inv.plural}`, rows: [...overdue].sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? "")).map((d) => docRow(d, coById[d.company_id ?? ""]?.name, "balance", today)), empty: `Nothing overdue. Nice.`, fullHref: "/documents", fullLabel: `Open ${term("document").plural}` })} /> },
+    { id: "outstanding", title: "Unpaid Balance", bare: true, w: 6, startHidden: true, body: <KpiTile title="Unpaid Balance" value={money(openBal)} color="var(--sl-amber, var(--sl-yellow-ink))" back={`Everything still owed on sent ${inv.inSentencePlural}, late or not.`}
+      details={() => ({ sub: `${open.length} ${open.length === 1 ? inv.singular : inv.plural}`, rows: [...open].sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? "")).map((d) => docRow(d, coById[d.company_id ?? ""]?.name, "balance", today)), empty: "Nothing owed right now.", fullHref: "/documents", fullLabel: `Open ${term("document").plural}` })} /> },
+    { id: "savings", title: "Savings Found", bare: true, w: 6, startHidden: true, body: <KpiTile title="Savings Found" value={`${money(savingsTotal)}/Yr`} color="var(--sl-lime)" back={`Yearly savings from ${term("finding").inSentencePlural} that weren't declined, on active ${eng.inSentencePlural}.`}
+      details={() => { const max = Math.max(1, ...savingsRows.map((r) => r.v)); return { sub: `${savingsRows.length} ${savingsRows.length === 1 ? eng.singular : eng.plural}`, rows: savingsRows.map(({ e, v }) => engagementRow(e, coById[e.company_id]?.name, { value: v, max })), empty: `No ${term("finding").inSentencePlural} with $ impact yet.` }; }} /> },
+    { id: "waiting", title: "Waiting On Clients", bare: true, w: 6, startHidden: true, body: <KpiTile title="Waiting On Clients" value={waiting.length} color="var(--sl-yellow-ink)" back="Things you've asked clients for and are still waiting on."
+      details={() => ({ sub: `${waiting.filter((t) => t.due_date && t.due_date < today).length} Running Late`, rows: waiting.map((t) => { const e = engById[t.engagement_id]; return taskRow(t, e?.name, coById[e?.company_id ?? ""]?.name, today); }), groups: ["Late", "Waiting On Client"], empty: "Nothing waiting on clients." })} /> },
+    { id: "tasks", title: `My Open ${term("task").plural}`, bare: true, w: 6, startHidden: true, body: <KpiTile title={`My Open ${term("task").plural}`} value={myTasks.length} color={lateTasks ? "var(--sl-red)" : "var(--sl-blue-soft)"} sub={lateTasks ? `${lateTasks} Overdue` : undefined} back={`${term("task").plural} on your plate (not ones waiting on clients).`}
+      details={() => ({ rows: myTasks.map((t) => { const e = engById[t.engagement_id]; return taskRow(t, e?.name, coById[e?.company_id ?? ""]?.name, today); }), empty: "You're all caught up." })} /> },
+    { id: "meetings", title: "Meetings Next 14 Days", bare: true, w: 6, startHidden: true, body: <KpiTile title="Meetings Next 14 Days" value={meetings.length} color="var(--sl-blue-soft)" sub={todays.length ? `${todays.length} Today` : undefined} back="Meetings on the calendar from today through the next two weeks." /> },
+    { id: "clients", title: "Active Clients", bare: true, w: 6, startHidden: true, body: <KpiTile title="Active Clients" value={clients.length} color="var(--sl-lime)" back={`${co.plural} whose status is Client.`}
+      details={() => ({ rows: clients.map((c) => companyRow(c)), fullHref: "/companies", fullLabel: `Open ${co.plural}` })} /> },
+    { id: "leads", title: "Open Leads", bare: true, w: 6, startHidden: true, body: <KpiTile title="Open Leads" value={stageList("Lead").length} color="var(--sl-blue-soft)" back={`Active ${eng.inSentencePlural} still at the Lead stage.`}
+      details={() => ({ rows: stageList("Lead").map((e) => engagementRow(e, coById[e.company_id]?.name, { value: expectedValue(e) })), empty: "No open Leads.", fullHref: "/engagements", fullLabel: `Open ${eng.plural}` })} /> },
+    { id: "proposals", title: "Proposals Out", bare: true, w: 6, startHidden: true, body: <KpiTile title="Proposals Out" value={stageList("Proposal").length} color="var(--sl-yellow-ink)" back={`Active ${eng.inSentencePlural} at the Proposal stage, waiting on a yes.`}
+      details={() => ({ rows: stageList("Proposal").map((e) => engagementRow(e, coById[e.company_id]?.name, { value: expectedValue(e) })), empty: "No Proposals out.", fullHref: "/engagements", fullLabel: `Open ${eng.plural}` })} /> },
+    { id: "intake", title: "Intake To Finish", bare: true, w: 6, startHidden: true, body: <KpiTile title="Intake To Finish" value={intakeGaps.length} color="var(--sl-yellow-ink)" back={`Clients whose standard ${co.inSentence} info isn't complete yet.`}
+      details={() => ({ rows: intakeGaps.map((c) => companyRow(c, `${intakePct(c)}% collected`)), empty: "Every client's intake is complete." })} /> },
+  ];
+
   return (
     <>
       <PageHeader eyebrow="Home" title={greet} sub="Here's where everything stands today." />
@@ -144,17 +182,10 @@ export function HomeView({ userName, engagements, types, companies, contacts, do
         <div className="c-h"><span className="dot" /><h3>Where Every {eng.singular} Stands</h3><span className="meta">{active.length} Active</span></div>
         <Pipeline stages={STAGES} counts={counts} values={values} onPick={(s) => router.push(s ? `/engagements?stage=${encodeURIComponent(s)}` : "/engagements")} title={`Where Every ${eng.singular} Stands`} />
       </section>
-      <KpiGroup>
-        <KpiTile title={`Active ${eng.plural}`} value={active.length} back={`Across ${new Set(active.map((e) => e.company_id)).size} ${co.inSentencePlural} and ${types.filter((t) => active.some((e) => e.engagement_type_id === t.id)).length} ${term("catalogService").inSentence} types.`}
-          details={() => ({ rows: active.map((e) => engagementRow(e, coById[e.company_id]?.name)), groups: [...STAGES], fullHref: "/engagements", fullLabel: `Open ${eng.plural}` })} />
-        <KpiTile title="Pipeline Value" value={money(pipelineValue)} color="var(--sl-blue-soft)" back="Expected fees from active Leads and Proposals."
-          details={() => { const p = active.filter((e) => ["Lead", "Proposal"].includes(e.stage)).map((e) => ({ e, v: expectedValue(e) })).sort((a, b) => b.v - a.v); const max = Math.max(1, ...p.map((x) => x.v));
-            return { sub: `${p.length} Open`, rows: p.map(({ e, v }) => engagementRow(e, coById[e.company_id]?.name, { value: v, max })), empty: "No open Leads or Proposals.", fullHref: "/engagements", fullLabel: `Open ${eng.plural}` }; }} />
-        <KpiTile title="Invoiced This Month" value={money(invoicedMonth)} color="var(--sl-lime)" back={`${inv.plural} issued this month (not drafts or voided).`}
-          details={() => { const m = invoices.filter((d) => (d.issue_date ?? "").startsWith(month)).sort((a, b) => (b.issue_date ?? "").localeCompare(a.issue_date ?? ""));
-            return { sub: `${m.length} ${m.length === 1 ? inv.singular : inv.plural}`, rows: m.map((d) => docRow(d, coById[d.company_id ?? ""]?.name, "total", today)), empty: `No ${inv.inSentencePlural} issued yet this month.`, fullHref: "/documents", fullLabel: `Open ${term("document").plural}` }; }} />
-        <KpiTile title="Overdue" value={money(overdueAmt)} color={overdueAmt ? "var(--sl-red)" : "var(--sl-yellow-ink)"} back={`${overdue.length} ${overdue.length === 1 ? inv.inSentence : inv.inSentencePlural} past due with a balance.`}
-          details={() => ({ sub: `${overdue.length} ${overdue.length === 1 ? inv.singular : inv.plural}`, rows: [...overdue].sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? "")).map((d) => docRow(d, coById[d.company_id ?? ""]?.name, "balance", today)), empty: `Nothing overdue. Nice.`, fullHref: "/documents", fullLabel: `Open ${term("document").plural}` })} />
+      <KpiGroup className="kpi-wrap">
+        <div className="kpi-tools">{!editingKpis && <RearrangeButton onClick={() => setEditingKpis(true)} label="Rearrange Metrics" />}</div>
+        <Tiles pageKey="home-kpis" tiles={kpis} editing={editingKpis} setEditing={setEditingKpis} className="kpiboard" hiddenLabel="Add A Metric:"
+          hint={<>Drag a metric by its <b>✥</b> to move it. Drag an edge to resize. Hide one (eye icon) to swap in another.</>} />
       </KpiGroup>
       <div className="toolbar" style={{ justifyContent: "flex-end", marginBottom: 10 }}>{!editing && <RearrangeButton onClick={() => setEditing(true)} />}</div>
       <Tiles pageKey="home" tiles={tiles} editing={editing} setEditing={setEditing} />

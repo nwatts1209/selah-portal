@@ -138,6 +138,16 @@ button.tag.on{border-color:var(--sl-yellow)}
 .tile{position:relative;min-width:0;min-height:0;padding-bottom:16px}
 .tile>.card{height:100%;overflow:hidden}
 .tmeasure{display:flex;flex-direction:column;min-width:0;flex:none}
+/* Bare tiles (metric cards): the tile is the KPI itself, no card frame. Edit mode shows a dashed outline to grab. */
+.tile.tbare>.card{padding:0;background:none;border-color:transparent;box-shadow:none;overflow:visible}
+.tile.tbare .c-b{padding:0}
+.tile.tbare .kpi{width:100%}
+.tile.tbare.fixed .c-b{overflow:visible;height:100%}
+.tile.tbare.fixed .tmeasure{height:100%}
+.tile.tbare.fixed .kpi{height:100%}
+.tedit .tile.tbare>.card{outline:1px dashed color-mix(in srgb,var(--sl-yellow) 55%,transparent);outline-offset:3px;border-color:transparent;cursor:grab;touch-action:none}
+.tedit .tile.tbare.active>.card{outline:2px solid var(--sl-yellow);box-shadow:none}
+.kpi-tools{display:flex;justify-content:flex-end;margin:-4px 0 6px}
 .tile.fixed .tmeasure{flex:1 1 0;min-height:0}
 .tile.fixed .c-b{overflow-y:auto;overflow-x:hidden;min-height:0}
 .tile .thandle{display:none;position:absolute;z-index:5;touch-action:none}
@@ -200,6 +210,8 @@ body.tdragging,body.tdragging *{cursor:grabbing!important;user-select:none!impor
   .tile>.card{height:auto}
   .tile.fixed .tmeasure{flex:none}
   .tilebtn{display:none!important}
+  .tboard.kpiboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:var(--sl-gap);margin-bottom:var(--sl-gap)}
+  .tboard.kpiboard .tile{grid-column:auto!important;grid-row:auto!important;padding-bottom:0}
 }
 
 /* ---------- KPI flip tiles ---------- */

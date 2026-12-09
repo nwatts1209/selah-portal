@@ -8,6 +8,10 @@ export type TileDef = {
   id: string; title: string; body: React.ReactNode;
   color?: string; meta?: string; action?: React.ReactNode;
   w?: number; // default width in 24ths
+  /** No card frame or title bar: the body is the whole tile (e.g. a KpiTile). Moved by the pill's ✥. */
+  bare?: boolean;
+  /** Not shown until picked from the edit bar (a library of extra tiles, e.g. more metrics). */
+  startHidden?: boolean;
 };
 /** v2: heights are in 4px rows (v1 used 20px steps). */
 type Layout = { v?: number; order: string[]; w: Record<string, number>; h: Record<string, number | null>; hidden: string[] };
@@ -32,10 +36,16 @@ const pxFor = (rows: number) => rows * ROW - GAP;
  * Drag the pill's ✥ (or a tile's header) to move: a gold slot shows where it will land. Drag any edge to resize;
  * heights snap to the neighbors' bottoms so tiles line up. Saved per user.
  */
-export function Tiles({ pageKey, tiles, editing, setEditing }: {
+export function Tiles({ pageKey, tiles, editing, setEditing, className = "", hiddenLabel = "Hidden Tiles:", hint }: {
   pageKey: string; tiles: TileDef[]; editing: boolean; setEditing: (v: boolean) => void;
+  /** Extra class on the board (e.g. "kpiboard" keeps metric tiles two across on phones). */
+  className?: string;
+  /** Label in front of the tiles you can add back (default "Hidden Tiles:"). */
+  hiddenLabel?: string;
+  /** Edit-bar help text when nothing is hidden. */
+  hint?: React.ReactNode;
 }) {
-  const defaults: Layout = { v: 2, order: tiles.map((t) => t.id), w: Object.fromEntries(tiles.map((t) => [t.id, t.w ?? 12])), h: {}, hidden: [] };
+  const defaults: Layout = { v: 2, order: tiles.map((t) => t.id), w: Object.fromEntries(tiles.map((t) => [t.id, t.w ?? 12])), h: {}, hidden: tiles.filter((t) => t.startHidden).map((t) => t.id) };
   const [stored, save] = useLayoutStore<Layout>(`tiles:${pageKey}`, defaults);
   const saved = normalize(stored);
   const [layout, setLayout] = useState<Layout>(saved);
@@ -63,6 +73,8 @@ export function Tiles({ pageKey, tiles, editing, setEditing }: {
   // Tiles that are new since the layout was saved go at the end.
   const orderOf = (l: Layout) => [...l.order.filter((id) => tiles.some((t) => t.id === id)), ...tiles.map((t) => t.id).filter((id) => !l.order.includes(id))];
   const order = orderOf(layout);
+  // Library tiles added to the code after this layout was saved stay hidden until picked.
+  const hiddenOf = (l: Layout) => [...l.hidden, ...tiles.filter((t) => t.startHidden && !l.order.includes(t.id) && !l.hidden.includes(t.id)).map((t) => t.id)];
   const widthOf = (id: string, l = layout) => l.w[id] ?? tiles.find((t) => t.id === id)?.w ?? 12;
   const fixedRows = (id: string) => layout.h[id] ?? null;
 
@@ -86,7 +98,7 @@ export function Tiles({ pageKey, tiles, editing, setEditing }: {
     return () => ro.disconnect();
   }, [order.join(","), JSON.stringify(layout.h), layout.hidden.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const set = (fn: (l: Layout) => Layout) => setLayout((l) => fn({ ...l, v: 2, w: { ...l.w }, h: { ...l.h }, hidden: [...l.hidden], order: [...orderOf(l)] }));
+  const set = (fn: (l: Layout) => Layout) => setLayout((l) => fn({ ...l, v: 2, w: { ...l.w }, h: { ...l.h }, hidden: hiddenOf(l), order: [...orderOf(l)] }));
 
   /** Remember where every tile is, so the next render can glide them to their new spots (FLIP). */
   const remember = () => {
@@ -259,42 +271,43 @@ export function Tiles({ pageKey, tiles, editing, setEditing }: {
       const a = l.order.indexOf(id), b = l.order.indexOf(vis[j]); [l.order[a], l.order[b]] = [l.order[b], l.order[a]]; return l; });
   }
 
-  const hiddenTiles = tiles.filter((t) => layout.hidden.includes(t.id));
-  const visible = order.filter((id) => !layout.hidden.includes(id));
+  const hiddenIds = hiddenOf(layout);
+  const hiddenTiles = tiles.filter((t) => hiddenIds.includes(t.id));
+  const visible = order.filter((id) => !hiddenIds.includes(id));
 
   return (
     <div className={editing ? "tedit" : ""}>
       {editing && (
         <div className="editbar">
           <div className="hidden-tray">
-            {hiddenTiles.length ? <><span>Hidden Tiles:</span>{hiddenTiles.map((t) => (
-              <button key={t.id} className="btn sm" onClick={() => set((l) => { l.hidden = l.hidden.filter((x) => x !== t.id); return l; })}><Icon name="plus" />{t.title}</button>
-            ))}</> : <span>Drag a tile by its <b>✥</b> or its title to move it; a gold slot shows where it lands. Drag an edge to resize; heights snap to line up with neighbors.</span>}
+            {hiddenTiles.length ? <><span>{hiddenLabel}</span>{hiddenTiles.map((t) => (
+              <button key={t.id} className="btn sm" onClick={() => set((l) => { l.hidden = l.hidden.filter((x) => x !== t.id); l.order = [...l.order.filter((x) => x !== t.id), t.id]; return l; })}><Icon name="plus" />{t.title}</button>
+            ))}</> : hint ? <span>{hint}</span> : <span>Drag a tile by its <b>✥</b> or its title to move it; a gold slot shows where it lands. Drag an edge to resize; heights snap to line up with neighbors.</span>}
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <button className="btn sm ghost" onClick={() => { remember(); setLayout(defaults); toast("Layout Reset — Save To Keep It"); }}>Reset</button>
             <button className="btn sm" onClick={() => { setLayout(before.current); setEditing(false); }}>Cancel</button>
-            <button className="btn sm primary" onClick={() => { const l = { ...layout, v: 2, order }; save(l); setEditing(false); toast("Layout Saved"); }}>Save Layout</button>
+            <button className="btn sm primary" onClick={() => { const l = { ...layout, v: 2, order, hidden: hiddenIds }; save(l); setEditing(false); toast("Layout Saved"); }}>Save Layout</button>
           </div>
         </div>
       )}
-      <div className={`tboard ${resizing ? "resizing" : ""} ${dragging ? "moving" : ""}`} ref={board}>
+      <div className={`tboard ${className} ${resizing ? "resizing" : ""} ${dragging ? "moving" : ""}`} ref={board}>
         {visible.map((id, vi) => {
           const t = tiles.find((x) => x.id === id)!;
           const fr = fixedRows(id); const rows = fr ?? autoRows[id] ?? 100; const w = widthOf(id);
           const isActive = !dragging && (resizing ?? active ?? menu) === id;
           return (
-            <div key={id} data-tile={id} className={`tile ${fr ? "fixed" : "auto"} ${dragging === id ? "dragging" : ""} ${isActive ? "active" : ""}`}
+            <div key={id} data-tile={id} className={`tile ${t.bare ? "tbare" : ""} ${fr ? "fixed" : "auto"} ${dragging === id ? "dragging" : ""} ${isActive ? "active" : ""}`}
               onPointerEnter={() => { if (editing && !resizing && !dragging) hoverTile(id); }}
               onPointerLeave={() => { if (!resizing) leaveTile(id); }}
               style={{ gridColumn: `span ${w}`, gridRow: `span ${rows}`, "--tile-h": `${pxFor(rows)}px` } as React.CSSProperties}>
-              <section className="card" style={{ "--c": t.color ?? "var(--sl-yellow)" } as React.CSSProperties}>
+              <section className="card" style={{ "--c": t.color ?? "var(--sl-yellow)" } as React.CSSProperties} onPointerDown={t.bare ? (e) => startDrag(id, e) : undefined}>
                 <div className="tmeasure" data-measure={fr ? undefined : id}>
-                  <div className="c-h" onPointerDown={(e) => startDrag(id, e)}>
+                  {!t.bare && <div className="c-h" onPointerDown={(e) => startDrag(id, e)}>
                     <span className="dot" /><h3 title={t.title}>{t.title}</h3>
                     {t.meta && <span className="meta">{t.meta}</span>}
                     {t.action && <span className="tact">{t.action}</span>}
-                  </div>
+                  </div>}
                   <div className="c-b">{t.body}</div>
                 </div>
               </section>
@@ -335,6 +348,6 @@ export function Tiles({ pageKey, tiles, editing, setEditing }: {
 }
 
 /** The small, out-of-the-way button that turns on Rearrange Tiles (hidden on phones, where tiles stack). */
-export function RearrangeButton({ onClick }: { onClick: () => void }) {
-  return <span className="tilebtn"><button type="button" className="kebab" title="Rearrange Tiles" aria-label="Rearrange Tiles" onClick={onClick}><Icon name="layers" size={16} /></button></span>;
+export function RearrangeButton({ onClick, label = "Rearrange Tiles" }: { onClick: () => void; label?: string }) {
+  return <span className="tilebtn"><button type="button" className="kebab" title={label} aria-label={label} onClick={onClick}><Icon name="layers" size={16} /></button></span>;
 }
