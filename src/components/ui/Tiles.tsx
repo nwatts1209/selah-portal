@@ -76,7 +76,10 @@ export function Tiles({ pageKey, tiles, editing, setEditing, className = "", hid
   // Library tiles added to the code after this layout was saved stay hidden until picked.
   const hiddenOf = (l: Layout) => [...l.hidden, ...tiles.filter((t) => t.startHidden && !l.order.includes(t.id) && !l.hidden.includes(t.id)).map((t) => t.id)];
   const widthOf = (id: string, l = layout) => l.w[id] ?? tiles.find((t) => t.id === id)?.w ?? 12;
-  const fixedRows = (id: string) => layout.h[id] ?? null;
+  // Bare tiles (metric cards) always fit their content: a taller box only adds empty space above and below the number,
+  // so they resize by width only and any saved height is ignored.
+  const isBare = (id: string) => !!tiles.find((t) => t.id === id)?.bare;
+  const fixedRows = (id: string) => (isBare(id) ? null : layout.h[id] ?? null);
 
   // Auto Height: measure each auto tile's natural content height (not the stretched card) and convert to 4px rows.
   useLayoutEffect(() => {
@@ -285,7 +288,7 @@ export function Tiles({ pageKey, tiles, editing, setEditing, className = "", hid
             ))}</> : hint ? <span>{hint}</span> : <span>Drag a tile by its <b>✥</b> or its title to move it; a gold slot shows where it lands. Drag an edge to resize; heights snap to line up with neighbors.</span>}
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <button className="btn sm ghost" onClick={() => { remember(); setLayout(defaults); toast("Layout Reset — Save To Keep It"); }}>Reset</button>
+            <button className="btn sm ghost" onClick={() => { remember(); setLayout(defaults); toast("Back To Original — Save To Keep It"); }} title="Put every tile back to its original size and place"><Icon name="refresh" />Reset To Original</button>
             <button className="btn sm" onClick={() => { setLayout(before.current); setEditing(false); }}>Cancel</button>
             <button className="btn sm primary" onClick={() => { const l = { ...layout, v: 2, order, hidden: hiddenIds }; save(l); setEditing(false); toast("Layout Saved"); }}>Save Layout</button>
           </div>
@@ -322,11 +325,11 @@ export function Tiles({ pageKey, tiles, editing, setEditing, className = "", hid
                   {menu === id && (
                     <div className="tmenu" onMouseLeave={() => setMenu(null)}>
                       {([
-                        ["Auto Height" + (fr ? "" : " ✓"), () => set((x) => { x.h[id] = null; return x; })],
+                        ...(t.bare ? [] : [["Auto Height" + (fr ? "" : " ✓"), () => set((x) => { x.h[id] = null; return x; })]]),
                         ["Copy Size", () => { clip.current = { w, h: fr }; toast("Size Copied"); }],
                         ["Paste Size", () => clip.current && set((x) => { x.w[id] = clip.current!.w; x.h[id] = clip.current!.h; return x; })],
                         ["Paste Width Only", () => clip.current && set((x) => { x.w[id] = clip.current!.w; return x; })],
-                        ["Paste Height Only", () => clip.current && set((x) => { x.h[id] = clip.current!.h; return x; })],
+                        ...(t.bare ? [] : [["Paste Height Only", () => clip.current && set((x) => { x.h[id] = clip.current!.h; return x; })]]),
                         ["Match All Tiles To This Width", () => set((x) => { order.forEach((o) => (x.w[o] = w)); return x; })],
                         ...(vi > 0 ? [["Move Earlier", () => nudge(id, -1)]] : []),
                         ...(vi < visible.length - 1 ? [["Move Later", () => nudge(id, 1)]] : []),
@@ -337,7 +340,7 @@ export function Tiles({ pageKey, tiles, editing, setEditing, className = "", hid
                   )}
                 </div>
               )}
-              {editing && (["n", "s", "e", "w", "se"] as const).map((d) => <span key={d} className={`thandle ${d}`} onPointerEnter={() => { if (!resizing && !dragging) hoverTile(id); }} onPointerDown={(e) => startResize(id, d, e)} title={d === "e" || d === "w" ? "Drag To Change Width" : d === "se" ? "Drag To Change Width And Height" : "Drag To Change Height"} />)}
+              {editing && ((t.bare ? ["e", "w"] : ["n", "s", "e", "w", "se"]) as ("n" | "s" | "e" | "w" | "se")[]).map((d) => <span key={d} className={`thandle ${d}`} onPointerEnter={() => { if (!resizing && !dragging) hoverTile(id); }} onPointerDown={(e) => startResize(id, d, e)} title={d === "e" || d === "w" ? "Drag To Change Width" : d === "se" ? "Drag To Change Width And Height" : "Drag To Change Height"} />)}
               {hud?.id === id && <span className="sizehud">{hud.text}</span>}
             </div>
           );
