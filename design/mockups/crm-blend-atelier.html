@@ -465,6 +465,68 @@ kbd{font:600 10px "JetBrains Mono",monospace;border:1px solid var(--line2);borde
   .dr::before{content:"";width:40px;height:4px;border-radius:2px;background:var(--line2);margin:8px auto 0}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---- Calm pass: whitespace, bigger numbers, fewer borders ---- */
+.card{padding:24px 26px;border-color:transparent;box-shadow:0 1px 2px rgba(17,26,46,.04),0 8px 28px rgba(17,26,46,.05)}
+:root[data-theme=dark] .card{border-color:var(--line);box-shadow:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .card{border-color:var(--line);box-shadow:none}}
+.ch{margin-bottom:18px}.ch h3{font-size:18px}
+.g2,.col{gap:26px}.g2.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.trio{gap:26px}
+.hello{padding-block:14px 6px}.hello h1{font-size:clamp(32px,4vw,52px)}
+.band{padding:22px 22px 20px}.band-h{min-height:0;margin-bottom:6px}
+.ga .v{font-size:clamp(24px,4.6cqi,42px);margin-top:6px}
+.ga .nt{margin-top:2px}
+.nba{grid-template-columns:1fr;gap:0}
+.nb{grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:14px;padding:12px 2px;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+.nb:first-child{border-top:0}
+.nb .dot{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.nb b{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.tk{grid-template-columns:22px minmax(0,1fr) auto;padding:10px 4px}
+.tk b{font-size:14px}
+.fi{grid-template-columns:30px minmax(0,1fr) auto;align-items:center;padding-bottom:16px;cursor:pointer}
+.fi::before{top:32px}
+.fi b{font-weight:500;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi time{white-space:nowrap}
+.more{display:inline-flex;align-items:center;gap:4px;margin-top:10px;font-size:12.5px;font-weight:600;color:var(--mut)}
+.more:hover{color:var(--ink)}.more .icon{width:14px;height:14px}
+.ev{grid-template-columns:52px minmax(0,1fr)}
+.ev .b{padding:11px 14px}
+.pipe{gap:6px}
+.ps{padding:14px 10px;border:0;background:var(--sur2);justify-items:start;gap:6px}
+.ps .n{font-size:30px}
+.chap{gap:6px}.chap b{font-size:15px}
+.story{gap:16px}
+.ins{grid-template-columns:1fr;gap:0}
+.in{grid-template-columns:minmax(0,1fr) auto;align-items:center;border:0;border-top:1px solid var(--line);border-radius:0;padding:13px 2px}
+.in:first-child{border-top:0}.in .icon{width:14px;height:14px;color:var(--faint)}
+.lrow{grid-template-columns:minmax(0,1fr) auto auto;gap:16px;padding:13px 2px}
+.lrow b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow .mut{color:var(--faint);font-size:12.5px}
+.warm{width:8px;height:8px;border-radius:50%;background:var(--c);display:inline-block}
+.pins{grid-template-columns:1fr;gap:4px}
+.pin{grid-template-columns:30px minmax(0,1fr);border:0;padding:8px 2px}
+.pin .fic{width:30px;height:36px}
+.pin b{font-size:13.5px;font-weight:500}
+.pp{display:flex;gap:12px;align-items:center;text-align:left;padding:4px 0}
+.pp b{display:block;font-size:14px}.pp small{display:block;font-size:12px;color:var(--faint)}
+.bigstat{display:grid;gap:4px;cursor:pointer}
+.bigstat b{font-size:clamp(30px,3.4vw,44px);font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.bigstat small{color:var(--faint);font-size:12.5px}
+.hero{padding:30px 30px}.hero .tags{margin-top:10px}
+.hring{display:grid;justify-items:center;gap:4px}
+.li{grid-template-columns:36px minmax(0,1fr) auto;padding:11px 10px}
+.li.eng{grid-template-columns:minmax(0,1fr) auto}
+.li .lt{display:flex;align-items:center;gap:7px;font-size:11.5px}
+.req{grid-template-columns:minmax(0,1fr) auto auto;gap:14px;padding:12px 0;cursor:pointer}
+.req b{font-weight:600;font-size:14px}
+.due.late{color:var(--bad);font:600 12px "JetBrains Mono",monospace}
+.warmth{padding:18px 20px;border:0;cursor:pointer}
+.facts{gap:6px}
+.dl{padding:9px 2px}
+.loop{border:0;padding:0}.loop div{font-size:13.5px}
+.bigstat b{font-size:clamp(28px,2.8vw,40px)}
+@media (max-width:760px){.pipe{grid-template-columns:repeat(3,minmax(0,1fr))!important}.ps{padding:10px}.ps .n{font-size:24px}.g2.even{grid-template-columns:1fr}.card{padding:18px 18px}.hero{padding:22px 20px}.nb b{font-size:14px}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -556,27 +618,27 @@ const PEOPLE = [
 
 /* metric library: id -> [label, value, note, kind(m=money,b=bad), details[]] */
 const M = {
-  active: ["Active Engagements", "6", "2 Need You Today", "", ENGS.map((e) => [COS[e.co].n, `${e.svc} · ${STAGES[e.cur]}`, e.st[1]])],
-  savings: ["Savings Found · Qtr", "$41,200", "+$9,800 This Month", "m", [["Copperline Dental Group", "Payroll + Supplies", "$22,800/Yr"], ["Harbor & Pine Bakery Co.", "Phones, Waste, Merchant Fees", "$18,400/Yr"]]],
-  unpaid: ["Unpaid Invoices", "$8,500", "2 Invoices · 1 Overdue", "b", [["INV-3108 · Tidewater Print Shop", "Due Nov 28 · 11 Days Overdue", "$2,250"], ["INV-3114 · Copperline Dental Group", "Due Dec 20", "$6,250"]]],
-  waiting: ["Waiting On Clients", "4", "Oldest: 9 Days", "", [["Merchant Statements", "Harbor & Pine · Luis Ortega · 9 Days", "Nudge"], ["Signed Proposal", "Bitterroot Brewing · 4 Days", "Nudge"], ["Payroll Export", "Copperline Dental · 3 Days", "Nudge"], ["Vendor List", "Saltmarsh Outfitters · 1 Day", "Nudge"]]],
-  tasks: ["My Open Tasks", "11", "3 Due Today", "", [["Draft Findings Summary", "Harbor & Pine", "Today"], ["Prep Discovery Call", "Saltmarsh Outfitters", "Today"], ["Send Proposal Reminder", "Bitterroot Brewing", "Today"]]],
-  meet: ["Meetings · 14 Days", "7", "Next: 9:30 AM Today", "", [["Discovery Call", "Saltmarsh Outfitters", "Today 9:30"], ["Proposal Review", "Bitterroot Brewing", "Today 2:00"], ["Findings Review", "Harbor & Pine", "Dec 18"]]],
-  props: ["Proposals Out", "$15,700", "3 Sent · 1 Opened Today", "m", [["Bitterroot Brewing", "Vendor & Bill Cost Audit", "$5,200"], ["Juniper Ridge Veterinary", "Efficiency Audit", "$7,000"], ["Alder Creek Fitness", "Process Consulting", "$3,500"]]],
-  leads: ["Open Leads", "5", "1 New This Week", "", [["Juniper Ridge Veterinary", "Flagstaff, AZ · Website Form", "New"], ["Alder Creek Fitness", "Boise, ID · Referral", "Warm"]]],
-  csav: ["Savings Found", "$18,400/Yr", "3.1× Our Fee", "m", [["Phone Lines", "4 Unused Lines", "$2,544/Yr"], ["Waste Hauling", "Rate Above Market", "$6,100/Yr"], ["Merchant Processing", "Pending Statements", "$9,756/Yr Est."]]],
-  spend: ["Spend Reviewed", "$212,600", "14 Of 19 Vendors · 74%", "m", [["Northfield Flour Supply", "Ingredients", "$84,000"], ["Cascade Waste", "Waste Hauling", "$21,600"], ["High Desert Power", "Utilities", "$38,400"]]],
-  renew: ["Days To Next Renewal", "41", "Cascade Waste · Jan 19", "", [["Cascade Waste", "Auto-Renews +6%", "Jan 19"], ["Summit Card Services", "Merchant Processing", "Mar 1"], ["Basin Telecom", "Phones + Internet", "Apr 12"]]],
-  ctasks: ["Open Tasks", "7", "4 Ours · 3 Theirs", "", [["Draft Findings Summary", "Due From Us", "Dec 12"], ["Send Merchant Statements", "Due From Client · Luis", "9 Days Late"]]],
-  fee: ["Our Fee · Paid", "$3,000 / $6,000", "Final Invoice At Close", "m", [["INV-3091 · Deposit", "Paid Oct 7", "$3,000"], ["Final Invoice", "Sent At Close", "$3,000"]]],
-  intake: ["Intake Complete", "85%", "2 Questions Left", "", [["Number Of Delivery Vans", "Intake", "Missing"], ["Second Location Lease", "Intake", "Missing"]]],
-  vend: ["Vendors On File", "19", "5 Still To Review", "", [["Northfield Flour Supply", "Ingredients", "Reviewed"], ["Basin Telecom", "Phones", "Reviewed"]]],
-  efee: ["Fee", "$6,000", "$3,000 Paid", "m", [["Deposit", "Paid Oct 7", "$3,000"], ["Final Invoice", "At Close", "$3,000"]]],
-  esav: ["Savings Found", "$18,400/Yr", "3.1× Fee", "m", [["Waste Hauling", "Renegotiate Or Switch", "$6,100/Yr"], ["Phone Lines", "Cancel 4 Lines", "$2,544/Yr"], ["Merchant Processing", "Estimated", "$9,756/Yr"]]],
-  edays: ["Days Left In Stage", "8", "Audit Due Dec 17", "", [["Audit Started", "Nov 24", ""], ["Audit Due", "Dec 17", "3 Days Behind"]]],
-  ereq: ["Waiting On Client", "2", "Oldest 9 Days", "b", [["Merchant Statements (3 Months)", "Luis Ortega · Asked Nov 30", "9 Days"], ["Second Location Lease", "Maya Okafor · Asked Dec 5", "4 Days"]]],
-  ehours: ["Hours Logged", "38.5", "Of 60 Estimated", "", [["Audit", "This Week", "9.5 Hrs"], ["Discovery", "Total", "16 Hrs"]]],
-  emargin: ["Margin · Internal", "71%", "Target 65%", "", [["Fee", "", "$6,000"], ["Est. Cost Of Time", "", "$1,740"]]]};
+  active: ["Active", "6", "2 Need You", "", ENGS.map((e) => [COS[e.co].n, `${e.svc} · ${STAGES[e.cur]}`, e.st[1]])],
+  savings: ["Savings · Qtr", "$41,200", "+$9.8k Month", "m", [["Copperline Dental Group", "Payroll + Supplies", "$22,800/Yr"], ["Harbor & Pine Bakery Co.", "Phones, Waste, Merchant Fees", "$18,400/Yr"]]],
+  unpaid: ["Unpaid", "$8,500", "1 Overdue", "b", [["INV-3108 · Tidewater Print Shop", "Due Nov 28 · 11 Days Overdue", "$2,250"], ["INV-3114 · Copperline Dental Group", "Due Dec 20", "$6,250"]]],
+  waiting: ["Waiting On", "4", "Oldest 9d", "", [["Merchant Statements", "Harbor & Pine · Luis Ortega · 9 Days", "Nudge"], ["Signed Proposal", "Bitterroot Brewing · 4 Days", "Nudge"], ["Payroll Export", "Copperline Dental · 3 Days", "Nudge"], ["Vendor List", "Saltmarsh Outfitters · 1 Day", "Nudge"]]],
+  tasks: ["My Open Tasks", "11", "3 Today", "", [["Draft Findings Summary", "Harbor & Pine", "Today"], ["Prep Discovery Call", "Saltmarsh Outfitters", "Today"], ["Send Proposal Reminder", "Bitterroot Brewing", "Today"]]],
+  meet: ["Meetings", "7", "Next 9:30", "", [["Discovery Call", "Saltmarsh Outfitters", "Today 9:30"], ["Proposal Review", "Bitterroot Brewing", "Today 2:00"], ["Findings Review", "Harbor & Pine", "Dec 18"]]],
+  props: ["Proposals Out", "$15,700", "3 Sent", "m", [["Bitterroot Brewing", "Vendor & Bill Cost Audit", "$5,200"], ["Juniper Ridge Veterinary", "Efficiency Audit", "$7,000"], ["Alder Creek Fitness", "Process Consulting", "$3,500"]]],
+  leads: ["Open Leads", "5", "1 New", "", [["Juniper Ridge Veterinary", "Flagstaff, AZ · Website Form", "New"], ["Alder Creek Fitness", "Boise, ID · Referral", "Warm"]]],
+  csav: ["Savings / Yr", "$18.4k", "3.1× Fee", "m", [["Phone Lines", "4 Unused Lines", "$2,544/Yr"], ["Waste Hauling", "Rate Above Market", "$6,100/Yr"], ["Merchant Processing", "Pending Statements", "$9,756/Yr Est."]]],
+  spend: ["Spend Reviewed", "$212.6k", "14 Of 19", "m", [["Northfield Flour Supply", "Ingredients", "$84,000"], ["Cascade Waste", "Waste Hauling", "$21,600"], ["High Desert Power", "Utilities", "$38,400"]]],
+  renew: ["Next Renewal", "41", "Jan 19", "", [["Cascade Waste", "Auto-Renews +6%", "Jan 19"], ["Summit Card Services", "Merchant Processing", "Mar 1"], ["Basin Telecom", "Phones + Internet", "Apr 12"]]],
+  ctasks: ["Open Tasks", "7", "4 Ours", "", [["Draft Findings Summary", "Due From Us", "Dec 12"], ["Send Merchant Statements", "Due From Client · Luis", "9 Days Late"]]],
+  fee: ["Fee Paid", "$3,000 / $6,000", "Half Paid", "m", [["INV-3091 · Deposit", "Paid Oct 7", "$3,000"], ["Final Invoice", "Sent At Close", "$3,000"]]],
+  intake: ["Intake Complete", "85%", "2 Left", "", [["Number Of Delivery Vans", "Intake", "Missing"], ["Second Location Lease", "Intake", "Missing"]]],
+  vend: ["Vendors On File", "19", "5 To Review", "", [["Northfield Flour Supply", "Ingredients", "Reviewed"], ["Basin Telecom", "Phones", "Reviewed"]]],
+  efee: ["Fee", "$6,000", "Half Paid", "m", [["Deposit", "Paid Oct 7", "$3,000"], ["Final Invoice", "At Close", "$3,000"]]],
+  esav: ["Savings / Yr", "$18.4k", "3.1× Fee", "m", [["Waste Hauling", "Renegotiate Or Switch", "$6,100/Yr"], ["Phone Lines", "Cancel 4 Lines", "$2,544/Yr"], ["Merchant Processing", "Estimated", "$9,756/Yr"]]],
+  edays: ["Days Left", "8", "Due Dec 17", "", [["Audit Started", "Nov 24", ""], ["Audit Due", "Dec 17", "3 Days Behind"]]],
+  ereq: ["Waiting", "2", "Oldest 9d", "b", [["Merchant Statements (3 Months)", "Luis Ortega · Asked Nov 30", "9 Days"], ["Second Location Lease", "Maya Okafor · Asked Dec 5", "4 Days"]]],
+  ehours: ["Hours", "38.5", "Of 60", "", [["Audit", "This Week", "9.5 Hrs"], ["Discovery", "Total", "16 Hrs"]]],
+  emargin: ["Margin", "71%", "Goal 65%", "", [["Fee", "", "$6,000"], ["Est. Cost Of Time", "", "$1,740"]]]};
 const STRIPS = {
   home: { on: ["active", "savings", "unpaid", "waiting"], lib: ["tasks", "meet", "props", "leads"] },
   co: { on: ["csav", "spend", "renew", "ctasks"], lib: ["fee", "intake", "vend"] },
@@ -633,68 +695,69 @@ function band(k) {
   const s = strip[k];
   const tile = (id, idx) => { const [l, v, nt, kind] = M[id]; return `<div class="ga ${s.big.has(id) ? "w2" : ""}" role="button" tabindex="0" data-metric="${id}" data-strip="${k}" draggable="${s.edit}"><div class="l">${l}</div><div class="v ${kind}">${v}</div><div class="nt">${nt}</div>${SPARK[id] ? spark(SPARK[id]) : ""}<div class="gctl"><span data-gc="left" title="Move Left">◀</span><span data-gc="right" title="Move Right">▶</span><span data-gc="size" title="Size">${s.big.has(id) ? "M" : "S"}</span><span data-gc="hide" title="Hide">✕</span></div></div>`; };
   const lib = [...STRIPS[k].on, ...STRIPS[k].lib].filter((id) => !s.on.includes(id));
-  return `<section class="band ${s.edit ? "edit" : ""}" data-band="${k}"><div class="band-h"><span class="eb">Key Numbers</span><span class="hint">${s.edit ? "Drag, Or Use ◀ ▶ · Change Size · Hide" : "Tap Any Number For Details"}</span><button class="stackbtn ${s.edit ? "on" : ""}" data-act="edit" data-k="${k}" title="Rearrange Metrics" aria-label="Rearrange Metrics">${ic("layers")}</button></div>
+  return `<section class="band ${s.edit ? "edit" : ""}" data-band="${k}"><div class="band-h"><span class="eb"></span><span class="hint">${s.edit ? "Drag Or ◀ ▶" : ""}</span><button class="stackbtn ${s.edit ? "on" : ""}" data-act="edit" data-k="${k}" title="Rearrange Metrics" aria-label="Rearrange Metrics">${ic("layers")}</button></div>
     <div class="gauges">${s.on.map(tile).join("")}</div>
     ${s.edit ? `<div class="bedit"><span>Add A Metric:</span>${lib.length ? lib.map((id) => `<button class="add" data-add="${id}" data-k="${k}">+ ${M[id][0]}</button>`).join("") : "<span style='opacity:.6'>All Showing</span>"}<span class="sp"><button class="btn sm" data-act="reset" data-k="${k}">Reset</button><button class="btn sm" data-act="cancel" data-k="${k}">Cancel</button><button class="btn sm pri" data-act="save" data-k="${k}">Save</button></span></div>` : ""}</section>`;
 }
 const card = (title, body, extra = "", cls = "") => `<section class="card ${cls}"><div class="ch"><h3>${title}</h3>${extra}</div>${body}</section>`;
+/* Calm pass: one job per card, 3–5 items, labels not sentences. Detail lives in the drawer. */
+const more = (to, label = "View All") => `<button class="more" ${to}>${label} ${ic("chev")}</button>`;
 function nba(list) {
-  return `<div class="nba">${list.map(([c, icn, h, t, a]) => `<div class="nb" style="--c:${c}" data-d="nba" data-t="${esc(t)}"><div class="h">${ic(icn)}${h}</div><div class="t">${t}</div><div class="acts"><button class="btn sm pri" data-toast="${esc(a)} · Started">${a}</button><button class="btn sm" data-dismiss>Not Now</button></div></div>`).join("")}</div>`;
+  return `<div class="nba">${list.map(([c, t, a, d]) => `<div class="nb" style="--c:${c}" data-d="nba" data-t="${esc(t)}" data-p="${esc(d)}"><i class="dot"></i><b>${t}</b><button class="btn sm" data-toast="${esc(a)} · Started">${a}</button></div>`).join("")}</div>`;
 }
-const NBA_HOME = [["var(--bad)", "alert", "Waiting 9 Days", "Harbor & Pine still owes 3 months of merchant statements", "Nudge Luis"], ["var(--amber)", "cal", "Renewal In 41 Days", "Cascade Waste auto-renews Jan 19 at +6% for Harbor & Pine", "Draft Letter"], ["var(--good)", "bolt", "Proposal Opened", "Bitterroot Brewing viewed the proposal 3 times today", "Call Hannah"]];
-const NBA_CO = [["var(--amber)", "alert", "Renewal In 41 Days", "Waste hauler auto-renews Jan 19 at +6%", "Draft Letter"], ["var(--bad)", "file", "Waiting 9 Days", "Last 3 merchant processing statements", "Nudge Luis"], ["var(--good)", "bolt", "Quick Win", "Phone lines: 4 unused, $212/mo", "Add To Findings"]];
+const NBA_HOME = [["var(--bad)", "Statements 9 Days Late", "Nudge", "Harbor & Pine owes 3 months of merchant statements. Luis Ortega is the contact."], ["var(--amber)", "Waste Renews In 41 Days", "Draft", "Cascade Waste auto-renews Jan 19 at +6% for Harbor & Pine."], ["var(--good)", "Proposal Opened 3×", "Call", "Bitterroot Brewing viewed the proposal 3 times today. Hannah Brooks is the champion."]];
+const NBA_CO = [["var(--amber)", "Waste Renews In 41 Days", "Draft", "Cascade Waste auto-renews Jan 19 at +6%."], ["var(--bad)", "Statements 9 Days Late", "Nudge", "Last 3 months of merchant processing statements. Ask Luis."], ["var(--good)", "4 Unused Phone Lines", "Add", "Basin Telecom: 4 lines unused, $212/mo. Add to findings."]];
 function tasks(filterCo) {
-  const list = TASKS.filter((t) => t[3] === taskSide && (!filterCo || t[1].includes(filterCo)));
+  const all = TASKS.filter((t) => t[3] === taskSide && (!filterCo || t[1].includes(filterCo)));
   const n = (w) => TASKS.filter((t) => t[3] === w && !t[4] && (!filterCo || t[1].includes(filterCo))).length;
-  const seg = `<div class="seg"><button class="${taskSide === "us" ? "on" : ""}" data-side="us">Due From Us · ${n("us")}</button><button class="${taskSide === "client" ? "on" : ""}" data-side="client">Due From Client · ${n("client")}</button></div>`;
-  return card("Tasks", `<div class="tasks">${list.map((t) => { const k = TASKS.indexOf(t); return `<div class="tk ${t[4] ? "done" : ""}" data-task="${k}"><button class="cb" data-check="${k}" aria-label="Mark Done">${t[4] ? ic("check") : ""}</button><div><b>${t[0]}</b><small>${t[1]}</small></div><span class="due ${/Late/.test(t[2]) ? "late" : ""}">${t[2]}</span></div>`; }).join("") || "<p class='eb'>Nothing Here</p>"}</div>`, seg);
+  const seg = `<div class="seg"><button class="${taskSide === "us" ? "on" : ""}" data-side="us">Us · ${n("us")}</button><button class="${taskSide === "client" ? "on" : ""}" data-side="client">Client · ${n("client")}</button></div>`;
+  return card("Tasks", `<div class="tasks">${all.slice(0, 4).map((t) => { const k = TASKS.indexOf(t); return `<div class="tk ${t[4] ? "done" : ""}" data-task="${k}"><button class="cb" data-check="${k}" aria-label="Mark Done">${t[4] ? ic("check") : ""}</button><b>${t[0].replace(" · 3 Months", "").replace(" Questions", "")}</b><span class="due ${/Late/.test(t[2]) ? "late" : ""}">${t[2].replace(" Days Late", "d Late")}</span></div>`; }).join("") || "<p class='eb'>Nothing Here</p>"}</div>${all.length > 4 ? more(`data-toast="All Tasks Opened"`) : ""}`, seg);
 }
-function feed(filterCo) {
-  const f = ["All", "Email", "Calls", "Files", "Notes"];
-  const items = FEED.filter((x) => (feedF === "All" || x[2] === feedF) && (!filterCo || x[6] === filterCo));
-  return card("Activity", `<div class="fchips">${f.map((x) => `<button class="${x === feedF ? "on" : ""}" data-feed="${x}">${x}</button>`).join("")}</div><div class="feed">${items.map((x) => `<div class="fi" style="--c:${x[1]}"><span class="ic">${ic(x[0])}</span><div><b>${x[3]}</b><p>${x[4]}</p><time>${x[5]}${filterCo ? "" : " · " + COS[x[6]].n}</time></div></div>`).join("") || "<p class='eb'>No Activity</p>"}</div>`, `<button class="btn sm" data-toast="Log Form Opened">${ic("plus")}Log</button>`);
+function feed(filterCo, max = 4) {
+  const items = FEED.filter((x) => !filterCo || x[6] === filterCo).slice(0, max);
+  return card("Activity", `<div class="feed">${items.map((x) => `<div class="fi" style="--c:${x[1]}" data-d="act" data-t="${esc(x[3])}" data-p="${esc(x[4])}"><span class="ic">${ic(x[0])}</span><b>${x[3]}</b><time>${x[5]}</time></div>`).join("") || "<p class='eb'>No Activity</p>"}</div>${more(`data-toast="Full Activity Opened"`)}`, `<button class="btn sm" data-toast="Log Form Opened">${ic("plus")}Log</button>`);
 }
-const pins = (list) => `<div class="pins">${list.map(([t, s, c, ext]) => `<div class="pin" data-d="pin" data-t="${esc(t)}"><span class="fic" style="--c:${c}">${ext}</span><div><b>${t}</b><small>${s}</small></div></div>`).join("")}</div>`;
-const PINS_HP = [["Signed Proposal", "Oct 15 · Maya Okafor", "#2F7D52", "PDF"], ["Cascade Waste Contract", "Renews Jan 19", "#B4443A", "PDF"], ["Vendor Spend Sheet", "Updated Today", "#2F5FB0", "XLS"], ["Intake Answers", "85% Complete", "#8C6A2C", "DOC"]];
+const pins = (list) => `<div class="pins">${list.slice(0, 3).map(([t, s, c, ext]) => `<div class="pin" data-d="pin" data-t="${esc(t)}" data-p="${esc(s)}"><span class="fic" style="--c:${c}">${ext}</span><b>${t}</b></div>`).join("")}</div>`;
+const PINS_HP = [["Signed Proposal", "Oct 15 · Maya Okafor", "#2F7D52", "PDF"], ["Waste Contract", "Renews Jan 19", "#B4443A", "PDF"], ["Vendor Spend", "Updated Today", "#2F5FB0", "XLS"], ["Intake Answers", "85% Complete", "#8C6A2C", "DOC"]];
 
 /* ---------- pages ---------- */
 function pHome() {
-  const ev = [["9:30", C.teal, "Discovery Call", "Saltmarsh Outfitters · Video", ["ML", C.teal]], ["11:00", C.gold, "Findings Prep (Focus Time)", "Harbor & Pine Bakery Co.", null], ["2:00", C.amber, "Proposal Review", "Bitterroot Brewing · Phone", ["HB", C.amber]], ["4:15", C.lilac, "Follow-Up Call", "Tidewater Print Shop · Phone", ["OP", C.lilac]]];
-  const agenda = agendaV === "Day" ? `<div class="agenda">${ev.map((e, k) => `${k === 1 ? `<div class="nowline"><span>10:42</span><i></i></div>` : ""}<div class="ev ${k === 1 ? "now" : ""}" data-d="ev" data-t="${esc(e[2])}"><time>${e[0]}</time><div class="b" style="--c:${e[1]}"><b>${e[2]}</b><small>${e[3]}</small></div><div class="faces">${e[4] ? av(e[4][0], e[4][1]) : ""}${av("SC", C.gold)}</div></div>`).join("")}</div>` : `<div class="week">${[["Mon", 2, C.teal], ["Tue", 4, C.gold], ["Wed", 1, C.amber], ["Thu", 3, C.lilac], ["Fri", 1, C.blue]].map(([d, n, c], k) => `<div class="${k === 1 ? "on" : ""}"><span class="eb">${d}</span><b>${n}</b><i style="--c:${c}"></i></div>`).join("")}</div>`;
-  const pipe = STAGES.slice(0, 6).map((s, i) => { const es = ENGS.filter((e) => e.cur === i); const vals = [7000, 5200, 4800, 6000, 9500, 4500]; return `<button class="ps" data-stage="${i}"><span class="eb">${s === "Recommendations" ? "Recs" : s === "Implementation" ? "Implement" : s}</span><span class="n">${es.length}</span><span class="money mono" style="font-size:12px;font-weight:600">$${vals[i].toLocaleString()}</span><span class="bar"><i style="width:${(i + 1) / 6 * 100}%"></i></span><span class="co">${es.map((e) => av(COS[e.co].i, COS[e.co].c)).join("")}</span></button>`; }).join("");
-  const glance = ENGS.slice(0, 5).map((e) => `<div class="lrow" data-eng="${e.id}"><div><b>${COS[e.co].n}</b><small>${e.svc}</small></div><div>${blade(e)}<small style="margin-top:6px">${STAGES[e.cur]} · ${e.pct}%</small></div><span class="chip ${e.st[0]}">${e.st[1]}</span></div>`).join("");
-  return `<div class="hello"><div><span class="eb g">Tuesday · December 9</span><h1>Good Morning</h1><p>Three things need you today, <b>4 clients</b> owe you something, and you've found <b class="money">$41,200</b> in savings this quarter.</p></div><div class="r"><button class="btn" data-go="eng">${ic("brief")}Engagements</button><button class="btn pri" data-toast="New Engagement Started">${ic("plus")}Start Engagement</button></div></div>
+  const ev = [["9:30", C.teal, "Discovery Call", "Saltmarsh Outfitters · Video"], ["2:00", C.amber, "Proposal Review", "Bitterroot Brewing · Phone"], ["4:15", C.lilac, "Follow-Up Call", "Tidewater Print Shop · Phone"]];
+  const agenda = agendaV === "Day" ? `<div class="agenda">${ev.map((e, k) => `${k === 1 ? `<div class="nowline"><span>10:42</span><i></i></div>` : ""}<div class="ev" data-d="ev" data-t="${esc(e[2])}" data-p="${esc(e[3])}"><time>${e[0]}</time><div class="b" style="--c:${e[1]}"><b>${e[2]}</b></div></div>`).join("")}</div>` : `<div class="week">${[["Mon", 2, C.teal], ["Tue", 4, C.gold], ["Wed", 1, C.amber], ["Thu", 3, C.lilac], ["Fri", 1, C.blue]].map(([d, n, c], k) => `<div class="${k === 1 ? "on" : ""}"><span class="eb">${d}</span><b>${n}</b><i style="--c:${c}"></i></div>`).join("")}</div>`;
+  const pipe = STAGES.slice(0, 6).map((s, i) => { const n = ENGS.filter((e) => e.cur === i).length; return `<button class="ps" data-stage="${i}"><span class="n">${n}</span><span class="eb">${s === "Recommendations" ? "Recs" : s === "Implementation" ? "Impl." : s === "Discovery" ? "Disc." : s === "Proposal" ? "Prop." : s}</span></button>`; }).join("");
+  return `<div class="hello"><div><span class="eb g">Tuesday · Dec 9</span><h1>Good Morning</h1></div><div class="r"><button class="btn pri" data-toast="New Engagement Started">${ic("plus")}Start Engagement</button></div></div>
     ${band("home")}
-    <div class="g2"><div class="col">${card("Next Best Actions", nba(NBA_HOME), `<span class="cnt">From Tasks, Contracts And Activity</span>`)}
-      ${card("Pipeline", `<div class="pipe">${pipe}</div>`, `<span class="cnt mono money">$37,000 Open</span>`)}
-      ${card("Engagements At A Glance", glance, `<button class="btn sm" data-go="eng">Open All ${ic("chev")}</button>`)}</div>
-      <div class="col">${card("Today", agenda, `<div class="seg"><button class="${agendaV === "Day" ? "on" : ""}" data-agenda="Day">Day</button><button class="${agendaV === "Week" ? "on" : ""}" data-agenda="Week">Week</button></div>`)}${tasks()}${feed()}</div></div>`;
+    <div class="g2"><div class="col">${card("Next Best Actions", nba(NBA_HOME))}
+      ${card("Pipeline", `<div class="pipe">${pipe}</div>`, `<span class="cnt mono money">$37,000</span>`)}
+      ${feed()}</div>
+      <div class="col">${card("Today", agenda, `<div class="seg"><button class="${agendaV === "Day" ? "on" : ""}" data-agenda="Day">Day</button><button class="${agendaV === "Week" ? "on" : ""}" data-agenda="Week">Week</button></div>`)}${tasks()}</div></div>`;
 }
 function pCompany() {
-  const chs = [["d", "Oct 6", "First Call", "Maya found our cost-audit guide and called about rising bills."], ["d", "Oct 15", "Proposal Signed", "Vendor & Bill Cost Audit · <span class='money'>$6,000</span> fee, half paid."], ["d", "Oct 27", "Discovery", "19 vendors, 12 months of bills, 3 locations mapped."], ["d", "Nov 20", "First Finding", "4 unused phone lines · <span class='money'>$2,544/Yr</span>."], ["c", "Now", "Audit · 62%", "<span class='money'>$18,400/Yr</span> found so far. Waiting on merchant statements."], ["f", "Dec 18", "Next: Findings Review", "Walk Maya through the savings and pick what to change."]];
+  const chs = [["d", "Oct 6", "First Call", "Maya found our cost-audit guide and called about rising bills."], ["d", "Oct 15", "Signed", "Vendor & Bill Cost Audit · $6,000 fee, half paid."], ["d", "Oct 27", "Discovery", "19 vendors, 12 months of bills, 3 locations mapped."], ["d", "Nov 20", "First Win", "4 unused phone lines · $2,544/Yr."], ["c", "Now", "Audit", "$18,400/Yr found so far. Waiting on merchant statements."], ["f", "Dec 18", "Findings", "Walk Maya through the savings and pick what to change."]];
   const hp = ENGS[0];
-  const tabsList = [["Intelligence", ""], ["Vendors", 19], ["Contacts", 5], ["Locations", 3], ["Renewal Radar", 4]];
+  const tabsList = [["Intelligence", ""], ["Vendors", 19], ["Contacts", 5], ["Locations", 3], ["Renewals", 4]];
   let tb = "";
-  if (coTab === "Intelligence") tb = `<div class="ins">${[["Bills Up 14% Since Spring", "Utility and waste costs rose faster than sales."], ["Waste Hauler Above Market", "Two local quotes are 22–28% lower."], ["Owner Prefers Texts", "Maya answers texts in under an hour; email in a day."], ["Second Location Lease Due", "Lease renewal in June is a good time to bundle services."]].map(([b, p]) => `<div class="in" data-d="in" data-t="${esc(b)}"><b>${b}</b><p>${p}</p></div>`).join("")}</div>`;
-  if (coTab === "Vendors") tb = [["Northfield Flour Supply", "Ingredients", 84000, "Reviewed"], ["High Desert Power", "Utilities", 38400, "Reviewed"], ["Cascade Waste", "Waste Hauling", 21600, "Over Market"], ["Summit Card Services", "Merchant Processing", 19800, "Waiting On Statements"], ["Basin Telecom", "Phones + Internet", 9600, "4 Unused Lines"]].map(([n, c, m, f]) => `<div class="lrow" data-d="vendor" data-t="${esc(n)}"><div><b>${n}</b><small>${c}</small></div><div><span class="sbar"><i style="width:${m / 84000 * 100}%"></i></span><small class="mono money">$${m.toLocaleString()}/Yr</small></div><span class="chip ${/Over|Unused/.test(f) ? "warn" : /Wait/.test(f) ? "info" : "ok"}">${f}</span></div>`).join("");
-  if (coTab === "Contacts") tb = PEOPLE.filter((p) => p.co === "hp").map((p) => `<div class="lrow" data-person="${p.id}"><div style="display:flex;gap:10px;align-items:center">${av(p.i, p.c)}<div><b>${p.n}</b><small>${p.role}</small></div></div><div><small>${p.tag}</small></div><span class="chip ${p.warm[0] === "amber" ? "warn" : p.warm[0] === "bad" ? "bad" : "ok"}">${p.warm[1]}</span></div>`).join("");
-  if (coTab === "Locations") tb = [["Larch Ave Bakery (Main)", "418 Larch Ave, Bend, OR", "18 Staff"], ["Old Mill Café", "62 Riverside Walk, Bend, OR", "10 Staff"], ["Commissary Kitchen", "9 Industrial Way, Redmond, OR", "6 Staff"]].map(([a, b, c]) => `<div class="lrow" data-d="loc" data-t="${esc(a)}"><div><b>${a}</b><small>${b}</small></div><div><small>${c}</small></div><span class="chip n">Open</span></div>`).join("");
-  if (coTab === "Renewal Radar") tb = `<div class="months"><span></span>${["Dec", "Jan", "Feb", "Mar", "Apr", "May"].map((m) => `<span>${m}</span>`).join("")}</div><div class="radar">${[["Cascade Waste", 30, "var(--bad)", "Jan 19 · +6%"], ["Summit Card Services", 48, "var(--amber)", "Mar 1"], ["Basin Telecom", 70, "var(--blue)", "Apr 12"], ["High Desert Power", 92, "var(--good)", "May 30"]].map(([n, x, c, t]) => `<div class="rd" style="--c:${c}" data-d="renew" data-t="${esc(n)}"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${n}</span><div class="tl"><i style="left:${x}%"></i><span style="${x > 70 ? `right:${100 - x + 2}%` : `left:calc(${x}% + 8px)`}">${t}</span></div></div>`).join("")}</div>`;
-  const facts = [["phone", "Main Phone", "(541) 555-0142"], ["mail", "Billing Email", "books@harborpine.example"], ["users", "Size", "34 Staff · 3 Locations"], ["dollar", "Revenue Band", "$2M – $5M"], ["cal", "Hours", "Daily 6 AM – 3 PM"]];
-  return `<section class="hero"><div class="logo">HP</div><div><span class="eb" style="color:#C9CFD8">Company · Client Since Oct 2026</span><h1>Harbor &amp; Pine Bakery Co.</h1><div class="tags"><span class="g">Client</span><span>Food &amp; Beverage</span><span>Bend, OR</span><span>ENG-2041 · Audit</span></div>
+  if (coTab === "Intelligence") tb = `<div class="ins">${[["Bills Up 14%", "Utility and waste costs rose faster than sales since spring."], ["Waste Above Market", "Two local quotes are 22–28% lower."], ["Prefers Texts", "Maya answers texts in under an hour; email in a day."]].map(([b, p]) => `<div class="in" data-d="in" data-t="${esc(b)}" data-p="${esc(p)}"><b>${b}</b>${ic("chev")}</div>`).join("")}</div>`;
+  if (coTab === "Vendors") tb = [["Northfield Flour", 84000, "ok", "Reviewed"], ["High Desert Power", 38400, "ok", "Reviewed"], ["Cascade Waste", 21600, "warn", "Over Market"], ["Summit Card", 19800, "info", "Waiting"]].map(([n, m, c, f]) => `<div class="lrow" data-d="vendor" data-t="${esc(n)}" data-p="${esc(f)} · $${m.toLocaleString()}/Yr"><b>${n}</b><span class="mono money">$${(m / 1000).toFixed(1)}k</span><span class="chip ${c}">${f}</span></div>`).join("") + more(`data-toast="All 19 Vendors Opened"`);
+  if (coTab === "Contacts") tb = PEOPLE.filter((p) => p.co === "hp").map((p) => `<div class="lrow" data-person="${p.id}"><div style="display:flex;gap:10px;align-items:center">${av(p.i, p.c)}<b>${p.n}</b></div><span class="mut">${p.role}</span><span class="warm" style="--c:${p.warm[0] === "good" ? "var(--good)" : p.warm[0] === "amber" ? "var(--amber)" : "var(--bad)"}"></span></div>`).join("");
+  if (coTab === "Locations") tb = [["Larch Ave (Main)", "18"], ["Old Mill Café", "10"], ["Commissary", "6"]].map(([a, c]) => `<div class="lrow" data-d="loc" data-t="${esc(a)}" data-p="Bend area · ${c} staff"><b>${a}</b><span class="mut">${c} Staff</span><span></span></div>`).join("");
+  if (coTab === "Renewals") tb = `<div class="months"><span></span>${["Dec", "Jan", "Feb", "Mar", "Apr", "May"].map((m) => `<span>${m}</span>`).join("")}</div><div class="radar">${[["Cascade Waste", 30, "var(--bad)", "Jan 19"], ["Summit Card", 48, "var(--amber)", "Mar 1"], ["Basin Telecom", 70, "var(--blue)", "Apr 12"], ["High Desert Power", 92, "var(--good)", "May 30"]].map(([n, x, c, t]) => `<div class="rd" style="--c:${c}" data-d="renew" data-t="${esc(n)}"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${n}</span><div class="tl"><i style="left:${x}%"></i><span style="${x > 70 ? `right:${100 - x + 2}%` : `left:calc(${x}% + 8px)`}">${t}</span></div></div>`).join("")}</div>`;
+  const facts = [["phone", "Phone", "(541) 555-0142"], ["mail", "Billing", "books@harborpine.example"], ["users", "Size", "34 Staff · 3 Sites"]];
+  return `<section class="hero"><div class="logo">HP</div><div><h1>Harbor &amp; Pine Bakery Co.</h1><div class="tags"><span class="g">Client</span><span>Bend, OR</span></div>
       <div class="qa"><button data-toast="Call Logged">${ic("phone")}Call</button><button data-toast="Email Draft Opened">${ic("mail")}Email</button><button data-toast="Meeting Picker Opened">${ic("cal")}Meet</button><button data-toast="Note Added">${ic("note")}Note</button></div></div>
-      <div class="hring" data-d="health" data-t="Relationship Health" role="button" tabindex="0"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" stroke="rgba(255,255,255,.14)" stroke-width="7" fill="none"/><circle class="ringv" cx="40" cy="40" r="32" stroke="url(#rg)" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="44" transform="rotate(-90 40 40)"/><defs><linearGradient id="rg"><stop offset="0" stop-color="#6CC191"/><stop offset="1" stop-color="#E3C88E"/></linearGradient></defs><text x="40" y="46" text-anchor="middle" fill="#F4F1EA" font-family="Inter" font-weight="800" font-size="20">78</text></svg><div><b style="font-size:13px">Relationship Health</b><small style="display:block">Strong · Replies In ~1 Day</small></div></div></section>
-    ${card(`${ic("book")} The Story So Far`, `<div class="story">${chs.map(([s, d, b, p], k) => `<div class="chap ${s}" data-d="chap" data-t="${esc(b)}"><span class="num">${["I", "II", "III", "IV", "V", "VI"][k]}</span><time>${d}</time><b>${b}</b><p>${p}</p></div>`).join("")}</div>`, `<span class="cnt">Written From Activity · Updates Itself</span>`)}
+      <div class="hring" data-d="health" data-t="Relationship Health" role="button" tabindex="0"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" stroke="rgba(255,255,255,.14)" stroke-width="7" fill="none"/><circle class="ringv" cx="40" cy="40" r="32" stroke="url(#rg)" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="44" transform="rotate(-90 40 40)"/><defs><linearGradient id="rg"><stop offset="0" stop-color="#6CC191"/><stop offset="1" stop-color="#E3C88E"/></linearGradient></defs><text x="40" y="46" text-anchor="middle" fill="#F4F1EA" font-family="Inter" font-weight="800" font-size="20">78</text></svg><b style="font-size:13px">Health</b></div></section>
+    ${band("co")}
+    ${card(`${ic("book")} The Story So Far`, `<div class="story">${chs.map(([s, d, b, p], k) => `<div class="chap ${s}" data-d="chap" data-t="${esc(b)}" data-p="${esc(p)}"><span class="num">${["I", "II", "III", "IV", "V", "VI"][k]}</span><time>${d}</time><b>${b}</b></div>`).join("")}</div>`)}
     <div class="cgrid"><div class="col">
-      <section class="card"><div class="map" data-d="map" data-t="Locations"><svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice"><rect width="300" height="150" fill="var(--sur2)"/><path d="M-10 110 C60 90 90 130 150 100 S250 60 320 80" stroke="color-mix(in srgb,var(--blue) 45%,transparent)" stroke-width="10" fill="none"/>${[20, 60, 100, 140].map((y) => `<path d="M0 ${y} H300" stroke="var(--line2)" stroke-width="1"/>`).join("")}${[40, 100, 170, 240].map((x) => `<path d="M${x} 0 V150" stroke="var(--line2)" stroke-width="1"/>`).join("")}<path d="M0 0 L300 150" stroke="var(--line2)" stroke-width="3"/>${[[104, 58, "#C5A059"], [182, 92, "#C5A059"], [252, 34, "#8C6A2C"]].map(([x, y, c]) => `<g><circle cx="${x}" cy="${y}" r="11" fill="${c}" opacity=".22"/><circle cx="${x}" cy="${y}" r="5.5" fill="${c}" stroke="#fff" stroke-width="2"/></g>`).join("")}</svg><span class="eb" style="position:absolute;left:10px;bottom:8px">Bend, OR · 3 Sites</span></div>
+      <section class="card"><div class="map" data-d="map" data-t="Locations"><svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice"><rect width="300" height="150" fill="var(--sur2)"/><path d="M-10 110 C60 90 90 130 150 100 S250 60 320 80" stroke="color-mix(in srgb,var(--blue) 45%,transparent)" stroke-width="10" fill="none"/>${[20, 60, 100, 140].map((y) => `<path d="M0 ${y} H300" stroke="var(--line2)" stroke-width="1"/>`).join("")}${[40, 100, 170, 240].map((x) => `<path d="M${x} 0 V150" stroke="var(--line2)" stroke-width="1"/>`).join("")}<path d="M0 0 L300 150" stroke="var(--line2)" stroke-width="3"/>${[[104, 58, "#C5A059"], [182, 92, "#C5A059"], [252, 34, "#8C6A2C"]].map(([x, y, c]) => `<g><circle cx="${x}" cy="${y}" r="11" fill="${c}" opacity=".22"/><circle cx="${x}" cy="${y}" r="5.5" fill="${c}" stroke="#fff" stroke-width="2"/></g>`).join("")}</svg></div>
         <div class="facts">${facts.map(([i, k, v]) => `<div class="fact">${ic(i)}<div><div class="k">${k}</div><button class="ie" data-ie="${esc(k)}"><span>${v}</span>${ic("edit")}</button></div></div>`).join("")}</div>
-        <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-top:12px"><span class="eb">Intake Complete</span><b>85%</b></div><div class="meter" style="margin-top:6px"><i style="width:85%"></i></div></section>
-      ${feed("hp")}</div>
-      <div class="col">${band("co")}${card("Next Best Actions", nba(NBA_CO))}
-        <div class="trio">${card("Key People", `<div class="faces">${PEOPLE.filter((p) => p.co === "hp").map((p) => av(p.i, p.c)).join("")}${av("+2", C.rose)}</div><div class="kv"><div><div class="k">Decision Maker</div><button class="v" data-person="maya">Maya Okafor · Owner</button></div><div><div class="k">Day-To-Day</div><button class="v" data-person="luis">Luis Ortega · Ops Manager</button></div></div>`)}
-          ${card("Money", `<div class="kv"><div><div class="k">Spend Reviewed</div><div class="v mono">$212,600/Yr</div></div><div><div class="k">Savings Found</div><div class="v mono money">$18,400/Yr</div></div><div><div class="k">Our Fee · Paid</div><div class="v mono">$6,000 · $3,000</div></div></div>`)}
-          ${card("Engagement Journey", `<div>${STAGES.slice(0, 6).map((s, i) => `<div class="jr ${i < hp.cur ? "d" : i === hp.cur ? "c" : "f"}"><i></i><span>${s}</span><small>${["Oct 6", "Oct 15", "Oct 27", "Now", "Dec 18", ""][i]}</small></div>`).join("")}</div>`)}</div>
-        <div class="g2">${tasks("Harbor")}${card("Pinned Files", pins(PINS_HP), `<button class="btn sm" data-toast="All Files Opened">Show All</button>`)}</div>
+        <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-top:14px"><span class="eb">Intake</span><b>85%</b></div><div class="meter" style="margin-top:6px"><i style="width:85%"></i></div></section>
+      ${feed("hp", 3)}</div>
+      <div class="col">${card("Next Best Actions", nba(NBA_CO))}
+        <div class="trio">${card("Key People", `<div class="kv"><button class="pp" data-person="maya">${av("MO", C.gold)}<span><b>Maya Okafor</b><small>Decides</small></span></button><button class="pp" data-person="luis">${av("LO", C.blue)}<span><b>Luis Ortega</b><small>Day-To-Day</small></span></button></div>`)}
+          ${card("Money", `<div class="bigstat" data-metric="fee"><span class="eb">Fee</span><b class="money">$6,000</b><small>Half Paid</small></div>`)}
+          ${card("Journey", `<div>${STAGES.slice(0, 6).map((s, i) => `<div class="jr ${i < hp.cur ? "d" : i === hp.cur ? "c" : "f"}"><i></i><span>${s === "Recommendations" ? "Recs" : s === "Implementation" ? "Implement" : s}</span><small>${["Oct 6", "Oct 15", "Oct 27", "Now", "Dec 18", ""][i]}</small></div>`).join("")}</div>`)}</div>
+        <div class="g2 even">${tasks("Harbor")}${card("Pinned", pins(PINS_HP), more(`data-toast="All Files Opened"`, "All"))}</div>
         <section class="card"><div class="tabs">${tabsList.map(([t, n]) => `<button class="${t === coTab ? "on" : ""}" data-cotab="${t}">${t}${n !== "" ? `<span class="cnt">${n}</span>` : ""}</button>`).join("")}</div>${tb}</section>
       </div></div>`;
 }
@@ -703,40 +766,41 @@ function personDetail(p) {
   const co = COS[p.co], mx = Math.max(...p.spark, 1), w = 300, h = 42;
   const pts = p.spark.map((v, k) => `${(k / 11 * w).toFixed(1)},${(h - 4 - v / mx * (h - 10)).toFixed(1)}`).join(" ");
   const wc = p.warm[0] === "good" ? "var(--good)" : p.warm[0] === "amber" ? "var(--amber)" : "var(--bad)";
-  return `<section class="card"><div class="dhead">${av(p.i, p.c, "lg")}<div><span class="eb">${p.tag}</span><h2>${p.n}</h2><div class="sub">${p.role} · <button data-go="co">${co.n}</button> · ${co.city}</div></div>
+  const first = p.n.replace("Dr. ", "").split(" ")[0];
+  return `<section class="card"><div class="dhead">${av(p.i, p.c, "lg")}<div><h2>${p.n}</h2><div class="sub">${p.role} · <button data-go="co">${co.n}</button></div></div>
       <div class="qrow"><button class="ib" data-toast="Calling ${esc(p.n)}" aria-label="Call">${ic("phone")}</button><button class="ib" data-toast="Text Draft Opened" aria-label="Text">${ic("msg")}</button><button class="ib" data-toast="Email Draft Opened" aria-label="Email">${ic("mail")}</button><button class="ib" data-toast="Meeting Picker Opened" aria-label="Meet">${ic("cal")}</button></div></div></section>
-    <div class="warmth"><div><span class="eb">Warmth · 12 Weeks</span><b style="color:${wc}">${p.warm[1]}</b><small>Last Touch ${p.last} Ago · Prefers ${p.ch}</small></div><svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><linearGradient id="wg${p.id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${wc}" stop-opacity=".28"/><stop offset="1" stop-color="${wc}" stop-opacity="0"/></linearGradient></defs><polygon points="0,${h} ${pts} ${w},${h}" fill="url(#wg${p.id})"/><polyline points="${pts}" fill="none" stroke="${wc}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
-    <div class="g2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
-      ${card("Details", `<div class="facts" style="margin:0">${[["mail", "Email", p.email], ["phone", "Mobile", p.mob], ["msg", "Preferred Channel", p.ch], ["cal", "Best Time To Reach", p.best]].map(([i, k, v]) => `<div class="fact">${ic(i)}<div><div class="k">${k}</div><button class="ie" data-ie="${esc(k)}"><span>${esc(v)}</span>${ic("edit")}</button></div></div>`).join("")}</div>`, `<span class="cnt">Click Any Value To Edit</span>`)}
-      ${card("Open Loops", `<div class="loops"><div class="loop" style="--c:var(--gold)"><h4>We Owe ${p.n.split(" ")[0]}</h4><div>Findings summary · Dec 12</div><div>Waste quote comparison</div></div><div class="loop" style="--c:var(--bad)"><h4>${p.n.split(" ")[0]} Owes Us</h4>${p.id === "luis" ? "<div>Merchant statements · 9 days late</div>" : "<div>Second location lease</div>"}</div></div>`)}
+    <div class="warmth" data-d="warm" data-t="Warmth · 12 Weeks" data-p="Last touch ${p.last} ago. Prefers ${p.ch}."><div><span class="eb">Warmth</span><b style="color:${wc}">${p.warm[1].replace(" · 21 Days", "")}</b><small>Last Touch ${p.last}</small></div><svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><linearGradient id="wg${p.id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${wc}" stop-opacity=".28"/><stop offset="1" stop-color="${wc}" stop-opacity="0"/></linearGradient></defs><polygon points="0,${h} ${pts} ${w},${h}" fill="url(#wg${p.id})"/><polyline points="${pts}" fill="none" stroke="${wc}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
+    <div class="g2 even">
+      ${card("Details", `<div class="facts" style="margin:0">${[["mail", "Email", p.email], ["phone", "Mobile", p.mob], ["cal", "Best Time", p.best]].map(([i, k, v]) => `<div class="fact">${ic(i)}<div><div class="k">${k}</div><button class="ie" data-ie="${esc(k)}"><span>${esc(v)}</span>${ic("edit")}</button></div></div>`).join("")}</div>`)}
+      ${card("Open Loops", `<div class="loops"><div class="loop" style="--c:var(--gold)"><h4>We Owe</h4><div>Findings · Dec 12</div><div>Waste Quotes</div></div><div class="loop" style="--c:var(--bad)"><h4>${first} Owes</h4>${p.id === "luis" ? "<div>Statements · 9d Late</div>" : "<div>Lease Copy</div>"}</div></div>`)}
     </div>
-    <div class="note">“${p.id === "maya" ? "Up at 4 AM baking — texts before 7 or after 2 land best. Cares most about keeping staff hours, not just cutting costs." : p.id === "luis" ? "Swamped before the holidays. Offer to pull statements with him on a 10-minute call instead of emailing again." : "Likes a short agenda sent the day before any call."}”<small>Margin Note · Pinned · Edited Dec 3</small></div>
-    ${card("Conversations", `<div class="feed">${[["msg", C.gold, "Texted About Findings Review", "“Thursday works, 2:30?”", "2h"], ["phone", C.blue, "Call · 14 Min", "Walked through waste hauler quotes", "Dec 4"], ["mail", C.lilac, "Email · Intake Reminder", "Opened 3 times", "Nov 28"]].map((x) => `<div class="fi" style="--c:${x[1]}"><span class="ic">${ic(x[0])}</span><div><b>${x[2]}</b><p>${x[3]}</p><time>${x[4]}</time></div></div>`).join("")}</div>`, `<button class="btn sm" data-toast="Log Form Opened">${ic("plus")}Log</button>`)}`;
+    <div class="note">“${p.id === "maya" ? "Text before 7 or after 2." : p.id === "luis" ? "Call, don't email. Swamped." : "Send a short agenda first."}”<small>Margin Note</small></div>
+    ${card("Conversations", `<div class="feed">${[["msg", C.gold, "Texted · Findings Review", "“Thursday works, 2:30?”", "2h"], ["phone", C.blue, "Call · 14 Min", "Walked through waste hauler quotes", "Dec 4"], ["mail", C.lilac, "Email · Intake Reminder", "Opened 3 times", "Nov 28"]].map((x) => `<div class="fi" style="--c:${x[1]}" data-d="act" data-t="${esc(x[2])}" data-p="${esc(x[3])}"><span class="ic">${ic(x[0])}</span><b>${x[2]}</b><time>${x[4]}</time></div>`).join("")}</div>`, `<button class="btn sm" data-toast="Log Form Opened">${ic("plus")}Log</button>`)}`;
 }
 function pContacts() {
-  const fl = ["All", "Decision Makers", "Cooling", "New"];
-  const list = PEOPLE.filter((p) => pFilter === "All" || (pFilter === "Decision Makers" && p.tag === "Decision Maker") || (pFilter === "Cooling" && p.warm[0] !== "good") || (pFilter === "New" && /New/.test(p.warm[1])));
+  const fl = ["All", "Deciders", "Cooling", "New"];
+  const list = PEOPLE.filter((p) => pFilter === "All" || (pFilter === "Deciders" && p.tag === "Decision Maker") || (pFilter === "Cooling" && p.warm[0] !== "good") || (pFilter === "New" && /New/.test(p.warm[1])));
   return `<div class="split"><section class="card list"><div class="srch">${ic("search")}<input placeholder="Search People" aria-label="Search People"><kbd>/</kbd></div><div class="filt">${fl.map((f) => `<button class="chip n ${f === pFilter ? "on" : ""}" style="${f === pFilter ? "background:var(--pill);color:var(--pill-ink)" : ""}" data-pf="${f}">${f}</button>`).join("")}</div>
-    ${list.map((p) => `<button class="li ${p.id === selP ? "on" : ""}" data-person="${p.id}">${av(p.i, p.c)}<div><b>${p.n}</b><small>${p.role} · ${COS[p.co].n}</small></div><span class="lt"><span class="warm" style="--c:${p.warm[0] === "good" ? "var(--good)" : p.warm[0] === "amber" ? "var(--amber)" : "var(--bad)"}"></span>${p.last}</span></button>`).join("")}</section>
+    ${list.map((p) => `<button class="li ${p.id === selP ? "on" : ""}" data-person="${p.id}">${av(p.i, p.c)}<b>${p.n}</b><span class="lt"><span class="warm" style="--c:${p.warm[0] === "good" ? "var(--good)" : p.warm[0] === "amber" ? "var(--amber)" : "var(--bad)"}"></span>${p.last}</span></button>`).join("")}</section>
     <div class="detail col">${personDetail(PEOPLE.find((p) => p.id === selP))}</div></div>`;
 }
 function engDetail(e) {
   const co = COS[e.co];
-  const steps = [["Statements For Every Vendor", 1], ["Rates Checked Against Market", 1], ["Savings Estimated", 0], ["Findings Drafted", 0]];
-  const rail = blade(e, true);
-  return `<section class="card"><div class="dhead">${av(co.i, co.c, "lg")}<div><span class="eb">${e.id} · ${e.svc}</span><h2>${co.n}</h2><div class="sub"><button data-go="co">Open Company</button> · ${co.city} · Owner ${e.owner}</div></div><div class="qrow"><span class="chip ${e.st[0]}">${e.st[1]}</span></div></div><div style="margin-top:16px">${rail}</div></section>
+  const steps = [["Vendor Statements", 1], ["Market Rates", 1], ["Savings Estimate", 0], ["Findings Draft", 0]];
+  return `<section class="card"><div class="dhead">${av(co.i, co.c, "lg")}<div><span class="eb">${e.svc}</span><h2>${co.n}</h2></div><div class="qrow"><span class="chip ${e.st[0]}">${e.st[1]}</span></div></div><div style="margin-top:22px">${blade(e, true)}</div></section>
     ${band("eng")}
-    <div class="g2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
-      ${card(`To Finish: ${STAGES[e.cur]}`, `<div class="dlist">${steps.map(([t, y], k) => `<div class="dl ${y ? "y" : ""}" data-step="${k}"><span class="cb">${y ? ic("check") : ""}</span><span>${t}</span>${!y && k === 2 ? `<span class="chip n" style="color:var(--gink)">Up Next</span>` : "<span></span>"}</div>`).join("")}</div>`, `<span class="cnt">2 Of 4</span>`)}
-      ${card("Waiting On Client", `<div>${[["Merchant Statements · 3 Months", "Luis Ortega · Asked Nov 30 · 9 Days"], ["Second Location Lease", "Maya Okafor · Asked Dec 5 · 4 Days"]].map(([b, s]) => `<div class="req"><div><b>${b}</b><small>${s}</small></div><button class="btn sm" data-toast="Reminder Sent">Nudge</button></div>`).join("")}</div>`, `<button class="btn sm" data-toast="File Request Started">${ic("plus")}Request</button>`)}
+    <div class="g2 even">
+      ${card(`To Finish: ${STAGES[e.cur]}`, `<div class="dlist">${steps.map(([t, y], k) => `<div class="dl ${y ? "y" : ""}" data-step="${k}"><span class="cb">${y ? ic("check") : ""}</span><span>${t}</span>${!y && k === 2 ? `<span class="chip n" style="color:var(--gink)">Next</span>` : "<span></span>"}</div>`).join("")}</div>`, `<span class="cnt">2 / 4</span>`)}
+      ${card("Waiting On Client", `<div>${[["Merchant Statements", "9d", "Luis Ortega · Asked Nov 30"], ["Lease Copy", "4d", "Maya Okafor · Asked Dec 5"]].map(([b, d, s]) => `<div class="req" data-d="req" data-t="${esc(b)}" data-p="${esc(s)}"><b>${b}</b><span class="due late">${d}</span><button class="btn sm" data-toast="Reminder Sent">Nudge</button></div>`).join("")}</div>`)}
     </div>
-    <div class="g2">${card("Pinned Files", pins(PINS_HP))}${card("Team & Contacts", `<div class="feed">${PEOPLE.filter((p) => p.co === e.co).slice(0, 3).map((p) => `<button class="li" data-person="${p.id}">${av(p.i, p.c)}<div><b>${p.n}</b><small>${p.role}</small></div><span class="lt">${p.last}</span></button>`).join("") || "<p class='eb'>No Contacts Yet</p>"}</div>`)}</div>`;
+    ${card("Pinned", pins(PINS_HP), more(`data-toast="All Files Opened"`, "All"))}`;
 }
 function pEng() {
-  const fl = ["All", "Needs Attention", "On Track"];
+  const fl = ["All", "Needs You", "On Track"];
   const list = ENGS.filter((e) => eFilter === "All" || (eFilter === "On Track" ? e.st[0] === "ok" : e.st[0] !== "ok"));
+  const dc = (s) => s === "ok" ? "var(--good)" : s === "bad" ? "var(--bad)" : s === "warn" ? "var(--amber)" : "var(--blue)";
   return `<div class="split"><section class="card list"><div class="srch">${ic("search")}<input placeholder="Search Engagements" aria-label="Search Engagements"><kbd>/</kbd></div><div class="filt">${fl.map((f) => `<button class="chip n" style="${f === eFilter ? "background:var(--pill);color:var(--pill-ink)" : ""}" data-ef="${f}">${f}</button>`).join("")}</div>
-    ${list.map((e) => `<button class="li eng ${e.id === selE ? "on" : ""}" data-eng="${e.id}"><div><small class="mono">${e.id} · ${e.svc}</small><b>${COS[e.co].n}</b></div><span class="lt"><span class="chip ${e.st[0]}">${e.st[1]}</span>${STAGES[e.cur] === "Recommendations" ? "Recs" : STAGES[e.cur]} · ${e.pct}%</span><div class="bl">${blade(e)}</div></button>`).join("")}</section>
+    ${list.map((e) => `<button class="li eng ${e.id === selE ? "on" : ""}" data-eng="${e.id}"><b>${COS[e.co].n}</b><span class="lt"><span class="warm" style="--c:${dc(e.st[0])}"></span>${STAGES[e.cur] === "Recommendations" ? "Recs" : STAGES[e.cur] === "Implementation" ? "Impl." : STAGES[e.cur]} ${e.pct}%</span><div class="bl">${blade(e)}</div></button>`).join("")}</section>
     <div class="detail col">${engDetail(ENGS.find((e) => e.id === selE))}</div></div>`;
 }
 
@@ -842,8 +906,8 @@ document.addEventListener("click", (e) => {
   if ((el = q("[data-stage]")) && el.classList.contains("ps")) { const i = +el.dataset.stage; return openDr(`${STAGES[i]} · Pipeline`, listHTML(ENGS.filter((x) => x.cur === i).map((x) => [COS[x.co].n, `${x.id} · ${x.svc}`, x.fee])) || "<p class='eb'>Empty</p>"); }
   if ((el = q("[data-d]"))) { const d = el.dataset.d, tt = el.dataset.t || "Details";
     const body = d === "health" ? listHTML([["Reply Speed", "Average Over 30 Days", "~1 Day"], ["Last Touch", "Text From Maya", "2 Days Ago"], ["Open Requests", "Waiting On Client", "2"], ["Payments", "On Time", "100%"]])
-      : d === "chap" ? `<p style="margin:0;color:var(--mut)">Every chapter is built from the activity feed: calls, signatures, uploads and findings. Tap a chapter to jump to what happened that day.</p>${listHTML([["Logged Items", "That Week", "6"], ["People Involved", "Maya, Luis, Priya", "3"]])}`
-      : listHTML([["Opened From", tt, ""], ["Related Company", "Harbor & Pine Bakery Co.", ""], ["Last Updated", "Today", "10:12 AM"]]);
+      : d === "chap" ? `<p style="margin:0;font-size:15px;line-height:1.55">${el.dataset.p}</p>${listHTML([["Logged Items", "That Week", "6"], ["People", "Maya, Luis, Priya", "3"]])}`
+      : `${el.dataset.p ? `<p style="margin:0;font-size:15px;line-height:1.55">${el.dataset.p}</p>` : ""}${listHTML([["Company", "Harbor & Pine Bakery Co.", ""], ["Updated", "Today", "10:12 AM"]])}`;
     return openDr(tt, body); }
 });
 document.addEventListener("keydown", (e) => {
