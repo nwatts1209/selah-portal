@@ -1,0 +1,512 @@
+<title>Company Profile Options</title>
+<meta name="claude:search" content="Three clickable design options for a CRM company profile page in a consulting portal: a command center with a profile rail and activity feed, a snapshot header with an activity composer, and an airy client workspace with pinned documents. Switch between designs, tabs and light or dark mode. Uses made-up sample data.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a CRM record you run a client relationship from
+   IDEA a client file that tells you what to do next, not just what's on file
+   PICTURE the record itself: identity, health, money found, what's next, the conversation trail
+   COLOUR Selah navy ground, metallic gold actions, champagne ink, lime for savings, red/amber for risk
+   TYPE Cinzel titles + Inter text + JetBrains Mono for numbers
+   LAYOUT A: rail | work | feed. B: header band, snapshot row, cards, split. C: side panel | tabbed workspace. Phones stack. */
+:root{--bg:#0B1222;--panel:#111A2E;--sur:rgba(17,26,46,.94);--sur2:rgba(25,36,60,.9);--line:rgba(160,178,214,.16);--line2:rgba(160,178,214,.3);--ink:#F1EEE6;--mut:#B4BAC6;--faint:#98A1B3;--gold:#C5A059;--gink:#E3C88E;--ongold:#111A2E;--lime:#6CC191;--blue:#8FB3EA;--red:#E37064;--amber:#E09A50;--violet:#B79CE6;--rail:#0A1120;--railink:#F1EEE6;--railmut:#A9B1C1;--shadow:0 10px 30px rgba(0,0,0,.35);--glow:0 0 0 1px rgba(197,160,89,.5),0 0 18px rgba(197,160,89,.24);--r:16px;--r2:10px;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#F4F4F4;--panel:#fff;--sur:rgba(255,255,255,.96);--sur2:#F7F6F2;--line:rgba(17,26,46,.12);--line2:rgba(17,26,46,.24);--ink:#1F2433;--mut:#50555F;--faint:#696E78;--gink:#8C6A2C;--lime:#2F7D52;--blue:#2F5FB0;--red:#B4443A;--amber:#A3600F;--violet:#6B4FA0;--rail:#111A2E;--shadow:0 8px 24px rgba(17,26,46,.08);--glow:0 0 0 1px rgba(197,160,89,.55),0 0 14px rgba(197,160,89,.22);color-scheme:light}}
+:root[data-theme=light]{--bg:#F4F4F4;--panel:#fff;--sur:rgba(255,255,255,.96);--sur2:#F7F6F2;--line:rgba(17,26,46,.12);--line2:rgba(17,26,46,.24);--ink:#1F2433;--mut:#50555F;--faint:#696E78;--gink:#8C6A2C;--lime:#2F7D52;--blue:#2F5FB0;--red:#B4443A;--amber:#A3600F;--violet:#6B4FA0;--rail:#111A2E;--shadow:0 8px 24px rgba(17,26,46,.08);--glow:0 0 0 1px rgba(197,160,89,.55),0 0 14px rgba(197,160,89,.22);color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;font-weight:600;margin:0;letter-spacing:.02em}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--gink)}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.wrap{padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px));max-width:1500px;margin:0 auto}
+/* switcher */
+.top{position:sticky;top:0;z-index:40;background:var(--panel);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:10px}
+.top h1{font-size:18px;margin-right:auto}
+.seg{display:flex;gap:4px;padding:4px;border-radius:999px;border:1px solid var(--line);background:var(--sur2);flex-wrap:wrap}
+.seg button{border:0;background:none;padding:7px 14px;border-radius:999px;font-weight:600;color:var(--mut);min-height:36px}
+.seg button.on{background:var(--gold);color:var(--ongold);box-shadow:var(--glow)}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:var(--r2);border:1px solid var(--line2);background:var(--sur2);font-weight:600;white-space:nowrap}
+.btn:hover{border-color:var(--gold)}
+.btn.pri{background:var(--gold);color:var(--ongold);border-color:var(--gold);box-shadow:0 0 14px rgba(197,160,89,.28)}
+.btn.sm{min-height:30px;padding:0 10px;font-size:12.5px}
+.note{font-size:12.5px;color:var(--faint)}
+.intro{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;padding-block:16px 10px}
+.intro h2{font-size:22px}
+.intro p{margin:0;color:var(--mut);max-width:760px}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line2);color:var(--mut);white-space:nowrap}
+.tag.g{color:var(--gink);border-color:color-mix(in srgb,var(--gold) 50%,transparent);background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.tag.l{color:var(--lime);border-color:color-mix(in srgb,var(--lime) 45%,transparent);background:color-mix(in srgb,var(--lime) 12%,transparent)}
+.tag.r{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,transparent);background:color-mix(in srgb,var(--red) 12%,transparent)}
+.tag.a{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 45%,transparent);background:color-mix(in srgb,var(--amber) 12%,transparent)}
+.card{background:var(--sur);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px;min-width:0}
+.ch{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.ch h3{font-size:14.5px;margin-right:auto}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c,var(--gold));box-shadow:0 0 10px var(--c,var(--gold));flex:none}
+.logo{display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#C5A059,#8C6A2C);color:#111A2E;font:700 20px Cinzel,serif;flex:none}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12.5px;color:#111A2E;flex:none;border:2px solid var(--panel)}
+.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs button{border:0;background:none;padding:10px 12px;font-weight:600;color:var(--mut);border-bottom:2px solid transparent;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.tabs button.on{color:var(--gink);border-color:var(--gold)}
+.cnt{font-size:11px;padding:0 6px;border-radius:999px;background:var(--sur2);border:1px solid var(--line);color:var(--mut)}
+.icon{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.facts{display:grid;gap:9px}
+.fact{display:grid;grid-template-columns:18px minmax(0,1fr);gap:9px;align-items:start}
+.fact .k{font-size:11.5px;color:var(--faint)}
+.fact .v{font-weight:600}
+.bar{height:7px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;background:var(--c,var(--gold))}
+.tl{display:grid;gap:2px;position:relative}
+.ev{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;padding:9px 6px;border-radius:10px;align-items:start}
+.ev:hover{background:var(--sur2)}
+.ev .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
+.ev .t{font-weight:600}
+.ev .s{font-size:12.5px;color:var(--mut)}
+.ev .w{font-size:12px;color:var(--faint);white-space:nowrap}
+.ev .more{display:none;grid-column:2/-1;font-size:13px;color:var(--mut);border-left:2px solid var(--line2);padding-left:10px;margin-top:4px}
+.ev.open .more{display:block}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line2);background:none;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600;color:var(--mut)}
+.chip.on{border-color:var(--gold);color:var(--gink);background:color-mix(in srgb,var(--gold) 12%,transparent)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:11.5px;font-weight:600;color:var(--gink);padding:8px;background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 16%,transparent),transparent);border-bottom:1px solid color-mix(in srgb,var(--gold) 40%,transparent)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.design{display:none}
+.design.on{display:block}
+/* ---------- A: Command Center ---------- */
+.A{display:grid;grid-template-columns:300px minmax(0,1fr) 330px;gap:14px;align-items:start;padding-bottom:40px}
+.rail{background:linear-gradient(180deg,#19243C,#0A1120);color:var(--railink);border-radius:var(--r);padding:18px;position:sticky;top:76px;box-shadow:var(--shadow);border:1px solid rgba(197,160,89,.25)}
+.rail .k{color:var(--railmut)}
+.rail hr{border:0;border-top:1px solid rgba(160,178,214,.18);margin:14px 0}
+.rail .nm{font-size:20px;line-height:1.2;margin-top:12px}
+.qa{display:flex;gap:8px;margin-top:14px}
+.qa button{flex:1;border:1px solid rgba(197,160,89,.4);background:rgba(197,160,89,.1);color:#E3C88E;border-radius:12px;padding:8px 0;display:grid;justify-items:center;gap:3px;font-size:11.5px;font-weight:600}
+.qa button:hover{background:rgba(197,160,89,.22)}
+.ring{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center}
+.ring svg{width:76px;height:76px}
+.kstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kp{background:var(--sur);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;box-shadow:var(--shadow)}
+.kp .l{font-size:12px;color:var(--mut);font-weight:600}
+.kp .v{font:600 clamp(19px,1.7vw,27px) Inter;overflow:hidden;text-overflow:ellipsis;color:var(--c);text-shadow:0 0 16px color-mix(in srgb,var(--c) 35%,transparent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kp .mini{display:flex;align-items:end;gap:3px;height:26px;margin-top:4px}
+.kp .mini i{flex:1;background:color-mix(in srgb,var(--c) 55%,transparent);border-radius:3px 3px 0 0}
+.nba{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.nb{border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 12%,var(--sur)),var(--sur));border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.nb .h{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--c);font-size:12px}
+.nb .t{font-weight:600}
+.nb .acts{display:flex;gap:6px;margin-top:auto;padding-top:4px}
+.stepper{display:flex;align-items:center;gap:0;margin:4px 0 2px}
+.stepper span{flex:1;height:6px;background:var(--line)}
+.stepper span.d{background:var(--gold)}
+.stepper span.c{background:linear-gradient(90deg,var(--gold),transparent)}
+.stepper span:first-child{border-radius:6px 0 0 6px}.stepper span:last-child{border-radius:0 6px 6px 0}
+.renew{display:grid;gap:8px}
+.rn{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:10px;align-items:center}
+/* ---------- B: Snapshot Header ---------- */
+.Bhead{border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line)}
+.band{background:linear-gradient(120deg,#111A2E 0%,#19243C 60%,#2a2a3c 100%);color:#F1EEE6;padding:18px 20px;position:relative}
+.band::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#C5A059,transparent)}
+.bh{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.bh h2{font-size:clamp(22px,2.6vw,30px)}
+.bh .sub{color:#A9B1C1;font-size:13px}
+.counters{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.ctr{display:flex;align-items:center;border-radius:999px;overflow:hidden;font-weight:700;font-size:12.5px;border:1px solid rgba(255,255,255,.12)}
+.ctr span{padding:6px 10px;background:var(--c);color:#111A2E}
+.ctr b{padding:6px 10px;background:rgba(0,0,0,.25);color:#fff}
+.snap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--sur);}
+.snap div{padding:12px 16px;border-right:1px dashed var(--line2)}
+.snap div:last-child{border-right:0}
+.snap .k{font-size:11.5px;color:var(--faint);display:flex;gap:5px;align-items:center}
+.snap .v{font-weight:700;margin-top:2px}
+.Bcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-block:14px}
+.Bcards .card h3{color:var(--gink)}
+.kv{display:grid;gap:8px}
+.kv div{border-bottom:1px dashed var(--line);padding-bottom:6px}
+.kv .k{font-size:11.5px;color:var(--faint)}
+.kv .v{font-weight:600}
+.stack{display:flex}
+.stack .av{margin-left:-8px}
+.stack .av:first-child{margin-left:0}
+.journey{display:grid;gap:6px}
+.jr{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px}
+.jr i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line2)}
+.jr.d i{background:var(--gold);border-color:var(--gold)}
+.jr.c i{border-color:var(--gold);box-shadow:0 0 10px var(--gold)}
+.jr.c{font-weight:700;color:var(--gink)}
+.Bsplit{display:grid;grid-template-columns:minmax(0,1.55fr) 6px minmax(0,1fr);gap:8px;align-items:start;padding-bottom:40px}
+.drag{align-self:stretch;border-radius:6px;background:var(--line);cursor:col-resize;min-height:200px}
+.drag:hover{background:var(--gold)}
+.composer{border:1px solid var(--line2);border-radius:12px;overflow:hidden}
+.composer .tabs{padding-inline:6px;background:var(--sur2)}
+.composer .body{padding:10px;display:grid;gap:8px}
+.inp{width:100%;font:16px Inter,sans-serif;padding:9px 11px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--ink)}
+.inp:focus{outline:0;border-color:var(--gold);box-shadow:var(--glow)}
+.stars{color:var(--gold);letter-spacing:1px}
+/* ---------- C: Client Workspace ---------- */
+.C{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start;padding-bottom:90px}
+.side{position:sticky;top:76px;display:grid;gap:12px}
+.idcard{text-align:left}
+.idcard .logo{width:72px;height:72px;font-size:28px;border-radius:18px}
+.idcard h2{font-size:22px;margin-top:12px;line-height:1.2}
+.sec{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.sec summary{list-style:none;display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer}
+.sec summary::-webkit-details-marker{display:none}
+.sec summary .car{transition:transform .2s;color:var(--faint)}
+.sec[open] summary .car{transform:rotate(90deg)}
+.sec summary .ed{margin-left:auto;color:var(--faint);font-size:12px;font-weight:600}
+.kvs{display:grid;grid-template-columns:110px minmax(0,1fr);gap:7px 10px;font-size:13px;margin-top:8px}
+.kvs dt{color:var(--faint)}
+.kvs dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.notec{background:var(--sur2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;margin-top:8px}
+.ws{display:grid;gap:14px}
+.ws .tabs{background:var(--sur);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;border-bottom:1px solid var(--line)}
+.ws .tabs button{border-radius:9px;border-bottom:0;padding:8px 12px}
+.ws .tabs button.on{background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gink)}
+.trail{display:flex;align-items:center;gap:0;padding:6px 0 2px;overflow-x:auto}
+.st{display:grid;justify-items:center;gap:6px;min-width:92px;flex:1;position:relative;font-size:12px;font-weight:600;color:var(--faint);text-align:center}
+.st::before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:3px;background:var(--line);z-index:0}
+.st:first-child::before{display:none}
+.st.d::before,.st.c::before{background:var(--gold)}
+.st b{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line2);background:var(--panel);z-index:1;font-size:12px}
+.st.d b{background:var(--gold);border-color:var(--gold);color:#111A2E}
+.st.c b{border-color:var(--gold);color:var(--gink);box-shadow:var(--glow)}
+.st.c{color:var(--gink)}
+.task{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;background:var(--sur2);border:1px solid var(--line)}
+.task input{width:18px;height:18px;accent-color:#C5A059}
+.task.done .tt{text-decoration:line-through;color:var(--faint)}
+.date{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.date.r{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+.date.l{background:color-mix(in srgb,var(--lime) 16%,transparent);color:var(--lime)}
+.date.m{background:var(--line);color:var(--faint)}
+.pins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pin{border-radius:14px;padding:14px;min-height:120px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;border:1px solid var(--line);color:#111A2E;position:relative;overflow:hidden;text-align:left;background:var(--g)}
+.pin .pi{position:absolute;top:12px;left:12px;width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.55);display:grid;place-items:center}
+.pin b{font-size:15px}
+.pin small{opacity:.75}
+.fab{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:30;display:grid;justify-items:end;gap:8px}
+.fab>button{width:56px;height:56px;border-radius:50%;border:0;background:var(--gold);color:#111A2E;box-shadow:var(--glow),var(--shadow);display:grid;place-items:center;transition:transform .2s}
+.fab.open>button{transform:rotate(45deg)}
+.fabm{display:none;gap:6px;justify-items:end}
+.fab.open .fabm{display:grid}
+.fabm button{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:8px 14px;font-weight:600;box-shadow:var(--shadow);display:flex;gap:8px;align-items:center}
+.hov{position:relative}
+.hov .pop{display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:20;width:240px;background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:12px;box-shadow:var(--shadow);font-size:13px}
+.hov:hover .pop,.hov:focus-within .pop{display:block}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--gold);color:#111A2E;font-weight:700;padding:9px 16px;border-radius:999px;box-shadow:var(--shadow);z-index:60;display:none}
+.new{display:grid;gap:4px;margin-top:8px}
+.new li{font-size:12.5px;color:var(--mut)}
+/* ---------- responsive ---------- */
+@media (max-width:1250px){.A{grid-template-columns:280px minmax(0,1fr)}.A .feed{grid-column:1/-1}.snap{grid-template-columns:repeat(3,minmax(0,1fr))}.snap div:nth-child(3){border-right:0}.Bcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.A,.C{grid-template-columns:minmax(0,1fr)}.rail,.side{position:static}.kstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.nba{grid-template-columns:minmax(0,1fr)}.Bsplit{grid-template-columns:minmax(0,1fr)}.drag{display:none}.pins{grid-template-columns:repeat(2,minmax(0,1fr))}.counters{margin-left:0}}
+@media (max-width:600px){.snap{grid-template-columns:repeat(2,minmax(0,1fr))}.snap div{border-right:0;border-bottom:1px dashed var(--line2)}.Bcards{grid-template-columns:minmax(0,1fr)}.pins{grid-template-columns:minmax(0,1fr)}.rn{grid-template-columns:minmax(0,1fr) auto}.rn .bar{grid-column:1/-1;order:3}.top h1{font-size:15px;width:100%}.stack-t thead{display:none}.stack-t tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack-t td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 4px}.stack-t td::before{content:attr(data-l);color:var(--faint);font-size:12px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-11a7 7 0 0 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6 6 0 0 1 3.5 5.5"/></symbol>
+  <symbol id="i-money" viewBox="0 0 24 24"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol>
+  <symbol id="i-bldg" viewBox="0 0 24 24"><path d="M4 21V5l8-3v19M12 8h8v13M8 8v.01M8 12v.01M8 16v.01M16 12v.01M16 16v.01M2 21h20"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 10v4M12 17v.01"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.2.9-4.5 4.3 1 6.1L12 17l-5.5 2.9 1-6.1L3 9.5l6.2-.9z"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 21h14"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <h1>Company Profile · 3 Options</h1>
+    <div class="seg" role="tablist" aria-label="Design">
+      <button data-d="A" class="on">A · Command Center</button>
+      <button data-d="B">B · Snapshot Header</button>
+      <button data-d="C">C · Client Workspace</button>
+    </div>
+    <button class="btn" id="theme" aria-label="Switch Light Or Dark"><svg class="icon"><use href="#i-sun"/></svg>Light / Dark</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ================= A ================= -->
+  <section class="design on" id="dA">
+    <div class="intro"><h2>A · Command Center</h2><p>Who they are on the left, what to do next in the middle, every touchpoint on the right. Built to run the relationship from one screen.</p><span class="tag">Sample Data</span></div>
+    <div class="A">
+      <aside class="rail">
+        <div class="logo" style="width:64px;height:64px;font-size:24px">HP</div>
+        <h2 class="nm">Harbor &amp; Pine Bakery Co.</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><span class="tag g">Client</span><span class="tag" style="color:#A9B1C1">Food &amp; Beverage</span></div>
+        <div class="qa">
+          <button data-toast="Call Logged"><svg class="icon"><use href="#i-phone"/></svg>Call</button>
+          <button data-toast="Email Draft Opened"><svg class="icon"><use href="#i-mail"/></svg>Email</button>
+          <button data-toast="Meeting Picker Opened"><svg class="icon"><use href="#i-cal"/></svg>Meet</button>
+          <button data-toast="Note Added"><svg class="icon"><use href="#i-note"/></svg>Note</button>
+        </div>
+        <hr>
+        <div class="ring">
+          <svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" stroke="rgba(160,178,214,.2)" stroke-width="8" fill="none"/><circle cx="40" cy="40" r="32" stroke="#6CC191" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="44" transform="rotate(-90 40 40)"/><text x="40" y="46" text-anchor="middle" fill="#F1EEE6" font-family="Inter" font-weight="700" font-size="19">78</text></svg>
+          <div><b>Relationship Health</b><div class="k" style="font-size:12.5px">Strong · replies in about 1 day · last touch 2 days ago</div></div>
+        </div>
+        <hr>
+        <div class="facts">
+          <div class="fact"><svg class="icon" style="color:#E3C88E"><use href="#i-pin"/></svg><div><div class="k">Main Office</div><div class="v">418 Larch Ave, Bend, OR</div></div></div>
+          <div class="fact"><svg class="icon" style="color:#E3C88E"><use href="#i-phone"/></svg><div><div class="k">Main Phone</div><div class="v mono">(541) 555-0142</div></div></div>
+          <div class="fact"><svg class="icon" style="color:#E3C88E"><use href="#i-globe"/></svg><div><div class="k">Website</div><div class="v">harborpine.example</div></div></div>
+          <div class="fact"><svg class="icon" style="color:#E3C88E"><use href="#i-users"/></svg><div><div class="k">Size</div><div class="v">34 Staff · 3 Locations</div></div></div>
+          <div class="fact"><svg class="icon" style="color:#E3C88E"><use href="#i-money"/></svg><div><div class="k">Annual Revenue</div><div class="v">$2M – $5M</div></div></div>
+          <div class="fact"><svg class="icon" style="color:#E3C88E"><use href="#i-star"/></svg><div><div class="k">Google Rating</div><div class="v">4.7 ★ · 312 Reviews</div></div></div>
+        </div>
+        <hr>
+        <div style="display:flex;justify-content:space-between;font-size:12.5px"><span class="k">Intake Complete</span><b>85%</b></div>
+        <div class="bar" style="margin-top:6px;background:rgba(160,178,214,.2)"><i style="width:85%"></i></div>
+      </aside>
+
+      <div>
+        <div class="kstrip">
+          <div class="kp" style="--c:var(--lime)"><div class="l">Savings Found</div><div class="v">$18,400/Yr</div><div class="mini"><i style="height:20%"></i><i style="height:35%"></i><i style="height:42%"></i><i style="height:60%"></i><i style="height:74%"></i><i style="height:100%"></i></div></div>
+          <div class="kp" style="--c:var(--gink)"><div class="l">Spend Reviewed</div><div class="v">$212,600</div><div class="note">14 of 19 vendors · 74%</div></div>
+          <div class="kp" style="--c:var(--blue)"><div class="l">Engagement Stage</div><div class="v" style="font-size:22px">Audit</div><div class="stepper"><span class="d"></span><span class="d"></span><span class="d"></span><span class="c"></span><span></span><span></span></div><div class="note">Week 5 of 8</div></div>
+          <div class="kp" style="--c:var(--red)"><div class="l">Open Tasks</div><div class="v">6</div><div class="note">2 Overdue · 3 Waiting On Client</div></div>
+        </div>
+
+        <div class="ch"><span class="dot"></span><h3>Next Best Actions</h3><span class="note">Suggested from contracts, tasks and activity</span></div>
+        <div class="nba" id="nba">
+          <div class="nb" style="--c:var(--amber)"><div class="h"><svg class="icon"><use href="#i-alert"/></svg>Renewal In 41 Days</div><div class="t">Waste hauler contract auto-renews Jan 19 at +6%</div><div class="note">Send the cancel-or-renegotiate letter before Dec 20.</div><div class="acts"><button class="btn sm pri" data-toast="Letter Draft Started">Draft Letter</button><button class="btn sm" data-dismiss>Not Now</button></div></div>
+          <div class="nb" style="--c:var(--red)"><div class="h"><svg class="icon"><use href="#i-file"/></svg>Waiting 9 Days</div><div class="t">Last 3 merchant processing statements</div><div class="note">Asked Luis Ortega on Nov 30. No upload yet.</div><div class="acts"><button class="btn sm pri" data-toast="Reminder Drafted">Nudge Luis</button><button class="btn sm" data-dismiss>Not Now</button></div></div>
+          <div class="nb" style="--c:var(--lime)"><div class="h"><svg class="icon"><use href="#i-bolt"/></svg>Quick Win</div><div class="t">Phone lines: 4 unused, $212/mo</div><div class="note">Ready to present. Maya approves vendor changes.</div><div class="acts"><button class="btn sm pri" data-toast="Added To Findings">Add To Findings</button><button class="btn sm" data-dismiss>Not Now</button></div></div>
+        </div>
+
+        <section class="card">
+          <div class="tabs" id="tabsA" role="tablist">
+            <button class="on" data-t="v">Vendors &amp; Costs <span class="cnt">19</span></button>
+            <button data-t="c">Contacts <span class="cnt">5</span></button>
+            <button data-t="r">Renewal Radar <span class="cnt">4</span></button>
+            <button data-t="d">Documents <span class="cnt">8</span></button>
+          </div>
+          <div data-p="v" style="padding-top:10px">
+            <div class="scroll"><table class="stack-t"><thead><tr><th>Vendor</th><th>Category</th><th class="n">Monthly</th><th>Share Of Spend</th><th>Finding</th></tr></thead><tbody id="vend"></tbody></table></div>
+          </div>
+          <div data-p="c" hidden style="padding-top:10px"><div class="tl" id="peopleA"></div></div>
+          <div data-p="r" hidden style="padding-top:12px"><div class="renew" id="renew"></div></div>
+          <div data-p="d" hidden style="padding-top:10px"><div class="tl" id="docsA"></div></div>
+        </section>
+      </div>
+
+      <aside class="card feed">
+        <div class="ch"><span class="dot" style="--c:var(--blue)"></span><h3>Activity</h3><button class="btn sm" data-toast="Log Form Opened"><svg class="icon"><use href="#i-plus"/></svg>Log</button></div>
+        <div class="chips" id="fchips" style="margin-bottom:8px"><button class="chip on" data-f="all">All</button><button class="chip" data-f="mail">Email</button><button class="chip" data-f="call">Calls</button><button class="chip" data-f="meet">Meetings</button><button class="chip" data-f="file">Files</button></div>
+        <div class="tl" id="feedA"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= B ================= -->
+  <section class="design" id="dB">
+    <div class="intro"><h2>B · Snapshot Header</h2><p>A bold record header with live counters and a one-line snapshot, summary cards underneath, then the work area beside an always-open activity composer.</p><span class="tag">Sample Data</span></div>
+    <div class="Bhead">
+      <div class="band">
+        <div class="bh">
+          <div class="logo" style="width:58px;height:58px">HP</div>
+          <div><h2>Harbor &amp; Pine Bakery Co.</h2><div class="sub">Client since Aug 2026 · Food &amp; Beverage · Bend, OR</div></div>
+          <div class="counters">
+            <div class="ctr" style="--c:#8FB3EA"><span>Open Tasks</span><b>6</b></div>
+            <div class="ctr" style="--c:#6CC191"><span>Savings</span><b>$18.4K</b></div>
+            <div class="ctr" style="--c:#E37064"><span>Renewals</span><b>2</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="snap">
+        <div><div class="k"><svg class="icon"><use href="#i-users"/></svg>Owner</div><div class="v">Maya Okafor</div></div>
+        <div><div class="k"><svg class="icon"><use href="#i-phone"/></svg>Main Phone</div><div class="v mono">(541) 555-0142</div></div>
+        <div><div class="k"><svg class="icon"><use href="#i-bldg"/></svg>Size</div><div class="v">34 Staff · 3 Sites</div></div>
+        <div><div class="k"><svg class="icon"><use href="#i-money"/></svg>Revenue</div><div class="v">$2M – $5M</div></div>
+        <div><div class="k"><svg class="icon"><use href="#i-star"/></svg>Google</div><div class="v"><span class="stars">★★★★★</span> 4.7</div></div>
+        <div><div class="k"><svg class="icon"><use href="#i-check"/></svg>Intake</div><div class="v" style="color:var(--lime)">85% Complete</div></div>
+      </div>
+    </div>
+
+    <div class="Bcards">
+      <section class="card"><div class="ch"><span class="dot"></span><h3>Company Info</h3><button class="btn sm">Edit</button></div>
+        <div class="kv"><div><div class="k">Legal Name</div><div class="v">Harbor &amp; Pine Baking LLC</div></div><div><div class="k">Entity · EIN</div><div class="v">LLC · <span class="mono">93-4418201</span></div></div><div><div class="k">Website</div><div class="v">harborpine.example</div></div></div></section>
+      <section class="card"><div class="ch"><span class="dot" style="--c:var(--blue)"></span><h3>Key People</h3><span class="note">5</span></div>
+        <div class="stack" style="margin-bottom:10px"><span class="av" style="background:#E3C88E">MO</span><span class="av" style="background:#8FB3EA">LO</span><span class="av" style="background:#6CC191">PS</span><span class="av" style="background:#B79CE6">DK</span><span class="av" style="background:#E09A50">+1</span></div>
+        <div class="kv"><div><div class="k">Decision Maker</div><div class="v">Maya Okafor · Owner</div></div><div><div class="k">Day-To-Day</div><div class="v">Luis Ortega · Ops Manager</div></div></div></section>
+      <section class="card"><div class="ch"><span class="dot" style="--c:var(--lime)"></span><h3>Money</h3></div>
+        <div class="kv"><div><div class="k">Spend Reviewed</div><div class="v mono">$212,600/Yr</div></div><div><div class="k">Savings Found</div><div class="v mono" style="color:var(--lime)">$18,400/Yr</div></div><div><div class="k">Our Fee · Paid</div><div class="v mono">$6,000 · $3,000</div></div></div></section>
+      <section class="card"><div class="ch"><span class="dot" style="--c:var(--gold)"></span><h3>Engagement Journey</h3></div>
+        <div class="journey"><div class="jr d"><i></i>Lead<span class="note">Jul 28</span></div><div class="jr d"><i></i>Proposal<span class="note">Aug 4</span></div><div class="jr d"><i></i>Discovery<span class="note">Aug 18</span></div><div class="jr c"><i></i>Audit<span class="note">Now</span></div><div class="jr"><i></i>Recommendations<span></span></div><div class="jr"><i></i>Implementation<span></span></div></div></section>
+    </div>
+
+    <div class="Bsplit">
+      <section class="card">
+        <div class="tabs" id="tabsB"><button class="on" data-t="i">Intelligence</button><button data-t="v">Vendors <span class="cnt">19</span></button><button data-t="c">Contacts <span class="cnt">5</span></button><button data-t="l">Locations <span class="cnt">3</span></button></div>
+        <div data-p="i" style="padding-top:10px">
+          <div class="chips" style="margin-bottom:10px"><button class="chip on">Client Requests</button><button class="chip">Calls</button><button class="chip">Satisfaction</button></div>
+          <div class="scroll"><table class="stack-t"><thead><tr><th>Date</th><th>Topic</th><th>Result</th><th>Satisfaction</th><th>Owner</th></tr></thead><tbody>
+            <tr><td data-l="Date" class="mono">12/05</td><td data-l="Topic">Question about phone bill credit</td><td data-l="Result"><span class="tag l">Resolved</span></td><td data-l="Satisfaction" class="stars">★★★★★</td><td data-l="Owner">Nathan</td></tr>
+            <tr><td data-l="Date" class="mono">11/28</td><td data-l="Topic">Asked to add a third location</td><td data-l="Result"><span class="tag l">Done</span></td><td data-l="Satisfaction" class="stars">★★★★☆</td><td data-l="Owner">Nathan</td></tr>
+            <tr><td data-l="Date" class="mono">11/14</td><td data-l="Topic">Unsure which statements to send</td><td data-l="Result"><span class="tag a">Waiting</span></td><td data-l="Satisfaction" class="stars">★★★☆☆</td><td data-l="Owner">Nathan</td></tr>
+          </tbody></table></div>
+        </div>
+        <div data-p="v" hidden style="padding-top:10px"><div class="scroll"><table class="stack-t"><thead><tr><th>Vendor</th><th>Category</th><th class="n">Monthly</th><th>Share Of Spend</th><th>Finding</th></tr></thead><tbody id="vendB"></tbody></table></div></div>
+        <div data-p="c" hidden style="padding-top:10px"><div class="tl" id="peopleB"></div></div>
+        <div data-p="l" hidden style="padding-top:10px"><div class="tl">
+          <div class="ev" style="--c:var(--gold)"><span class="ic"><svg class="icon"><use href="#i-pin"/></svg></span><div><div class="t">Main Office &amp; Bakery</div><div class="s">418 Larch Ave, Bend, OR · 22 Staff</div></div><span class="tag g">Primary</span></div>
+          <div class="ev" style="--c:var(--blue)"><span class="ic"><svg class="icon"><use href="#i-pin"/></svg></span><div><div class="t">Westside Café</div><div class="s">1290 Galveston Ave, Bend, OR · 7 Staff</div></div></div>
+          <div class="ev" style="--c:var(--blue)"><span class="ic"><svg class="icon"><use href="#i-pin"/></svg></span><div><div class="t">Redmond Kiosk</div><div class="s">88 SW 6th St, Redmond, OR · 5 Staff</div></div></div>
+        </div></div>
+      </section>
+      <div class="drag" title="Drag To Resize" aria-hidden="true"></div>
+      <section class="card">
+        <div class="ch"><span class="dot" style="--c:var(--blue)"></span><h3>Activity</h3></div>
+        <div class="composer">
+          <div class="tabs" id="compB"><button class="on" data-k="Email">Email</button><button data-k="Task">Task</button><button data-k="Call">Log A Call</button><button data-k="Note">Note</button></div>
+          <div class="body"><input class="inp" id="compIn" placeholder="Write an email…" aria-label="Activity Text"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="note" id="compHint">Goes to Maya Okafor</span><button class="btn pri" id="compGo">Create</button></div></div>
+        </div>
+        <div class="ch" style="margin-top:14px"><h3 style="font-size:13px">Next Steps</h3></div>
+        <div class="tl" id="nextB">
+          <div class="ev" style="--c:var(--amber)"><span class="ic"><svg class="icon"><use href="#i-alert"/></svg></span><div><div class="t">Send waste hauler cancel letter</div><div class="s">Due Dec 20 · auto-renews Jan 19</div></div><span class="w">11 Days</span></div>
+        </div>
+        <div class="ch" style="margin-top:14px"><h3 style="font-size:13px">Timeline</h3></div>
+        <div class="tl" id="feedB"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ================= C ================= -->
+  <section class="design" id="dC">
+    <div class="intro"><h2>C · Client Workspace</h2><p>Calm and airy: the company file on the left in folding sections, a tabbed workspace on the right with the journey, tasks, pinned files and recent activity. A floating + creates anything.</p><span class="tag">Sample Data</span></div>
+    <div class="C">
+      <aside class="side">
+        <section class="card idcard">
+          <div style="display:flex;justify-content:space-between;align-items:start"><div class="logo">HP</div><span class="tag g">Client</span></div>
+          <h2>Harbor &amp; Pine Bakery Co.</h2>
+          <div class="note">Food &amp; Beverage · Bend, OR</div>
+          <details class="sec" open><summary><svg class="icon car"><use href="#i-chev"/></svg>Company Details<span class="ed">Edit</span></summary>
+            <dl class="kvs"><dt>Phone</dt><dd class="mono">(541) 555-0142</dd><dt>Website</dt><dd>harborpine.example</dd><dt>Address</dt><dd>418 Larch Ave, Bend, OR 97701</dd><dt>Staff</dt><dd>34 · 3 Locations</dd><dt>Revenue</dt><dd>$2M – $5M</dd><dt>Hours</dt><dd>Daily 6 AM – 3 PM</dd></dl></details>
+          <details class="sec" open><summary><svg class="icon car"><use href="#i-chev"/></svg>Tags<span class="ed">+ Add</span></summary>
+            <div class="chips" style="margin-top:8px"><span class="tag g">Cost Audit</span><span class="tag">Multi-Location</span><span class="tag l">Fast Responder</span></div></details>
+          <details class="sec" open><summary><svg class="icon car"><use href="#i-chev"/></svg>Key People<span class="ed">5</span></summary>
+            <div style="display:grid;gap:8px;margin-top:8px" id="peopleC"></div></details>
+          <details class="sec"><summary><svg class="icon car"><use href="#i-chev"/></svg>Notes<span class="ed">+ Add</span></summary>
+            <div class="notec">Maya wants every change explained in one page. Prefers texts before 7 AM, never during the lunch rush.<div class="note" style="margin-top:6px">Nathan · Nov 21</div></div></details>
+        </section>
+      </aside>
+
+      <div class="ws">
+        <div class="tabs" id="tabsC"><button class="on" data-t="o">Overview</button><button data-t="t">Tasks <span class="cnt">6</span></button><button data-t="m">Meetings <span class="cnt">3</span></button><button data-t="b">Billing <span class="cnt">2</span></button><button data-t="d">Documents <span class="cnt">8</span></button><button data-t="f">Files <span class="cnt">14</span></button></div>
+        <div data-p="o" style="display:grid;gap:14px">
+          <section class="card"><div class="ch"><span class="dot"></span><h3>Engagement Journey</h3><span class="note">Vendor &amp; Bill Cost Audit · Week 5 of 8</span></div>
+            <div class="trail"><div class="st d"><b>✓</b>Lead</div><div class="st d"><b>✓</b>Proposal</div><div class="st d"><b>✓</b>Discovery</div><div class="st c"><b>4</b>Audit</div><div class="st"><b>5</b>Recommendations</div><div class="st"><b>6</b>Implementation</div><div class="st"><b>7</b>Closed</div></div></section>
+          <section class="card"><div class="ch"><span class="dot" style="--c:var(--red)"></span><h3>Latest Tasks</h3><button class="btn sm" data-goto="t">Show All</button></div>
+            <div style="display:grid;gap:8px" id="tasksC"></div></section>
+          <div>
+            <div class="ch"><span class="dot" style="--c:var(--blue)"></span><h3>Pinned Documents &amp; Files</h3><button class="btn sm" data-goto="d">Show All</button></div>
+            <div class="pins">
+              <button class="pin" style="--g:linear-gradient(140deg,#E3C88E,#C5A059)"><span class="pi"><svg class="icon"><use href="#i-doc"/></svg></span><b>Signed Proposal</b><small>Signed Aug 4, 2026</small></button>
+              <button class="pin" style="--g:linear-gradient(140deg,#cfe0f7,#8FB3EA)"><span class="pi"><svg class="icon"><use href="#i-doc"/></svg></span><b>Vendor Inventory</b><small>19 vendors · updated Dec 6</small></button>
+              <button class="pin" style="--g:linear-gradient(140deg,#d4f0df,#6CC191)"><span class="pi"><svg class="icon"><use href="#i-doc"/></svg></span><b>Savings Summary</b><small>Draft · $18,400/yr so far</small></button>
+            </div>
+          </div>
+          <section class="card"><div class="ch"><span class="dot" style="--c:var(--violet)"></span><h3>Latest Activity</h3></div><div class="tl" id="feedC"></div></section>
+        </div>
+        <div data-p="t" hidden><section class="card"><div style="display:grid;gap:8px" id="tasksAll"></div></section></div>
+        <div data-p="m" hidden><section class="card"><p class="note">Meetings list goes here (same layout as Latest Tasks).</p></section></div>
+        <div data-p="b" hidden><section class="card"><p class="note">Invoices and payments go here.</p></section></div>
+        <div data-p="d" hidden><section class="card"><p class="note">All documents go here.</p></section></div>
+        <div data-p="f" hidden><section class="card"><p class="note">File browser goes here.</p></section></div>
+      </div>
+    </div>
+    <div class="fab" id="fab" hidden>
+      <div class="fabm"><button data-toast="New Task"><svg class="icon"><use href="#i-check"/></svg>Task</button><button data-toast="New Meeting"><svg class="icon"><use href="#i-cal"/></svg>Meeting</button><button data-toast="New Note"><svg class="icon"><use href="#i-note"/></svg>Note</button><button data-toast="Upload Started"><svg class="icon"><use href="#i-file"/></svg>Upload File</button><button data-toast="New Invoice"><svg class="icon"><use href="#i-money"/></svg>Invoice</button></div>
+      <button aria-label="Create" id="fabBtn"><svg class="icon" style="width:24px;height:24px"><use href="#i-plus"/></svg></button>
+    </div>
+  </section>
+
+  <section class="card" style="margin-bottom:40px">
+    <div class="ch"><span class="dot"></span><h3>New Features Across The Options</h3></div>
+    <ul class="new">
+      <li><b>Next Best Actions</b> (A): the page tells you what to do: renewals coming up, documents you're waiting on, quick wins.</li>
+      <li><b>Relationship Health</b> (A): one score from reply speed, last contact and open asks.</li>
+      <li><b>Renewal Radar</b> (A): every vendor contract on a countdown, so nothing auto-renews by surprise.</li>
+      <li><b>Live Counters + Snapshot Row</b> (B): the numbers that matter in the header, always visible.</li>
+      <li><b>Activity Composer</b> (B): write an email, add a task, log a call or note without leaving the page.</li>
+      <li><b>Engagement Journey</b> (B, C): where this client is in your process at a glance.</li>
+      <li><b>Pinned Documents</b> + <b>Floating Create Button</b> (C), and <b>contact hover cards</b> (A, C).</li>
+    </ul>
+    <p class="note">Any feature can move between options. Pick a layout, then tell me which extras to keep.</p>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ic = (n) => `<svg class="icon"><use href="#i-${n}"/></svg>`;
+const vendors = [
+  ["Cascade Waste Services", "Waste & Recycling", 1840, "Rate +18% vs market", "a"],
+  ["Summit Card Processing", "Merchant Fees", 1520, "Saves $610/mo", "l"],
+  ["High Desert Telecom", "Phones & Internet", 980, "4 unused lines", "l"],
+  ["OvenWorks Equipment", "Equipment Lease", 760, "Fair", ""],
+  ["Tillpoint POS", "Software", 420, "Duplicate seats", "a"],
+  ["Ridge Mutual", "Insurance", 1210, "Quote requested", ""]];
+const max = Math.max(...vendors.map((v) => v[2]));
+const vrow = (v) => `<tr><td data-l="Vendor"><b>${esc(v[0])}</b></td><td data-l="Category">${esc(v[1])}</td><td data-l="Monthly" class="n mono">$${v[2].toLocaleString()}</td><td data-l="Share"><div class="bar" style="min-width:90px"><i style="width:${(v[2] / max) * 100}%"></i></div></td><td data-l="Finding">${v[3] === "Fair" ? `<span class="tag">Fair</span>` : `<span class="tag ${v[4]}">${esc(v[3])}</span>`}</td></tr>`;
+$("#vend").innerHTML = vendors.map(vrow).join(""); $("#vendB").innerHTML = vendors.map(vrow).join("");
+const people = [["MO", "#E3C88E", "Maya Okafor", "Owner · Decision Maker", "maya@harborpine.example", "(541) 555-0177"], ["LO", "#8FB3EA", "Luis Ortega", "Operations Manager", "luis@harborpine.example", "(541) 555-0188"], ["PS", "#6CC191", "Priya Shah", "Bookkeeper (Outside)", "priya@ledgerwise.example", "(541) 555-0123"], ["DK", "#B79CE6", "Dana Kim", "Café Lead, Westside", "dana@harborpine.example", "(541) 555-0164"]];
+const prow = (p) => `<div class="ev hov" style="--c:var(--gold)" tabindex="0"><span class="av" style="background:${p[1]};width:30px;height:30px">${p[0]}</span><div><div class="t">${esc(p[2])}</div><div class="s">${esc(p[3])}</div></div><span class="w">${ic("mail")}</span><div class="pop"><b>${esc(p[2])}</b><div class="note">${esc(p[3])}</div><div style="margin-top:6px">${esc(p[4])}</div><div class="mono">${esc(p[5])}</div><div class="note" style="margin-top:6px">Last talked 2 days ago</div></div></div>`;
+$("#peopleA").innerHTML = people.map(prow).join(""); $("#peopleB").innerHTML = people.map(prow).join("");
+$("#peopleC").innerHTML = people.map((p) => `<div class="hov" tabindex="0" style="display:flex;gap:9px;align-items:center"><span class="av" style="background:${p[1]};width:30px;height:30px">${p[0]}</span><div style="min-width:0"><div class="ell" style="font-weight:600">${esc(p[2])}</div><div class="note ell">${esc(p[3])}</div></div><div class="pop"><b>${esc(p[2])}</b><div>${esc(p[4])}</div><div class="mono">${esc(p[5])}</div></div></div>`).join("");
+const renew = [["Cascade Waste Services", 41, "Auto-renews Jan 19 · +6%", "red"], ["Tillpoint POS", 74, "Annual plan · Feb 21", "amber"], ["High Desert Telecom", 132, "Month-to-month after Apr 20", "gold"], ["Ridge Mutual", 205, "Policy renews Jul 2", "lime"]];
+$("#renew").innerHTML = renew.map((r) => `<div class="rn"><div><b>${esc(r[0])}</b><div class="note">${esc(r[2])}</div></div><div class="bar" style="--c:var(--${r[3]})"><i style="width:${100 - (r[1] / 365) * 100}%"></i></div><span class="tag ${r[3] === "red" ? "r" : r[3] === "amber" ? "a" : r[3] === "lime" ? "l" : "g"}">${r[1]} Days</span></div>`).join("");
+const docs = [["doc", "Signed Proposal", "Aug 4"], ["doc", "Engagement Letter", "Aug 4"], ["file", "Merchant Statements (Sep–Oct)", "Nov 18"], ["doc", "Vendor Inventory", "Dec 6"]];
+$("#docsA").innerHTML = docs.map((d) => `<div class="ev" style="--c:var(--blue)"><span class="ic">${ic(d[0])}</span><div><div class="t">${esc(d[1])}</div></div><span class="w">${esc(d[2])}</span></div>`).join("");
+let feed = [
+  ["mail", "Email from Maya Okafor", "Re: Phone bill credit. “Perfect, thank you!”", "2 days ago", "var(--blue)", "mail", "Maya confirmed the $140 credit showed up on the December bill."],
+  ["call", "Call with Luis Ortega", "14 min · walked through merchant statements", "Dec 4", "var(--lime)", "phone", "Luis will pull Sep–Nov statements from the processor portal. Needs the login reset first."],
+  ["file", "Luis uploaded 2 files", "Telecom bills Oct–Nov", "Dec 2", "var(--gold)", "file", "Files landed in Discovery › Telecom."],
+  ["meet", "Discovery Review meeting", "With Maya and Luis · 45 min", "Nov 21", "var(--violet)", "cal", "Agreed to focus on waste, merchant fees and phones first. Insurance after renewal quote."],
+  ["mail", "Proposal signed", "Vendor & Bill Cost Audit · $6,000", "Aug 4", "var(--gold)", "doc", "Signed by Maya Okafor. 50% deposit paid Aug 6."]];
+let filt = "all";
+const evrow = (e) => `<div class="ev" style="--c:${e[4]}" data-k="${e[0]}"><span class="ic">${ic(e[5])}</span><div><div class="t">${esc(e[1])}</div><div class="s">${esc(e[2])}</div></div><span class="w">${esc(e[3])}</span><div class="more">${esc(e[6])}</div></div>`;
+const drawFeed = () => { $("#feedA").innerHTML = feed.filter((e) => filt === "all" || e[0] === filt).map(evrow).join(""); $("#feedB").innerHTML = feed.map(evrow).join(""); $("#feedC").innerHTML = feed.slice(0, 4).map(evrow).join(""); };
+drawFeed();
+document.addEventListener("click", (e) => { const ev = e.target.closest(".ev[data-k]"); if (ev) ev.classList.toggle("open"); });
+$$("#fchips .chip").forEach((c) => c.onclick = () => { $$("#fchips .chip").forEach((x) => x.classList.toggle("on", x === c)); filt = c.dataset.f; drawFeed(); });
+const tasks = [["Send waste hauler cancel letter", "Dec 20", "r", false], ["Get merchant statements from Luis", "Overdue", "r", false], ["Compare 3 phone carrier quotes", "Dec 15", "m", false], ["Schedule findings review with Maya", "Dec 22", "m", false], ["Upload signed engagement letter", "Done", "l", true], ["Confirm third location address", "Done", "l", true]];
+const trow = (t, i) => `<label class="task ${t[3] ? "done" : ""}"><input type="checkbox" data-i="${i}" ${t[3] ? "checked" : ""}><span class="tt ell">${esc(t[0])}</span><span class="date ${t[2]}">${esc(t[1])}</span></label>`;
+const drawTasks = () => { $("#tasksC").innerHTML = tasks.slice(0, 4).map(trow).join(""); $("#tasksAll").innerHTML = tasks.map(trow).join(""); };
+drawTasks();
+document.addEventListener("change", (e) => { if (e.target.matches(".task input")) { const t = tasks[+e.target.dataset.i]; t[3] = e.target.checked; if (t[3]) { t[1] = "Done"; t[2] = "l"; } drawTasks(); toast(t[3] ? "Task Done" : "Task Reopened"); } });
+function tabs(id) { const root = $(id); const host = root.parentElement; $$("button", root).forEach((b) => b.onclick = () => { $$("button", root).forEach((x) => x.classList.toggle("on", x === b)); $$(":scope > [data-p]", host).forEach((p) => p.hidden = p.dataset.p !== b.dataset.t); }); }
+tabs("#tabsA"); tabs("#tabsB"); tabs("#tabsC");
+$$("[data-goto]").forEach((b) => b.onclick = () => $(`#tabsC [data-t="${b.dataset.goto}"]`).click());
+const hints = { Email: ["Write an email…", "Goes to Maya Okafor"], Task: ["What needs to happen?", "Due date and owner next"], Call: ["What did you talk about?", "Logged with today's date"], Note: ["Add a note…", "Internal only, never shown to the client"] };
+let kind = "Email";
+$$("#compB button").forEach((b) => b.onclick = () => { $$("#compB button").forEach((x) => x.classList.toggle("on", x === b)); kind = b.dataset.k; $("#compIn").placeholder = hints[kind][0]; $("#compHint").textContent = hints[kind][1]; });
+$("#compGo").onclick = () => { const v = $("#compIn").value.trim(); if (!v) return toast("Type Something First"); const map = { Email: ["mail", "Email draft saved", "var(--blue)", "mail"], Task: ["task", "Task added", "var(--red)", "check"], Call: ["call", "Call logged", "var(--lime)", "phone"], Note: ["note", "Note added", "var(--gold)", "note"] }[kind]; feed.unshift([map[0], map[1], v, "Just now", map[2], map[3], v]); $("#compIn").value = ""; drawFeed(); toast(map[1]); };
+$$("[data-dismiss]").forEach((b) => b.onclick = () => { b.closest(".nb").style.opacity = ".35"; toast("Hidden For 7 Days"); });
+let tt; function toast(m) { const t = $("#toast"); t.textContent = m; t.style.display = "block"; clearTimeout(tt); tt = setTimeout(() => (t.style.display = "none"), 1600); }
+$$("[data-toast]").forEach((b) => b.addEventListener("click", () => { toast(b.dataset.toast); $("#fab").classList.remove("open"); }));
+$("#fabBtn").onclick = () => $("#fab").classList.toggle("open");
+function show(d) { $$(".seg button").forEach((b) => b.classList.toggle("on", b.dataset.d === d)); $$(".design").forEach((s) => s.classList.toggle("on", s.id === "d" + d)); $("#fab").hidden = d !== "C"; try { history.replaceState(null, "", "#option-" + d.toLowerCase()); } catch {} }
+$$(".seg button").forEach((b) => b.onclick = () => { show(b.dataset.d); window.scrollTo(0, 0); });
+const h = (location.hash.match(/option-([abc])/) || [])[1]; if (h) show(h.toUpperCase());
+addEventListener("hashchange", () => { const m = (location.hash.match(/option-([abc])/) || [])[1]; if (m) show(m.toUpperCase()); });
+$("#theme").onclick = () => { const r = document.documentElement; const cur = r.dataset.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); r.dataset.theme = cur === "light" ? "dark" : "light"; };
+}
+</script>
