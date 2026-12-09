@@ -3,7 +3,7 @@
 /* ---------- Editor layout ---------- */
 .dedit .split{grid-template-columns:var(--left,520px) 12px minmax(0,1fr);min-height:0;align-items:start}
 .dedit .pane.form{display:flex;flex-direction:column;gap:var(--sl-gap);min-width:0}
-.dedit .pane.prev{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow-y:auto;overflow-x:hidden;min-width:0;border-radius:var(--sl-radius);padding:12px;background:color-mix(in srgb,var(--sl-surface-2) 70%,transparent);border:1px solid var(--sl-line)}
+.dedit .pane.prev{position:sticky;top:calc(var(--sl-shell-top) + 14px);max-height:calc(100vh - 28px);overflow-y:auto;overflow-x:hidden;min-width:0;border-radius:var(--sl-radius);padding:12px;background:color-mix(in srgb,var(--sl-surface-2) 70%,transparent);border:1px solid var(--sl-line)}
 .dedit .dragbar{align-self:stretch;min-height:400px}
 .dbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .dbar .grow{flex:1 1 220px;min-width:0}
@@ -206,7 +206,7 @@ button.dp-opt{cursor:pointer}
 .dview-sub{color:var(--sl-muted);font-size:13.5px;margin-top:3px}
 .dview-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:var(--sl-gap);align-items:start}
 .dview-paper{min-width:0;border-radius:var(--sl-radius);padding:12px;background:color-mix(in srgb,var(--sl-surface-2) 70%,transparent);border:1px solid var(--sl-line)}
-.dview-side{display:flex;flex-direction:column;gap:var(--sl-gap);min-width:0;position:sticky;top:14px}
+.dview-side{display:flex;flex-direction:column;gap:var(--sl-gap);min-width:0;position:sticky;top:calc(var(--sl-shell-top) + 14px)}
 .dview-facts{margin:14px 0 0;display:grid;gap:8px}
 .dview-facts div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:baseline}
 .dview-facts dt{font-size:12px;font-weight:600;color:var(--sl-muted)}
@@ -223,7 +223,7 @@ button.dp-opt{cursor:pointer}
 .fchip:hover{background:color-mix(in srgb,var(--sl-yellow) 20%,transparent)}
 /* ---------- Start A New Document ---------- */
 .nd{display:grid;grid-template-columns:220px minmax(0,1fr);gap:var(--sl-gap);align-items:start}
-.nd-cats{position:sticky;top:14px;padding:8px;gap:2px}
+.nd-cats{position:sticky;top:calc(var(--sl-shell-top) + 14px);padding:8px;gap:2px}
 .nd-cats button{display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;background:none;text-align:left;padding:9px 10px;border-radius:10px;color:var(--sl-muted);font-weight:600;min-width:0}
 .nd-cats button:hover{background:var(--sl-surface-2);color:var(--sl-text)}
 .nd-cats button.on{background:color-mix(in srgb,var(--sl-yellow) 16%,transparent);color:var(--sl-text);box-shadow:inset 3px 0 0 var(--sl-yellow)}
@@ -247,7 +247,7 @@ button.dp-opt{cursor:pointer}
 @media (max-width:980px){.nd{grid-template-columns:1fr}.nd-cats{position:static;flex-direction:row;flex-wrap:wrap}.nd-search{max-width:none}}
 @media (max-width:420px){.nd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nd-card p{display:none}}
 /* Template editor preview (Settings → Document Templates) */
-.tpl-prev{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow-y:auto;overflow-x:hidden;min-width:0;border-radius:var(--sl-radius);padding:12px;background:color-mix(in srgb,var(--sl-surface-2) 70%,transparent);border:1px solid var(--sl-line)}
+.tpl-prev{position:sticky;top:calc(var(--sl-shell-top) + 14px);max-height:calc(100vh - 28px);overflow-y:auto;overflow-x:hidden;min-width:0;border-radius:var(--sl-radius);padding:12px;background:color-mix(in srgb,var(--sl-surface-2) 70%,transparent);border:1px solid var(--sl-line)}
 @media (max-width:1100px){.tpl-prev{position:static;max-height:none}}
 .tpl-two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:var(--sl-gap);align-items:start}
 @media (max-width:1100px){.tpl-two{grid-template-columns:1fr}}

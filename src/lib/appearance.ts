@@ -1,23 +1,30 @@
 /**
- * App style, Aurora's mood color and the metal color (Forge / Ironwood).
- * Saved per device like Light/Dark, applied as <html data-style / data-mood / data-pal> (see src/theme/styles.css and the init script in app/layout.tsx).
- * Forge is the default: with nothing saved, the init script sets data-style="forge". Classic is saved as "classic" and means no data-style.
+ * Appearance = two independent choices, both saved per device (like Light/Dark):
+ *  - Color Scheme (<html data-scheme>, plus data-pal for the Forge / Ironwood metal and data-mood for Aurora): colors only.
+ *  - Layout (<html data-layout>): the app frame (menu, header, phone tab bar) and the card finish. Never colors.
+ * Any scheme works with any layout: layouts only read --sl-* tokens. See src/theme/styles.css and DESIGN.md section 2b.
+ * Defaults: Forge layout + Forge Copper colors.
  */
-export const APP_STYLES = [
-  { key: "forge", label: "Forge", blurb: "Brushed metal and rivets. Default." },
-  { key: "atelier", label: "Atelier", blurb: "Editorial white, slate metric band." },
-  { key: "command", label: "Command Center", blurb: "Navy and gold, softly glowing." },
-  { key: "classic", label: "Classic", blurb: "The original navy and gold." },
-  { key: "aurora", label: "Aurora Glass", blurb: "Frosted panels. Pick a mood." },
-  { key: "studio", label: "Clean Studio", blurb: "Airy white, black pill." },
-  { key: "ironwood", label: "Ironwood", blurb: "Dark, rugged, one metal accent." },
+export const SCHEMES = [
+  { key: "classic", label: "Navy & Gold" },
+  { key: "forge", label: "Forge Metal" },
+  { key: "atelier", label: "Atelier" },
+  { key: "command", label: "Command Glow" },
+  { key: "aurora", label: "Aurora" },
+  { key: "studio", label: "Clean Studio" },
+  { key: "ironwood", label: "Ironwood" },
 ] as const;
-export type AppStyle = (typeof APP_STYLES)[number]["key"];
-export const DEFAULT_STYLE: AppStyle = "forge";
-/** Styles that set data-style (every style but Classic). */
-const STYLED: string[] = APP_STYLES.map((s) => s.key).filter((k) => k !== "classic");
-/** Styles that show the metal color picker (data-pal). */
-export const HAS_PALETTE: readonly AppStyle[] = ["forge", "ironwood"];
+export type Scheme = (typeof SCHEMES)[number]["key"];
+export const DEFAULT_SCHEME: Scheme = "forge";
+
+export const LAYOUTS = [
+  { key: "forge", label: "Forge", blurb: "Top menu, riveted plates" },
+  { key: "atelier", label: "Atelier", blurb: "Clean side menu, metric band" },
+  { key: "command", label: "Command Center", blurb: "Glowing rail, gold pill" },
+  { key: "classic", label: "Classic", blurb: "The original side menu" },
+] as const;
+export type Layout = (typeof LAYOUTS)[number]["key"];
+export const DEFAULT_LAYOUT: Layout = "forge";
 
 export const MOODS = [
   { key: "gold", label: "Gold" }, { key: "ocean", label: "Ocean" }, { key: "ember", label: "Ember" },
@@ -30,38 +37,78 @@ export const PALETTES = [
 ] as const;
 export type Palette = (typeof PALETTES)[number]["key"];
 
-const STYLE_KEY = "sl-style", MOOD_KEY = "sl-mood", PAL_KEY = "sl-pal";
+/** The tiles in Settings → Appearance → Color Scheme. Forge's three metals are their own tiles; Aurora and Ironwood show their variants under the grid. */
+export const SCHEME_TILES: { id: string; label: string; scheme: Scheme; pal?: Palette }[] = [
+  { id: "forge-copper", label: "Forge Copper", scheme: "forge", pal: "copper" },
+  { id: "forge-hunter", label: "Forge Hunter & Brass", scheme: "forge", pal: "hunter" },
+  { id: "forge-oxblood", label: "Forge Oxblood & Gold", scheme: "forge", pal: "oxblood" },
+  { id: "classic", label: "Navy & Gold", scheme: "classic" },
+  { id: "atelier", label: "Atelier", scheme: "atelier" },
+  { id: "command", label: "Command Glow", scheme: "command" },
+  { id: "aurora", label: "Aurora", scheme: "aurora" },
+  { id: "studio", label: "Clean Studio", scheme: "studio" },
+  { id: "ironwood", label: "Ironwood", scheme: "ironwood" },
+];
+
+const SCHEME_KEY = "sl-scheme", LAYOUT_KEY = "sl-layout", MOOD_KEY = "sl-mood", PAL_KEY = "sl-pal";
+/** Before the split there was one "App Style" (sl-style). Old values map to the same-named layout (or Classic) + the same-named colors. */
+const OLD_STYLE_KEY = "sl-style";
+const SCHEME_KEYS: string[] = SCHEMES.map((s) => s.key);
+const LAYOUT_KEYS: string[] = LAYOUTS.map((l) => l.key);
+
+/** Pure version of the start-up rule, so it can be tested. */
+export function resolveAppearance(saved: { scheme?: string | null; layout?: string | null; style?: string | null }): { scheme: Scheme; layout: Layout } {
+  const old = saved.style ?? null;
+  const s = saved.scheme ?? old;
+  const l = saved.layout ?? (old ? (LAYOUT_KEYS.includes(old) ? old : "classic") : null);
+  return {
+    scheme: (s && SCHEME_KEYS.includes(s) ? s : DEFAULT_SCHEME) as Scheme,
+    layout: (l && LAYOUT_KEYS.includes(l) ? l : DEFAULT_LAYOUT) as Layout,
+  };
+}
 
 /**
- * Runs before the page paints (inlined in the root layout) so there's no flash of the wrong style.
- * Nothing saved (or storage blocked) → Forge. "classic" → no data-style.
+ * Runs before the page paints (inlined in the root layout) so there's no flash of the wrong colors or frame.
+ * Mirrors resolveAppearance. Nothing saved (or storage blocked) → Forge layout + Forge Copper.
  */
-export const appearanceInit = `;(function(){var d=document.documentElement,s=null,m=null,p=null;try{s=localStorage.getItem('${STYLE_KEY}');m=localStorage.getItem('${MOOD_KEY}');p=localStorage.getItem('${PAL_KEY}')}catch(e){}if(s!=='classic')d.dataset.style=${JSON.stringify(STYLED)}.indexOf(s)>=0?s:'${DEFAULT_STYLE}';if(m&&m!=='gold')d.dataset.mood=m;if(p&&p!=='copper')d.dataset.pal=p})();`;
+export const appearanceInit = `;(function(){var d=document.documentElement,g=function(k){try{return localStorage.getItem(k)}catch(e){return null}},S=${JSON.stringify(SCHEME_KEYS)},L=${JSON.stringify(LAYOUT_KEYS)},o=g('${OLD_STYLE_KEY}'),s=g('${SCHEME_KEY}'),l=g('${LAYOUT_KEY}'),m=g('${MOOD_KEY}'),p=g('${PAL_KEY}');if(!s)s=o;if(!l&&o)l=L.indexOf(o)>=0?o:'classic';d.dataset.scheme=S.indexOf(s)>=0?s:'${DEFAULT_SCHEME}';d.dataset.layout=L.indexOf(l)>=0?l:'${DEFAULT_LAYOUT}';if(m&&m!=='gold')d.dataset.mood=m;if(p&&p!=='copper')d.dataset.pal=p})();`;
 
-export function currentStyle(): AppStyle {
-  const s = typeof document !== "undefined" ? document.documentElement.dataset.style : undefined;
-  return (STYLED.find((k) => k === s) ?? "classic") as AppStyle;
+const root = () => (typeof document !== "undefined" ? document.documentElement : null);
+const save = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } };
+
+export function currentScheme(): Scheme {
+  const s = root()?.dataset.scheme;
+  return (SCHEME_KEYS.includes(s ?? "") ? s : DEFAULT_SCHEME) as Scheme;
+}
+export function setScheme(s: Scheme) {
+  const r = root(); if (!r) return;
+  r.dataset.scheme = s;
+  save(SCHEME_KEY, s);
+}
+export function currentLayout(): Layout {
+  const l = root()?.dataset.layout;
+  return (LAYOUT_KEYS.includes(l ?? "") ? l : DEFAULT_LAYOUT) as Layout;
+}
+export function setLayout(l: Layout) {
+  const r = root(); if (!r) return;
+  r.dataset.layout = l;
+  save(LAYOUT_KEY, l);
 }
 export function currentMood(): Mood {
-  const m = typeof document !== "undefined" ? document.documentElement.dataset.mood : undefined;
+  const m = root()?.dataset.mood;
   return (MOODS.find((x) => x.key === m)?.key ?? "gold") as Mood;
 }
-export function setStyle(s: AppStyle) {
-  const root = document.documentElement;
-  if (s === "classic") delete root.dataset.style; else root.dataset.style = s;
-  try { localStorage.setItem(STYLE_KEY, s); } catch { /* storage blocked */ }
-}
 export function setMood(m: Mood) {
-  const root = document.documentElement;
-  if (m === "gold") delete root.dataset.mood; else root.dataset.mood = m;
-  try { localStorage.setItem(MOOD_KEY, m); } catch { /* storage blocked */ }
+  const r = root(); if (!r) return;
+  if (m === "gold") delete r.dataset.mood; else r.dataset.mood = m;
+  save(MOOD_KEY, m);
 }
 export function currentPalette(): Palette {
-  const p = typeof document !== "undefined" ? document.documentElement.dataset.pal : undefined;
+  const p = root()?.dataset.pal;
   return (PALETTES.find((x) => x.key === p)?.key ?? "copper") as Palette;
 }
 export function setPalette(p: Palette) {
-  const root = document.documentElement;
-  if (p === "copper") delete root.dataset.pal; else root.dataset.pal = p;
-  try { localStorage.setItem(PAL_KEY, p); } catch { /* storage blocked */ }
+  const r = root(); if (!r) return;
+  if (p === "copper") delete r.dataset.pal; else r.dataset.pal = p;
+  save(PAL_KEY, p);
 }

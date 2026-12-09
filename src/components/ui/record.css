@@ -87,7 +87,7 @@
 .sl-split>.dragbar{align-self:stretch;min-height:240px}
 .sl-list{min-width:0}
 .sl-list>.card{padding:10px 12px 12px}
-.sl-prev{position:sticky;top:var(--sl-gap);min-width:0}
+.sl-prev{position:sticky;top:calc(var(--sl-shell-top) + var(--sl-gap));min-width:0}
 .rec-pv .rec-who{flex-direction:row;align-items:center}
 .rec-pv .rec-av .bigLogo,.rec-pv .rec-av .rec-ini{width:48px;height:48px;font-size:19px;border-radius:12px}
 .rec-pv .rec-av .rec-ini.round{border-radius:50%}
