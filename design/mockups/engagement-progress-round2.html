@@ -1,0 +1,475 @@
+<title>Engagement Progress Round 2</title>
+<meta name="claude:search" content="Round two of engagement progress bar designs for a consulting portal: Telemetry Blade (a thin light-blade with plan versus actual vernier ticks), Sun-Path Guide (a sunrise-to-sunset arc with a stage checklist), and Kinetic Chevron Rail (expanding chevrons with a next-step action bar). A slider moves the engagement live; each has a full version and list-row version, a stage details drawer, phone preview and light/dark mode. Made-up sample data.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: three hybrids built from four liked designs, judged side by side
+   IDEA progress you can read like an instrument, a day, and a to-do list
+   PICTURE light-blade, sun arc, chevron rail; one shared slider drives all three
+   COLOUR Selah navy ground, metallic gold = active, lime = done, red = late only
+   TYPE Cinzel titles + Inter numbers + JetBrains Mono dates/eyebrows
+   LAYOUT sticky control bar, three stacked option cards (full version, then list rows), shared details drawer */
+:root{--bg:#0B1222;--panel:#111A2E;--sur:#111A2E;--sur2:#16213A;--glass:rgba(255,255,255,.035);--line:rgba(255,255,255,.08);--line2:rgba(160,178,214,.26);--ink:#F1EEE6;--mut:#B4BAC6;--faint:#98A1B3;--gold:#C5A059;--gink:#E3C88E;--lime:#6CC191;--red:#E37064;--amber:#E09A50;--blue:#4F7FD6;--track:rgba(160,178,214,.16);--shadow:0 14px 40px rgba(0,0,0,.4);--glow:0 0 0 1px rgba(197,160,89,.55),0 0 22px rgba(197,160,89,.35);--sky1:#16213F;--sky2:#0D1528;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#F4F4F4;--panel:#fff;--sur:#fff;--sur2:#F7F6F2;--glass:rgba(17,26,46,.025);--line:rgba(17,26,46,.10);--line2:rgba(17,26,46,.22);--ink:#1F2433;--mut:#50555F;--faint:#696E78;--gink:#8C6A2C;--lime:#2F7D52;--red:#B4443A;--amber:#A3600F;--blue:#2F5FB0;--track:rgba(17,26,46,.10);--shadow:0 8px 24px rgba(17,26,46,.08);--glow:0 0 0 1px rgba(197,160,89,.6),0 0 16px rgba(197,160,89,.28);--sky1:#FBF6EA;--sky2:#FFFFFF;color-scheme:light}}
+:root[data-theme=light]{--bg:#F4F4F4;--panel:#fff;--sur:#fff;--sur2:#F7F6F2;--glass:rgba(17,26,46,.025);--line:rgba(17,26,46,.10);--line2:rgba(17,26,46,.22);--ink:#1F2433;--mut:#50555F;--faint:#696E78;--gink:#8C6A2C;--lime:#2F7D52;--red:#B4443A;--amber:#A3600F;--blue:#2F5FB0;--track:rgba(17,26,46,.10);--shadow:0 8px 24px rgba(17,26,46,.08);--glow:0 0 0 1px rgba(197,160,89,.6),0 0 16px rgba(197,160,89,.28);--sky1:#FBF6EA;--sky2:#FFFFFF;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:Cinzel,Georgia,serif;font-weight:600;margin:0;letter-spacing:.02em}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.eb{font:600 10.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--gink)}
+.wrap{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+/* control bar */
+.top{position:sticky;top:0;z-index:30;background:var(--panel);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding-block:10px}
+.top h1{font-size:17px;margin-right:auto}
+.ctl{display:grid;grid-template-columns:auto minmax(120px,1fr) auto;gap:10px;align-items:center;flex:1 1 420px}
+.ctl label{font-size:12.5px;color:var(--mut);font-weight:600;white-space:nowrap}
+.ctl output{font-weight:700;color:var(--gink);white-space:nowrap;min-width:140px}
+input[type=range]{width:100%;accent-color:#C5A059;height:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:var(--sur2);font-weight:600;white-space:nowrap}
+.btn:hover{border-color:var(--gold)}
+.btn[aria-pressed=true]{border-color:var(--gold);color:var(--gink);box-shadow:var(--glow)}
+.btn.pri{background:var(--gold);color:#111A2E;border-color:var(--gold);box-shadow:0 0 18px rgba(197,160,89,.35);position:relative;overflow:hidden}
+.btn.pri::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);background-size:250% 100%;animation:shim 3.2s ease-in-out infinite}
+@keyframes shim{0%{background-position:150% 0}60%,100%{background-position:-60% 0}}
+.lead{padding-block:18px 4px;color:var(--mut);max-width:860px}
+.lead b{color:var(--ink)}
+main.phone{max-width:390px;padding-inline:0}
+main.phone .opt{border-radius:22px}
+/* option cards */
+.opt{container-type:inline-size;background:var(--sur);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);margin-block:16px;overflow:hidden}
+.oh{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;padding:16px 18px 0}
+.oh .num{font:700 13px Inter;color:#111A2E;background:var(--gold);border-radius:8px;padding:1px 8px;margin-top:3px}
+.oh .tt{flex:1 1 300px}
+.oh h2{font-size:19px}
+.oh p{margin:2px 0 0;color:var(--mut)}
+.from{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.from span{font-size:11px;font-weight:600;color:var(--faint);border:1px solid var(--line2);border-radius:999px;padding:1px 8px}
+.pick.on{background:var(--gold);color:#111A2E;border-color:var(--gold);box-shadow:var(--glow)}
+.full{padding:18px}
+.lab{font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.09em;color:var(--faint);margin-bottom:10px;text-transform:uppercase}
+.chip{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.chip.late{color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}
+.chip.ok{color:var(--lime);background:color-mix(in srgb,var(--lime) 14%,transparent)}
+.chip.act{color:var(--gink);background:color-mix(in srgb,var(--gold) 16%,transparent)}
+.chip.up{color:var(--faint);background:var(--track)}
+/* shared engagement header */
+.eh{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 22px;margin-bottom:16px}
+.eh .who{flex:1 1 220px}
+.eh .who b{display:block;font-size:16px}
+.eh .big{font-size:34px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.eh .big small{font-size:12px;font-weight:600;color:var(--faint);letter-spacing:0;margin-left:4px}
+.eh .kv{display:grid;gap:2px}
+.eh .kv b{font-size:15px}
+/* list rows */
+.rows{border-top:1px dashed var(--line2);background:var(--sur2)}
+.rows .lab{padding:12px 18px 0;margin:0}
+.row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.7fr) auto;gap:16px;align-items:center;min-height:56px;padding:6px 18px;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .n b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .n span{font-size:12px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.row .viz{display:block;width:100%;text-align:left;border-radius:8px;padding:4px 0}
+@container (max-width:560px){.row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding-block:10px}.row .viz{grid-column:1/-1;grid-row:2}}
+
+/* ── 1 TELEMETRY BLADE ── */
+.tb{position:relative;border-radius:16px;padding:18px;background:linear-gradient(160deg,var(--glass),transparent 60%),var(--sur2);border:1px solid var(--line);overflow:hidden}
+.tb::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 39px,var(--line) 39px 40px);opacity:.5;pointer-events:none;mask:linear-gradient(180deg,transparent,#000 40%,#000 70%,transparent)}
+.inst{position:relative;padding-top:64px;margin-bottom:12px}
+.hud{position:absolute;top:0;transform:translateX(-50%);left:clamp(86px,var(--x),calc(100% - 86px));transition:left .25s cubic-bezier(.16,1,.3,1);z-index:3;background:color-mix(in srgb,var(--panel) 82%,transparent);backdrop-filter:blur(8px);border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);box-shadow:var(--glow);border-radius:10px;padding:5px 12px;text-align:center;white-space:nowrap}
+.hud b{font-size:13.5px;color:var(--gink)}
+.hud small{display:block;font:500 10.5px "JetBrains Mono",monospace;color:var(--mut)}
+.hair{position:absolute;top:44px;bottom:-4px;left:var(--x);width:1px;background:linear-gradient(var(--gold),transparent);transition:left .25s cubic-bezier(.16,1,.3,1);z-index:2}
+.planl{position:relative;height:12px}
+.planl::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line2)}
+.planl i{position:absolute;top:1px;width:1px;height:10px;background:var(--faint);transform:translateX(-.5px)}
+.planl em{position:absolute;left:0;top:-15px;font:600 9.5px "JetBrains Mono",monospace;color:var(--faint);letter-spacing:.08em;font-style:normal}
+.vern{display:block;width:100%;height:14px;overflow:visible}
+.blade{position:relative;height:8px;border-radius:4px;background:var(--track)}
+.bs{position:absolute;top:0;bottom:0;border-radius:3px;transition:left .25s,width .25s cubic-bezier(.16,1,.3,1)}
+.bs.d{background:var(--lime);box-shadow:0 0 10px color-mix(in srgb,var(--lime) 45%,transparent)}
+.bs .over{position:absolute;right:0;top:0;bottom:0;border-radius:0 3px 3px 0;background:repeating-linear-gradient(135deg,var(--red) 0 3px,color-mix(in srgb,var(--red) 55%,transparent) 3px 6px);box-shadow:0 0 10px color-mix(in srgb,var(--red) 50%,transparent)}
+.bs .over em{position:absolute;bottom:12px;right:-4px;font:700 10.5px "JetBrains Mono",monospace;color:var(--red);font-style:normal;white-space:nowrap}
+.bs.c{background:color-mix(in srgb,var(--gold) 14%,transparent);outline:1px solid color-mix(in srgb,var(--gold) 45%,transparent)}
+.bs.c .fill{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#8C6A2C,#C5A059 70%,#F4DFA8);transition:width .25s cubic-bezier(.16,1,.3,1)}
+.bs.c .fill::after{content:"";position:absolute;right:-5px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:#FFF3D2;box-shadow:0 0 0 3px rgba(197,160,89,.45),0 0 18px 6px rgba(197,160,89,.7);animation:tip 1.6s ease-in-out infinite}
+@keyframes tip{50%{box-shadow:0 0 0 6px rgba(197,160,89,.15),0 0 26px 10px rgba(197,160,89,.45)}}
+.run{position:absolute;left:0;top:0;bottom:0;overflow:hidden;border-radius:4px;pointer-events:none;transition:width .25s}
+.run i{position:absolute;top:0;bottom:0;width:90px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);mix-blend-mode:overlay;animation:run 2.6s linear infinite}
+@keyframes run{from{left:-90px}to{left:100%}}
+.bticks{position:relative;height:8px}
+.bticks i{position:absolute;top:2px;width:1px;height:6px;background:var(--line2)}
+.slabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.sl{border:1px solid var(--line);border-radius:10px;padding:7px 9px;text-align:left;background:var(--glass);transition:border-color .2s,transform .2s}
+.sl:hover{border-color:var(--gold);transform:translateY(-1px)}
+.sl b{display:flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap;overflow:hidden}
+.sl b span{overflow:hidden;text-overflow:ellipsis}
+.sl b::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--track);box-shadow:0 0 0 1px var(--line2)}
+.sl.d b::before{background:var(--lime);box-shadow:none}
+.sl.c{border-color:var(--gold);box-shadow:var(--glow)}
+.sl.c b::before{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.sl.late b::before{background:var(--red)}
+.sl small{display:block;font:500 10.5px "JetBrains Mono",monospace;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sl .sn{display:none}
+.tfoot{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut)}
+.tfoot b{color:var(--ink)}
+.leg{display:flex;gap:12px;flex-wrap:wrap;margin-left:auto;font-size:11.5px;color:var(--faint)}
+.leg span{display:inline-flex;align-items:center;gap:5px}
+.leg i{width:14px;height:4px;border-radius:2px;display:inline-block}
+.rb{position:relative;height:5px;border-radius:3px;background:var(--track);margin-bottom:5px}
+.rb .bs .fill::after{width:8px;height:8px;margin-top:-4px;right:-3px}
+.rtx{display:flex;justify-content:space-between;gap:8px;font-size:11.5px}
+.rtx b{color:var(--gink)}
+@container (max-width:560px){.slabs{grid-template-columns:repeat(4,minmax(0,1fr))}.sl .ln{display:none}.sl .sn{display:inline}.leg{margin-left:0}.tb{padding:14px}}
+
+/* ── 2 SUN-PATH GUIDE ── */
+.sp{border-radius:16px;border:1px solid var(--line);overflow:hidden;background:var(--sur2)}
+.sky{position:relative;background:radial-gradient(260px 200px at var(--sx) var(--sy),color-mix(in srgb,var(--gold) 26%,transparent),transparent 70%),linear-gradient(180deg,var(--sky1),var(--sky2));transition:background .3s}
+.sky svg{display:block;width:100%;overflow:visible}
+.sky .sn-node{cursor:pointer}
+.sky .sn-node:hover circle.nd{stroke:var(--gold)}
+.rays{transform-box:fill-box;transform-origin:center;animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.halo{transform-box:fill-box;transform-origin:center;animation:halo 2.4s ease-out infinite}
+@keyframes halo{from{transform:scale(.6);opacity:.7}to{transform:scale(1.9);opacity:0}}
+.arcg{filter:drop-shadow(0 0 6px rgba(197,160,89,.65))}
+.guide{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.guide>div{background:var(--sur2);padding:14px 16px}
+.guide h4{font-size:14px;margin-bottom:8px}
+.ck{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.ck li{display:flex;align-items:center;gap:9px;font-size:13px}
+.ck li i{flex:none;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line2);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;transition:all .2s}
+.ck li.y i{background:var(--lime);border-color:var(--lime);color:#0B1222}
+.ck li.y span{color:var(--mut);text-decoration:line-through;text-decoration-color:var(--line2)}
+.ck li.nx{color:var(--gink);font-weight:600}
+.ck li.nx i{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 20%,transparent)}
+.ck li em{font-style:normal;font-size:10.5px;font-weight:700;color:#111A2E;background:var(--gold);border-radius:999px;padding:0 7px;margin-left:auto}
+.kvs{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:13px}
+.kvs span{color:var(--mut)}
+.kvs b{text-align:right;font-family:"JetBrains Mono",monospace;font-weight:600;font-size:12.5px}
+.nxt{display:grid;gap:10px;align-content:start}
+.nxt .big{font-size:15px;font-weight:700}
+.nxt small{color:var(--mut)}
+.prog{height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#8C6A2C,#C5A059);border-radius:3px;transition:width .25s}
+@container (max-width:720px){.guide{grid-template-columns:1fr}}
+
+/* ── 3 KINETIC CHEVRON RAIL ── */
+.cr{display:flex;gap:3px;height:96px}
+.cv{--cut:14px;position:relative;flex:1 1 0;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:10px 12px 12px calc(var(--cut) + 10px);background:var(--sur2);clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% 50%,calc(100% - var(--cut)) 100%,0 100%,var(--cut) 50%);text-align:left;transition:flex-grow .45s cubic-bezier(.16,1,.3,1),background .3s;overflow:hidden}
+.cv:first-child{clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% 50%,calc(100% - var(--cut)) 100%,0 100%);padding-left:14px;border-radius:12px 0 0 12px}
+.cv:last-child{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,var(--cut) 50%);border-radius:0 12px 12px 0}
+.cv:hover{background:color-mix(in srgb,var(--gold) 8%,var(--sur2))}
+.cv b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv small{font:500 10.5px "JetBrains Mono",monospace;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv.d b{color:var(--ink)}
+.cv.d b::before{content:"✓ ";color:var(--lime)}
+.cv.c{flex-grow:2.8;background:linear-gradient(120deg,color-mix(in srgb,var(--gold) 26%,var(--sur2)),color-mix(in srgb,var(--gold) 8%,var(--sur2)))}
+.cv.c b{font-size:15px;color:var(--gink)}
+.cv.f b{color:var(--faint);font-weight:600}
+.cv .lb{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--track)}
+.cv .lb i{position:absolute;left:0;top:0;bottom:0;transition:width .3s cubic-bezier(.16,1,.3,1)}
+.cv.d .lb i{width:100%;background:var(--lime);overflow:hidden}
+.cv.d .lb i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);background-size:40% 100%;background-repeat:no-repeat;animation:relay 2.8s linear infinite;animation-delay:var(--dl)}
+@keyframes relay{0%{background-position:-60% 0}30%,100%{background-position:160% 0}}
+.cv.c .lb i{background:linear-gradient(90deg,#8C6A2C,#C5A059 70%,#F4DFA8);box-shadow:0 0 12px rgba(197,160,89,.8)}
+.cv .tag{position:absolute;top:8px;right:calc(var(--cut) + 4px);font:700 10px "JetBrains Mono",monospace;color:var(--red);background:color-mix(in srgb,var(--red) 16%,transparent);border-radius:999px;padding:0 6px}
+.dots{display:flex;gap:4px;align-items:center;margin-top:2px}
+.dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--gold)}
+.dots i.y{background:var(--gold);box-shadow:0 0 6px var(--gold)}
+.dots span{font:600 10.5px "JetBrains Mono",monospace;color:var(--gink);margin-left:4px}
+.sched{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center;margin-top:16px;font:600 10px "JetBrains Mono",monospace;color:var(--faint);letter-spacing:.06em}
+.lane{position:relative;height:8px;border-radius:4px;background:var(--track)}
+.lane i{position:absolute;top:0;bottom:0;border-radius:3px}
+.lane.p i{border:1px dashed var(--line2);background:transparent}
+.lane .today{position:absolute;top:-6px;bottom:-26px;width:2px;background:var(--gold);box-shadow:0 0 8px var(--gold);border-radius:1px;z-index:2;transition:left .25s}
+.mos{position:relative;height:14px}
+.mos span{position:absolute;transform:translateX(-50%)}
+.nbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;margin-top:18px;padding:14px 16px;border-radius:14px;border:1px solid color-mix(in srgb,var(--gold) 40%,var(--line));background:linear-gradient(100deg,color-mix(in srgb,var(--gold) 10%,transparent),transparent 60%)}
+.nbar .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--gold);color:#111A2E;font-weight:800;font-size:18px;box-shadow:var(--glow);animation:tip 2s ease-in-out infinite}
+.nbar .big{font-size:16px;font-weight:700}
+.nbar small{display:block;color:var(--mut);font-size:12.5px}
+.mch{display:flex;gap:2px;height:16px;margin-bottom:5px}
+.mch i{--cut:5px;flex:1 1 0;background:var(--track);clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% 50%,calc(100% - var(--cut)) 100%,0 100%,var(--cut) 50%);position:relative;overflow:hidden;transition:flex-grow .4s}
+.mch i.d{background:var(--lime)}
+.mch i.d::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent);background-size:50% 100%;background-repeat:no-repeat;animation:relay 2.8s linear infinite;animation-delay:var(--dl)}
+.mch i.c{flex-grow:2.4;background:color-mix(in srgb,var(--gold) 22%,var(--track))}
+.mch i.c b{position:absolute;left:0;top:0;bottom:0;background:var(--gold)}
+@container (max-width:620px){
+  .cr{flex-direction:column;height:auto;gap:4px}
+  .cv,.cv:first-child,.cv:last-child{clip-path:none;border-radius:10px;padding:10px 14px 12px;min-height:44px;flex:none}
+  .cv.c{min-height:78px}
+  .cv .tag{right:10px}
+  .nbar{grid-template-columns:auto minmax(0,1fr)}
+  .nbar .btn{grid-column:1/-1}
+}
+
+/* drawer (shared Details panel) */
+.scrim{position:fixed;inset:0;background:rgba(5,9,18,.5);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.dr{position:fixed;top:0;right:0;bottom:0;width:min(400px,100vw);background:var(--panel);border-left:1px solid var(--line);box-shadow:var(--shadow);z-index:41;transform:translateX(105%);transition:transform .28s cubic-bezier(.16,1,.3,1);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.dr.on{transform:none}
+.dr:not(.on){visibility:hidden;transition:transform .28s,visibility 0s .28s}
+.dr-h{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dr-h h3{font-size:19px;margin-right:auto}
+.dr-b{padding:16px 18px;overflow:auto;display:grid;gap:18px;align-content:start}
+.pva{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:12.5px}
+.pva .bar{height:8px;border-radius:4px;background:var(--track);overflow:hidden}
+.pva .bar i{display:block;height:100%;border-radius:4px}
+@media (max-width:560px){.dr{top:auto;width:100vw;max-height:82vh;border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;transform:translateY(105%)}.dr.on{transform:none}}
+.foot{color:var(--faint);font-size:12.5px;padding-block:6px 40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<div class="top"><div class="wrap">
+  <h1>Engagement Progress · Round 2</h1>
+  <div class="ctl"><label for="stage">Try Any Point</label><input id="stage" type="range" min="0" max="699" value="362"><output id="out" class="mono">Audit · 62%</output></div>
+  <button class="btn" id="phoneBtn" aria-pressed="false">Phone Preview</button>
+  <button class="btn" id="themeBtn">Light / Dark</button>
+</div></div>
+
+<main class="wrap" id="main">
+  <p class="lead">Three new designs, each built from the four you liked: Gemini's <b>Light-Blade</b> and <b>Sun-Path Arc</b>, plus my <b>Guided Path</b> and <b>Plan Vs Actual</b>. Drag the slider, tap any stage for its details, and try <b>Mark Done</b>: it really ticks off the next step. Use <b>Phone Preview</b> to see each one at phone width.</p>
+
+  <section class="opt" id="opt1">
+    <div class="oh"><span class="num">1</span><div class="tt"><h2>Telemetry Blade</h2><p>A razor-thin light beam like a car's dashboard. Ticks above it show the original plan; where a stage ran late, the ticks lean over in red, so you can see exactly how far the schedule slid and why. A light pulse runs along finished work.</p><div class="from"><span>Light-Blade</span><span>Plan Vs Actual</span></div></div><button class="btn pick" data-pick="Telemetry Blade">Pick This One</button></div>
+    <div class="full"><div class="lab">Engagement Page</div><div id="f1"></div></div>
+    <div class="rows"><div class="lab">Engagements List</div><div id="r1"></div></div>
+  </section>
+
+  <section class="opt" id="opt2">
+    <div class="oh"><span class="num">2</span><div class="tt"><h2>Sun-Path Guide</h2><p>The engagement is one day: sunrise at kickoff, sunset at close. The sun is where we are; a faint "Plan" sun shows where we should be, with the gap in red. Tap any stage on the arc and the guide below shows its checklist, dates and next step.</p><div class="from"><span>Sun-Path Arc</span><span>Guided Path</span><span>Plan Vs Actual</span></div></div><button class="btn pick" data-pick="Sun-Path Guide">Pick This One</button></div>
+    <div class="full"><div class="lab">Engagement Page</div><div id="f2"></div></div>
+    <div class="rows"><div class="lab">Engagements List</div><div id="r2"></div></div>
+  </section>
+
+  <section class="opt" id="opt3">
+    <div class="oh"><span class="num">3</span><div class="tt"><h2>Kinetic Chevron Rail</h2><p>Bold arrows with a light-blade along the bottom of each. The current stage stretches open to show its steps; a pulse relays through finished stages into it. Under it, a Plan Vs Actual strip with a Today line, and one big "Next Step" button so the bar tells you what to do.</p><div class="from"><span>Guided Path</span><span>Light-Blade</span><span>Plan Vs Actual</span></div></div><button class="btn pick" data-pick="Kinetic Chevron Rail">Pick This One</button></div>
+    <div class="full"><div class="lab">Engagement Page</div><div id="f3"></div></div>
+    <div class="rows"><div class="lab">Engagements List</div><div id="r3"></div></div>
+  </section>
+
+  <p class="foot">Whichever you pick goes on the Engagements page and each engagement's page. The Engagement Journey card on Command Center V2 stays as it is. All names and places are made up.</p>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="dr" id="dr" aria-hidden="true" role="dialog" aria-label="Stage Details"><div class="dr-h"><h3 id="drT">Stage</h3><button class="btn" id="drX" aria-label="Close">✕</button></div><div class="dr-b" id="drB"></div></aside>
+
+<script>
+{
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const S = [
+  { n: "Lead", sn: "Lead", p: 7, a: 7, ck: ["First Call Held", "Needs Noted", "Fit Confirmed"] },
+  { n: "Proposal", sn: "Prop.", p: 10, a: 10, ck: ["Scope Written", "Price Set", "Proposal Signed"] },
+  { n: "Discovery", sn: "Disc.", p: 21, a: 24, ck: ["Intake Complete", "Vendor List Collected", "Bills For 12 Months"] },
+  { n: "Audit", sn: "Audit", p: 21, a: null, ck: ["Statements For Every Vendor", "Rates Checked Against Market", "Savings Estimated", "Findings Drafted"] },
+  { n: "Recommendations", sn: "Recs", p: 10, a: null, ck: ["Findings Review Held", "Client Picks Changes", "Savings Signed Off"] },
+  { n: "Implementation", sn: "Impl.", p: 30, a: null, ck: ["Vendor Letters Sent", "New Contracts In Place", "First Lower Bill Seen"] },
+  { n: "Closed", sn: "Close", p: 5, a: null, ck: ["Final Report Delivered", "Final Invoice Paid", "Review Requested"] }];
+const PLAN = S.reduce((a, s) => a + s.p, 0);
+const START = new Date(2026, 6, 28);
+const addD = (d) => { const x = new Date(START); x.setDate(x.getDate() + Math.round(d)); return x; };
+const fmt = (d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const ph = (sec) => `-${((performance.now() / 1000) % sec).toFixed(2)}s`; // keeps looping animations smooth across redraws
+
+// One engagement's numbers. late=false means every stage ran to plan.
+function eng(cur, pct, late = true) {
+  let t = 0, w = 0;
+  const M = S.map((s, i) => {
+    const st = i < cur ? "d" : i === cur ? "c" : "f";
+    const len = st === "d" ? (late && s.a ? s.a : s.p) : s.p;
+    const m = { ...s, i, st, aS: t, aE: t + len, wS: w, wE: w + s.p, late: st === "d" ? len - s.p : 0 };
+    t += len; w += s.p; return m;
+  });
+  const c = M[cur], slip = M.reduce((a, m) => a + m.late, 0);
+  const elapsed = c.aS + c.p * pct / 100, span = PLAN + slip, work = c.wS + c.p * pct / 100;
+  const pos = cur + pct / 100; // stage-units, 0..7
+  const planWork = Math.min(PLAN, elapsed); // where the plan says we'd be today
+  const pm = M.find((m) => planWork < m.wE) || M[6];
+  const planPos = pm.i + Math.min(1, (planWork - pm.wS) / pm.p);
+  const done = Math.floor(pct / 100 * c.ck.length);
+  return { M, c, cur, pct, slip, elapsed, span, work, pos, planPos, done, overall: Math.round(work / PLAN * 100), day: Math.round(elapsed), finish: addD(span), due: addD(c.aE), next: M[cur + 1] };
+}
+const health = (e) => e.slip > 0 ? `<span class="chip late">${e.slip} Days Behind</span>` : `<span class="chip ok">On Track</span>`;
+const others = [
+  { who: "Copperline Dental Group", what: "Process Consulting", e: () => eng(4, 40, false) },
+  { who: "Saltmarsh Outfitters", what: "Efficiency Audit", e: () => eng(2, 20, false) }];
+
+let cur = 3, pct = 62, sel = null, drawerStage = null;
+const live = () => eng(cur, pct);
+
+function head(e) {
+  return `<div class="eh"><div class="who"><span class="eb">Vendor &amp; Bill Cost Audit</span><b>Harbor &amp; Pine Bakery Co.</b></div>
+    <div><div class="big">${e.overall}%<small>Overall</small></div></div>
+    <div class="kv"><span class="eb">Day</span><b class="mono">${e.day} / ${e.span}</b></div>
+    <div class="kv"><span class="eb">Finish</span><b class="mono">${fmt(e.finish)}</b></div>${health(e)}</div>`;
+}
+function rows(fn) {
+  const L = live();
+  return [`<div class="row"><div class="n"><b>Harbor &amp; Pine Bakery Co.</b><span>Vendor &amp; Bill Cost Audit</span></div><button class="viz" data-stage="${L.cur}" aria-label="Open stage details">${fn(L)}</button>${health(L)}</div>`,
+    ...others.map((o) => { const e = o.e(); return `<div class="row"><div class="n"><b>${o.who}</b><span>${o.what}</span></div><div class="viz">${fn(e)}</div>${health(e)}</div>`; })].join("");
+}
+
+// ── 1 Telemetry Blade
+function blade(e, mini) {
+  const X = (d) => (d / e.span * 100).toFixed(3) + "%";
+  let segs = "";
+  e.M.forEach((m) => {
+    const len = m.aE - m.aS;
+    const style = `left:calc(${X(m.aS)} + 1px);width:calc(${X(len)} - 2px)`;
+    if (m.st === "d") segs += `<div class="bs d" style="${style}">${m.late > 0 ? `<div class="over" style="width:${(m.late / len * 100).toFixed(2)}%">${mini ? "" : `<em>+${m.late}d</em>`}</div>` : ""}</div>`;
+    else if (m.st === "c") segs += `<div class="bs c" style="${style}"><div class="fill" style="width:${e.pct}%"></div></div>`;
+  });
+  return segs + `<div class="run" style="width:${X(e.elapsed)}"><i style="animation-delay:${ph(2.6)}"></i></div>`;
+}
+function draw1(e) {
+  const X = (d) => (d / e.span * 100).toFixed(3);
+  const x = X(e.elapsed) + "%";
+  const planT = e.M.slice(0, 6).map((m) => `<i style="left:${X(m.wE)}%"></i>`).join("");
+  const vern = e.M.slice(0, 6).map((m) => { const a = X(m.wE) * 10, b = X(m.aE) * 10, off = Math.abs(a - b) > .5; return `<line x1="${a}" y1="0" x2="${b}" y2="14" stroke="${off ? "var(--red)" : "var(--line2)"}" stroke-width="${off ? 1.5 : 1}" vector-effect="non-scaling-stroke"/>`; }).join("");
+  const labs = e.M.map((m) => `<button class="sl ${m.st}${m.late > 0 ? " late" : ""}" data-stage="${m.i}"><b><span class="ln">${m.n}</span><span class="sn">${m.sn}</span></b><small>${m.st === "d" ? (m.late ? `+${m.late}d · ` : "") + fmt(addD(m.aE)) : m.st === "c" ? `${e.pct}% · ${fmt(addD(m.aE))}` : fmt(addD(m.aS))}</small></button>`).join("");
+  $("#f1").innerHTML = `<div class="tb">${head(e)}
+    <div class="inst" style="--x:${x}">
+      <div class="hud"><b>${e.c.n} · ${e.pct}%</b><small>Due ${fmt(e.due)} · Today Day ${e.day}</small></div><div class="hair"></div>
+      <div class="planl"><em>Plan</em>${planT}</div>
+      <svg class="vern" viewBox="0 0 1000 14" preserveAspectRatio="none" aria-hidden="true">${vern}</svg>
+      <div class="blade">${blade(e)}</div>
+    </div>
+    <div class="slabs">${labs}</div>
+    <div class="tfoot"><span>${e.next ? `Next <b>${e.next.n} · Starts ${fmt(addD(e.next.aS))}</b>` : "<b>Final Stage</b>"}</span><span>Started <b class="mono">${fmt(START)}</b></span>
+      <div class="leg"><span><i style="background:var(--lime)"></i>Done</span><span><i style="background:var(--gold)"></i>Active</span><span><i style="background:var(--red)"></i>Ran Late</span><span><i style="background:var(--line2);height:1px"></i>Plan Ticks</span></div></div></div>`;
+  $("#r1").innerHTML = rows((e) => `<div class="rb">${blade(e, true)}</div><div class="rtx"><span><b>${e.c.n} · ${e.pct}%</b></span><span class="mono" style="color:var(--faint)">Finish ${fmt(e.finish)}</span></div>`);
+}
+
+// ── 2 Sun-Path Guide
+function draw2(e) {
+  const box = $("#f2"), W = Math.max(300, box.clientWidth || 900), narrow = W < 560, H = narrow ? 210 : 270;
+  const pad = narrow ? 22 : 40, base = H - 36, h = H - (narrow ? 82 : 96);
+  const P = (f) => [pad + f * (W - pad * 2), base - Math.sin(Math.PI * f) * h];
+  const path = (a, b) => { if (b <= a) return ""; let d = ""; const n = Math.max(2, Math.ceil((b - a) * 90)); for (let k = 0; k <= n; k++) { const [x, y] = P(a + (b - a) * k / n); d += `${k ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`; } return d; };
+  const f = e.pos / 7, pf = e.planPos / 7, [sx, sy] = P(f), [gx, gy] = P(pf);
+  const s = sel ?? e.cur;
+  let nodes = "";
+  e.M.forEach((m) => {
+    const [x, y] = P((m.i + .5) / 7), r = narrow ? 11 : 9, on = m.i === s;
+    const fill = m.st === "d" ? "var(--lime)" : m.st === "c" ? "var(--sur2)" : "var(--sur2)";
+    const stroke = m.st === "c" ? "#C5A059" : m.st === "d" ? "var(--lime)" : "var(--line2)";
+    const inner = m.st === "d" ? "✓" : narrow ? m.i + 1 : "";
+    nodes += `<g class="sn-node" data-sel="${m.i}" role="button" tabindex="0" aria-label="${m.n}">
+      ${on ? `<circle cx="${x}" cy="${y}" r="${r + 6}" fill="none" stroke="#C5A059" stroke-width="1.5" stroke-dasharray="3 3"/>` : ""}
+      <circle class="nd" cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+      ${inner !== "" ? `<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="${m.st === "d" ? "#0B1222" : "var(--mut)"}">${inner}</text>` : ""}
+      ${narrow || m.st === "c" ? "" : `<text x="${x}" y="${y - 18}" text-anchor="middle" font-size="12" font-weight="700" fill="${m.st === "c" ? "var(--gink)" : m.st === "d" ? "var(--ink)" : "var(--faint)"}">${m.n}</text><text x="${x}" y="${y + 24}" text-anchor="middle" font-size="10.5" font-family="JetBrains Mono,monospace" fill="var(--faint)">${fmt(addD(m.st === "d" ? m.aE : m.aS))}</text>`}
+      ${m.late > 0 ? `<text x="${x}" y="${y + (narrow ? 26 : 38)}" text-anchor="middle" font-size="10.5" font-weight="700" font-family="JetBrains Mono,monospace" fill="var(--red)">+${m.late}d</text>` : ""}
+    </g>`;
+  });
+  const ticks = [1, 2, 3, 4, 5, 6].map((i) => { const [x, y] = P(i / 7); return `<circle cx="${x}" cy="${y}" r="2" fill="var(--faint)"/>`; }).join("");
+  const rays = Array.from({ length: 12 }, (_, k) => { const a = k * Math.PI / 6; return `<line x1="${(Math.cos(a) * 18).toFixed(1)}" y1="${(Math.sin(a) * 18).toFixed(1)}" x2="${(Math.cos(a) * (k % 2 ? 23 : 27)).toFixed(1)}" y2="${(Math.sin(a) * (k % 2 ? 23 : 27)).toFixed(1)}" stroke="#C5A059" stroke-width="2" stroke-linecap="round"/>`; }).join("");
+  const showGhost = e.planPos - e.pos > .02;
+  const svg = `<svg viewBox="0 0 ${W} ${H}" height="${H}" aria-label="Sun path progress">
+    <defs><radialGradient id="sunG"><stop offset="0" stop-color="#FFF3D2"/><stop offset=".55" stop-color="#E3C88E"/><stop offset="1" stop-color="#C5A059"/></radialGradient></defs>
+    <line x1="0" y1="${base}" x2="${W}" y2="${base}" stroke="var(--line2)" stroke-width="1"/>
+    <path d="${path(0, 1)}" fill="none" stroke="var(--line2)" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/>
+    <path d="${path(0, e.cur / 7)}" fill="none" stroke="var(--lime)" stroke-width="4" stroke-linecap="round"/>
+    <g class="arcg"><path d="${path(e.cur / 7, f)}" fill="none" stroke="#C5A059" stroke-width="5" stroke-linecap="round"/></g>
+    ${showGhost ? `<path d="${path(f, pf)}" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="4 4"/>` : ""}
+    ${ticks}
+    <line x1="${sx}" y1="${sy + 14}" x2="${sx}" y2="${base}" stroke="#C5A059" stroke-width="1" stroke-dasharray="2 3" opacity=".8"/>
+    <text x="${Math.min(W - 70, Math.max(70, sx))}" y="${base + 20}" text-anchor="middle" font-size="11" font-family="JetBrains Mono,monospace" font-weight="600" fill="var(--gink)">Today · Day ${e.day}</text>
+    <text x="4" y="${base + 20}" font-size="10.5" font-family="JetBrains Mono,monospace" fill="var(--faint)">${narrow ? "" : "Sunrise · "}${fmt(START)}</text>
+    <text x="${W - 4}" y="${base + 20}" text-anchor="end" font-size="10.5" font-family="JetBrains Mono,monospace" fill="var(--faint)">${narrow ? "" : "Sunset · "}${fmt(e.finish)}</text>
+    ${showGhost ? `<g><circle cx="${gx}" cy="${gy}" r="10" fill="none" stroke="var(--faint)" stroke-width="1.5" stroke-dasharray="3 3"/><text x="${gx}" y="${gy + 26}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--red)">Plan</text></g>` : ""}
+    ${nodes}
+    <g transform="translate(${sx.toFixed(1)} ${sy.toFixed(1)})" style="pointer-events:none"><circle class="halo" r="16" fill="#C5A059" opacity=".5" style="animation-delay:${ph(2.4)}"/><g class="rays" style="animation-delay:${ph(18)}">${rays}</g><circle r="13" fill="url(#sunG)" stroke="#FFF3D2" stroke-width="1.5"/><text y="-34" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--gink)">${e.c.n} · ${e.pct}%</text></g>
+  </svg>`;
+  const m = e.M[s], stDone = m.st === "d" ? m.ck.length : m.st === "c" ? e.done : 0;
+  const items = m.ck.map((t, k) => { const y = k < stDone, nx = m.st === "c" && k === stDone; return `<li class="${y ? "y" : ""}${nx ? " nx" : ""}"><i>${y ? "✓" : ""}</i><span>${t}</span>${nx ? "<em>Up Next</em>" : ""}</li>`; }).join("");
+  const actual = m.st === "d" ? `${m.aE - m.aS} Days` : m.st === "c" ? `${Math.round(m.p * e.pct / 100)} So Far` : "—";
+  const nextTxt = m.st === "c" ? (stDone < m.ck.length ? `Next Step: <b>${m.ck[stDone]}</b>` : `All Steps Done`) : m.st === "d" ? "This Stage Is Done" : `Starts ${fmt(addD(m.aS))}`;
+  $("#f2").innerHTML = `<div class="sp"><div style="padding:16px 18px 0">${head(e)}</div>
+    <div class="sky" style="--sx:${(sx / W * 100).toFixed(1)}%;--sy:${sy.toFixed(0)}px">${svg}</div>
+    <div class="guide">
+      <div><h4>${m.st === "c" ? "To Finish: " : ""}${m.n}</h4><ul class="ck">${items}</ul></div>
+      <div><h4>Key Dates</h4><div class="kvs"><span>${m.st === "f" ? "Planned Start" : "Started"}</span><b>${fmt(addD(m.aS))}</b><span>${m.st === "d" ? "Finished" : "Due"}</span><b>${fmt(addD(m.aE))}</b><span>Planned</span><b>${m.p} Days</b><span>Actual</span><b style="color:${m.late > 0 ? "var(--red)" : "inherit"}">${actual}${m.late > 0 ? ` (+${m.late})` : ""}</b></div></div>
+      <div class="nxt"><div><span class="eb">${m.i === e.cur ? "Where We Are" : "Selected Stage"}</span><div class="big">${m.n}</div><small>${nextTxt}</small></div>
+        ${m.st === "c" ? `<div class="prog"><i style="width:${e.pct}%"></i></div><button class="btn pri" data-act="next">${stDone < m.ck.length ? "Mark Step Done ✓" : `Mark ${m.n} Complete`}</button>` : `<button class="btn" data-sel="${e.cur}">Back To Current Stage</button>`}
+      </div></div></div>`;
+  $("#r2").innerHTML = rows((e) => {
+    const w = 96, hh = 32, Q = (f) => [4 + f * (w - 8), hh - 4 - Math.sin(Math.PI * f) * (hh - 10)];
+    const pth = (a, b) => { if (b <= a) return ""; let d = ""; for (let k = 0; k <= 24; k++) { const [x, y] = Q(a + (b - a) * k / 24); d += `${k ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`; } return d; };
+    const [x, y] = Q(e.pos / 7);
+    return `<div style="display:flex;align-items:center;gap:12px"><svg width="${w}" height="${hh}" viewBox="0 0 ${w} ${hh}" style="flex:none;overflow:visible"><line x1="0" y1="${hh - 4}" x2="${w}" y2="${hh - 4}" stroke="var(--line2)"/><path d="${pth(0, 1)}" fill="none" stroke="var(--line2)" stroke-dasharray="2 3"/><path d="${pth(0, e.cur / 7)}" fill="none" stroke="var(--lime)" stroke-width="2.5"/><path d="${pth(e.cur / 7, e.pos / 7)}" fill="none" stroke="#C5A059" stroke-width="3"/><circle class="halo" cx="${x}" cy="${y}" r="6" fill="#C5A059" style="animation-delay:${ph(2.4)}"/><circle cx="${x}" cy="${y}" r="5" fill="#E3C88E" stroke="#C5A059" stroke-width="1.5"/></svg>
+      <div style="font-size:12px;line-height:1.35"><b style="color:var(--gink)">${e.cur + 1}/7 · ${e.c.n} ${e.pct}%</b><div class="mono" style="color:var(--faint);font-size:11px">Finish ${fmt(e.finish)}</div></div></div>`;
+  });
+}
+
+// ── 3 Kinetic Chevron Rail
+function draw3(e) {
+  const cvs = e.M.map((m) => {
+    const sub = m.st === "d" ? `${m.aE - m.aS}d · Done ${fmt(addD(m.aE))}` : m.st === "c" ? `Due ${fmt(e.due)} · ${e.pct}%` : `${m.p}d · ${fmt(addD(m.aS))}`;
+    const dots = m.st === "c" ? `<div class="dots">${m.ck.map((_, k) => `<i class="${k < e.done ? "y" : ""}"></i>`).join("")}<span>${e.done}/${m.ck.length} Steps</span></div>` : "";
+    return `<button class="cv ${m.st}" data-stage="${m.i}" style="--dl:${m.i * .22}s"><b>${m.n}</b><small>${sub}</small>${dots}${m.late > 0 ? `<span class="tag">+${m.late}d</span>` : ""}<span class="lb"><i style="${m.st === "c" ? `width:${e.pct}%` : ""}"></i></span></button>`;
+  }).join("");
+  const span = e.span + 2, X = (d) => (d / span * 100).toFixed(3) + "%";
+  const months = []; for (let d = 0; d <= span; d++) { const dt = addD(d); if (dt.getDate() === 1) months.push(`<span style="left:${X(d)}">${dt.toLocaleDateString("en-US", { month: "short" })}</span>`); }
+  const planL = e.M.map((m) => `<i style="left:calc(${X(m.wS)} + 1px);width:calc(${X(m.p)} - 2px)"></i>`).join("");
+  const actL = e.M.filter((m) => m.st !== "f").map((m) => { const len = m.aE - m.aS; if (m.st === "c") return `<i style="left:calc(${X(m.aS)} + 1px);width:calc(${X(m.p * e.pct / 100)} - 1px);background:#C5A059"></i>`; return `<i style="left:calc(${X(m.aS)} + 1px);width:calc(${X(m.p)} - 2px);background:var(--lime)"></i>${m.late > 0 ? `<i style="left:${X(m.aS + m.p)};width:calc(${X(m.late)} - 1px);background:var(--red)"></i>` : ""}`; }).join("");
+  const stepsLeft = e.c.ck.length - e.done, nextStep = stepsLeft > 0 ? e.c.ck[e.done] : null;
+  $("#f3").innerHTML = `${head(e)}<div class="cr">${cvs}</div>
+    <div class="sched"><span></span><div class="mos">${months.join("")}</div>
+      <span>PLAN</span><div class="lane p">${planL}</div>
+      <span>ACTUAL</span><div class="lane a">${actL}<span class="today" style="left:${X(e.elapsed)}"></span></div></div>
+    <div class="nbar"><div class="ic">→</div><div><span class="eb">${nextStep ? `Next Step · ${e.c.n}` : "Stage Ready"}</span><div class="big">${nextStep || `Mark ${e.c.n} Complete`}</div><small>${nextStep && stepsLeft > 1 ? `Then: ${e.c.ck[e.done + 1]} · ` : ""}Stage Due ${fmt(e.due)}${e.slip ? ` · ${e.slip} Days Behind` : ""}${e.next ? ` · Then ${e.next.n}` : ""}</small></div><button class="btn pri" data-act="next">${nextStep ? "Mark Done ✓" : "Complete Stage"}</button></div>`;
+  $("#r3").innerHTML = rows((e) => `<div class="mch">${e.M.map((m) => `<i class="${m.st}" style="--dl:${m.i * .22}s">${m.st === "c" ? `<b style="width:${e.pct}%"></b>` : ""}</i>`).join("")}</div><div class="rtx"><span><b>${e.c.n}</b> · ${e.done}/${e.c.ck.length} Steps</span><span class="mono" style="color:var(--faint)">${fmt(e.finish)}</span></div>`);
+}
+
+// Details drawer (the shared Details panel)
+function openDrawer(i) {
+  drawerStage = i; const e = live(), m = e.M[i];
+  const stDone = m.st === "d" ? m.ck.length : m.st === "c" ? e.done : 0;
+  const actual = m.st === "d" ? m.aE - m.aS : m.st === "c" ? Math.round(m.p * e.pct / 100) : 0, mx = Math.max(m.p, actual, 1);
+  const chip = m.st === "d" ? (m.late ? `<span class="chip late">Done · ${m.late} Days Late</span>` : `<span class="chip ok">Done On Time</span>`) : m.st === "c" ? `<span class="chip act">In Progress · ${e.pct}%</span>` : `<span class="chip up">Upcoming</span>`;
+  $("#drT").textContent = m.n;
+  $("#drB").innerHTML = `<div>${chip}</div>
+    <div><div class="lab">Plan Vs Actual</div><div class="pva"><span>Plan</span><div class="bar"><i style="width:${m.p / mx * 100}%;background:var(--line2)"></i></div><b class="mono">${m.p}d</b><span>Actual</span><div class="bar"><i style="width:${actual / mx * 100}%;background:${m.late > 0 ? "var(--red)" : m.st === "c" ? "#C5A059" : "var(--lime)"}"></i></div><b class="mono">${m.st === "f" ? "—" : actual + "d"}</b></div></div>
+    <div><div class="lab">Key Dates</div><div class="kvs"><span>${m.st === "f" ? "Planned Start" : "Started"}</span><b>${fmt(addD(m.aS))}</b><span>${m.st === "d" ? "Finished" : "Due"}</span><b>${fmt(addD(m.aE))}</b><span>Engagement Finish</span><b>${fmt(e.finish)}</b></div></div>
+    <div><div class="lab">Steps · ${stDone} Of ${m.ck.length}</div><ul class="ck">${m.ck.map((t, k) => { const y = k < stDone, nx = m.st === "c" && k === stDone; return `<li class="${y ? "y" : ""}${nx ? " nx" : ""}"><i>${y ? "✓" : ""}</i><span>${t}</span>${nx ? "<em>Up Next</em>" : ""}</li>`; }).join("")}</ul></div>
+    ${m.st === "c" ? `<button class="btn pri" data-act="next">${stDone < m.ck.length ? "Mark Step Done ✓" : `Mark ${m.n} Complete`}</button>` : ""}`;
+  $("#dr").classList.add("on"); $("#scrim").classList.add("on"); $("#dr").setAttribute("aria-hidden", "false");
+}
+function closeDrawer() { drawerStage = null; $("#dr").classList.remove("on"); $("#scrim").classList.remove("on"); $("#dr").setAttribute("aria-hidden", "true"); }
+
+function markNext() {
+  const n = S[cur].ck.length, done = Math.floor(pct / 100 * n);
+  if (done + 1 >= n) { if (cur < 6) { cur++; pct = 0; sel = null; } else pct = 99; }
+  else pct = Math.ceil((done + 1) / n * 100);
+  $("#stage").value = cur * 100 + Math.min(99, pct);
+  draw(); if (drawerStage !== null) openDrawer(cur);
+}
+
+function draw() {
+  const e = live();
+  $("#out").textContent = `${e.c.n} · ${pct}%`;
+  draw1(e); draw2(e); draw3(e);
+}
+
+$("#stage").addEventListener("input", (ev) => { const v = +ev.target.value; cur = Math.floor(v / 100); pct = v % 100; sel = null; draw(); if (drawerStage !== null) openDrawer(drawerStage); });
+document.addEventListener("click", (ev) => {
+  const t = ev.target.closest("[data-stage],[data-sel],[data-act],[data-pick]"); if (!t) return;
+  if (t.dataset.act === "next") return markNext();
+  if (t.dataset.pick) { $$(".pick").forEach((b) => { const on = b === t && !b.classList.contains("on"); b.classList.toggle("on", on); b.textContent = on ? "Picked ✓" : "Pick This One"; }); return; }
+  if (t.dataset.sel !== undefined) { sel = +t.dataset.sel === cur ? null : +t.dataset.sel; return draw(); }
+  if (t.dataset.stage !== undefined) openDrawer(+t.dataset.stage);
+});
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") closeDrawer(); if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches?.("[data-sel]")) { ev.preventDefault(); ev.target.dispatchEvent(new MouseEvent("click", { bubbles: true })); } });
+$("#scrim").onclick = closeDrawer; $("#drX").onclick = closeDrawer;
+$("#themeBtn").onclick = () => { const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; r.dataset.theme = dark ? "light" : "dark"; };
+$("#phoneBtn").onclick = (ev) => { const on = $("#main").classList.toggle("phone"); ev.currentTarget.setAttribute("aria-pressed", on); requestAnimationFrame(draw); };
+let rz; new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => draw2(live())); }).observe($("#f2"));
+draw();
+}
+</script>
