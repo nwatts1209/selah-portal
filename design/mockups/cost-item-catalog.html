@@ -1,0 +1,515 @@
+<title>Cost Item Catalog</title>
+<meta name="claude:search" content="Mockup of a cost item catalog for a consulting portal: services, add-ons, hourly and day rates, packages and expenses, a pricing recipe editor for a bill and vendor cost audit (per-bill review fee credited toward a 30% savings share over 36 months, with pay in full, 12 monthly payments or pay as you save options and a live example calculator), a package builder, and how catalog items auto-fill estimates and invoices in the document builder. Made-up sample data.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a price book Nathan trusts; every number traceable
+   IDEA one catalog feeds every estimate and invoice; bill audit pricing is a recipe of parts
+   PICTURE catalog table, recipe stack with live example, bundle builder, document line picker
+   COLOUR Selah navy ground, gold = money + main actions, lime = savings/credit, red = removed/retired
+   TYPE Cinzel titles + Inter text + JetBrains Mono codes and amounts
+   LAYOUT sticky bar with screen pills, KPI strip, then one screen at a time; shared details drawer */
+:root{--p1:#3B4651;--p2:#2A333C;--p3:#191F25;--pdeep:#12171C;--acc-d:#C8733A;--on-d:#fff;--acc-l:#A85A28;--lt-bg:#F1F2F3;--lt-tint:#E7E9EC}
+:root[data-pal=hunter]{--p1:#24543F;--p2:#1A3F30;--p3:#0F2A20;--pdeep:#0A1F17;--acc-d:#C9A45C;--on-d:#1B1508;--acc-l:#1F4D3A;--lt-bg:#EEF3EF;--lt-tint:#E1EAE4}
+:root[data-pal=oxblood]{--p1:#5C2328;--p2:#45181D;--p3:#2B0E11;--pdeep:#1F090B;--acc-d:#D9B26A;--on-d:#1B1508;--acc-l:#6E242A;--lt-bg:#F6F0EF;--lt-tint:#EEE3E1}
+:root{--acc:var(--acc-d);--on-acc:var(--on-d);--gold:var(--acc);--page:linear-gradient(140deg,var(--p1) 0%,var(--p2) 48%,var(--p3) 100%);--panel:var(--pdeep);--sur:linear-gradient(180deg,rgba(255,255,255,.055),rgba(0,0,0,.16));--sur2:rgba(0,0,0,.22);--solid:var(--p3);--glass:rgba(255,255,255,.04);--line:rgba(255,255,255,.11);--line2:rgba(255,255,255,.2);--ink:#fff;--mut:rgba(255,255,255,.8);--faint:rgba(255,255,255,.6);--gink:#E3C88E;--lime:#4CC98A;--red:#FF7A7A;--amber:#F0A65A;--track:rgba(255,255,255,.1);--rivet:rgba(255,255,255,.22);--shadow:inset 0 1px 0 rgba(255,255,255,.07),0 18px 40px -24px rgba(0,0,0,.65);--glow:0 0 0 1px color-mix(in srgb,var(--acc) 65%,transparent),0 0 18px color-mix(in srgb,var(--acc) 35%,transparent);color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--acc:var(--acc-l);--on-acc:#fff;--page:linear-gradient(180deg,var(--lt-tint) 0%,var(--lt-bg) 340px);--panel:#fff;--sur:#fff;--sur2:var(--lt-bg);--solid:#fff;--glass:var(--lt-bg);--line:#E3E5E8;--line2:#D2D5DA;--ink:#1F2226;--mut:#55595F;--faint:#7C8087;--gink:#8C6A2C;--lime:#1E8A4F;--red:#C83A3A;--amber:#A3600F;--track:#E3E5E8;--rivet:transparent;--shadow:0 1px 2px rgba(0,0,0,.04),0 12px 30px -24px rgba(0,0,0,.3);color-scheme:light}}
+:root[data-theme=light]{--acc:var(--acc-l);--on-acc:#fff;--page:linear-gradient(180deg,var(--lt-tint) 0%,var(--lt-bg) 340px);--panel:#fff;--sur:#fff;--sur2:var(--lt-bg);--solid:#fff;--glass:var(--lt-bg);--line:#E3E5E8;--line2:#D2D5DA;--ink:#1F2226;--mut:#55595F;--faint:#7C8087;--gink:#8C6A2C;--lime:#1E8A4F;--red:#C83A3A;--amber:#A3600F;--track:#E3E5E8;--rivet:transparent;--shadow:0 1px 2px rgba(0,0,0,.04),0 12px 30px -24px rgba(0,0,0,.3);color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:Cinzel,Georgia,serif;font-weight:600;margin:0;letter-spacing:.02em}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.eb{font:600 10.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--gink)}
+.wrap{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+.top{position:sticky;top:0;z-index:30;background:var(--panel);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding-block:10px}
+.top h1{font-size:18px;margin-right:auto}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line2);font-weight:600;font-size:13px;white-space:nowrap}
+.tab[aria-selected=true]{border-color:var(--gold);color:var(--gink);box-shadow:var(--glow);background:color-mix(in srgb,var(--gold) 10%,transparent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:var(--sur2);font-weight:600;white-space:nowrap}
+.btn:hover{border-color:var(--gold)}
+.btn.pri{background:var(--gold);color:#111A2E;border-color:var(--gold)}
+.btn.sm{min-height:32px;padding:0 10px;font-size:12.5px;border-radius:8px}
+.card{background:var(--sur);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.ch{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--rail-a),var(--rail-b));border-radius:16px 16px 0 0;position:relative}
+.ch::after{content:"";position:absolute;left:16px;right:16px;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.6}
+.ch h3{font-size:15.5px;margin-right:auto}
+.cb{padding:16px}
+.lead{color:var(--mut);margin:16px 0 12px;max-width:860px}
+.lead b{color:var(--ink)}
+.chip{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.c-gold{color:var(--gink);background:color-mix(in srgb,var(--gold) 16%,transparent)}
+.c-lime{color:var(--lime);background:color-mix(in srgb,var(--lime) 14%,transparent)}
+.c-red{color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}
+.c-mute{color:var(--faint);background:var(--track)}
+.c-amber{color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,transparent)}
+/* KPI strip */
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:16px 0}
+.kpi{position:relative;text-align:left;background:var(--sur);border:1px solid var(--line);border-radius:14px;padding:12px 14px;perspective:600px}
+.kpi:hover{border-color:var(--gold)}
+.kpi .l{font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.kpi .v{font-size:clamp(18px,1.6vw,24px);font-weight:800;margin-top:2px}
+.kpi .s{font-size:11.5px;color:var(--mut)}
+.kwrap{display:flex;align-items:center;gap:8px;margin-top:16px}
+.kwrap .eb{margin-right:auto}
+.stack{width:32px;height:32px;border-radius:8px;border:1px solid var(--line2);display:grid;place-items:center}
+.stack:hover{border-color:var(--gold);box-shadow:var(--glow)}
+/* table */
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.pill{min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);font-size:12.5px;font-weight:600}
+.pill[aria-pressed=true]{background:var(--gold);color:#111A2E;border-color:var(--gold)}
+.search{flex:1 1 200px;min-height:36px;border-radius:10px;border:1px solid var(--line2);background:var(--sur2);padding:0 12px}
+.search:focus{outline:none;border-color:var(--gold);box-shadow:var(--glow)}
+.tbl{width:100%;border-collapse:collapse;table-layout:fixed}
+.tbl th{position:relative;text-align:left;font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding:10px 12px;background:linear-gradient(180deg,var(--rail-a),var(--rail-b));border-bottom:1px solid var(--line)}
+.tbl th::after{content:"";position:absolute;right:0;top:8px;bottom:8px;width:3px;border-left:1px solid var(--line2);border-right:1px solid var(--line2);cursor:col-resize;opacity:.7}
+.tbl th:last-child::after{display:none}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle;overflow:hidden;text-overflow:ellipsis}
+.tbl tbody tr.it{cursor:pointer}
+.tbl tbody tr.it:hover td{background:color-mix(in srgb,var(--gold) 6%,transparent)}
+.tbl tr.grp td{background:var(--sur2);font-family:Cinzel,Georgia,serif;font-weight:600;font-size:13.5px;color:var(--gink);padding:8px 12px}
+.tbl tr.grp small{font-family:Inter;font-weight:500;color:var(--faint);margin-left:8px;font-size:11.5px}
+.nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm small{color:var(--faint);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+tr.retired td{opacity:.6}
+tr.retired .nm b{text-decoration:line-through;text-decoration-color:var(--red)}
+.vis{width:30px;height:18px;border-radius:999px;background:var(--track);position:relative;display:inline-block}
+.vis::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--faint)}
+.vis.on{background:var(--gold)}
+.vis.on::after{left:14px;background:#111A2E}
+/* editor */
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fl{display:grid;gap:4px}
+.fl label{font-size:12px;font-weight:600;color:var(--mut)}
+.in{min-height:40px;border-radius:10px;border:1px solid var(--line2);background:var(--sur2);padding:0 12px;width:100%}
+.in:focus{outline:none;border-color:var(--gold);box-shadow:var(--glow)}
+.in.num{font-family:"JetBrains Mono",monospace;text-align:right}
+.part{position:relative;border:1px solid var(--line2);border-radius:14px;padding:14px 14px 14px 44px;margin-top:12px;background:var(--glass)}
+.part .grip{position:absolute;left:12px;top:14px;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:var(--faint);cursor:grab;font-size:14px}
+.part .no{position:absolute;left:12px;top:44px;font:700 11px "JetBrains Mono";color:var(--gink)}
+.part h4{font-size:14.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.part p{margin:4px 0 10px;color:var(--mut);font-size:12.5px}
+.part .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.part .row .fl{flex:1 1 120px}
+.tog{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;min-height:40px}
+.tog i{width:38px;height:22px;border-radius:999px;background:var(--track);position:relative;transition:background .2s}
+.tog i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--faint);transition:left .2s,background .2s}
+.tog[aria-checked=true] i{background:var(--gold);box-shadow:0 0 10px rgba(197,160,89,.5)}
+.tog[aria-checked=true] i::after{left:19px;background:#111A2E}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.opt{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;background:var(--sur)}
+.opt b{display:block;font-size:13px}
+.opt small{display:block;color:var(--faint);font-size:11.5px;margin-bottom:6px}
+.opt .in{min-height:34px}
+.addp{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.addp button{min-height:30px;padding:0 10px;border:1px dashed var(--line2);border-radius:999px;font-size:12px;color:var(--mut)}
+.calc .inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sumrow{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin-top:14px;font-size:13px}
+.sumrow span{color:var(--mut)}
+.sumrow b{text-align:right;font-family:"JetBrains Mono",monospace;font-weight:600}
+.sumrow .tot{border-top:1px solid var(--line);padding-top:6px;color:var(--ink);font-weight:700}
+.pays{display:grid;gap:8px;margin-top:14px}
+.pay{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;border:1px solid var(--line2);border-radius:12px;padding:10px 12px}
+.pay.best{border-color:var(--gold);box-shadow:var(--glow)}
+.pay b{font-size:13.5px}
+.pay .amt{font:700 16px "JetBrains Mono",monospace;color:var(--gink);text-align:right}
+.pay small{grid-column:1/-1;color:var(--mut);font-size:12px}
+.preview{margin-top:14px;padding:14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:13px;line-height:1.6}
+.preview p{margin:0 0 8px}
+.preview b{color:var(--gink)}
+.note{font-size:12px;color:var(--faint);margin-top:8px}
+/* package */
+.comp{display:grid;grid-template-columns:auto minmax(0,1fr) 70px 110px auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.comp .code{font:600 11px "JetBrains Mono";color:var(--gink)}
+.comp .q{min-height:34px}
+.comp .x{width:30px;height:30px;border-radius:8px;border:1px solid var(--line2);color:var(--faint)}
+.vs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.vs div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.vs b{display:block;font:700 18px "JetBrains Mono"}
+.vs .sv b{color:var(--lime)}
+/* doc builder */
+.doc{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.dhead{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;padding:14px 16px;background:#111A2E;color:#F1EEE6}
+.dhead h4{font-size:16px;color:#E3C88E;margin-right:auto}
+.dhead span{font:500 11.5px "JetBrains Mono";color:#B4BAC6}
+.picker{position:relative;padding:12px 16px;border-bottom:1px solid var(--line)}
+.results{position:absolute;left:16px;right:16px;top:calc(100% - 6px);z-index:5;background:var(--panel);border:1px solid var(--gold);border-radius:12px;box-shadow:var(--shadow);max-height:300px;overflow:auto;display:none}
+.results.on{display:block}
+.res{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+.res:hover,.res:focus{background:color-mix(in srgb,var(--gold) 10%,transparent)}
+.res .code{font:600 11px "JetBrains Mono";color:var(--gink)}
+.res small{display:block;color:var(--faint);font-size:11.5px}
+.lines{width:100%;border-collapse:collapse;table-layout:fixed}
+.lines th{font:600 10px "JetBrains Mono";letter-spacing:.08em;text-transform:uppercase;color:var(--faint);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+.lines td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.lines td.r,.lines th.r{text-align:right;font-family:"JetBrains Mono",monospace}
+.lines .d b{display:block;font-size:13px}
+.lines .d small{color:var(--faint);font-size:11.5px}
+.lines tr.new td{animation:pop .6s ease-out}
+@keyframes pop{from{background:color-mix(in srgb,var(--gold) 22%,transparent)}to{background:transparent}}
+.lines tr.contingent td{color:var(--mut)}
+.lines tr.credit td{color:var(--lime)}
+.rm{width:26px;height:26px;border-radius:7px;border:1px solid var(--line2);color:var(--faint);font-size:12px}
+.empty{padding:22px 16px;text-align:center;color:var(--faint)}
+.totals{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:12px 16px;font-size:13px;border-top:1px solid var(--line)}
+.totals span{color:var(--mut);text-align:right}
+.totals b{font-family:"JetBrains Mono",monospace;text-align:right;min-width:110px}
+.totals .big{font-size:16px;color:var(--gink)}
+.poc{padding:12px 16px;border-top:1px solid var(--line);background:var(--sur2)}
+.poc .pays{grid-template-columns:repeat(3,minmax(0,1fr))}
+.poc .pay{cursor:pointer;text-align:left;background:var(--sur)}
+.poc .pay[aria-checked=true]{border-color:var(--gold);box-shadow:var(--glow)}
+.changes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.chg{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--glass)}
+.chg b{display:block;margin-bottom:4px}
+.chg p{margin:0;color:var(--mut);font-size:13px}
+.chg s{color:var(--faint)}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(5,9,18,.5);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.dr{position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);background:var(--panel);border-left:1px solid var(--line);box-shadow:var(--shadow);z-index:41;transform:translateX(105%);transition:transform .28s cubic-bezier(.16,1,.3,1);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.dr.on{transform:none}
+.dr:not(.on){visibility:hidden;transition:transform .28s,visibility 0s .28s}
+.dr-h{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dr-h h3{font-size:18px;margin-right:auto}
+.dr-b{padding:16px 18px;overflow:auto;display:grid;gap:16px;align-content:start}
+.kvs{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px}
+.kvs span{color:var(--mut)}
+.kvs b{text-align:right}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--panel);border:1px solid var(--gold);border-radius:12px;padding:10px 16px;font-weight:600;z-index:60;transition:all .25s;pointer-events:none;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast::before{content:"✓ ";color:var(--lime)}
+.scr[hidden]{display:none}
+.foot{color:var(--faint);font-size:12.5px;padding-block:18px 40px}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.changes{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpis .kpi:last-child{grid-column:1/-1}
+  .tbl thead{display:none}
+  .tbl,.tbl tbody{display:block}
+  .tbl tr.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+  .tbl tr.it td{border:0;padding:0}
+  .tbl tr.it td.c-code{grid-column:1;grid-row:1;font-size:11px}
+  .tbl tr.it td.c-name{grid-column:1/-1;grid-row:2}
+  .tbl tr.it td.c-price{grid-column:1;grid-row:3;font-size:12.5px}
+  .tbl tr.it td.c-unit,.tbl tr.it td.c-vis{display:none}
+  .tbl tr.it td.c-used{grid-column:2;grid-row:1;text-align:right}
+  .tbl tr.grp{display:block}.tbl tr.grp td{display:block}
+  .fields,.calc .inputs{grid-template-columns:1fr}
+  .opts,.vs,.poc .pays{grid-template-columns:1fr}
+  .comp{grid-template-columns:minmax(0,1fr) 60px auto;row-gap:4px}
+  .comp .code{grid-column:1/-1}
+  .comp .pr{grid-column:1;text-align:left!important}
+  .lines th.hide,.lines td.hide{display:none}
+  .lines col.cq{width:0}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<div class="top"><div class="wrap">
+  <h1>Cost Item Catalog</h1>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="catalog" aria-selected="true">Catalog</button>
+    <button class="tab" role="tab" data-tab="editor" aria-selected="false">Bill Audit Pricing</button>
+    <button class="tab" role="tab" data-tab="package" aria-selected="false">Package Builder</button>
+    <button class="tab" role="tab" data-tab="docs" aria-selected="false">In Documents</button>
+    <button class="tab" role="tab" data-tab="changes" aria-selected="false">What Changes</button>
+  </div>
+  <button class="btn sm" id="themeBtn">Light / Dark</button>
+</div></div>
+
+<main class="wrap">
+  <!-- 1 CATALOG -->
+  <section class="scr" id="s-catalog">
+    <p class="lead">Everything you bill for, in one place. <b>Pick any item in an estimate or invoice and its price fills in.</b> Tap a row for details.</p>
+    <div class="kwrap"><span class="eb">Catalog At A Glance</span><button class="stack" data-toast="Rearrange Metrics: Move, Resize, Hide Or Add" aria-label="Rearrange Metrics" title="Rearrange Metrics"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="12" height="3.4" rx="1"/><rect x="2" y="6.3" width="12" height="3.4" rx="1"/><rect x="2" y="10.6" width="12" height="3.4" rx="1"/></svg></button></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="card">
+      <div class="filters"><div id="typePills" style="display:flex;gap:6px;flex-wrap:wrap"></div><input class="search" id="q" placeholder="Search Items, Codes, Prices…" aria-label="Search Catalog"><button class="btn sm pri" data-toast="New Item Form Opens">+ New Item</button></div>
+      <table class="tbl"><colgroup><col style="width:92px"><col><col style="width:32%"><col style="width:86px"><col style="width:84px"><col style="width:96px"></colgroup>
+        <thead><tr><th>Code</th><th>Item</th><th>Pricing</th><th>Unit</th><th>Client Sees</th><th>Used In</th></tr></thead>
+        <tbody id="rows"></tbody></table>
+    </div>
+  </section>
+
+  <!-- 2 EDITOR -->
+  <section class="scr" id="s-editor" hidden>
+    <p class="lead">Bill audit pricing is built from <b>parts you stack</b>: a review fee per bill, a share of the savings, and the ways a client can pay. Change any number and the example updates.</p>
+    <div class="grid2">
+      <div class="card"><div class="ch"><h3>BR-100 · Bill &amp; Vendor Cost Audit</h3><span class="chip c-gold">Core Service</span><span class="chip c-lime">Updated Pricing</span></div>
+        <div class="cb">
+          <div class="fields">
+            <div class="fl"><label for="f-name">Name</label><input class="in" id="f-name" value="Bill &amp; Vendor Cost Audit"></div>
+            <div class="fl"><label for="f-code">Code</label><input class="in mono" id="f-code" value="BR-100"></div>
+            <div class="fl"><label for="f-type">Type</label><select class="in" id="f-type"><option>Core Service</option><option>Add-On</option><option>Hourly &amp; Day Rate</option><option>Package</option><option>Expense</option></select></div>
+            <div class="fl"><label>Client Can See This Item</label><button class="tog" role="switch" aria-checked="true" data-t="vis"><i></i>Shown On Client Portal</button></div>
+          </div>
+          <div class="lab eb" style="margin-top:18px">Pricing Recipe</div>
+          <div class="part"><span class="grip" title="Drag To Reorder">⠿</span><span class="no">1</span>
+            <h4>Per-Bill Review Fee <span class="chip c-mute">Always Charged</span></h4>
+            <p>Charged for every bill you review and try to lower, whether or not you find savings. Due at signing.</p>
+            <div class="row"><div class="fl"><label for="fee">Fee Per Bill</label><input class="in num" id="fee" type="number" min="0" step="50" value="500"></div>
+              <button class="tog" role="switch" aria-checked="true" id="creditTog"><i></i>Credit Toward Share If Successful</button></div>
+          </div>
+          <div class="part"><span class="grip" title="Drag To Reorder">⠿</span><span class="no">2</span>
+            <h4>Savings Share <span class="chip c-gold">Only If We Save Them Money</span></h4>
+            <p>A share of the verified savings for a set term. The monthly savings are locked when the first bill shows the new rate, then multiplied by the term.</p>
+            <div class="row"><div class="fl"><label for="pct">Share Of Savings</label><input class="in num" id="pct" type="number" min="0" max="100" value="30"></div>
+              <div class="fl"><label for="months">Term (Months)</label><input class="in num" id="months" type="number" min="1" max="60" value="36"></div></div>
+          </div>
+          <div class="part"><span class="grip" title="Drag To Reorder">⠿</span><span class="no">3</span>
+            <h4>Payment Options <span class="chip c-mute">Client Picks One</span></h4>
+            <p>Every bill audit estimate shows all three. Turn one off to hide it.</p>
+            <div class="opts">
+              <div class="opt"><b>Pay In Full</b><small>One payment, discounted</small><label class="fl"><span style="font-size:11.5px;color:var(--mut)">Discount %</span><input class="in num" id="disc" type="number" min="0" max="50" value="10"></label></div>
+              <div class="opt"><b>Monthly Payments</b><small>Equal payments, no discount</small><label class="fl"><span style="font-size:11.5px;color:var(--mut)">Number Of Payments</span><input class="in num" id="npay" type="number" min="2" max="36" value="12"></label></div>
+              <div class="opt"><b>Pay As You Save</b><small>Share of each month's savings</small><label class="fl"><span style="font-size:11.5px;color:var(--mut)">Months</span><input class="in num" id="paygm" type="number" value="36" disabled title="Follows the term above"></label></div>
+            </div>
+          </div>
+          <div class="addp"><span style="font-size:12px;color:var(--faint);align-self:center">Add A Part:</span><button data-toast="Flat Fee Part Added">+ Flat Fee</button><button data-toast="Hourly Part Added">+ Hourly</button><button data-toast="Minimum Fee Part Added">+ Minimum Fee</button><button data-toast="Deposit Part Added">+ Deposit</button></div>
+        </div>
+      </div>
+      <div style="display:grid;gap:16px">
+        <div class="card calc"><div class="ch"><h3>Try An Example</h3><span class="chip c-mute">Not Saved</span></div>
+          <div class="cb">
+            <div class="inputs"><div class="fl"><label for="bills">Bills Reviewed</label><input class="in num" id="bills" type="number" min="0" value="6"></div>
+              <div class="fl"><label for="sav">Verified Monthly Savings</label><input class="in num" id="sav" type="number" min="0" step="50" value="1000"></div></div>
+            <div class="sumrow" id="sum"></div>
+            <div class="pays" id="pays"></div>
+          </div>
+        </div>
+        <div class="card"><div class="ch"><h3>Client Sees</h3><span class="chip c-gold">Estimate Wording</span></div><div class="cb"><div class="preview" id="preview" style="margin:0"></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 PACKAGE -->
+  <section class="scr" id="s-package" hidden>
+    <p class="lead">A package is one pick that adds several items. <b>The client sees the bundle savings</b>; you see exactly what's inside.</p>
+    <div class="grid2">
+      <div class="card"><div class="ch"><h3>PK-100 · Cost &amp; Efficiency Bundle</h3><span class="chip c-gold">Package</span></div>
+        <div class="cb">
+          <div class="fields"><div class="fl"><label for="pk-name">Package Name</label><input class="in" id="pk-name" value="Cost &amp; Efficiency Bundle"></div>
+            <div class="fl"><label>Show On Estimate As</label><select class="in" id="pk-show"><option value="each">Each Item, Plus A Bundle Discount Line</option><option value="one">One Line With The Bundle Price</option></select></div></div>
+          <div class="eb" style="margin-top:18px">What's Inside</div>
+          <div id="comps"></div>
+          <div class="addp"><span style="font-size:12px;color:var(--faint);align-self:center">Add From Catalog:</span><button data-add="IM-100">+ Consulting Hour</button><button data-add="EA-110">+ Site Visit Day</button><button data-add="PC-110">+ Additional SOP</button></div>
+          <div class="vs" id="vs"></div>
+          <div class="fl" style="margin-top:12px;max-width:240px"><label for="pk-price">Bundle Price (Due Now Items)</label><input class="in num" id="pk-price" type="number" step="100" value="5500"></div>
+          <p class="note">The 30% savings share still applies to the bill audit inside the bundle. It isn't part of the bundle price because it depends on results.</p>
+        </div>
+      </div>
+      <div class="card"><div class="ch"><h3>Other Packages</h3></div><div class="cb" style="display:grid;gap:10px" id="otherPk"></div></div>
+    </div>
+  </section>
+
+  <!-- 4 DOCUMENTS -->
+  <section class="scr" id="s-docs" hidden>
+    <p class="lead">In the document builder, <b>search the catalog and pick</b>. Try typing “bill” and choosing Bill &amp; Vendor Cost Audit, or pick the bundle.</p>
+    <div class="grid2">
+      <div class="doc">
+        <div class="dhead"><h4>Estimate EST-1042</h4><span>Harbor &amp; Pine Bakery Co. · Bend, OR</span></div>
+        <div class="picker"><label class="eb" for="pq" style="display:block;margin-bottom:6px">Add Item From Catalog (Or Blank)</label>
+          <input class="search" id="pq" style="width:100%" placeholder="Search Catalog…" autocomplete="off"><div class="results" id="results"></div></div>
+        <table class="lines"><colgroup><col><col class="cq" style="width:76px"><col style="width:94px"><col style="width:100px"><col style="width:40px"></colgroup>
+          <thead><tr><th>Item</th><th class="r hide">Qty</th><th class="r">Rate</th><th class="r">Amount</th><th></th></tr></thead><tbody id="lines"></tbody></table>
+        <div id="poc"></div>
+        <div class="totals" id="totals"></div>
+      </div>
+      <div class="doc">
+        <div class="dhead"><h4>Invoice INV-1057</h4><span>Later · After Savings Verified</span></div>
+        <div class="cb" style="padding:12px 16px;font-size:12.5px;color:var(--mut)">First new bill showed <b style="color:var(--ink)">$1,000/Mo</b> lower. Savings locked: $1,000 × 36 months. Client picked <b style="color:var(--gink)" id="invPlan">Pay In Full</b>.</div>
+        <table class="lines"><colgroup><col><col style="width:110px"></colgroup><thead><tr><th>Item</th><th class="r">Amount</th></tr></thead><tbody id="inv"></tbody></table>
+        <div class="totals" id="invTot"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 CHANGES -->
+  <section class="scr" id="s-changes" hidden>
+    <p class="lead">What this would change in your portal, in plain words.</p>
+    <div class="changes">
+      <div class="chg"><b>Services Becomes A Full Catalog</b><p>Your Services list grows into a Cost Item Catalog with five types: Core Services, Add-Ons, Hourly &amp; Day Rates, Packages, and Expenses. Existing items keep their codes, so old estimates and invoices still link up.</p></div>
+      <div class="chg"><b>Bill Audit Gets Its Real Pricing</b><p>$500 per bill reviewed, always charged and credited toward the share if you save them money. Then 30% of verified savings for 36 months. <s>30% of first-year savings</s> is retired.</p></div>
+      <div class="chg"><b>Three Ways To Pay</b><p>Pay In Full (10% off), 12 Monthly Payments, or Pay As You Save (30% of each month's savings). The client picks one on the estimate; invoices follow that choice automatically.</p></div>
+      <div class="chg"><b>Settings Defaults Updated</b><p>Document Defaults change from 40% for 24 months with a 5% up-front discount to <b>30% for 36 months with 10%</b>. Engagements already signed keep their own terms.</p></div>
+      <div class="chg"><b>New Rates Added</b><p>Travel Time and Rush / After-Hours join Consulting Hour and Site Visit Day. Their prices are suggestions until you set them.</p></div>
+      <div class="chg"><b>Still Connected To Documents</b><p>Estimates, proposals, invoices and change orders pick from this catalog. A package adds all its lines at once, and the bill audit adds its review fee, savings share and payment choice.</p></div>
+    </div>
+  </section>
+
+  <p class="foot">Mockup with sample data. Client names and places are made up. Nothing here changes your real prices until you approve the build.</p>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="dr" id="dr" aria-hidden="true" role="dialog" aria-label="Item Details"><div class="dr-h"><h3 id="drT">Item</h3><button class="btn sm" id="drX" aria-label="Close">✕</button></div><div class="dr-b" id="drB"></div></aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = (n, d) => { const dec = d ?? (Math.round(n) === n ? 0 : 2); return (n < 0 ? "−$" : "$") + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }); };
+const TYPES = ["Core Services", "Add-Ons", "Hourly & Day Rates", "Packages", "Expenses"];
+const C = [
+  { code: "EA-100", name: "Operational Efficiency Audit", t: "Core Services", price: "$3,500 – $7,500 Fixed Fee", rate: 3500, unit: "Each", vis: true, used: 4, sum: "4–6 week on-site look at how the business runs, with a prioritized plan." },
+  { code: "BR-100", name: "Bill & Vendor Cost Audit", t: "Core Services", price: "$500 / Bill + 30% Of Savings × 36 Mo", rate: 500, unit: "Bill", vis: true, used: 6, tag: "Updated", sum: "Review every recurring bill and contract and negotiate lower rates." },
+  { code: "PC-100", name: "Process Mapping & SOPs", t: "Core Services", price: "$2,500 Fixed Fee", rate: 2500, unit: "Each", vis: true, used: 3, sum: "Up to 3 processes mapped and 5 SOPs written." },
+  { code: "TR-100", name: "Technology & Software Review", t: "Core Services", price: "$2,500 Fixed Fee", rate: 2500, unit: "Each", vis: true, used: 2, sum: "Vendor-neutral review of the software they pay for." },
+  { code: "IM-200", name: "Implementation Support", t: "Core Services", price: "$1,500 / Month Retainer", rate: 1500, unit: "Month", vis: true, used: 2, sum: "Hands-on help putting recommendations in place. 3-month minimum." },
+  { code: "PC-110", name: "Additional SOP", t: "Add-Ons", price: "$450 Each", rate: 450, unit: "Each", vis: true, used: 1, sum: "One more written SOP beyond the five included." },
+  { code: "BR-200", name: "Savings Contingency Fee", t: "Add-Ons", price: "Merged Into BR-100", rate: 0, unit: "—", vis: false, used: 2, retired: true, sum: "Said “30% of first-year savings.” Replaced by the BR-100 savings share (30% × 36 months). Old documents keep showing it." },
+  { code: "IM-100", name: "Consulting Hour", t: "Hourly & Day Rates", price: "$150 / Hour", rate: 150, unit: "Hour", vis: true, used: 5, sum: "One-off help, billed by the hour." },
+  { code: "EA-110", name: "Site Visit Day", t: "Hourly & Day Rates", price: "$1,200 / Day", rate: 1200, unit: "Day", vis: true, used: 3, sum: "A full on-site day." },
+  { code: "HR-120", name: "Travel Time", t: "Hourly & Day Rates", price: "$75 / Hour", rate: 75, unit: "Hour", vis: true, used: 0, suggest: true, sum: "Drive or flight time to a client beyond 50 miles. Suggested at half your hourly rate." },
+  { code: "HR-130", name: "Rush / After-Hours", t: "Hourly & Day Rates", price: "$225 / Hour", rate: 225, unit: "Hour", vis: true, used: 0, suggest: true, sum: "Work you agree to do on a rush or outside business hours. Suggested at 1.5× your hourly rate." },
+  { code: "PK-100", name: "Cost & Efficiency Bundle", t: "Packages", price: "$5,500 (Save $1,000) + 30% Share", rate: 5500, unit: "Each", vis: true, used: 0, tag: "New", sum: "Efficiency Audit plus up to 6 bills reviewed, at a bundle price." },
+  { code: "PK-200", name: "Process Starter", t: "Packages", price: "$3,400 (Save $600)", rate: 3400, unit: "Each", vis: true, used: 0, tag: "New", sum: "Process Mapping & SOPs, 2 extra SOPs and 4 consulting hours." },
+  { code: "EXP-100", name: "Travel & Mileage", t: "Expenses", price: "$0.70 / Mile", rate: 0.7, unit: "Mile", vis: true, used: 4, sum: "Reimbursable mileage beyond 50 miles." }];
+const byCode = (c) => C.find((x) => x.code === c);
+let tab = "catalog", typeF = "All";
+
+const toast = (m) => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 1800); };
+function openDr(title, html) { $("#drT").textContent = title; $("#drB").innerHTML = html; $("#dr").classList.add("on"); $("#scrim").classList.add("on"); $("#dr").setAttribute("aria-hidden", "false"); }
+function closeDr() { $("#dr").classList.remove("on"); $("#scrim").classList.remove("on"); $("#dr").setAttribute("aria-hidden", "true"); }
+
+// ── Catalog
+function drawCatalog() {
+  const live = C.filter((x) => !x.retired);
+  const k = [["Catalog Items", live.length, `${C.length - live.length} Retired`, "all"], ["Core Services", live.filter((x) => x.t === "Core Services").length, "Main Offers", "Core Services"], ["Packages", live.filter((x) => x.t === "Packages").length, "Bundles", "Packages"], ["Hourly & Day Rates", live.filter((x) => x.t === "Hourly & Day Rates").length, "2 Suggested Prices", "Hourly & Day Rates"], ["Used In Documents", live.reduce((a, x) => a + x.used, 0), "Estimates & Invoices", "used"]];
+  $("#kpis").innerHTML = k.map(([l, v, s, f]) => `<button class="kpi" data-kpi="${f}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></button>`).join("");
+  $("#typePills").innerHTML = ["All", ...TYPES].map((t) => `<button class="pill" data-type="${t}" aria-pressed="${t === typeF}">${t}</button>`).join("");
+  const q = $("#q").value.trim().toLowerCase();
+  let html = "";
+  TYPES.forEach((t) => {
+    if (typeF !== "All" && typeF !== t) return;
+    const list = C.filter((x) => x.t === t && (!q || [x.code, x.name, x.price, x.sum].join(" ").toLowerCase().includes(q)));
+    if (!list.length) return;
+    html += `<tr class="grp"><td colspan="6">${t}<small>${list.length} Item${list.length > 1 ? "s" : ""}</small></td></tr>`;
+    html += list.map((x) => `<tr class="it${x.retired ? " retired" : ""}" data-item="${x.code}" tabindex="0"><td class="c-code mono" style="color:var(--gink);font-size:12px">${x.code}</td>
+      <td class="c-name nm"><b>${esc(x.name)} ${x.tag ? `<span class="chip ${x.tag === "New" ? "c-gold" : "c-lime"}">${x.tag}</span>` : ""}${x.retired ? ` <span class="chip c-red">Retired</span>` : ""}${x.suggest ? ` <span class="chip c-amber">Suggested Price</span>` : ""}</b><small>${esc(x.sum)}</small></td>
+      <td class="c-price mono" style="font-size:12.5px">${esc(x.price)}</td><td class="c-unit">${x.unit}</td><td class="c-vis"><span class="vis${x.vis ? " on" : ""}" title="${x.vis ? "Shown" : "Hidden"}"></span></td><td class="c-used"><span class="chip ${x.used ? "c-mute" : "c-mute"}">${x.used} Docs</span></td></tr>`).join("");
+  });
+  $("#rows").innerHTML = html || `<tr><td colspan="6" class="empty">No Items Match.</td></tr>`;
+}
+function itemDrawer(code) {
+  const x = byCode(code);
+  openDr(x.name, `<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip c-gold">${x.t}</span>${x.retired ? `<span class="chip c-red">Retired</span>` : ""}${x.suggest ? `<span class="chip c-amber">Suggested Price · Set Yours</span>` : ""}</div>
+    <p style="margin:0;color:var(--mut)">${esc(x.sum)}</p>
+    <div class="kvs"><span>Code</span><b class="mono">${x.code}</b><span>Pricing</span><b class="mono">${esc(x.price)}</b><span>Unit</span><b>${x.unit}</b><span>Client Can See</span><b>${x.vis ? "Yes" : "No"}</b><span>Used In</span><b>${x.used} Documents</b></div>
+    ${x.code === "BR-100" ? `<button class="btn pri" data-go="editor">Open Pricing Recipe</button>` : x.t === "Packages" ? `<button class="btn pri" data-go="package">Open Package Builder</button>` : x.retired ? `<p class="note">Kept so old documents still show it. It no longer appears in the picker.</p>` : `<button class="btn" data-toast="Item Editor Opens">Edit Item</button>`}
+    <button class="btn" data-go="docs">See It In A Document</button>`);
+}
+
+// ── Bill audit recipe math (shared by editor, document builder and invoice)
+const R = () => ({ fee: +$("#fee").value || 0, credit: $("#creditTog").getAttribute("aria-checked") === "true", pct: (+$("#pct").value || 0) / 100, months: +$("#months").value || 0, disc: (+$("#disc").value || 0) / 100, n: Math.max(1, +$("#npay").value || 1) });
+function calc(bills, sav, r = R()) {
+  const review = bills * r.fee, share = sav * r.months * r.pct, credit = r.credit ? Math.min(review, share) : 0, after = Math.max(0, share - credit);
+  const full = after * (1 - r.disc), per = after / r.n, payg = sav * r.pct;
+  const covered = payg > 0 ? credit / payg : 0, coveredWhole = Math.floor(covered), partial = credit - coveredWhole * payg;
+  const paygPays = Math.max(0, r.months - Math.ceil(covered - 1e-9));
+  return { review, share, credit, after, full, per, payg, covered, coveredWhole, partial, paygPays, r, sav, bills };
+}
+function drawEditor() {
+  $("#paygm").value = $("#months").value;
+  const m = calc(+$("#bills").value || 0, +$("#sav").value || 0), r = m.r, pctTxt = Math.round(r.pct * 100) + "%";
+  $("#sum").innerHTML = `<span>Review Fees (${m.bills} × ${money(r.fee)})</span><b>${money(m.review)}</b>
+    <span>Savings Share (${money(m.sav)} × ${r.months} × ${pctTxt})</span><b>${money(m.share)}</b>
+    ${r.credit ? `<span>Review Fee Credit</span><b style="color:var(--lime)">${money(-m.credit)}</b>` : ""}
+    <span class="tot">Share Still Owed</span><b class="tot">${money(m.after)}</b>`;
+  const coverTxt = m.credit > 0 ? (m.partial > 0.005 ? `First ${m.coveredWhole} months covered by the credit, part of month ${m.coveredWhole + 1} too` : `First ${m.coveredWhole} months covered by the credit`) : "No credit applied";
+  const opts = [
+    ["Pay In Full", money(m.full), `One payment, ${Math.round(r.disc * 100)}% off. Your total: ${money(m.review + m.full)}.`, true],
+    [`${r.n} Monthly Payments`, `${r.n} × ${money(m.per, 2)}`, `No discount. Your total: ${money(m.review + m.after)}.`, false],
+    ["Pay As You Save", `${money(m.payg)}/Mo`, `${pctTxt} of each month's savings for ${r.months} months. ${coverTxt}, then about ${m.paygPays} payments. Your total: ${money(m.review + m.after)}.`, false]];
+  $("#pays").innerHTML = opts.map(([a, b, c, best]) => `<div class="pay${best ? " best" : ""}"><b>${a}</b><span class="amt">${b}</span><small>${c}</small></div>`).join("") +
+    `<p class="note">Client keeps ${money(m.sav * r.months - m.share)} of the ${money(m.sav * r.months)} saved over ${r.months} months, before paying any review fees.</p>`;
+  $("#preview").innerHTML = `<p><b>Bill &amp; Vendor Cost Audit.</b> We review each recurring bill and contract and work to lower the rate or find a better option.</p>
+    <p><b>Review Fee:</b> ${money(r.fee)} per bill reviewed, due at signing${r.credit ? ". If we lower your costs, every review fee is credited toward your savings share" : ""}.</p>
+    <p><b>Savings Share:</b> ${pctTxt} of the verified monthly savings for ${r.months} months, counted from the first bill that shows the new rate. Nothing more is owed if we can't lower your costs.</p>
+    <p style="margin:0"><b>How You Pay:</b> in full with ${Math.round(r.disc * 100)}% off, in ${r.n} equal monthly payments, or as you save (${pctTxt} of each month's savings).</p>`;
+}
+
+// ── Package builder
+let comps = [{ code: "EA-100", q: 1 }, { code: "BR-100", q: 6, label: "Bill Review (Per Bill)" }];
+const compRate = (c) => c.code === "BR-100" ? +$("#fee").value || 500 : byCode(c.code).rate;
+function drawPackage() {
+  $("#comps").innerHTML = comps.map((c, i) => { const x = byCode(c.code); return `<div class="comp"><span class="code">${c.code}</span><div class="nm"><b>${esc(c.label || x.name)}</b><small>${money(compRate(c))} / ${c.code === "BR-100" ? "Bill" : x.unit}</small></div><input class="in num q" type="number" min="1" value="${c.q}" data-q="${i}" aria-label="Quantity"><span class="mono pr" style="text-align:right">${money(c.q * compRate(c))}</span><button class="x" data-rmc="${i}" aria-label="Remove">✕</button></div>`; }).join("");
+  const sep = comps.reduce((a, c) => a + c.q * compRate(c), 0), price = +$("#pk-price").value || 0;
+  $("#vs").innerHTML = `<div><span class="eb" style="color:var(--faint)">Bought Separately</span><b>${money(sep)}</b></div><div><span class="eb" style="color:var(--faint)">Bundle Price</span><b style="color:var(--gink)">${money(price)}</b></div><div class="sv"><span class="eb" style="color:var(--faint)">Client Saves</span><b>${money(Math.max(0, sep - price))}</b></div>`;
+  $("#otherPk").innerHTML = [["PK-200", "Process Starter", "PC-100 + 2 × PC-110 + 4 × IM-100", "$4,000", "$3,400"], ["PK-300", "Audit + Implementation", "EA-100 + 3 Months IM-200", "$8,000", "$7,200"]].map(([c, n, inside, a, b]) => `<button class="opt" style="text-align:left" data-toast="${n} Opens"><span class="mono" style="font-size:11px;color:var(--gink)">${c}</span><b>${n}</b><small>${inside}</small><span class="mono"><s style="color:var(--faint)">${a}</s> <b style="display:inline;color:var(--gink)">${b}</b></span></button>`).join("");
+}
+
+// ── Document builder
+let lines = [], plan = "full", seq = 0, est = { bills: 6, sav: 1000 };
+function addItem(code) {
+  const x = byCode(code), mark = () => ++seq;
+  if (code === "BR-100") {
+    lines.push({ id: mark(), code, d: "Bill Review", s: "Per bill reviewed · credited toward share if we lower your costs", q: est.bills, u: "Bill", rate: +$("#fee").value || 500, kind: "now", isNew: true });
+    lines.push({ id: mark(), code, d: "Savings Share · 30% × 36 Months", s: "Of verified monthly savings · estimate based on $1,000/Mo", q: 1, u: "Each", rate: null, kind: "share", isNew: true });
+  } else if (code === "PK-100") {
+    const sep = comps.reduce((a, c) => a + c.q * compRate(c), 0), price = +$("#pk-price").value || 5500;
+    comps.forEach((c) => { const y = byCode(c.code); lines.push({ id: mark(), code: c.code, d: c.label || y.name, s: "Cost & Efficiency Bundle", q: c.q, u: c.code === "BR-100" ? "Bill" : y.unit, rate: compRate(c), kind: "now", isNew: true }); });
+    lines.push({ id: mark(), code, d: "Bundle Discount", s: "Cost & Efficiency Bundle", q: 1, u: "Each", rate: -(sep - price), kind: "now", isNew: true });
+    lines.push({ id: mark(), code: "BR-100", d: "Savings Share · 30% × 36 Months", s: "Of verified monthly savings · estimate based on $1,000/Mo", q: 1, u: "Each", rate: null, kind: "share", isNew: true });
+  } else lines.push({ id: mark(), code, d: x.name, s: x.sum, q: 1, u: x.unit, rate: x.rate, kind: x.t === "Expenses" ? "exp" : "now", isNew: true });
+  toast(code.startsWith("PK") ? "Package Added: All Its Lines Filled In" : `${x.name} Added`);
+  drawDocs(); lines.forEach((l) => l.isNew = false);
+}
+function drawDocs() {
+  const q = $("#pq").value.trim().toLowerCase();
+  const res = C.filter((x) => !x.retired && (!q || [x.code, x.name, x.price, x.t].join(" ").toLowerCase().includes(q)));
+  $("#results").innerHTML = res.map((x) => `<button class="res" data-pick="${x.code}"><span class="code">${x.code}</span><span class="nm"><b style="font-size:13px">${esc(x.name)}</b><small>${x.t}</small></span><span class="mono" style="font-size:11.5px;color:var(--mut);text-align:right">${esc(x.price)}</span></button>`).join("") || `<div class="empty">No Matches</div>`;
+  const m = calc(est.bills, est.sav), hasShare = lines.some((l) => l.kind === "share");
+  $("#lines").innerHTML = lines.length ? lines.map((l) => {
+    const amt = l.kind === "share" ? m.share : l.q * l.rate;
+    return `<tr class="${l.isNew ? "new " : ""}${l.kind === "share" ? "contingent" : ""}"><td class="d"><b>${esc(l.d)}</b><small><span class="mono" style="color:var(--gink)">${l.code}</span> · ${esc(l.s)}</small></td><td class="r hide">${l.kind === "share" ? "—" : l.q + " " + l.u}</td><td class="r">${l.kind === "share" ? "30%" : money(l.rate, l.rate % 1 ? 2 : 0)}</td><td class="r">${money(amt)}${l.kind === "share" ? `<br><small style="color:var(--faint)">Est.</small>` : ""}</td><td><button class="rm" data-rml="${l.id}" aria-label="Remove line">✕</button></td></tr>`;
+  }).join("") : `<tr><td colspan="5" class="empty">No Items Yet. Search The Catalog Above.</td></tr>`;
+  $("#poc").innerHTML = hasShare ? `<div class="poc"><div class="eb" style="margin-bottom:8px">Client Picks How To Pay The Share</div><div class="pays" role="radiogroup">
+    ${[["full", "Pay In Full", money(m.full), "10% off"], ["monthly", "12 Monthly Payments", `12 × ${money(m.per, 2)}`, "No discount"], ["payg", "Pay As You Save", `${money(m.payg)}/Mo`, `${m.coveredWhole} months covered by credit`]].map(([k, a, b, c]) => `<button class="pay" role="radio" aria-checked="${plan === k}" data-plan="${k}"><b>${a}</b><span class="amt">${b}</span><small>${c}</small></button>`).join("")}</div></div>` : "";
+  const now = lines.filter((l) => l.kind !== "share").reduce((a, l) => a + l.q * l.rate, 0);
+  $("#totals").innerHTML = `<span>Due At Signing</span><b class="big">${money(now)}</b>${hasShare ? `<span>Savings Share (Only If We Save You Money)</span><b>${money(m.share)} Est.</b><span>Less Review Fee Credit</span><b style="color:var(--lime)">${money(-m.credit)}</b>` : ""}`;
+  // later invoice follows the chosen plan
+  const rows = plan === "full" ? [["Savings Share · 30% × 36 Months Of $1,000", m.share], ["Review Fee Credit (6 Bills)", -m.credit, "credit"], ["Pay-In-Full Discount (10%)", -(m.after * m.r.disc), "credit"]]
+    : plan === "monthly" ? [["Savings Share · Payment 1 Of 12", m.after / m.r.n], ["(Review Fee Credit Already Applied: " + money(m.credit) + ")", 0, "credit"]]
+    : [["Savings Share · Month 1 (30% Of $1,000)", m.payg], ["Review Fee Credit · Month 1", -Math.min(m.payg, m.credit), "credit"]];
+  $("#invPlan").textContent = plan === "full" ? "Pay In Full" : plan === "monthly" ? "12 Monthly Payments" : "Pay As You Save";
+  $("#inv").innerHTML = rows.map(([d, a, k]) => `<tr class="${k || ""}"><td class="d"><b>${d}</b></td><td class="r">${a ? money(a, 2) : ""}</td></tr>`).join("");
+  $("#invTot").innerHTML = `<span>Invoice Total</span><b class="big">${money(rows.reduce((a, r) => a + r[1], 0), 2)}</b>${plan === "payg" ? `<span>Credit Left For Next Months</span><b>${money(m.credit - Math.min(m.payg, m.credit))}</b>` : ""}`;
+}
+
+// ── wiring
+function show(t) { tab = t; $$(".tab").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === t)); $$(".scr").forEach((s) => s.hidden = s.id !== "s-" + t); draw(); scrollTo({ top: 0 }); }
+function draw() { if (tab === "catalog") drawCatalog(); if (tab === "editor") drawEditor(); if (tab === "package") drawPackage(); if (tab === "docs") drawDocs(); }
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-tab],[data-type],[data-item],[data-toast],[data-go],[data-kpi],[role=switch],[data-pick],[data-rml],[data-plan],[data-rmc],[data-add]");
+  if (!e.target.closest(".picker")) $("#results").classList.remove("on");
+  if (!t) return;
+  if (t.dataset.tab) return show(t.dataset.tab);
+  if (t.dataset.type) { typeF = t.dataset.type; return drawCatalog(); }
+  if (t.dataset.item) return itemDrawer(t.dataset.item);
+  if (t.dataset.go) { closeDr(); return show(t.dataset.go); }
+  if (t.dataset.kpi) { const f = t.dataset.kpi; if (TYPES.includes(f)) { typeF = f; drawCatalog(); return; } return openDr(f === "used" ? "Used In Documents" : "All Catalog Items", `<div class="kvs">${C.filter((x) => !x.retired).map((x) => `<span>${esc(x.name)}</span><b class="mono">${f === "used" ? x.used + " Docs" : x.code}</b>`).join("")}</div>`); }
+  if (t.getAttribute("role") === "switch") { t.setAttribute("aria-checked", t.getAttribute("aria-checked") !== "true"); return draw(); }
+  if (t.dataset.pick) { $("#results").classList.remove("on"); $("#pq").value = ""; return addItem(t.dataset.pick); }
+  if (t.dataset.rml) { lines = lines.filter((l) => l.id !== +t.dataset.rml); return drawDocs(); }
+  if (t.dataset.plan) { plan = t.dataset.plan; return drawDocs(); }
+  if (t.dataset.rmc) { comps.splice(+t.dataset.rmc, 1); return drawPackage(); }
+  if (t.dataset.add) { const c = comps.find((x) => x.code === t.dataset.add); c ? c.q++ : comps.push({ code: t.dataset.add, q: 1 }); return drawPackage(); }
+  if (t.dataset.toast) toast(t.dataset.toast);
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDr(); if (e.key === "Enter" && e.target.dataset?.item) itemDrawer(e.target.dataset.item); });
+document.addEventListener("input", (e) => { if (e.target.dataset.q !== undefined) { comps[+e.target.dataset.q].q = Math.max(1, +e.target.value || 1); return drawPackage(); } if (e.target.id === "q") return drawCatalog(); if (e.target.id === "pq") { $("#results").classList.add("on"); return drawDocs(); } draw(); });
+$("#pq").addEventListener("focus", () => { $("#results").classList.add("on"); drawDocs(); });
+$("#scrim").onclick = closeDr; $("#drX").onclick = closeDr;
+$("#themeBtn").onclick = () => { const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; r.dataset.theme = dark ? "light" : "dark"; };
+// editor inputs live on a hidden screen; keep their math available to the other screens
+drawCatalog();
+}
+</script>
