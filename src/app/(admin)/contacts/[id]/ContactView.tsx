@@ -24,19 +24,32 @@ import { toDirectory } from "@/lib/commsMatch";
 import { term, pluralOf } from "@/lib/terms";
 import type { Company, CompanyLite, Contact, Folder, Location, PickLists, Role } from "@/lib/types";
 import { fullName, initials, fmtDate } from "@/lib/types";
+import type { CrmData } from "@/lib/crmData";
+import type { ActItem, ActSource } from "@/lib/engagementV2";
+import { contactTouches, relationshipStrength, type Touch } from "@/lib/relationship";
+import { nextActions } from "@/lib/nextActions";
+import { ActivityFeed, KvList, NextBestActions, StrengthCard, TasksCard, isClientTask, strengthDetails } from "@/components/crm/CrmBlocks";
 
-export function ContactView({ contact: c, allContacts, roles, pickLists, companies, company, logoUrl, tab: tabParam = "overview", engagements = [], folders = [], location = null }: {
+const EMPTY_CRM: CrmData = { sources: { comms: [], meetings: [], messages: [], notes: [], uploads: [] }, tasks: [], docs: [], history: [], savings: [], findings: [], actionStates: [] };
+const TOUCH_SRC: Record<Touch["kind"], ActSource> = { email: "comm", meeting: "meeting", call: "note", note: "note", message: "message", upload: "uploads", doc: "doc" };
+const TOUCH_LABEL: Record<Touch["kind"], string> = { email: "Email", meeting: "Meeting", call: "Call", note: "Note", message: "Portal Message", upload: "Upload", doc: "Document" };
+
+export function ContactView({ contact: c, allContacts, roles, pickLists, companies, company, logoUrl, tab: tabParam = "overview", engagements = [], folders = [], location = null, crm: crmIn = null, today = new Date().toISOString().slice(0, 10) }: {
   contact: Contact; allContacts: Contact[]; roles: Role[]; pickLists: PickLists; companies: CompanyLite[]; company: Company | null; logoUrl?: string;
   tab?: string; engagements?: CommsEngagement[]; folders?: Folder[];
   /** The company's primary location (map in the left rail). */
   location?: Location | null;
+  /** Touches, tasks and saved Not Now states for the person's company (null when not linked). */
+  crm?: CrmData | null; today?: string;
 }) {
+  const crm = crmIn ?? EMPTY_CRM;
+  const [taskWho, setTaskWho] = useState<"us" | "them">("them");
   const [editing, setEditing] = useState(false);
   const [edit, setEdit] = useState(false);
   const [newFor, setNewFor] = useState<Partial<Contact> | null>(null);
   const router = useRouter();
   const ct = term("contact"), co = term("company"), roleWord = term("role").short;
-  const TABS: [string, string][] = [["overview", "Overview"], ["communications", `Recent ${term("communication").plural}`]];
+  const TABS: [string, string][] = [["overview", "Overview"], ["details", "Details"], ["communications", `Recent ${term("communication").plural}`]];
   const tab = TABS.some((t) => t[0] === tabParam) ? tabParam : "overview";
   const byId = Object.fromEntries(allContacts.map((x) => [x.id, x]));
   const directory = useMemo(() => toDirectory(allContacts), [allContacts]);
@@ -106,12 +119,41 @@ export function ContactView({ contact: c, allContacts, roles, pickLists, compani
       details={() => ({ rows: allContacts.filter((x) => c.company_id && x.company_id === c.company_id && x.id !== c.id).map((x) => contactRow(x)), groups: ["Active", "Former"], empty: "No one else yet." })} /> },
     { id: "portal", title: "Client Portal", bare: true, w: 6, body: <KpiTile title="Client Portal" value={c.portal_access ? "On" : "Off"} color={c.portal_access ? "var(--sl-lime)" : "var(--sl-faint)"} sub={c.portal_role ?? undefined} back={c.portal_access ? `${c.first_name} can sign in to the Client Portal.` : `${c.first_name} can't sign in to the Client Portal yet.`} /> },
   ];
+  /* ---------- CRM: relationship strength, next best actions, activity ---------- */
+  const touches = useMemo(() => contactTouches(c, crm.sources), [c, crm.sources]);
+  const clientTasks = crm.tasks.filter((t) => t.status !== "Done" && isClientTask(t));
+  const s = useMemo(() => relationshipStrength(touches, today, clientTasks.length), [touches, today, clientTasks.length]);
+  const actions = useMemo(() => nextActions({
+    today,
+    people: c.status === "Former" ? [] : [{ id: c.id, name: fullName(c), first: c.first_name, email: c.email, lastDays: s.lastDays, key: true }],
+    tasks: crm.tasks.filter((t) => t.status !== "Done" && isClientTask(t)), clientEmail: c.email, clientFirst: c.first_name,
+    words: { invoice: term("invoice").singular, proposal: term("proposal").singular },
+  }), [c, s.lastDays, today, crm.tasks]);
+  const feed: ActItem[] = [...touches].sort((a, b) => b.at.localeCompare(a.at)).map((t, i) => ({ key: `${t.kind}-${t.at}-${i}`, kind: "note" as ActItem["kind"], source: TOUCH_SRC[t.kind], refId: String(i), at: t.at, title: t.title || TOUCH_LABEL[t.kind], sub: TOUCH_LABEL[t.kind], upcoming: false }));
+  const primaryRole = myRoles[0]?.name;
+  const crmTiles: TileDef[] = [
+    { id: "nba", title: "Next Best Actions", meta: `For ${c.first_name}`, w: 24, color: "var(--sl-yellow)",
+      body: <NextBestActions actions={actions} saved={crm.actionStates} today={today} /> },
+    { id: "strength", title: "Relationship", w: 12, color: s.color, body: <StrengthCard name={fullName(c)} s={s} touches={touches} /> },
+    { id: "about", title: `About ${c.first_name}`, w: 12, color: "var(--sl-blue-soft)",
+      action: <button className="kebab" onClick={() => setEdit(true)} title="Edit" aria-label={`Edit ${ct.singular}`}><Icon name="edit" /></button>,
+      body: <KvList rows={[
+        { k: "Email", v: c.email ? <a href={`mailto:${c.email}`}>{c.email}</a> : "—" },
+        { k: "Phone", v: phone ? <a href={`tel:${phone}`}>{phone}</a> : "—" },
+        { k: roleWord, v: primaryRole ?? c.job_title ?? "—" },
+        { k: co.singular, v: company ? <Link href={`/companies/${company.id}`}>{company.name}</Link> : "—" },
+        { k: "Best Way", v: c.preferred_contact_method ?? "—" },
+      ]} /> },
+    ...(company ? [{ id: "tasks", title: "Tasks", w: 24, color: "var(--sl-amber)", body: <TasksCard tasks={crm.tasks} today={today} who={taskWho} setWho={setTaskWho} /> }] : []),
+  ];
+
   const rail = (
     <IdCard
       avatar={<span className="rec-ini round">{initials(c)}</span>}
       name={fullName(c)}
       sub={<>{c.job_title && <span>{c.job_title}</span>}{c.job_title && company && <span>·</span>}{company && <><Link href={`/companies/${company.id}`}>{company.name}</Link>{isDeleted(company) && <DeletedPill />}</>}</>}
       pills={myRoles.length || c.status === "Former" ? <>{c.status === "Former" && <span className="pill p-mute">Former</span>}{myRoles.map((r) => <RoleChip key={r.id} role={r} />)}</> : undefined}
+      score={{ value: s.score, label: "Relationship Strength", sub: `${s.tier} · ${s.summary}`, color: s.color, details: () => strengthDetails(fullName(c), s, touches) }}
       actions={[
         { icon: "phone", label: "Call", href: phone ? `tel:${phone}` : undefined },
         { icon: "msg", label: "Text", href: c.phone_mobile ? `sms:${c.phone_mobile}` : undefined },
@@ -134,18 +176,23 @@ export function ContactView({ contact: c, allContacts, roles, pickLists, compani
 
   return (
     <>
-      <PageHeader crumb={<div className="crumb"><Link href="/contacts">{ct.plural}</Link><span>/</span>{company && <><Link href={`/companies/${company.id}?tab=contacts`} className="ell">{company.name}</Link><span>/</span></>}<span className="ell">{fullName(c)}</span></div>}
+      <PageHeader title={fullName(c)} crumb={<div className="crumb"><Link href="/contacts">{ct.plural}</Link><span>/</span>{company && <><Link href={`/companies/${company.id}?tab=contacts`} className="ell">{company.name}</Link><span>/</span></>}<span className="ell">{fullName(c)}</span></div>}
         actions={<>
-          {tab === "overview" && !editing && <RearrangeButton onClick={() => setEditing(true)} />}
+          {(tab === "overview" || tab === "details") && !editing && <RearrangeButton onClick={() => setEditing(true)} />}
           <button className="btn primary shimmer" onClick={() => setEdit(true)}><Icon name="edit" />Edit {ct.singular}</button>
           <ActionMenu label={`More ${ct.singular} Actions`} items={portal.items} />
         </>} />
-      <RecordLayout rail={rail} label={`${ct.singular} Info`}>
+      <RecordLayout rail={rail} label={`${ct.singular} Info`} asideLabel="Activity"
+        aside={tab === "overview" ? <section className="card crm-actcol" aria-label="Activity">
+          <div className="c-h"><span className="dot" /><h3>Activity</h3><span className="meta">Quick Log</span></div>
+          <ActivityFeed items={feed} log={company && !isDeleted(company) ? { companyId: company.id, who: fullName(c), today } : undefined} limit={6} fullHref={`/contacts/${c.id}?tab=communications`} />
+        </section> : undefined}>
       {tab === "overview" && <KeyNumbers pageKey="contact-keys" tiles={keyTiles} />}
       <div className="tabs" role="tablist">
         {TABS.map(([k, l]) => <Link key={k} href={`/contacts/${c.id}?tab=${k}`} scroll={false} role="tab" aria-selected={tab === k} className={`tab ${tab === k ? "on" : ""}`}>{l}</Link>)}
       </div>
-      {tab === "overview" && <Tiles pageKey="contact-detail" tiles={tiles} editing={editing} setEditing={setEditing} />}
+      {tab === "overview" && <Tiles pageKey="contact-crm" tiles={crmTiles} editing={editing} setEditing={setEditing} />}
+      {tab === "details" && <Tiles pageKey="contact-detail" tiles={tiles} editing={editing} setEditing={setEditing} />}
       {tab === "communications" && <CommunicationsPanel emails={c.email ? [c.email] : []} directory={directory} companyId={c.company_id} contactId={c.id} engagements={engagements} folders={folders} who="this person" />}
       </RecordLayout>
       {portal.dialog}

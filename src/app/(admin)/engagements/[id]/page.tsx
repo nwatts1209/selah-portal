@@ -17,6 +17,7 @@ import { cleanSteps, factsFrom, fixedFee, depositOf, type CheckRow } from "@/lib
 import { depositAmount } from "@/lib/startEngagement";
 import { toService } from "@/lib/services";
 import type { NextStepCtx } from "@/components/engagement-flow/NextStep";
+import { getActionStates } from "@/lib/crmData";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +31,7 @@ export default async function EngagementPage({ params, searchParams }: { params:
   const { data: e } = await sb.from("engagements").select("*").eq("id", id).maybeSingle();
   if (!e) notFound();
   const eng = e as Engagement;
-  const [{ data: company }, types, companies, contacts, pickLists, qs, freq, fnd, tsk, mtg, fls, comms, svT, svV, svI, org, esv, docs, chk, docRows, notes, msgs] = await Promise.all([
+  const [{ data: company }, types, companies, contacts, pickLists, qs, freq, fnd, tsk, mtg, fls, comms, svT, svV, svI, org, esv, docs, chk, docRows, notes, msgs, hist, actionStates] = await Promise.all([
     sb.from("companies").select("*").eq("id", eng.company_id).maybeSingle(),
     getEngagementTypes(), getCompanyLites(), getContacts(), getPickLists(),
     getEngagementQuestions(id),
@@ -50,6 +51,8 @@ export default async function EngagementPage({ params, searchParams }: { params:
     getDocRows({ engagementId: id }),
     sb.from("research_notes").select("*").eq("company_id", eng.company_id).or(`engagement_id.is.null,engagement_id.eq.${id}`).order("noted_on", { ascending: false }),
     sb.from("portal_messages").select("*").eq("engagement_id", id).order("created_at", { ascending: false }).limit(200),
+    sb.from("engagement_stage_history").select("stage, entered_at").eq("engagement_id", id).order("entered_at"),
+    getActionStates(),
   ]);
   const { data: ownerRow } = eng.owner_id ? await sb.from("profiles").select("full_name, email").eq("id", eng.owner_id).maybeSingle() : { data: null };
   const ownerName = (ownerRow?.full_name as string) || (ownerRow?.email as string) || "";
@@ -100,6 +103,7 @@ export default async function EngagementPage({ params, searchParams }: { params:
       docs={docRows} docEvents={docList.map(({ id: did, number, doc_type, title, total, sent_at }) => ({ id: did, number, doc_type, title, total: Number(total) || 0, sent_at })) as DocEvent[]}
       sigs={sigs} savingsDocIds={invoices.map((i) => i.document_id).filter((x): x is string => !!x)} vendors={vendors}
       services={engServices.map((s) => s.name).filter(Boolean)}
+      history={(hist.data ?? []) as { stage: string; entered_at: string }[]} deliverables={engServices.flatMap((s) => s.deliverables ?? [])} actionStates={actionStates}
       owner={ownerName} tab={tab ?? "overview"} filter={f ?? "all"} userName={userName} today={todayIso()} now={new Date().toISOString()}
       savings={showSavings ? { node: savings, count: vendors.length } : undefined}
       process={{ steps, facts, checks: (chk.data ?? []) as CheckRow[], ctx: nextCtx }}

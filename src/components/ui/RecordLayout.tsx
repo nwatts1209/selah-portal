@@ -3,7 +3,7 @@ import "./record.css";
 import { useState } from "react";
 import Link from "next/link";
 import { Icon } from "./Icon";
-import { KpiGroup } from "./DetailsPanel";
+import { KpiGroup, useDetails, type DetailsInput } from "./DetailsPanel";
 import { RearrangeButton, Tiles, type TileDef } from "./Tiles";
 
 /**
@@ -11,12 +11,15 @@ import { RearrangeButton, Tiles, type TileDef } from "./Tiles";
  * Left rail = the record's identity card (key info, quick actions, map). Main = key numbers, tabs and tiles.
  * One layout for every app style; the look comes only from tokens. Under ~980px the rail sits on top.
  */
-export function RecordLayout({ rail, children, label }: { rail: React.ReactNode; children: React.ReactNode; label?: string }) {
+export function RecordLayout({ rail, children, label, aside, asideLabel }: { rail: React.ReactNode; children: React.ReactNode; label?: string;
+  /** Optional third column on the right (e.g. Activity + Quick Log). Drops under the main column when narrow. */
+  aside?: React.ReactNode; asideLabel?: string }) {
   return (
     <div className="rec-wrap">
-      <div className="rec">
+      <div className={`rec ${aside ? "has-aside" : ""}`}>
         <aside className="rec-rail" aria-label={label}>{rail}</aside>
         <div className="rec-main">{children}</div>
+        {aside && <aside className="rec-aside" aria-label={asideLabel}>{aside}</aside>}
       </div>
     </div>
   );
@@ -28,21 +31,23 @@ export type RailAction = { icon: string; label: string; onClick?: () => void; hr
 export type RailFact = { icon: string; label: string; value: React.ReactNode; href?: string; title?: string; mono?: boolean };
 
 /** Identity card for the left rail. Only facts with a value are shown. */
-export function IdCard({ avatar, name, sub, pills, actions = [], score, facts = [], children, foot, preview = false }: {
+export function IdCard({ avatar, name, sub, pills, actions = [], score, facts = [], children, foot, preview = false, heading }: {
   avatar: React.ReactNode; name: React.ReactNode; sub?: React.ReactNode; pills?: React.ReactNode;
   /** Used as a list page's preview pane (heading is an h2, not the page title). */
   preview?: boolean;
   actions?: RailAction[];
   /** A ring with a 0–100 number (e.g. Intake %). */
-  score?: { value: number; label: string; sub?: string; color?: string; title?: string };
+  score?: { value: number; label: string; sub?: string; color?: string; title?: string; details?: DetailsInput };
   facts?: RailFact[];
   /** Extra blocks under the facts (e.g. the map). */
   children?: React.ReactNode;
   /** Bottom strip (e.g. a progress line). */
   foot?: React.ReactNode;
+  /** Heading level for the name (h2 when the page header already has the h1). */
+  heading?: "h1" | "h2";
 }) {
   const shown = facts.filter((f) => f.value != null && f.value !== "" && f.value !== false);
-  const H = preview ? "h2" : "h1";
+  const H = heading ?? (preview ? "h2" : "h1");
   return (
     <section className={`card rec-id ${preview ? "rec-pv" : ""}`}>
       <div className="rec-who">
@@ -79,15 +84,16 @@ export function IdCard({ avatar, name, sub, pills, actions = [], score, facts = 
   );
 }
 
-/** Ring with a 0–100 number in the middle. */
-export function ScoreRing({ value, label, sub, color = "var(--sl-yellow)", title }: { value: number; label: string; sub?: string; color?: string; title?: string }) {
+/** Ring with a 0–100 number in the middle. With `details` (rule 9b) the whole row opens the Details panel. */
+export function ScoreRing({ value, label, sub, color = "var(--sl-yellow)", title, details }: { value: number; label: string; sub?: string; color?: string; title?: string; details?: DetailsInput }) {
   const v = Math.max(0, Math.min(100, Math.round(value)));
-  return (
-    <div className="rec-score" title={title ?? `${label}: ${v}%`}>
-      <span className="rec-ring" style={{ "--p": v, "--c": color } as React.CSSProperties}><b>{v}</b></span>
-      <span className="rec-score-t"><b className="ell">{label}</b>{sub && <small className="ell">{sub}</small>}</span>
-    </div>
-  );
+  const d = useDetails(details, { title: label, number: v, sub, color });
+  const inner = <>
+    <span className="rec-ring" style={{ "--p": v, "--c": color } as React.CSSProperties}><b>{v}</b></span>
+    <span className="rec-score-t"><b className="ell">{label}</b>{sub && <small>{sub}</small>}</span>
+  </>;
+  if (!d.has) return <div className="rec-score" title={title ?? `${label}: ${v}%`}>{inner}</div>;
+  return <><button type="button" className="rec-score go" {...d.attrs} onClick={d.open} title={title ?? `${label}: ${v}. Tap for details.`}>{inner}</button>{d.panel}</>;
 }
 
 /**

@@ -19,6 +19,8 @@ import { linkCalculation } from "@/lib/tools/actions";
 import { term } from "@/lib/terms";
 import type { CompanyLite, Contact, Engagement, EngagementType, PickLists, Role } from "@/lib/types";
 import { STAGES, money, fmtDate } from "@/lib/types";
+import { journey, stagePlan, type Journey } from "@/lib/journey";
+import { TelemetryBlade } from "@/components/crm/CrmBlocks";
 
 export const STATUS_PILL_E: Record<string, string> = { Active: "p-info", "On Hold": "p-att", Complete: "p-done", Lost: "p-mute" };
 export function feeText(e: Pick<Engagement, "fee_type" | "fee_amount" | "hourly_rate" | "contingency_pct">) {
@@ -34,7 +36,9 @@ export function expectedValue(e: Engagement) {
   return e.fee_amount ?? 0;
 }
 
-export function EngagementsView({ engagements, types, companies, contacts, roles = [], pickLists, findings, tasks, initialStage, openNew, newCompany, newType = null, fromCalc = null }: {
+export function EngagementsView({ engagements, types, companies, contacts, roles = [], pickLists, findings, tasks, initialStage, openNew, newCompany, newType = null, fromCalc = null, history = [] }: {
+  /** Stage history for the Telemetry Blade on each row. */
+  history?: { engagement_id: string; stage: string; entered_at: string }[];
   engagements: Engagement[]; types: EngagementType[]; companies: CompanyLite[]; contacts: Contact[]; roles?: Role[]; pickLists: PickLists;
   findings: { engagement_id: string; annual_impact: number | null; status: string }[]; tasks: { id?: string; title?: string; engagement_id: string; status: string; due_date: string | null; client_action?: boolean }[];
   initialStage: string | null; openNew: boolean; newCompany: string | null;
@@ -53,7 +57,12 @@ export function EngagementsView({ engagements, types, companies, contacts, roles
 
   const base = engagements.filter((e) => (!status || e.status === status) && (!type || e.engagement_type_id === type) &&
     (!q || [e.name, coById[e.company_id]?.name, typeById[e.engagement_type_id ?? ""]?.name].join(" ").toLowerCase().includes(q.toLowerCase())));
-  const rows = useMemo(() => base.filter((e) => !stage || e.stage === stage), [base, stage]);
+  const [track, setTrack] = useState<"all" | "on" | "behind" | "waiting">("all");
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const journeys = useMemo(() => Object.fromEntries(engagements.map((e) => [e.id, journey(e.stage, history.filter((h) => h.engagement_id === e.id), todayIso, stagePlan(e.start_date, e.target_end_date))])) as Record<string, Journey>, [engagements, history, todayIso]);
+  const isBehind = (e: Engagement) => e.stage !== "Closed" && ((journeys[e.id]?.overrun ?? 0) > 0 || (!!e.target_end_date && e.target_end_date < todayIso));
+  const isWaiting = (e: Engagement) => tasks.some((t) => t.engagement_id === e.id && t.status !== "Done" && (t.client_action || t.status === "Waiting On Client"));
+  const rows = useMemo(() => base.filter((e) => (!stage || e.stage === stage) && (track === "all" || (track === "behind" ? isBehind(e) : track === "waiting" ? isWaiting(e) : !isBehind(e)))), [base, stage, track, journeys]); // eslint-disable-line react-hooks/exhaustive-deps
   const counts = Object.fromEntries(STAGES.map((s) => [s, base.filter((e) => e.stage === s).length]));
   const values = Object.fromEntries(STAGES.map((s) => [s, base.filter((e) => e.stage === s).reduce((a, e) => a + expectedValue(e), 0)]));
   const active = engagements.filter((e) => e.status === "Active");
@@ -92,7 +101,8 @@ export function EngagementsView({ engagements, types, companies, contacts, roles
     { key: "name", label: eng.singular, width: 3, text: (e) => [e.name, companyText(coById[e.company_id])].filter(Boolean).join(" · "), sortValue: (e) => e.name.toLowerCase(),
       render: (e) => <div className="pcell"><div><b className="ell">{e.name}</b><small className="ell"><CompanyName company={coById[e.company_id]} fallback="" /></small></div></div> },
     { key: "type", label: "Type", width: 1.5, text: (e) => typeById[e.engagement_type_id ?? ""]?.short_name ?? "", render: (e) => { const t = typeById[e.engagement_type_id ?? ""]; return t ? <span className="pill" style={{ color: t.color ?? undefined, background: `color-mix(in srgb, ${t.color ?? "var(--sl-blue)"} 15%, transparent)` }}>{t.short_name}</span> : "—"; } },
-    { key: "stage", label: "Stage", width: 1.5, sortValue: (e) => STAGES.indexOf(e.stage as typeof STAGES[number]), render: (e) => <span className={`pill ${e.stage === "Closed" ? "p-done" : "p-att"}`}>{e.stage}</span> },
+    { key: "stage", label: "Progress", width: 2.4, text: (e) => e.stage, sortValue: (e) => STAGES.indexOf(e.stage as typeof STAGES[number]),
+      render: (e) => { const j = journeys[e.id]; const late = isBehind(e); return <div className="crm-erow-p"><span className={`pill ${e.stage === "Closed" ? "p-done" : late ? "p-bad" : "p-att"}`}>{e.stage}{late ? " · Behind" : ""}</span>{j && <TelemetryBlade j={j} pct={j.stages[j.current].planDays ? Math.min(100, ((j.daysInStage ?? 0) / j.stages[j.current].planDays) * 100) : 0} />}</div>; } },
     { key: "fee", label: "Fee", width: 1.4, text: feeText, sortValue: expectedValue },
     { key: "savings", label: "Savings Found", width: 1.4, numeric: true, text: (e) => money(savings(e.id) || null), sortValue: (e) => savings(e.id) },
     { key: "target_end_date", label: "Target End", width: 1.4, text: (e) => fmtDate(e.target_end_date), sortValue: (e) => e.target_end_date ?? "9", render: (e) => <span className="mono">{fmtDate(e.target_end_date)}</span> },
@@ -107,12 +117,13 @@ export function EngagementsView({ engagements, types, companies, contacts, roles
     .map((e) => ({ ...engagementRow(e, coById[e.company_id]?.name), value: fmtDate(e.target_end_date), valueColor: (e.target_end_date ?? "") < today ? "var(--sl-red)" : undefined, pill: undefined, href: `/engagements/${e.id}` }));
   const tiles: TileDef[] = [
     ...keyTiles,
-    { id: "pipeline", title: `Where Every ${eng.singular} Stands`, meta: stage ? `Showing ${stage}` : "Tap A Stage", w: 24, body:
+    { id: "stages", title: `Where Every ${eng.singular} Stands`, meta: stage ? `Showing ${stage}` : "Tap A Stage", w: 24, body:
       <Pipeline stages={STAGES} counts={counts} values={values} active={stage} onPick={setStage} title={`Where Every ${eng.singular} Stands`} /> },
     { id: "list", title: `All ${eng.plural}`, meta: `${rows.length} Shown`, w: 24, body: <>
       <div className="toolbar">
         <div className="grow field-row"><label className="fl" htmlFor="eq">Search {eng.plural}</label><input id="eq" className="inp" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Name, ${co.inSentence} or type`} /></div>
         <div className="field-row"><label className="fl" htmlFor="et">Type</label><select id="et" className="sel" value={type} onChange={(e) => setType(e.target.value)}><option value="">All Types</option>{types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></div>
+        <div className="field-row"><span className="fl">Show</span><div className="segbtns" role="group" aria-label="Show">{([["all", "All"], ["on", "On Track"], ["behind", "Behind"], ["waiting", "Waiting On Client"]] as const).map(([k, l]) => <button key={k} type="button" className={track === k ? "on" : ""} aria-pressed={track === k} onClick={() => setTrack(k)}>{l}</button>)}</div></div>
         <div className="field-row"><label className="fl" htmlFor="es">Status</label><select id="es" className="sel" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All Statuses</option>{["Active", "On Hold", "Complete", "Lost"].map((s) => <option key={s}>{s}</option>)}</select></div>
       </div>
       <SplitList id="engagements" list={<DataTable tableKey="engagements-list" rows={rows} onRowClick={(e) => (wide ? setSel(e.id) : router.push(`/engagements/${e.id}`))}
@@ -142,7 +153,7 @@ export function EngagementsView({ engagements, types, companies, contacts, roles
             foot={<Link className="btn primary" href={`/engagements/${picked.id}`}>Open {eng.singular}</Link>} />;
         })() : null} />
     </> },
-    listTile({ id: "due", title: "Due Soon", meta: "Next 7 Days", w: 12, color: "var(--sl-red)", empty: "Nothing due this week.", rows: dueRows, details: { groups: ["Late", "This Week"] } }),
+    listTile({ id: "duesoon", title: "Due Soon", meta: "Next 7 Days", w: 12, color: "var(--sl-red)", empty: "Nothing due this week.", rows: dueRows, details: { groups: ["Late", "This Week"] } }),
     listTile({ id: "ending", title: "Ending Soon", meta: "Target End", w: 12, color: "var(--sl-blue-soft)", empty: "No target dates set.", rows: endingSoon }),
   ];
 

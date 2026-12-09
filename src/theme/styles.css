@@ -403,7 +403,7 @@
    Forge layout (the default) — top menu bar on desktop, bottom tab bar on phones, riveted metal plates, Cinzel titles.
    Source: design/mockups/crm-blend-forge.html (+ the Forge-styled design/mockups/command-center-pages.html).
    ====================================================================== */
-:root[data-layout="forge"] { --sl-radius: 18px;  --sl-radius-sm: 12px;  --sl-gap: 14px; }
+:root[data-layout="forge"] { --sl-radius: 18px;  --sl-radius-sm: 12px;  --sl-gap: 14px;  --sl-rec-rail: 300px; }
 :root[data-layout="forge"] .app { grid-template-columns: minmax(0,1fr); align-content: start; }
 :root[data-layout="forge"] .mtop { display: none; }
 :root[data-layout="forge"] .tbar {
@@ -604,3 +604,54 @@
   :root:not([data-layout="forge"]) .app > .side { grid-column: 1; grid-row: 1; }
   :root:not([data-layout="forge"]) .app > .main { grid-column: 2; grid-row: 1; }
 }
+
+/* ======================================================================
+   Forge — mockup finish for shared components (crm-blend-forge.html). Scoped to Forge so other layouts are unchanged.
+   ====================================================================== */
+/* Top bar: search pill, round bell, Light/Dark moved to the account menu */
+.tb-search { display: flex; align-items: center; gap: 10px; min-height: 40px; width: clamp(200px, 24vw, 320px); padding: 0 8px 0 14px; border: 0; border-radius: 999px; cursor: pointer;
+  background: color-mix(in srgb, var(--sl-side-text) 94%, transparent); color: color-mix(in srgb, var(--sl-side-bg) 70%, var(--sl-side-muted)); font: 500 13.5px var(--sl-font); text-align: left; }
+.tb-search-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tb-search kbd { font: 600 11px var(--sl-font-mono); padding: 2px 7px; border-radius: 7px; background: color-mix(in srgb, var(--sl-side-bg) 12%, transparent); color: inherit; }
+.tb-search:hover, .tb-search:focus-visible { box-shadow: 0 0 0 2px var(--sl-yellow); }
+@media (max-width: 1240px) { .tb-search { width: 40px; padding: 0; justify-content: center; } .tb-search-t, .tb-search kbd { display: none; } }
+@media (max-width: 900px) { .tbar-r > .tb-search { display: none; } }
+:root[data-layout="forge"] .head-r > .pal-btn { display: none; } /* search lives in the top bar (desktop) and tab bar (phone) */
+:root[data-layout="forge"] .tnav > a.on, :root[data-layout="forge"] .tmore > button.on { color: var(--sl-nav-on-ink); }
+:root[data-layout="forge"] .tnav > a .ic, :root[data-layout="forge"] .tnav > a svg { opacity: .9; }
+
+/* Key numbers: big plain figures like the mockup; the ⓘ flip button stays but quieter */
+:root[data-layout="forge"] .kpi { padding: 14px 16px; border-color: var(--sl-line-strong); }
+:root[data-layout="forge"] .kpi .kt { font-size: 13px; font-weight: 500; color: var(--sl-muted); }
+:root[data-layout="forge"] .kpi .num { font-size: clamp(20px, 16cqw, 30px); font-weight: 700; color: var(--sl-text); text-shadow: none; letter-spacing: -.01em; }
+:root[data-layout="forge"] .kpi .kpi-info { width: 24px; height: 24px; font-size: 11.5px; background: transparent; opacity: .7; }
+:root[data-layout="forge"] .kpi .ksub { color: var(--sl-faint); }
+
+/* Card headers: Cinzel title, no glow dot clutter */
+:root[data-layout="forge"] .c-h h3 { font-size: 15px; font-weight: 700; letter-spacing: .05em; }
+:root[data-layout="forge"] .c-h .meta { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--sl-yellow-ink); }
+
+/* Buttons: pills; primary gets the accent glow; plain buttons are outlined on the plate */
+:root[data-layout="forge"] .btn { font-weight: 700; }
+:root[data-layout="forge"] .btn:not(.primary):not(.icon) { background: transparent; border-color: var(--sl-line-strong); }
+:root[data-layout="forge"] .btn.primary { box-shadow: 0 8px 22px -8px var(--sl-yellow), inset 0 1px 0 color-mix(in srgb, var(--sl-on-yellow) 12%, transparent); }
+
+/* Tabs: underline style */
+:root[data-layout="forge"] .tabs { gap: 2px 18px; border-bottom: 1px solid var(--sl-line); }
+:root[data-layout="forge"] .tab { border: 0; border-radius: 0; background: none; padding: 0 2px; min-height: 40px; box-shadow: none; margin-bottom: -1px; border-bottom: 2px solid transparent; }
+:root[data-layout="forge"] .tab.on { color: var(--sl-text); border-bottom-color: var(--sl-yellow); box-shadow: none; }
+
+/* Tables: mono uppercase headers on a thin glowing rail (keeps the Glow Rail rule) */
+:root[data-layout="forge"] .tbl thead th { background: none; color: var(--sl-faint); font: 600 10.5px var(--sl-font-mono); letter-spacing: .12em; text-transform: uppercase; padding: 9px 10px; }
+:root[data-layout="forge"] .tbl thead th.sorted { color: var(--sl-yellow-ink); }
+:root[data-layout="forge"] .tbl td { border-bottom-color: color-mix(in srgb, var(--sl-line) 70%, transparent); }
+
+/* Pills and chips: soft rounded */
+:root[data-layout="forge"] .chip { border-radius: 999px; padding: 2px 9px; }
+:root[data-layout="forge"] .inp { border-radius: 999px; }
+:root[data-layout="forge"] textarea.inp { border-radius: var(--sl-radius-sm); }
+
+/* Details panel: plate finish */
+:root[data-layout="forge"] .dp-big b { color: var(--sl-text); text-shadow: none; font-weight: 700; }
+:root[data-layout="forge"] .dp-top h2 { letter-spacing: .04em; }
+:root[data-layout="forge"] .c-h h3 { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }

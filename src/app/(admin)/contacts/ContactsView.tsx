@@ -22,10 +22,15 @@ import { cascadeNote } from "@/lib/bulk";
 import { term, pluralOf } from "@/lib/terms";
 import type { CompanyLite, Contact, PickLists, Role } from "@/lib/types";
 import { fmtDate, fullName, initials } from "@/lib/types";
+import { contactTouches, relationshipStrength, type Strength, type TouchSources } from "@/lib/relationship";
+import { DetailsButton } from "@/components/ui/DetailsPanel";
+import { StrengthCard } from "@/components/crm/CrmBlocks";
 
 const byName = (a: Contact, b: Contact) => fullName(a).toLowerCase().localeCompare(fullName(b).toLowerCase());
 
-export function ContactsView({ contacts, roles, pickLists, companies, openNew = false }: { contacts: Contact[]; roles: Role[]; pickLists: PickLists; companies: CompanyLite[]; openNew?: boolean }) {
+export function ContactsView({ contacts, roles, pickLists, companies, openNew = false, sources, today = new Date().toISOString().slice(0, 10) }: { contacts: Contact[]; roles: Role[]; pickLists: PickLists; companies: CompanyLite[]; openNew?: boolean;
+  /** Emails, meetings, messages, notes and uploads from the last 180 days (relationship strength). */
+  sources?: TouchSources; today?: string }) {
   const [q, setQ] = useState(""); const [role, setRole] = useState(""); const [co, setCo] = useState("");
   const [open, setOpen] = useState<string | null>(openNew ? "new" : null);
   const [deleting, setDeleting] = useState<Contact | null>(null);
@@ -61,6 +66,10 @@ export function ContactsView({ contacts, roles, pickLists, companies, openNew = 
   const keyRoles = new Set(roles.filter((r) => r.is_key).map((r) => r.id));
   const live = contacts.filter((c) => c.status !== "Former");
   const coCount = new Set(live.map((c) => c.company_id).filter(Boolean)).size;
+  const strength = useMemo(() => sources ? Object.fromEntries(contacts.map((c) => [c.id, relationshipStrength(contactTouches(c, sources), today)])) as Record<string, Strength> : undefined, [contacts, sources, today]);
+  const cold = strength ? live.filter((c) => c.role_ids.some((r) => keyRoles.has(r)) && strength[c.id] && (strength[c.id].lastDays == null || strength[c.id].lastDays! >= 30)) : [];
+  const coldRows = () => ({ rows: cold.map((c) => ({ ...contactRow(c, coOf(c.company_id)?.name), value: strength![c.id].lastDays == null ? "Never" : `${strength![c.id].lastDays}d`, href: c.email ? `mailto:${c.email}?subject=${encodeURIComponent("Checking In")}` : `/contacts/${c.id}` })),
+    description: "Key people with no email, meeting, message or note in 30+ days. Tap one to draft a check-in email.", empty: "Nobody is going cold." });
   const keyTiles: TileDef[] = [
     { id: "people", title: `All ${ct.plural}`, bare: true, w: 6, body: <KpiTile title={`All ${ct.plural}`} value={live.length} sub={`${coCount} ${coCount === 1 ? cw.singular : cw.plural}`} back={`Everyone in the CRM except former staff.`}
       details={() => ({ rows: [...live].sort(byName).map((c) => contactRow(c, coOf(c.company_id)?.name)), empty: `No ${ct.inSentencePlural} yet.` })} /> },
@@ -70,6 +79,7 @@ export function ContactsView({ contacts, roles, pickLists, companies, openNew = 
       details={() => ({ rows: live.filter((c) => c.portal_access).sort(byName).map((c) => contactRow(c, coOf(c.company_id)?.name)), empty: "No one has portal access yet." })} /> },
     { id: "noemail", title: "Missing Email", bare: true, w: 6, body: <KpiTile title="Missing Email" value={live.filter((c) => !c.email).length} color="var(--sl-amber)" back="People with no email on file."
       details={() => ({ rows: live.filter((c) => !c.email).sort(byName).map((c) => contactRow(c, coOf(c.company_id)?.name)), empty: "Everyone has an email." })} /> },
+    ...(strength ? [{ id: "cold", title: "Going Cold", bare: true, w: 6, startHidden: true, body: <KpiTile title="Going Cold" value={cold.length} color="var(--sl-red)" back="Key people with no touch in 30+ days." details={coldRows} /> }] : []),
     { id: "noco", title: `No ${cw.singular}`, bare: true, w: 6, startHidden: true, body: <KpiTile title={`No ${cw.singular}`} value={live.filter((c) => !c.company_id).length} color="var(--sl-faint)" back={`People not linked to a ${cw.inSentence}.`}
       details={() => ({ rows: live.filter((c) => !c.company_id).sort(byName).map((c) => contactRow(c)), empty: "None." })} /> },
   ];
@@ -82,15 +92,16 @@ export function ContactsView({ contacts, roles, pickLists, companies, openNew = 
   const maxPer = Math.max(1, ...perCo.map(([, n]) => n));
   const byCompany = perCo.map(([id, n]) => ({ id, title: coOf(id)?.name ?? cw.singular, value: String(n), progress: (n / maxPer) * 100, href: `/companies/${id}` }));
   const listBody = <>
+      {cold.length > 0 && <div className="crm-cold" role="status"><Icon name="clock" /><span><b>{cold.length} Key {cold.length === 1 ? "Person" : "People"} Going Cold</b> · {cold.slice(0, 3).map((c) => c.first_name).join(", ")}{cold.length > 3 ? "…" : ""} · No touch in 30+ days</span><DetailsButton title="Going Cold" label="Draft Check-Ins" color="var(--sl-red)" details={coldRows} /></div>}
       <div className="toolbar">
         <div className="grow field-row"><label className="fl" htmlFor="cq">Search {ct.plural}</label><input id="cq" className="inp" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Name, title, ${cw.inSentence} or email`} /></div>
         <div className="field-row"><label className="fl" htmlFor="cr">{term("role").short}</label><select id="cr" className="sel" value={role} onChange={(e) => setRole(e.target.value)}><option value="">All {pluralOf(term("role").short)}</option>{roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></div>
         <div className="field-row"><label className="fl" htmlFor="cc">{cw.singular}</label><select id="cc" className="sel" value={co} onChange={(e) => setCo(e.target.value)}><option value="">All {cw.plural}</option>{companies.filter((c) => !c.deleted_at || c.id === co).map((c) => <option key={c.id} value={c.id}>{c.deleted_at ? `${c.name} (Deleted)` : c.name}</option>)}<option value="none">No {cw.singular}</option></select></div>
         <CardViewControls id="contacts" prefs={prefs} set={setPrefs} groupLabel={cw.singular} />
       </div>
-      {!cards && <SplitList id="contacts" list={<ContactsTable tableKey="contacts-list" compact contacts={rows} allContacts={contacts} roles={roles} companies={companies} onOpen={pick} empty={emptyText}
+      {!cards && <SplitList id="contacts" list={<ContactsTable tableKey="contacts-list" compact strength={strength} contacts={rows} allContacts={contacts} roles={roles} companies={companies} onOpen={pick} empty={emptyText}
           rowClass={(c) => (wide && picked?.id === c.id ? "pv-cur" : "")} />}
-        preview={wide && picked ? <ContactPreview c={picked} company={coOf(picked.company_id)} roles={rolesOfContact(picked, roles)} boss={picked.reports_to_id ? contacts.find((x) => x.id === picked.reports_to_id) : undefined} onEdit={() => setOpen(picked.id)} /> : null} />}
+        preview={wide && picked ? <ContactPreview c={picked} company={coOf(picked.company_id)} roles={rolesOfContact(picked, roles)} boss={picked.reports_to_id ? contacts.find((x) => x.id === picked.reports_to_id) : undefined} onEdit={() => setOpen(picked.id)} strength={strength?.[picked.id]} sources={sources} /> : null} />}
       {cards && (
         <CardGrid viewKey="contacts" rows={cardRows} size={prefs.size} groupOf={prefs.group ? groupOf : undefined}
           onOpen={(c) => openContact(c.id)} nameOf={fullName} bulk={contactBulk(companies)} exportCols={exportCols}
@@ -129,7 +140,7 @@ export function ContactsView({ contacts, roles, pickLists, companies, openNew = 
 }
 
 /** The preview pane beside the Contacts list (wide screens). */
-function ContactPreview({ c, company, roles, boss, onEdit }: { c: Contact; company?: CompanyLite; roles: Role[]; boss?: Contact; onEdit: () => void }) {
+function ContactPreview({ c, company, roles, boss, onEdit, strength, sources }: { c: Contact; company?: CompanyLite; roles: Role[]; boss?: Contact; onEdit: () => void; strength?: Strength; sources?: TouchSources }) {
   const ct = term("contact");
   const phone = c.phone_mobile || c.phone_office;
   return (
@@ -149,6 +160,8 @@ function ContactPreview({ c, company, roles, boss, onEdit }: { c: Contact; compa
         { icon: "user", label: "Reports To", value: boss ? fullName(boss) : null, href: boss ? `/contacts/${boss.id}` : undefined },
         { icon: "clock", label: "Best Way", value: c.preferred_contact_method },
       ]}
-      foot={<Link className="btn primary" href={`/contacts/${c.id}`}>Open {ct.singular}</Link>} />
+      foot={<Link className="btn primary" href={`/contacts/${c.id}`}>Open {ct.singular}</Link>}>
+      {strength && sources && <StrengthCard name={fullName(c)} s={strength} touches={contactTouches(c, sources)} />}
+    </IdCard>
   );
 }

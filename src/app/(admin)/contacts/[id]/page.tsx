@@ -4,6 +4,8 @@ import { supabaseServer } from "@/lib/supabase/server";
 import type { Company, Folder, Location } from "@/lib/types";
 import type { CommsEngagement } from "@/components/crm/CommunicationsPanel";
 import { ContactView } from "./ContactView";
+import { getCompanyCrm, type CrmData } from "@/lib/crmData";
+import { todayIso } from "@/components/docs/format";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +14,7 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
   const [allContacts, roles, pickLists, companies] = await Promise.all([getContacts(), getRoles(), getPickLists(), getCompanyLites()]);
   const contact = allContacts.find((c) => c.id === id);
   if (!contact) notFound();
-  let company: Company | null = null; let logo: string | undefined;
+  let company: Company | null = null; let logo: string | undefined; let crm: CrmData | null = null;
   let engagements: CommsEngagement[] = []; let folders: Folder[] = []; let location: Location | null = null;
   if (contact.company_id) {
     const sb = await supabaseServer();
@@ -26,7 +28,8 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
     company = (data as Company) ?? null;
     engagements = (eng.data ?? []) as CommsEngagement[]; folders = (fo.data ?? []) as Folder[];
     if (company) logo = (await logoUrls([company]))[company.id];
+    crm = await getCompanyCrm(contact.company_id, engagements.map((e) => e.id));
   }
   return <ContactView contact={contact} allContacts={allContacts} roles={roles} pickLists={pickLists} companies={companies} company={company} logoUrl={logo}
-    tab={tab ?? "overview"} engagements={engagements} folders={folders} location={location} />;
+    tab={tab ?? "overview"} engagements={engagements} folders={folders} location={location} crm={crm} today={todayIso()} />;
 }

@@ -12,6 +12,8 @@ import type { LoggedComm } from "@/components/crm/EngagementComms";
 import type { NextStepCtx } from "@/components/engagement-flow/NextStep";
 import { EngagementHeader, MessageClient, type TabDef } from "@/components/engagement-v2/EngagementHeader";
 import { OverviewTab } from "@/components/engagement-v2/OverviewTab";
+import { EngagementCrm } from "@/components/engagement-v2/EngagementCrm";
+import type { ActionState } from "@/lib/nextActions";
 import { DocumentsTab } from "@/components/engagement-v2/DocumentsTab";
 import { ActivityTab } from "@/components/engagement-v2/ActivityTab";
 import { processState, type CheckRow, type ProcessFacts, type ProcessStep } from "@/lib/process";
@@ -35,6 +37,8 @@ type Props = {
   questions: EngagementQuestion[]; fileRequests: FileRequest[];
   findings: Finding[]; tasks: Task[]; meetings: Meeting[]; files: FileRow[]; comms: LoggedComm[]; notes: Note[]; messages: PortalMessage[];
   docs: DocRow[]; docEvents: DocEvent[]; sigs: SigRow[]; savingsDocIds: string[]; vendors: SavingsVendor[]; services: string[];
+  /** Stage history (Telemetry Blade), planned deliverables from the services, saved Not Now / Done states. */
+  history?: { stage: string; entered_at: string }[]; deliverables?: string[]; actionStates?: ActionState[];
   tab: string; filter: string; userName: string; owner: string; today: string; now: string;
   /** Bill audit Savings tab (only for cost-review engagements or ones already tracking savings). */
   savings?: { node: React.ReactNode; count: number };
@@ -58,6 +62,7 @@ export function EngagementView(p: Props) {
   const [msg, setMsg] = useState(false);
   const [form, setForm] = useState<{ table: string; title: string; initial?: Record<string, unknown> & { id?: string } } | null>(null);
   const [busy, setBusy] = useState("");
+  const [arrange, setArrange] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const router = useRouter(); const toast = useToast();
   const eng = term("engagement"), fnd = term("finding"), fl = term("file"), Q = term("question"), tk = term("task"), mt = term("meeting"), inv = term("invoice");
@@ -114,6 +119,8 @@ export function EngagementView(p: Props) {
         steps={stepNames.length ? { current: stepIdx, count: stepNames.length, name: stepNames[Math.min(stepIdx, stepNames.length - 1)] } : undefined} fee={feeText(e)}
         onAddFinding={addFinding} onEdit={() => setEdit(true)} onMessage={() => setMsg(true)}>
 
+      {tab === "overview" && <EngagementCrm e={e} c={c} primary={primary} ps={ps} money={m} savings={sv} docs={p.docs} tasks={tasks} files={files} messages={p.messages} questions={p.questions}
+        activity={activity} history={p.history ?? []} deliverables={p.deliverables ?? []} services={p.services} today={p.today} actionStates={p.actionStates ?? []} editing={arrange} setEditing={setArrange} />}
       {tab === "overview" && <OverviewTab e={e} userName={p.userName} primary={primary} contacts={companyContacts} money={m} savings={sv} timeline={tl}
         keyDates={dates} recent={recent} steps={{ names: stepNames, current: stepIdx }} process={p.process} pickLists={p.pickLists} docs={p.docs} findings={p.findings} today={p.today} />}
 

@@ -10,7 +10,7 @@ import { useToast } from "./Toast";
 import { useNotifications } from "@/lib/notifications";
 import { NotificationBell } from "./NotificationBell";
 import { UnsavedHost } from "./UnsavedHost";
-import { CommandPalette } from "./CommandPalette";
+import { CommandPalette, openPalette } from "./CommandPalette";
 
 type Item = { href: string; label: string; short?: string; icon: string; soon?: boolean; badge?: "all" | "leads"; top?: boolean; tab?: boolean };
 /**
@@ -97,7 +97,7 @@ export function Shell({ children, userName, userId }: { children: React.ReactNod
 
       {/* Forge: top bar (desktop menu; on phones just brand + bell + account) */}
       <header className="tbar">
-        <Link href="/home" className="tbrand" aria-label={`${appName()} Home`}><BrandMark size={30} /><b>{appName()}</b></Link>
+        <Link href="/home" className="tbrand" aria-label={`${appName()} Home`}><BrandMark size={30} /><b>{company().name.split(/\s+/)[0]}</b></Link>
         <nav className="tnav" aria-label="Main Menu">
           {topItems.map((it) => (
             <Link key={it.href} href={it.href} title={it.label} className={isOn(path, it.href) ? "on" : ""} aria-current={isOn(path, it.href) ? "page" : undefined}>
@@ -107,8 +107,8 @@ export function Shell({ children, userName, userId }: { children: React.ReactNod
           <MoreMenu items={moreItems} path={path} on={moreOn} />
         </nav>
         <div className="tbar-r">
+          <TopSearch />
           <NotificationBell />
-          <ThemeToggle />
           <AccountMenu name={userName} />
         </div>
       </header>
@@ -130,6 +130,7 @@ export function Shell({ children, userName, userId }: { children: React.ReactNod
             <Icon name={it.icon} size={20} /><span>{it.short ?? it.label}</span>{dot(it)}
           </Link>
         ))}
+        <button type="button" onClick={openPalette} aria-label="Search Or Jump To"><Icon name="search" size={20} /><span>Search</span></button>
         <button type="button" className={tabMoreOn ? "on" : ""} onClick={() => setOpen(true)} aria-label="More Menu Items"><Icon name="dots" size={20} /><span>More</span></button>
       </nav>
       <UnsavedHost userId={userId} />
@@ -185,6 +186,7 @@ function AccountMenu({ name }: { name: string }) {
         <div className="tbmenu r" role="menu">
           <div className="tbmenu-who"><b>{name}</b></div>
           <Link role="menuitem" href="/settings"><Icon name="gear" />Settings</Link>
+          <button type="button" role="menuitem" onClick={flipTheme}><Icon name="sun" />Light / Dark Mode</button>
           <form action="/auth/signout" method="post"><button type="submit" role="menuitem"><Icon name="logout" />Sign Out</button></form>
         </div>
       )}
@@ -192,13 +194,26 @@ function AccountMenu({ name }: { name: string }) {
   );
 }
 
+/** Forge top bar search pill (mockup: "Search Or Jump To…  ⌘K"); opens the command palette. */
+function TopSearch() {
+  const [mac, setMac] = useState(false);
+  useEffect(() => setMac(/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)), []);
+  return (
+    <button type="button" className="tb-search" onClick={openPalette} aria-label="Search Or Jump To" aria-haspopup="dialog">
+      <Icon name="search" size={16} /><span className="tb-search-t">Search Or Jump To…</span><kbd>{mac ? "⌘K" : "Ctrl K"}</kbd>
+    </button>
+  );
+}
+
+function flipTheme() {
+  const root = document.documentElement;
+  const cur = root.dataset.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  const nx = cur === "dark" ? "light" : "dark";
+  root.dataset.theme = nx;
+  try { localStorage.setItem("sl-theme", nx); } catch {}
+}
+
 export function ThemeToggle() {
-  function flip() {
-    const root = document.documentElement;
-    const cur = root.dataset.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
-    const nx = cur === "dark" ? "light" : "dark";
-    root.dataset.theme = nx;
-    try { localStorage.setItem("sl-theme", nx); } catch {}
-  }
+  const flip = flipTheme;
   return <button className="btn icon theme-tg" onClick={flip} aria-label="Switch Light Or Dark Mode" title="Switch Light Or Dark Mode"><Icon name="sun" /></button>;
 }
