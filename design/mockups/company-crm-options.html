@@ -1,5 +1,5 @@
 <title>Company Profile Options</title>
-<meta name="claude:search" content="Three clickable design options for a CRM company profile page in a consulting portal: a command center with a profile rail and activity feed, a snapshot header with an activity composer, and an airy client workspace with pinned documents. Switch between designs, tabs and light or dark mode. Uses made-up sample data.">
+<meta name="claude:search" content="Six clickable design options for a CRM company profile page in a consulting portal: two command center layouts, a client workspace, a bold record with a worklist and conversation, a timeline with an assistant, and a data cockpit with a spend map. Switch designs, tabs and light or dark mode. Uses made-up sample data.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -91,7 +91,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .kstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
 .kp{background:var(--sur);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;box-shadow:var(--shadow)}
 .kp .l{font-size:12px;color:var(--mut);font-weight:600}
-.kp .v{font:600 clamp(19px,1.7vw,27px) Inter;overflow:hidden;text-overflow:ellipsis;color:var(--c);text-shadow:0 0 16px color-mix(in srgb,var(--c) 35%,transparent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kp .v{font:600 clamp(18px,1.5vw,24px) Inter;overflow:hidden;text-overflow:ellipsis;color:var(--c);text-shadow:0 0 16px color-mix(in srgb,var(--c) 35%,transparent);font-variant-numeric:tabular-nums;white-space:nowrap}
 .kp .mini{display:flex;align-items:end;gap:3px;height:26px;margin-top:4px}
 .kp .mini i{flex:1;background:color-mix(in srgb,var(--c) 55%,transparent);border-radius:3px 3px 0 0}
 .nba{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
@@ -204,6 +204,188 @@ td.n,th.n{text-align:right;white-space:nowrap}
 @media (max-width:900px){.A,.C{grid-template-columns:minmax(0,1fr)}.rail,.side{position:static}.kstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.nba{grid-template-columns:minmax(0,1fr)}.Bsplit{grid-template-columns:minmax(0,1fr)}.drag{display:none}.pins{grid-template-columns:repeat(2,minmax(0,1fr))}.counters{margin-left:0}}
 @media (max-width:600px){.snap{grid-template-columns:repeat(2,minmax(0,1fr))}.snap div{border-right:0;border-bottom:1px dashed var(--line2)}.Bcards{grid-template-columns:minmax(0,1fr)}.pins{grid-template-columns:minmax(0,1fr)}.rn{grid-template-columns:minmax(0,1fr) auto}.rn .bar{grid-column:1/-1;order:3}.top h1{font-size:15px;width:100%}.stack-t thead{display:none}.stack-t tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack-t td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 4px}.stack-t td::before{content:attr(data-l);color:var(--faint);font-size:12px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---------- shared additions (round 2) ---------- */
+:root{--map-land:#EDEAE2;--map-park:#B9DDB0;--map-water:#9CC8EC;--map-road:#FFFFFF;--map-major:#F2C27A;--map-block:#E2DED4}
+:root[data-theme=dark]{--map-land:#1A2338;--map-park:#1F3A33;--map-water:#1D3557;--map-road:#2A3550;--map-major:#7A5E2E;--map-block:#222C44}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--map-land:#1A2338;--map-park:#1F3A33;--map-water:#1D3557;--map-road:#2A3550;--map-major:#7A5E2E;--map-block:#222C44}}
+.map{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);aspect-ratio:5/3;background:var(--map-land)}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map .lg{position:absolute;left:8px;bottom:8px;display:flex;gap:6px;flex-wrap:wrap}
+.map .lg span{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:600}
+.custom{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;border:1px solid var(--line2);background:var(--sur2);color:var(--mut)}
+.custom:hover{color:var(--gink);border-color:var(--gold)}
+.mt{display:inline-flex;padding:3px;border-radius:999px;background:var(--sur2);border:1px solid var(--line);gap:2px}
+.mt button{border:0;background:none;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:600;color:var(--mut);white-space:nowrap}
+.mt button.on{background:var(--gold);color:var(--ongold)}
+.who{font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;background:var(--line);color:var(--mut);white-space:nowrap}
+.pchips{display:flex;gap:8px;flex-wrap:wrap}
+.pchip{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:11px;border:1px solid var(--line);background:var(--sur2);font-size:13px;font-weight:600;text-align:left;max-width:100%}
+.pchip i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--g);color:#111A2E;flex:none;font-style:normal}
+.pchip small{display:block;font-weight:500;color:var(--faint);font-size:11.5px}
+.pchip:hover{border-color:var(--gold)}
+/* Journey Track (creative stage line) */
+.jt{display:flex;gap:6px;align-items:stretch;padding-top:30px}
+.jseg{flex:var(--w,1) 1 0;position:relative;border-radius:10px;padding:8px 10px;background:var(--sur2);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--faint);min-width:0;overflow:visible}
+.jseg small{display:block;font-weight:500;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jseg.done{background:linear-gradient(135deg,#C5A059,#8C6A2C);color:#111A2E;border-color:transparent}
+.jseg.done small{color:#111A2E;opacity:.75}
+.jseg.now{border:1.5px solid var(--gold);color:var(--gink);background:var(--sur)}
+.jseg.now .fill{position:absolute;inset:0 auto 0 0;border-radius:9px 0 0 9px;overflow:hidden;background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 34%,transparent),color-mix(in srgb,var(--gold) 12%,transparent));border-right:2px solid var(--gold)}
+.jseg.now .fill::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);background-size:200% 100%;animation:shim 2.4s linear infinite}
+@keyframes shim{from{background-position:200% 0}to{background-position:-100% 0}}
+.jseg.now>span:not(.fill):not(.jhere),.jseg.now>small{position:relative;display:block}
+.jhere{position:absolute;top:-28px;transform:translateX(-50%);background:var(--gold);color:#111A2E;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap;box-shadow:var(--glow);z-index:2}
+.jhere::after{content:"";position:absolute;left:50%;bottom:-4px;width:8px;height:8px;background:var(--gold);transform:translateX(-50%) rotate(45deg)}
+.jwrap{position:relative}
+.jfoot{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--mut)}
+.jfoot b{color:var(--ink)}
+/* ---------- B: Command Center V2 ---------- */
+.V2top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.V2mid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;margin-bottom:14px}
+/* ---------- C: Client Workspace V2 ---------- */
+.C2{display:grid;grid-template-columns:310px minmax(0,1fr);gap:16px;align-items:start;padding-bottom:90px}
+.C2grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
+.nextm{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center}
+.cal{border-radius:12px;overflow:hidden;border:1px solid var(--line2);text-align:center;background:var(--panel)}
+.cal span{display:block;background:var(--gold);color:#111A2E;font-size:11px;font-weight:800;padding:2px 0}
+.cal b{display:block;font-size:22px;padding:2px 0 4px}
+/* ---------- D: Bold Record ---------- */
+.D{display:grid;grid-template-columns:270px minmax(0,1fr) 290px;gap:14px;align-items:start;padding-bottom:40px}
+.wl{background:#0A1120;color:#F1EEE6;border-radius:22px;padding:14px;display:grid;gap:10px;position:sticky;top:76px;border:1px solid rgba(160,178,214,.14)}
+.wl .ctrs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wl .ctr2{background:#141E33;border-radius:16px;padding:10px 12px;border:1px solid rgba(160,178,214,.12)}
+.wl .ctr2 small{color:#A9B1C1;font-weight:600;display:flex;gap:6px;align-items:center}
+.wl .ctr2 b{display:block;text-align:right;font-size:26px;font-weight:600}
+.wl h4{margin:6px 2px 0;font:600 14px Cinzel,serif;color:#E3C88E}
+.wlc{border-radius:16px;padding:10px;background:#141E33;border:1px solid rgba(160,178,214,.12);display:grid;gap:8px;text-align:left;color:#F1EEE6;width:100%}
+.wlc.on{background:linear-gradient(140deg,#E3C88E,#C5A059);color:#111A2E;border-color:transparent}
+.wlc .r{display:flex;gap:9px;align-items:center}
+.wlc .r small{display:block;opacity:.7;font-size:11.5px}
+.wlc .st2{display:flex;align-items:center;gap:8px;border-radius:999px;padding:5px 6px 5px 10px;font-size:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.wlc.on .st2{background:rgba(17,26,46,.1);border-color:rgba(17,26,46,.15)}
+.pri{margin-left:auto;font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;color:#111A2E}
+.Dhead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:start}
+.Dhead .logo{width:92px;height:92px;font-size:34px;border-radius:26px}
+.Dhead h2{font-size:clamp(28px,3.4vw,44px);line-height:1.05;letter-spacing:.01em}
+.Dmeta{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));gap:4px 24px;margin-top:10px;font-size:13px;color:var(--mut)}
+.Dside{display:grid;gap:8px;justify-items:end}
+.mgr{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:var(--sur);border:1px solid var(--line);box-shadow:var(--shadow);font-size:12.5px}
+.big2{display:flex;gap:6px}
+.big2 span{padding:7px 14px;border-radius:999px;font-weight:700;font-size:13px;color:#111A2E}
+.rbtns{display:flex;gap:8px;margin:16px 0 12px;flex-wrap:wrap;align-items:center}
+.rb{width:46px;height:46px;border-radius:50%;border:0;background:var(--gold);color:#111A2E;display:grid;place-items:center;box-shadow:0 0 14px rgba(197,160,89,.3);transition:transform .15s}
+.rb:hover{transform:translateY(-2px)}
+.ptabs{display:flex;gap:4px;flex-wrap:wrap;margin-left:6px;padding:4px;border-radius:999px;background:var(--sur);border:1px solid var(--line)}
+.ptabs button{border:0;background:none;padding:7px 14px;border-radius:999px;font-weight:600;color:var(--mut)}
+.ptabs button.on{background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
+.dtl{display:grid;gap:12px}
+.dti{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px}
+.dti .b{display:grid;justify-items:center;gap:4px;font-size:11.5px;color:var(--faint)}
+.dti .b i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c)}
+.dti .cardx{background:var(--sur);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;box-shadow:var(--shadow)}
+.conv{background:var(--sur);border:1px solid var(--line);border-radius:20px;padding:12px;box-shadow:var(--shadow);margin-top:14px}
+.conv .icons{display:flex;gap:6px;margin-bottom:10px}
+.conv .icons button{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--sur2);display:grid;place-items:center;color:var(--mut)}
+.conv .icons button.on{background:var(--panel);color:var(--gink);border-color:var(--gold)}
+.msgs{display:grid;gap:8px;padding:6px 2px 10px}
+.msg{max-width:78%;padding:8px 12px;border-radius:14px;font-size:13px;background:var(--sur2);border:1px solid var(--line)}
+.msg.me{justify-self:end;background:color-mix(in srgb,var(--gold) 18%,var(--sur2))}
+.msg.them{background:#111A2E;color:#F1EEE6;border-color:#111A2E}
+.msg small{display:block;opacity:.65;font-size:11px;margin-top:2px}
+.send{display:flex;gap:8px;align-items:center;border:1px solid var(--line2);border-radius:999px;padding:4px 4px 4px 14px;background:var(--panel)}
+.send input{flex:1;border:0;background:none;font:16px Inter,sans-serif;color:var(--ink);outline:0;min-width:0}
+.send button{width:40px;height:40px;border-radius:50%;border:0;background:var(--gold);color:#111A2E;display:grid;place-items:center}
+.dcard{border-radius:22px;padding:16px;color:#111A2E;display:grid;gap:10px}
+.dcard.g{background:linear-gradient(160deg,#E3C88E,#C5A059)}
+.dcard.c{background:linear-gradient(160deg,#F3E7CB,#E3C88E)}
+.dcard h3{font-size:18px;line-height:1.15}
+.dcard .pills{display:flex;gap:4px;flex-wrap:wrap}
+.dcard .pills span{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(17,26,46,.1)}
+.dcard .pills span.on{background:#fff;box-shadow:0 2px 8px rgba(17,26,46,.15)}
+.dcard .chk{display:flex;gap:8px;align-items:center;font-size:12.5px}
+.dcard .chk i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.6);font-style:normal;font-size:11px;font-weight:800}
+.dcard .cho{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dcard .cho button{border:0;border-radius:999px;padding:8px;font-weight:700;background:rgba(255,255,255,.55);color:#111A2E}
+.dcard .cho button.on{background:#111A2E;color:#E3C88E}
+.dcard .acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dcard .acts2 button{height:46px;border-radius:999px;border:0;font-weight:700}
+/* ---------- E: Timeline + Ask Selah ---------- */
+.Ebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.E{display:grid;grid-template-columns:310px minmax(0,1fr) 320px;gap:14px;align-items:start;padding-bottom:40px}
+.Eprof{text-align:center}
+.Eprof .logo{width:76px;height:76px;font-size:28px;border-radius:50%;margin:4px auto 0}
+.Eprof h2{font-size:20px;margin-top:10px}
+.soc{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.soc span{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--sur2);border:1px solid var(--line);font-size:10px;font-weight:800;color:var(--gink)}
+.eacts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.eacts button{border:0;background:none;display:grid;justify-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--gink);padding:4px 0;border-radius:8px}
+.eacts button:hover{background:var(--sur2)}
+.ci2{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 12px;font-size:13px}
+.ci2 .k{font-size:11.5px;color:var(--faint);display:flex;gap:5px;align-items:center}
+.ci2 .v{color:var(--gink);font-weight:600;overflow-wrap:anywhere}
+.btabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.btabs button{border:0;background:none;padding:8px 14px;border-radius:999px;font:600 13px Cinzel,serif;letter-spacing:.04em;color:var(--mut)}
+.btabs button.on{background:var(--gold);color:#111A2E;box-shadow:var(--glow)}
+.grp{font:600 14px Cinzel,serif;margin:14px 0 8px;color:var(--gink)}
+.trow{display:grid;grid-template-columns:72px 18px minmax(0,1fr);gap:10px;align-items:start;position:relative}
+.trow .d{font-size:12px;color:var(--faint);text-align:right;padding-top:12px}
+.trow .d b{display:block;color:var(--ink);font-size:13px}
+.trow .ln{position:relative;align-self:stretch}
+.trow .ln::before{content:"";position:absolute;left:8px;top:0;bottom:-12px;width:2px;background:var(--line)}
+.trow .ln i{position:absolute;left:2px;top:14px;width:14px;height:14px;border-radius:50%;background:var(--panel);border:2px solid var(--c)}
+.tcard{background:var(--sur);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin-bottom:10px}
+.tcard .amt{font:700 15px Inter;color:var(--lime)}
+.ask{position:sticky;top:76px;padding:0;overflow:hidden}
+.ask .hd{display:flex;align-items:center;gap:8px;padding:12px 14px;background:linear-gradient(120deg,color-mix(in srgb,var(--gold) 22%,var(--sur)),var(--sur));border-bottom:1px solid var(--line)}
+.ask .hd h3{font-size:15px;margin-right:auto}
+.ask .lion{width:30px;height:30px;border-radius:10px;background:#111A2E;color:#E3C88E;display:grid;place-items:center;font:700 14px Cinzel,serif}
+.chat{padding:12px 14px;display:grid;gap:10px;max-height:520px;overflow-y:auto}
+.bub{font-size:13px;padding:8px 11px;border-radius:12px;background:var(--sur2);border:1px solid var(--line)}
+.bub.u{justify-self:end;background:color-mix(in srgb,var(--gold) 18%,var(--sur2));max-width:85%}
+.bub b{color:var(--gink)}
+.trend{height:120px;position:relative;margin-top:6px}
+.trend svg{position:absolute;inset:0;width:100%;height:100%}
+.trend .y{position:absolute;left:0;font-size:10.5px;color:var(--faint)}
+.sugg{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 10px}
+.ask .in{display:flex;gap:6px;padding:10px 14px;border-top:1px solid var(--line)}
+/* ---------- F: Insight Cockpit ---------- */
+.F{display:grid;grid-template-columns:290px minmax(0,1fr) 300px;gap:14px;align-items:start;padding-bottom:40px}
+.fid{background:linear-gradient(180deg,#1B2C52 0%,#111A2E 55%,#0A1120 100%);color:#F1EEE6;border-radius:var(--r);padding:18px;position:sticky;top:76px;box-shadow:var(--shadow);display:grid;gap:12px}
+.fid .row{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:center;font-size:13px;padding-bottom:10px;border-bottom:1px solid rgba(160,178,214,.15)}
+.fid .row b{color:#E3C88E}
+.gauge{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center}
+.gauge svg{width:110px;height:64px}
+.Fgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.tree{display:grid;grid-template-columns:1.6fr 1.3fr 1fr;grid-template-rows:84px 70px 66px;grid-template-areas:"w c t" "w i t" "w i e";gap:6px}
+.tb{border-radius:10px;padding:8px 10px;color:#111A2E;display:flex;flex-direction:column;justify-content:space-between;font-size:12px;font-weight:700;overflow:hidden;border:0;text-align:left;cursor:pointer}
+.tb small{font-weight:600;opacity:.75}
+.tb:hover{outline:2px solid var(--gold);outline-offset:1px}
+.tb.l{background:linear-gradient(140deg,#A9DDBF,#6CC191)}
+.tb.a{background:linear-gradient(140deg,#F2C99A,#E09A50)}
+.tb.n{background:linear-gradient(140deg,#D9DEE8,#B4BAC6)}
+.nba2{display:grid;gap:10px}
+.nba2 .it{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--sur2)}
+.nba2 .it .t{font-weight:700}
+.lanes{display:grid;gap:8px;margin-top:6px}
+.lane{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;align-items:center;font-size:12.5px;color:var(--mut)}
+.lane .trk{position:relative;height:22px;border-radius:999px;background:var(--sur2);border:1px solid var(--line)}
+.lane .trk i{position:absolute;top:50%;width:var(--s);height:var(--s);border-radius:50%;background:var(--c);transform:translate(-50%,-50%);box-shadow:0 0 8px color-mix(in srgb,var(--c) 60%,transparent)}
+.wk{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;font-size:11px;color:var(--faint);margin-top:4px}
+.wk div{display:flex;justify-content:space-between}
+.ef{display:grid;gap:2px}
+.efi{display:grid;grid-template-columns:16px 28px minmax(0,1fr);gap:8px;padding:8px 4px;border-bottom:1px solid var(--line);align-items:start;cursor:pointer}
+.efi .car{color:var(--faint);transition:transform .2s;margin-top:6px}
+.efi.open .car{transform:rotate(90deg)}
+.efi .ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c)}
+.efi .t{font-weight:700;color:var(--gink);font-size:13px}
+.efi .s{font-size:12.5px}
+.efi .w{font-size:11.5px;color:var(--faint)}
+.efi .more{display:none;font-size:12.5px;color:var(--mut);margin-top:4px}
+.efi.open .more{display:block}
+@media (max-width:1250px){.D{grid-template-columns:240px minmax(0,1fr)}.D .Dright{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px}.E{grid-template-columns:290px minmax(0,1fr)}.E .ask{grid-column:1/-1;position:static}.F{grid-template-columns:260px minmax(0,1fr)}.F .Ffeed{grid-column:1/-1}.V2top{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){.C2,.D,.E,.F{grid-template-columns:minmax(0,1fr)}.wl,.fid{position:static}.C2grid,.V2mid,.Fgrid{grid-template-columns:minmax(0,1fr)}.V2top{grid-template-columns:minmax(0,1fr)}.Dhead{grid-template-columns:auto minmax(0,1fr)}.Dside{grid-column:1/-1;justify-items:start}.D .Dright{grid-template-columns:minmax(0,1fr)}.wl{grid-template-columns:minmax(0,1fr)}.jt{flex-wrap:wrap}.jseg{flex:1 1 30%}}
+@media (max-width:600px){.Dhead .logo{width:64px;height:64px;font-size:24px}.Dmeta{grid-template-columns:minmax(0,1fr)}.tree{grid-template-columns:1fr 1fr;grid-template-rows:80px 60px 60px;grid-template-areas:"w c" "w t" "i e"}.trow{grid-template-columns:54px 18px minmax(0,1fr)}.eacts{grid-template-columns:repeat(3,minmax(0,1fr))}.jseg{flex:1 1 45%}}
+@media (prefers-reduced-motion:reduce){.jseg.now .fill::after{animation:none}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -226,15 +408,21 @@ td.n,th.n{text-align:right;white-space:nowrap}
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
   <symbol id="i-file" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 21h14"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></symbol>
 </svg>
 
 <header class="top">
   <div class="wrap">
-    <h1>Company Profile · 3 Options</h1>
+    <h1>Company Profile · 6 Options</h1>
     <div class="seg" role="tablist" aria-label="Design">
-      <button data-d="A" class="on">A · Command Center</button>
-      <button data-d="B">B · Snapshot Header</button>
-      <button data-d="C">C · Client Workspace</button>
+      <button data-d="A" class="on">A · Command Center V1</button>
+      <button data-d="B">B · Command Center V2</button>
+      <button data-d="C">C · Client Workspace V2</button>
+      <button data-d="D">D · Bold Record</button>
+      <button data-d="E">E · Timeline + Ask Selah</button>
+      <button data-d="F">F · Insight Cockpit</button>
     </div>
     <button class="btn" id="theme" aria-label="Switch Light Or Dark"><svg class="icon"><use href="#i-sun"/></svg>Light / Dark</button>
   </div>
@@ -243,7 +431,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 <main class="wrap">
   <!-- ================= A ================= -->
   <section class="design on" id="dA">
-    <div class="intro"><h2>A · Command Center</h2><p>Who they are on the left, what to do next in the middle, every touchpoint on the right. Built to run the relationship from one screen.</p><span class="tag">Sample Data</span></div>
+    <div class="intro"><h2>A · Command Center V1</h2><p>Who they are on the left, what to do next in the middle, every touchpoint on the right. Built to run the relationship from one screen.</p><span class="tag">Sample Data</span></div>
     <div class="A">
       <aside class="rail">
         <div class="logo" style="width:64px;height:64px;font-size:24px">HP</div>
@@ -313,118 +501,132 @@ td.n,th.n{text-align:right;white-space:nowrap}
     </div>
   </section>
 
-  <!-- ================= B ================= -->
+  <!-- ================= B: Command Center V2 ================= -->
   <section class="design" id="dB">
-    <div class="intro"><h2>B · Snapshot Header</h2><p>A bold record header with live counters and a one-line snapshot, summary cards underneath, then the work area beside an always-open activity composer.</p><span class="tag">Sample Data</span></div>
-    <div class="Bhead">
-      <div class="band">
-        <div class="bh">
-          <div class="logo" style="width:58px;height:58px">HP</div>
-          <div><h2>Harbor &amp; Pine Bakery Co.</h2><div class="sub">Client since Aug 2026 · Food &amp; Beverage · Bend, OR</div></div>
-          <div class="counters">
-            <div class="ctr" style="--c:#8FB3EA"><span>Open Tasks</span><b>6</b></div>
-            <div class="ctr" style="--c:#6CC191"><span>Savings</span><b>$18.4K</b></div>
-            <div class="ctr" style="--c:#E37064"><span>Renewals</span><b>2</b></div>
-          </div>
+    <div class="intro"><h2>B · Command Center V2</h2><p>A with the pieces you liked from the others: customizable metric cards, Key People / Money / Journey tiles, the tabbed info card, Tasks split by who owes what, pinned files and a map.</p><span class="tag">Sample Data</span></div>
+    <div class="A">
+      <aside class="rail">
+        <div class="logo" style="width:64px;height:64px;font-size:24px">HP</div>
+        <h2 class="nm">Harbor &amp; Pine Bakery Co.</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><span class="tag g">Client</span><span class="tag" style="color:#A9B1C1">Food &amp; Beverage</span></div>
+        <div class="qa">
+          <button data-toast="Call Logged"><svg class="icon"><use href="#i-phone"/></svg>Call</button>
+          <button data-toast="Email Draft Opened"><svg class="icon"><use href="#i-mail"/></svg>Email</button>
+          <button data-toast="Meeting Picker Opened"><svg class="icon"><use href="#i-cal"/></svg>Meet</button>
+          <button data-toast="Note Added"><svg class="icon"><use href="#i-note"/></svg>Note</button>
         </div>
-      </div>
-      <div class="snap">
-        <div><div class="k"><svg class="icon"><use href="#i-users"/></svg>Owner</div><div class="v">Maya Okafor</div></div>
-        <div><div class="k"><svg class="icon"><use href="#i-phone"/></svg>Main Phone</div><div class="v mono">(541) 555-0142</div></div>
-        <div><div class="k"><svg class="icon"><use href="#i-bldg"/></svg>Size</div><div class="v">34 Staff · 3 Sites</div></div>
-        <div><div class="k"><svg class="icon"><use href="#i-money"/></svg>Revenue</div><div class="v">$2M – $5M</div></div>
-        <div><div class="k"><svg class="icon"><use href="#i-star"/></svg>Google</div><div class="v"><span class="stars">★★★★★</span> 4.7</div></div>
-        <div><div class="k"><svg class="icon"><use href="#i-check"/></svg>Intake</div><div class="v" style="color:var(--lime)">85% Complete</div></div>
-      </div>
-    </div>
+        <hr>
+        <div class="ring">
+          <svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" stroke="rgba(160,178,214,.2)" stroke-width="8" fill="none"/><circle cx="40" cy="40" r="32" stroke="#6CC191" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="44" transform="rotate(-90 40 40)"/><text x="40" y="46" text-anchor="middle" fill="#F1EEE6" font-family="Inter" font-weight="700" font-size="19">78</text></svg>
+          <div><b>Relationship Health</b><div class="k" style="font-size:12.5px">Strong · replies in about 1 day · last touch 2 days ago</div></div>
+        </div>
+        <hr>
+        <div class="map" data-r="map"></div>
+        <div class="facts" style="margin-top:12px">
+          <div class="fact"><svg class="icon" style="color:#E3C88E"><use href="#i-phone"/></svg><div><div class="k">Main Phone</div><div class="v mono">(541) 555-0142</div></div></div>
+          <div class="fact"><svg class="icon" style="color:#E3C88E"><use href="#i-globe"/></svg><div><div class="k">Website</div><div class="v">harborpine.example</div></div></div>
+          <div class="fact"><svg class="icon" style="color:#E3C88E"><use href="#i-users"/></svg><div><div class="k">Size</div><div class="v">34 Staff · 3 Locations</div></div></div>
+          <div class="fact"><svg class="icon" style="color:#E3C88E"><use href="#i-star"/></svg><div><div class="k">Google Rating</div><div class="v">4.7 ★ · 312 Reviews</div></div></div>
+        </div>
+        <hr>
+        <div style="display:flex;justify-content:space-between;font-size:12.5px"><span class="k">Intake Complete</span><b>85%</b></div>
+        <div class="bar" style="margin-top:6px;background:rgba(160,178,214,.2)"><i style="width:85%"></i></div>
+      </aside>
 
-    <div class="Bcards">
-      <section class="card"><div class="ch"><span class="dot"></span><h3>Company Info</h3><button class="btn sm">Edit</button></div>
-        <div class="kv"><div><div class="k">Legal Name</div><div class="v">Harbor &amp; Pine Baking LLC</div></div><div><div class="k">Entity · EIN</div><div class="v">LLC · <span class="mono">93-4418201</span></div></div><div><div class="k">Website</div><div class="v">harborpine.example</div></div></div></section>
-      <section class="card"><div class="ch"><span class="dot" style="--c:var(--blue)"></span><h3>Key People</h3><span class="note">5</span></div>
-        <div class="stack" style="margin-bottom:10px"><span class="av" style="background:#E3C88E">MO</span><span class="av" style="background:#8FB3EA">LO</span><span class="av" style="background:#6CC191">PS</span><span class="av" style="background:#B79CE6">DK</span><span class="av" style="background:#E09A50">+1</span></div>
-        <div class="kv"><div><div class="k">Decision Maker</div><div class="v">Maya Okafor · Owner</div></div><div><div class="k">Day-To-Day</div><div class="v">Luis Ortega · Ops Manager</div></div></div></section>
-      <section class="card"><div class="ch"><span class="dot" style="--c:var(--lime)"></span><h3>Money</h3></div>
-        <div class="kv"><div><div class="k">Spend Reviewed</div><div class="v mono">$212,600/Yr</div></div><div><div class="k">Savings Found</div><div class="v mono" style="color:var(--lime)">$18,400/Yr</div></div><div><div class="k">Our Fee · Paid</div><div class="v mono">$6,000 · $3,000</div></div></div></section>
-      <section class="card"><div class="ch"><span class="dot" style="--c:var(--gold)"></span><h3>Engagement Journey</h3></div>
-        <div class="journey"><div class="jr d"><i></i>Lead<span class="note">Jul 28</span></div><div class="jr d"><i></i>Proposal<span class="note">Aug 4</span></div><div class="jr d"><i></i>Discovery<span class="note">Aug 18</span></div><div class="jr c"><i></i>Audit<span class="note">Now</span></div><div class="jr"><i></i>Recommendations<span></span></div><div class="jr"><i></i>Implementation<span></span></div></div></section>
-    </div>
+      <div>
+        <div class="ch" style="margin-bottom:8px"><span class="dot"></span><h3>Key Numbers</h3><button class="custom" title="Rearrange Metrics" aria-label="Rearrange Metrics" data-toast="Rearrange Metrics: drag, resize, swap"><svg class="icon"><use href="#i-layers"/></svg></button></div>
+        <div class="kstrip">
+          <div class="kp" style="--c:var(--lime)"><div class="l">Savings Found</div><div class="v">$18,400/Yr</div><div class="mini"><i style="height:20%"></i><i style="height:35%"></i><i style="height:42%"></i><i style="height:60%"></i><i style="height:74%"></i><i style="height:100%"></i></div></div>
+          <div class="kp" style="--c:var(--gink)"><div class="l">Spend Reviewed</div><div class="v">$212,600</div><div class="note">14 of 19 vendors · 74%</div></div>
+          <div class="kp" style="--c:var(--blue)"><div class="l">Days To Next Renewal</div><div class="v">41</div><div class="note">Cascade Waste · Jan 19</div></div>
+          <div class="kp" style="--c:var(--red)"><div class="l">Open Tasks</div><div class="v">7</div><div class="note">4 ours · 3 waiting on client</div></div>
+        </div>
 
-    <div class="Bsplit">
-      <section class="card">
-        <div class="tabs" id="tabsB"><button class="on" data-t="i">Intelligence</button><button data-t="v">Vendors <span class="cnt">19</span></button><button data-t="c">Contacts <span class="cnt">5</span></button><button data-t="l">Locations <span class="cnt">3</span></button></div>
-        <div data-p="i" style="padding-top:10px">
-          <div class="chips" style="margin-bottom:10px"><button class="chip on">Client Requests</button><button class="chip">Calls</button><button class="chip">Satisfaction</button></div>
-          <div class="scroll"><table class="stack-t"><thead><tr><th>Date</th><th>Topic</th><th>Result</th><th>Satisfaction</th><th>Owner</th></tr></thead><tbody>
-            <tr><td data-l="Date" class="mono">12/05</td><td data-l="Topic">Question about phone bill credit</td><td data-l="Result"><span class="tag l">Resolved</span></td><td data-l="Satisfaction" class="stars">★★★★★</td><td data-l="Owner">Nathan</td></tr>
-            <tr><td data-l="Date" class="mono">11/28</td><td data-l="Topic">Asked to add a third location</td><td data-l="Result"><span class="tag l">Done</span></td><td data-l="Satisfaction" class="stars">★★★★☆</td><td data-l="Owner">Nathan</td></tr>
-            <tr><td data-l="Date" class="mono">11/14</td><td data-l="Topic">Unsure which statements to send</td><td data-l="Result"><span class="tag a">Waiting</span></td><td data-l="Satisfaction" class="stars">★★★☆☆</td><td data-l="Owner">Nathan</td></tr>
-          </tbody></table></div>
+        <div class="ch"><span class="dot"></span><h3>Next Best Actions</h3><span class="note">Suggested from contracts, tasks and activity</span></div>
+        <div class="nba">
+          <div class="nb" style="--c:var(--amber)"><div class="h"><svg class="icon"><use href="#i-alert"/></svg>Renewal In 41 Days</div><div class="t">Waste hauler contract auto-renews Jan 19 at +6%</div><div class="acts"><button class="btn sm pri" data-toast="Letter Draft Started">Draft Letter</button><button class="btn sm" data-dismiss>Not Now</button></div></div>
+          <div class="nb" style="--c:var(--red)"><div class="h"><svg class="icon"><use href="#i-file"/></svg>Waiting 9 Days</div><div class="t">Last 3 merchant processing statements</div><div class="acts"><button class="btn sm pri" data-toast="Reminder Drafted">Nudge Luis</button><button class="btn sm" data-dismiss>Not Now</button></div></div>
+          <div class="nb" style="--c:var(--lime)"><div class="h"><svg class="icon"><use href="#i-bolt"/></svg>Quick Win</div><div class="t">Phone lines: 4 unused, $212/mo</div><div class="acts"><button class="btn sm pri" data-toast="Added To Findings">Add To Findings</button><button class="btn sm" data-dismiss>Not Now</button></div></div>
         </div>
-        <div data-p="v" hidden style="padding-top:10px"><div class="scroll"><table class="stack-t"><thead><tr><th>Vendor</th><th>Category</th><th class="n">Monthly</th><th>Share Of Spend</th><th>Finding</th></tr></thead><tbody id="vendB"></tbody></table></div></div>
-        <div data-p="c" hidden style="padding-top:10px"><div class="tl" id="peopleB"></div></div>
-        <div data-p="l" hidden style="padding-top:10px"><div class="tl">
-          <div class="ev" style="--c:var(--gold)"><span class="ic"><svg class="icon"><use href="#i-pin"/></svg></span><div><div class="t">Main Office &amp; Bakery</div><div class="s">418 Larch Ave, Bend, OR · 22 Staff</div></div><span class="tag g">Primary</span></div>
-          <div class="ev" style="--c:var(--blue)"><span class="ic"><svg class="icon"><use href="#i-pin"/></svg></span><div><div class="t">Westside Café</div><div class="s">1290 Galveston Ave, Bend, OR · 7 Staff</div></div></div>
-          <div class="ev" style="--c:var(--blue)"><span class="ic"><svg class="icon"><use href="#i-pin"/></svg></span><div><div class="t">Redmond Kiosk</div><div class="s">88 SW 6th St, Redmond, OR · 5 Staff</div></div></div>
-        </div></div>
-      </section>
-      <div class="drag" title="Drag To Resize" aria-hidden="true"></div>
-      <section class="card">
-        <div class="ch"><span class="dot" style="--c:var(--blue)"></span><h3>Activity</h3></div>
-        <div class="composer">
-          <div class="tabs" id="compB"><button class="on" data-k="Email">Email</button><button data-k="Task">Task</button><button data-k="Call">Log A Call</button><button data-k="Note">Note</button></div>
-          <div class="body"><input class="inp" id="compIn" placeholder="Write an email…" aria-label="Activity Text"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="note" id="compHint">Goes to Maya Okafor</span><button class="btn pri" id="compGo">Create</button></div></div>
+
+        <div class="V2top">
+          <section class="card"><div class="ch"><span class="dot" style="--c:var(--blue)"></span><h3>Key People</h3><span class="note">5</span></div>
+            <div class="stack" style="margin-bottom:10px"><span class="av" style="background:#E3C88E">MO</span><span class="av" style="background:#8FB3EA">LO</span><span class="av" style="background:#6CC191">PS</span><span class="av" style="background:#B79CE6">DK</span><span class="av" style="background:#E09A50">+1</span></div>
+            <div class="kv"><div><div class="k">Decision Maker</div><div class="v">Maya Okafor · Owner</div></div><div><div class="k">Day-To-Day</div><div class="v">Luis Ortega · Ops Manager</div></div></div></section>
+          <section class="card"><div class="ch"><span class="dot" style="--c:var(--lime)"></span><h3>Money</h3></div>
+            <div class="kv"><div><div class="k">Spend Reviewed</div><div class="v mono">$212,600/Yr</div></div><div><div class="k">Savings Found</div><div class="v mono" style="color:var(--lime)">$18,400/Yr</div></div><div><div class="k">Our Fee · Paid</div><div class="v mono">$6,000 · $3,000</div></div></div></section>
+          <section class="card"><div class="ch"><span class="dot" style="--c:var(--gold)"></span><h3>Engagement Journey</h3></div>
+            <div class="journey"><div class="jr d"><i></i>Lead<span class="note">Jul 28</span></div><div class="jr d"><i></i>Proposal<span class="note">Aug 4</span></div><div class="jr d"><i></i>Discovery<span class="note">Aug 18</span></div><div class="jr c"><i></i>Audit<span class="note">Now</span></div><div class="jr"><i></i>Recommendations<span></span></div><div class="jr"><i></i>Implementation<span></span></div></div></section>
         </div>
-        <div class="ch" style="margin-top:14px"><h3 style="font-size:13px">Next Steps</h3></div>
-        <div class="tl" id="nextB">
-          <div class="ev" style="--c:var(--amber)"><span class="ic"><svg class="icon"><use href="#i-alert"/></svg></span><div><div class="t">Send waste hauler cancel letter</div><div class="s">Due Dec 20 · auto-renews Jan 19</div></div><span class="w">11 Days</span></div>
+
+        <div class="V2mid">
+          <section class="card"><div class="ch"><span class="dot" style="--c:var(--red)"></span><h3>Tasks</h3><div class="mt" data-r="taskseg"></div></div><div style="display:grid;gap:8px" data-r="tasks" data-n="5"></div></section>
+          <section class="card"><div class="ch"><span class="dot" style="--c:var(--blue)"></span><h3>Pinned Files</h3><button class="btn sm">Show All</button></div><div class="pchips" data-r="pins"></div></section>
         </div>
-        <div class="ch" style="margin-top:14px"><h3 style="font-size:13px">Timeline</h3></div>
-        <div class="tl" id="feedB"></div>
-      </section>
+
+        <section class="card">
+          <div class="tabs" data-tabs><button class="on" data-t="i">Intelligence</button><button data-t="v">Vendors <span class="cnt">19</span></button><button data-t="c">Contacts <span class="cnt">5</span></button><button data-t="l">Locations <span class="cnt">3</span></button><button data-t="r">Renewal Radar <span class="cnt">4</span></button></div>
+          <div data-p="i" style="padding-top:10px"><div class="scroll" data-r="intel"></div></div>
+          <div data-p="v" hidden style="padding-top:10px"><div class="scroll"><table class="stack-t"><thead><tr><th>Vendor</th><th>Category</th><th class="n">Monthly</th><th>Share Of Spend</th><th>Finding</th></tr></thead><tbody data-r="vendors"></tbody></table></div></div>
+          <div data-p="c" hidden style="padding-top:10px"><div class="tl" data-r="people"></div></div>
+          <div data-p="l" hidden style="padding-top:10px"><div class="tl" data-r="locs"></div></div>
+          <div data-p="r" hidden style="padding-top:12px"><div class="renew" data-r="renew"></div></div>
+        </section>
+      </div>
+
+      <aside class="card feed">
+        <div class="ch"><span class="dot" style="--c:var(--blue)"></span><h3>Activity</h3><button class="btn sm" data-toast="Log Form Opened"><svg class="icon"><use href="#i-plus"/></svg>Log</button></div>
+        <div class="chips" data-r="fchips" style="margin-bottom:8px"></div>
+        <div class="tl" data-r="feed"></div>
+      </aside>
     </div>
   </section>
 
-  <!-- ================= C ================= -->
+  <!-- ================= C: Client Workspace V2 ================= -->
   <section class="design" id="dC">
-    <div class="intro"><h2>C · Client Workspace</h2><p>Calm and airy: the company file on the left in folding sections, a tabbed workspace on the right with the journey, tasks, pinned files and recent activity. A floating + creates anything.</p><span class="tag">Sample Data</span></div>
-    <div class="C">
+    <div class="intro"><h2>C · Client Workspace V2</h2><p>The company file on the left, the work on the right. A live Journey Track replaces the plain stage line; Tasks split by who owes what; pinned files shrink to compact chips.</p><span class="tag">Sample Data</span></div>
+    <div class="C2">
       <aside class="side">
         <section class="card idcard">
           <div style="display:flex;justify-content:space-between;align-items:start"><div class="logo">HP</div><span class="tag g">Client</span></div>
           <h2>Harbor &amp; Pine Bakery Co.</h2>
           <div class="note">Food &amp; Beverage · Bend, OR</div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px">
+            <button class="btn sm" data-toast="Call Logged" style="display:grid;justify-items:center"><svg class="icon"><use href="#i-phone"/></svg>Call</button>
+            <button class="btn sm" data-toast="Email Draft Opened" style="display:grid;justify-items:center"><svg class="icon"><use href="#i-mail"/></svg>Email</button>
+            <button class="btn sm" data-toast="Meeting Picker Opened" style="display:grid;justify-items:center"><svg class="icon"><use href="#i-cal"/></svg>Meet</button>
+          </div>
           <details class="sec" open><summary><svg class="icon car"><use href="#i-chev"/></svg>Company Details<span class="ed">Edit</span></summary>
             <dl class="kvs"><dt>Phone</dt><dd class="mono">(541) 555-0142</dd><dt>Website</dt><dd>harborpine.example</dd><dt>Address</dt><dd>418 Larch Ave, Bend, OR 97701</dd><dt>Staff</dt><dd>34 · 3 Locations</dd><dt>Revenue</dt><dd>$2M – $5M</dd><dt>Hours</dt><dd>Daily 6 AM – 3 PM</dd></dl></details>
+          <details class="sec" open><summary><svg class="icon car"><use href="#i-chev"/></svg>Locations<span class="ed">3</span></summary><div class="map" data-r="map" style="margin-top:8px"></div></details>
           <details class="sec" open><summary><svg class="icon car"><use href="#i-chev"/></svg>Tags<span class="ed">+ Add</span></summary>
             <div class="chips" style="margin-top:8px"><span class="tag g">Cost Audit</span><span class="tag">Multi-Location</span><span class="tag l">Fast Responder</span></div></details>
           <details class="sec" open><summary><svg class="icon car"><use href="#i-chev"/></svg>Key People<span class="ed">5</span></summary>
-            <div style="display:grid;gap:8px;margin-top:8px" id="peopleC"></div></details>
+            <div style="display:grid;gap:8px;margin-top:8px" data-r="peopleMini"></div></details>
           <details class="sec"><summary><svg class="icon car"><use href="#i-chev"/></svg>Notes<span class="ed">+ Add</span></summary>
             <div class="notec">Maya wants every change explained in one page. Prefers texts before 7 AM, never during the lunch rush.<div class="note" style="margin-top:6px">Nathan · Nov 21</div></div></details>
         </section>
       </aside>
 
       <div class="ws">
-        <div class="tabs" id="tabsC"><button class="on" data-t="o">Overview</button><button data-t="t">Tasks <span class="cnt">6</span></button><button data-t="m">Meetings <span class="cnt">3</span></button><button data-t="b">Billing <span class="cnt">2</span></button><button data-t="d">Documents <span class="cnt">8</span></button><button data-t="f">Files <span class="cnt">14</span></button></div>
+        <div class="tabs" data-tabs><button class="on" data-t="o">Overview</button><button data-t="t">Tasks <span class="cnt">7</span></button><button data-t="m">Meetings <span class="cnt">3</span></button><button data-t="b">Billing <span class="cnt">2</span></button><button data-t="d">Documents <span class="cnt">8</span></button><button data-t="f">Files <span class="cnt">14</span></button></div>
         <div data-p="o" style="display:grid;gap:14px">
-          <section class="card"><div class="ch"><span class="dot"></span><h3>Engagement Journey</h3><span class="note">Vendor &amp; Bill Cost Audit · Week 5 of 8</span></div>
-            <div class="trail"><div class="st d"><b>✓</b>Lead</div><div class="st d"><b>✓</b>Proposal</div><div class="st d"><b>✓</b>Discovery</div><div class="st c"><b>4</b>Audit</div><div class="st"><b>5</b>Recommendations</div><div class="st"><b>6</b>Implementation</div><div class="st"><b>7</b>Closed</div></div></section>
-          <section class="card"><div class="ch"><span class="dot" style="--c:var(--red)"></span><h3>Latest Tasks</h3><button class="btn sm" data-goto="t">Show All</button></div>
-            <div style="display:grid;gap:8px" id="tasksC"></div></section>
-          <div>
-            <div class="ch"><span class="dot" style="--c:var(--blue)"></span><h3>Pinned Documents &amp; Files</h3><button class="btn sm" data-goto="d">Show All</button></div>
-            <div class="pins">
-              <button class="pin" style="--g:linear-gradient(140deg,#E3C88E,#C5A059)"><span class="pi"><svg class="icon"><use href="#i-doc"/></svg></span><b>Signed Proposal</b><small>Signed Aug 4, 2026</small></button>
-              <button class="pin" style="--g:linear-gradient(140deg,#cfe0f7,#8FB3EA)"><span class="pi"><svg class="icon"><use href="#i-doc"/></svg></span><b>Vendor Inventory</b><small>19 vendors · updated Dec 6</small></button>
-              <button class="pin" style="--g:linear-gradient(140deg,#d4f0df,#6CC191)"><span class="pi"><svg class="icon"><use href="#i-doc"/></svg></span><b>Savings Summary</b><small>Draft · $18,400/yr so far</small></button>
+          <section class="card"><div class="ch"><span class="dot"></span><h3>Journey Track</h3><span class="note">Vendor &amp; Bill Cost Audit</span></div>
+            <div data-r="journey"></div></section>
+          <div class="pchips" data-r="pins"></div>
+          <div class="C2grid">
+            <section class="card"><div class="ch"><span class="dot" style="--c:var(--red)"></span><h3>Tasks</h3><div class="mt" data-r="taskseg"></div></div><div style="display:grid;gap:8px" data-r="tasks" data-n="5"></div></section>
+            <div style="display:grid;gap:14px">
+              <section class="card"><div class="ch"><span class="dot" style="--c:var(--violet)"></span><h3>Next Meeting</h3></div>
+                <div class="nextm"><div class="cal"><span>DEC</span><b>22</b></div><div><b>Findings Review</b><div class="note">Mon · 9:00 AM · 45 min · With Maya &amp; Luis</div><div style="display:flex;gap:6px;margin-top:6px"><button class="btn sm pri" data-toast="Agenda Opened">Agenda</button><button class="btn sm" data-toast="Reschedule Opened">Move</button></div></div></div></section>
+              <section class="card"><div class="ch"><span class="dot" style="--c:var(--lime)"></span><h3>Money</h3></div>
+                <div class="kv"><div><div class="k">Savings Found</div><div class="v mono" style="color:var(--lime)">$18,400/Yr</div></div><div><div class="k">Our Fee · Paid</div><div class="v mono">$6,000 · $3,000</div></div></div></section>
             </div>
           </div>
-          <section class="card"><div class="ch"><span class="dot" style="--c:var(--violet)"></span><h3>Latest Activity</h3></div><div class="tl" id="feedC"></div></section>
+          <section class="card"><div class="ch"><span class="dot" style="--c:var(--violet)"></span><h3>Latest Activity</h3></div><div class="tl" data-r="feed" data-n="4"></div></section>
         </div>
-        <div data-p="t" hidden><section class="card"><div style="display:grid;gap:8px" id="tasksAll"></div></section></div>
-        <div data-p="m" hidden><section class="card"><p class="note">Meetings list goes here (same layout as Latest Tasks).</p></section></div>
+        <div data-p="t" hidden><section class="card"><div class="ch"><h3>All Tasks</h3><div class="mt" data-r="taskseg"></div></div><div style="display:grid;gap:8px" data-r="tasks"></div></section></div>
+        <div data-p="m" hidden><section class="card"><p class="note">Meetings list goes here.</p></section></div>
         <div data-p="b" hidden><section class="card"><p class="note">Invoices and payments go here.</p></section></div>
         <div data-p="d" hidden><section class="card"><p class="note">All documents go here.</p></section></div>
         <div data-p="f" hidden><section class="card"><p class="note">File browser goes here.</p></section></div>
@@ -436,77 +638,321 @@ td.n,th.n{text-align:right;white-space:nowrap}
     </div>
   </section>
 
+  <!-- ================= D: Bold Record ================= -->
+  <section class="design" id="dD">
+    <div class="intro"><h2>D · Bold Record</h2><p>Bold and modern. Your worklist of clients on the left so you can jump between them, a big header with round action buttons, the conversation in the middle, and the current engagement as a gold deal card.</p><span class="tag">Sample Data</span></div>
+    <div class="D">
+      <aside class="wl">
+        <div class="ctrs">
+          <div class="ctr2"><small>▢ Worklist</small><b>6</b></div>
+          <div class="ctr2"><small style="color:#E37064">▢ New Leads</small><b>3</b></div>
+          <div class="ctr2"><small>▢ Updates</small><b>12</b></div>
+          <div class="ctr2"><small style="color:#E09A50">▢ Renewals</small><b>2</b></div>
+        </div>
+        <h4>Worklist</h4>
+        <div style="display:grid;gap:8px" data-r="worklist"></div>
+      </aside>
+
+      <div>
+        <div class="Dhead">
+          <div class="logo">HP</div>
+          <div>
+            <h2>Harbor &amp; Pine Bakery Co.</h2>
+            <div class="Dmeta"><span>Owner · Maya Okafor</span><span class="mono">(541) 555-0142</span><span>418 Larch Ave, Bend, OR 97701</span><span>maya@harborpine.example</span></div>
+          </div>
+          <div class="Dside">
+            <div class="mgr"><span class="av" style="background:#E3C88E;width:28px;height:28px">NW</span><div><div class="note" style="font-size:11px">Account Lead</div><b>Nathan</b></div></div>
+            <div class="big2"><span style="background:#E37064">High</span><span style="background:#6CC191">Healthy</span></div>
+          </div>
+        </div>
+        <div class="rbtns">
+          <button class="rb" title="Call" data-toast="Call Logged"><svg class="icon"><use href="#i-phone"/></svg></button>
+          <button class="rb" title="Text" data-toast="Text Opened"><svg class="icon"><use href="#i-msg"/></svg></button>
+          <button class="rb" title="Email" data-toast="Email Draft Opened"><svg class="icon"><use href="#i-mail"/></svg></button>
+          <button class="rb" title="Meeting" data-toast="Meeting Picker Opened"><svg class="icon"><use href="#i-cal"/></svg></button>
+          <button class="rb" title="New Engagement" data-toast="New Engagement"><svg class="icon"><use href="#i-plus"/></svg></button>
+          <div class="ptabs" data-ptabs><button class="on">ENG-1042</button><button>Summary</button><button>Vendors</button><button>Details</button><button>Files</button><button>History</button></div>
+        </div>
+        <div class="dtl" data-r="dtimeline"></div>
+        <div class="conv">
+          <div class="icons" data-r="convicons"></div>
+          <div style="display:flex;gap:9px;align-items:center;margin-bottom:6px"><span class="av" style="background:#E3C88E;width:30px;height:30px">MO</span><div><b>Maya Okafor</b><div class="note" style="font-size:11.5px">● Seen 8 min ago · Client Portal Messages</div></div></div>
+          <div class="msgs" data-r="msgs"></div>
+          <div class="send"><input id="dIn" placeholder="Message Maya…" aria-label="Message"><button id="dGo" aria-label="Send"><svg class="icon"><use href="#i-send"/></svg></button></div>
+        </div>
+      </div>
+
+      <aside class="Dright" style="display:grid;gap:14px">
+        <div class="dcard g">
+          <div style="display:flex;justify-content:space-between;align-items:start"><h3>Vendor &amp; Bill Cost Audit</h3><svg class="icon"><use href="#i-up"/></svg></div>
+          <div class="pills"><span>✓ Discovery</span><span class="on">● Audit</span><span>○ Findings</span></div>
+          <div><div style="font-size:12px;opacity:.75;font-weight:600">Savings Found So Far</div><div style="font:700 30px Inter">$18,400<span style="font-size:14px">/yr</span></div></div>
+          <div class="chk"><i>✓</i>Owner engaged and responsive</div>
+          <div class="chk"><i>✓</i>Statements for 14 of 19 vendors</div>
+          <div class="chk"><i>✕</i>Insurance quote still pending</div>
+        </div>
+        <div class="dcard c">
+          <h3>Task</h3><div style="font-size:13px;margin-top:-6px">Get Maya's call on the waste contract</div>
+          <div class="pchip" style="background:#fff;border-color:transparent;color:#111A2E"><i style="--g:#F3E7CB">▤</i>Waste Options Sheet</div>
+          <div style="font-size:12.5px;font-weight:600">Maya chooses between</div>
+          <div class="cho" data-r="choice"><button class="on">Renegotiate</button><button>Switch Hauler</button></div>
+          <div class="chk"><i>✓</i>Keeps current pickup schedule</div>
+          <div class="chk"><i>✕</i>Only about 8% savings</div>
+          <div class="acts2"><button style="background:#111A2E;color:#E3C88E" data-toast="Sent For Maya's Answer"><svg class="icon" style="margin:auto"><use href="#i-send"/></svg></button><button style="background:rgba(255,255,255,.6);color:#111A2E" data-toast="Task Done"><svg class="icon" style="margin:auto"><use href="#i-check"/></svg></button></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= E: Timeline + Ask Selah ================= -->
+  <section class="design" id="dE">
+    <div class="intro"><h2>E · Timeline + Ask Selah</h2><p>A classic CRM record: profile, contact info and a map on the left, a dated timeline of what's coming and what happened in the middle, and an assistant on the right you can ask about this client.</p><span class="tag">Sample Data</span></div>
+    <div class="Ebar">
+      <button class="btn sm" aria-label="Previous Company">‹</button><button class="btn sm" aria-label="Next Company">›</button><span class="note">Recently Viewed: <b style="color:var(--ink)">1 of 24</b></span>
+      <span style="margin-left:auto;display:flex;gap:6px"><button class="btn sm"><svg class="icon"><use href="#i-plus"/></svg>Add Contact</button><button class="btn sm pri"><svg class="icon"><use href="#i-plus"/></svg>New Engagement</button></span>
+    </div>
+    <div class="E">
+      <aside style="display:grid;gap:14px">
+        <section class="card Eprof">
+          <div class="logo">HP</div>
+          <h2>Harbor &amp; Pine Bakery Co. <span style="color:var(--gold)">★</span></h2>
+          <div class="note">Client since Aug 2026 · Food &amp; Beverage</div>
+          <div class="soc"><span>in</span><span>f</span><span>ig</span><span>G</span></div>
+          <div class="eacts">
+            <button data-toast="Note Added"><svg class="icon"><use href="#i-note"/></svg>Add Note</button>
+            <button data-toast="Activity Logged"><svg class="icon"><use href="#i-check"/></svg>Log</button>
+            <button data-toast="Meeting Picker Opened"><svg class="icon"><use href="#i-cal"/></svg>Schedule</button>
+            <button data-toast="Message Opened"><svg class="icon"><use href="#i-send"/></svg>Message</button>
+            <button data-toast="New Engagement"><svg class="icon"><use href="#i-money"/></svg>Engage</button>
+          </div>
+        </section>
+        <section class="card"><div class="ch"><h3>Contact Info</h3><button class="btn sm">Edit</button></div>
+          <div class="ci2"><div><div class="k"><svg class="icon"><use href="#i-mail"/></svg>Main Email</div><div class="v">hello@harborpine.example</div></div><div><div class="k"><svg class="icon"><use href="#i-mail"/></svg>Billing</div><div class="v">ap@harborpine.example</div></div><div><div class="k"><svg class="icon"><use href="#i-phone"/></svg>Main Phone</div><div class="v mono">(541) 555-0142</div></div><div><div class="k"><svg class="icon"><use href="#i-globe"/></svg>Website</div><div class="v">harborpine.example</div></div></div></section>
+        <section class="card"><div class="ch"><h3>Map View</h3><span class="note">3 Locations</span></div><div class="map" data-r="map"></div></section>
+      </aside>
+
+      <div>
+        <div class="btabs" data-btabs><button class="on">Activity</button><button>Company Info</button><button>Vendors</button><button>Money</button><button>More</button></div>
+        <div class="tabs" style="margin-bottom:6px"><button class="on">All</button><button>Emails</button><button>Meetings</button><button>Tasks</button><button>Notes</button><button>Files</button></div>
+        <div class="grp">Upcoming</div>
+        <div data-r="upcoming"></div>
+        <div style="text-align:center;margin:4px 0 8px"><button class="btn sm">Show More Upcoming</button></div>
+        <div class="grp">History · December 2026</div>
+        <div data-r="history"></div>
+      </div>
+
+      <aside class="card ask">
+        <div class="hd"><span class="lion">S</span><h3>Ask Selah</h3><button class="custom" aria-label="Pin Assistant">📌</button></div>
+        <div class="chat" data-r="chat"></div>
+        <div class="sugg" data-r="sugg"></div>
+        <div class="in"><input class="inp" id="askIn" placeholder="Ask about this client…" aria-label="Ask About This Client"><button class="btn pri" id="askGo" aria-label="Ask"><svg class="icon"><use href="#i-send"/></svg></button></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= F: Insight Cockpit ================= -->
+  <section class="design" id="dF">
+    <div class="intro"><h2>F · Insight Cockpit</h2><p>Data-forward. A deep navy identity card with an engagement score, a Spend Map showing where the money goes and where the savings are, activity by channel over 12 weeks, and an expandable engagement feed.</p><span class="tag">Sample Data</span></div>
+    <div class="F">
+      <aside class="fid">
+        <div style="display:flex;gap:12px;align-items:center"><div class="logo" style="width:54px;height:54px">HP</div><div><h2 style="font-size:18px;line-height:1.2">Harbor &amp; Pine Bakery Co.</h2><div style="font-size:12.5px;color:#A9B1C1">Bend, OR</div></div></div>
+        <div class="row"><svg class="icon" style="color:#E3C88E"><use href="#i-bldg"/></svg><div>Client ID <b class="mono">CO-0187</b></div></div>
+        <div class="row"><svg class="icon" style="color:#E3C88E"><use href="#i-mail"/></svg><div>hello@harborpine.example</div></div>
+        <div class="row"><svg class="icon" style="color:#E3C88E"><use href="#i-users"/></svg><div>Decision Maker <b>Maya Okafor</b></div></div>
+        <div class="row"><svg class="icon" style="color:#E3C88E"><use href="#i-money"/></svg><div>Lifetime Fees <b class="mono">$6,000</b> <span style="color:#A9B1C1">(avg client $4,850)</span></div></div>
+        <div class="row" style="grid-template-columns:22px minmax(0,1fr)"><svg class="icon" style="color:#E3C88E"><use href="#i-bolt"/></svg><div>Likely Next Service: <b>Process Review</b><div class="bar" style="margin-top:6px;background:rgba(160,178,214,.2)"><i style="width:72%"></i></div></div></div>
+        <div class="gauge">
+          <svg viewBox="0 0 110 64"><path d="M10 58a45 45 0 0 1 90 0" fill="none" stroke="rgba(160,178,214,.2)" stroke-width="10" stroke-linecap="round"/><path d="M10 58a45 45 0 0 1 90 0" fill="none" stroke="#C5A059" stroke-width="10" stroke-linecap="round" stroke-dasharray="141.4" stroke-dashoffset="29.7"/></svg>
+          <div><div style="font:700 26px Inter;color:#E3C88E">79%</div><b style="font-size:13px">Highly Engaged</b><div style="font-size:12px;color:#A9B1C1">vs 12 similar clients</div></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;font-size:12px;color:#A9B1C1">Data From: <span class="tag" style="color:#E3C88E">Portal</span><span class="tag" style="color:#E3C88E">Email</span><span class="tag" style="color:#E3C88E">Google</span></div>
+      </aside>
+
+      <div>
+        <div class="Fgrid">
+          <section class="card"><div class="ch"><span class="dot"></span><h3>Spend Map</h3><span class="note">$16,830/mo across 19 vendors</span></div>
+            <div class="tree" data-r="tree"></div>
+            <div style="display:flex;gap:10px;margin-top:8px;font-size:12px;color:var(--mut);flex-wrap:wrap"><span><span class="tag l">■</span> Savings Found</span><span><span class="tag a">■</span> Overpriced</span><span><span class="tag">■</span> Fair</span></div></section>
+          <section class="card"><div class="ch"><span class="dot" style="--c:var(--amber)"></span><h3>Next Best Action</h3></div>
+            <div class="nba2">
+              <div class="it"><div class="note">Renewal · 41 days</div><div class="t">Renegotiate Cascade Waste</div><div class="note" style="margin-bottom:8px">Market rate is 18% lower.</div><div style="display:flex;gap:6px"><button class="btn sm" data-dismiss2>Not Helpful</button><button class="btn sm pri" data-toast="Letter Draft Started">Take Action</button></div></div>
+              <div class="it"><div class="note">Upsell · fits their size</div><div class="t">Offer A Process Review</div><div class="note" style="margin-bottom:8px">Ordering is still on paper at 3 sites.</div><div style="display:flex;gap:6px"><button class="btn sm" data-dismiss2>Not Helpful</button><button class="btn sm pri" data-toast="Proposal Started">Take Action</button></div></div>
+            </div></section>
+        </div>
+        <section class="card">
+          <div class="tabs" data-tabs><button class="on" data-t="a">Activity</button><button data-t="v">Vendors</button><button data-t="c">Contacts</button><button data-t="d">Details</button></div>
+          <div data-p="a" style="padding-top:12px">
+            <div class="ch"><h3 style="font-size:13.5px">Activity By Channel · Last 12 Weeks</h3><div class="chips"><span class="tag" style="color:var(--blue)">● Email</span><span class="tag" style="color:var(--lime)">● Calls</span><span class="tag" style="color:var(--violet)">● Meetings</span><span class="tag" style="color:var(--gink)">● Files</span></div></div>
+            <div class="lanes" data-r="lanes"></div>
+            <div class="wk"><span></span><div><span>Sep 22</span><span>Oct 20</span><span>Nov 17</span><span>Dec 8</span></div></div>
+          </div>
+          <div data-p="v" hidden style="padding-top:10px"><div class="scroll"><table class="stack-t"><thead><tr><th>Vendor</th><th>Category</th><th class="n">Monthly</th><th>Share Of Spend</th><th>Finding</th></tr></thead><tbody data-r="vendors"></tbody></table></div></div>
+          <div data-p="c" hidden style="padding-top:10px"><div class="tl" data-r="people"></div></div>
+          <div data-p="d" hidden style="padding-top:10px"><div class="kvs"><dt>Legal Name</dt><dd>Harbor &amp; Pine Baking LLC</dd><dt>Entity · EIN</dt><dd>LLC · 93-4418201</dd><dt>Revenue</dt><dd>$2M – $5M</dd><dt>Staff</dt><dd>34</dd></div></div>
+        </section>
+      </div>
+
+      <aside class="card Ffeed"><div class="ch"><span class="dot" style="--c:var(--blue)"></span><h3>Engagement Feed</h3></div><div class="ef" data-r="efeed"></div></aside>
+    </div>
+  </section>
+
   <section class="card" style="margin-bottom:40px">
-    <div class="ch"><span class="dot"></span><h3>New Features Across The Options</h3></div>
+    <div class="ch"><span class="dot"></span><h3>What's In Each Option</h3></div>
     <ul class="new">
-      <li><b>Next Best Actions</b> (A): the page tells you what to do: renewals coming up, documents you're waiting on, quick wins.</li>
-      <li><b>Relationship Health</b> (A): one score from reply speed, last contact and open asks.</li>
-      <li><b>Renewal Radar</b> (A): every vendor contract on a countdown, so nothing auto-renews by surprise.</li>
-      <li><b>Live Counters + Snapshot Row</b> (B): the numbers that matter in the header, always visible.</li>
-      <li><b>Activity Composer</b> (B): write an email, add a task, log a call or note without leaving the page.</li>
-      <li><b>Engagement Journey</b> (B, C): where this client is in your process at a glance.</li>
-      <li><b>Pinned Documents</b> + <b>Floating Create Button</b> (C), and <b>contact hover cards</b> (A, C).</li>
+      <li><b>A · Command Center V1:</b> unchanged.</li>
+      <li><b>B · Command Center V2:</b> A plus customizable metric cards, Key People / Money / Journey tiles, Tasks split <i>Ours / Client's</i>, pinned file chips, a map in the side panel, and the Intelligence / Vendors / Contacts / Locations card.</li>
+      <li><b>C · Client Workspace V2:</b> the new <b>Journey Track</b> (a live "You Are Here" marker inside the current stage), compact pinned chips, Tasks split by owner, Next Meeting card, map in the side panel.</li>
+      <li><b>D · Bold Record:</b> a worklist to jump between clients, a big header with round action buttons, a client conversation thread, and gold "deal" and "decision" cards.</li>
+      <li><b>E · Timeline + Ask Selah:</b> previous/next record arrows, map view, a dated Upcoming / History timeline, and an assistant you can ask about the client (would use AI when built for real).</li>
+      <li><b>F · Insight Cockpit:</b> engagement score gauge, a <b>Spend Map</b> of vendor costs colored by savings, activity-by-channel lanes, and an expandable feed.</li>
     </ul>
-    <p class="note">Any feature can move between options. Pick a layout, then tell me which extras to keep.</p>
+    <p class="note">Any piece can move between options. Every option gets Rearrange Tiles, dark + light, and a phone layout when built.</p>
   </section>
 </main>
 <div class="toast" id="toast" role="status"></div>
-
 <script>
 {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const ic = (n) => `<svg class="icon"><use href="#i-${n}"/></svg>`;
+const put = (key, html) => $$(`[data-r="${key}"]`).forEach((el) => (el.innerHTML = typeof html === "function" ? html(el) : html));
+let tt; function toast(m) { const t = $("#toast"); t.textContent = m; t.style.display = "block"; clearTimeout(tt); tt = setTimeout(() => (t.style.display = "none"), 1600); }
+
+/* ----- data (all made up) ----- */
 const vendors = [
-  ["Cascade Waste Services", "Waste & Recycling", 1840, "Rate +18% vs market", "a"],
-  ["Summit Card Processing", "Merchant Fees", 1520, "Saves $610/mo", "l"],
-  ["High Desert Telecom", "Phones & Internet", 980, "4 unused lines", "l"],
-  ["OvenWorks Equipment", "Equipment Lease", 760, "Fair", ""],
-  ["Tillpoint POS", "Software", 420, "Duplicate seats", "a"],
-  ["Ridge Mutual", "Insurance", 1210, "Quote requested", ""]];
+  ["Cascade Waste Services", "Waste & Recycling", 1840, "Rate +18% vs market", "a", "w"],
+  ["Summit Card Processing", "Merchant Fees", 1520, "Saves $610/mo", "l", "c"],
+  ["Ridge Mutual", "Insurance", 1210, "Quote requested", "", "i"],
+  ["High Desert Telecom", "Phones & Internet", 980, "4 unused lines", "l", "t"],
+  ["OvenWorks Equipment", "Equipment Lease", 760, "Fair", "", "e"],
+  ["Tillpoint POS", "Software", 420, "Duplicate seats", "a", "p"]];
 const max = Math.max(...vendors.map((v) => v[2]));
-const vrow = (v) => `<tr><td data-l="Vendor"><b>${esc(v[0])}</b></td><td data-l="Category">${esc(v[1])}</td><td data-l="Monthly" class="n mono">$${v[2].toLocaleString()}</td><td data-l="Share"><div class="bar" style="min-width:90px"><i style="width:${(v[2] / max) * 100}%"></i></div></td><td data-l="Finding">${v[3] === "Fair" ? `<span class="tag">Fair</span>` : `<span class="tag ${v[4]}">${esc(v[3])}</span>`}</td></tr>`;
-$("#vend").innerHTML = vendors.map(vrow).join(""); $("#vendB").innerHTML = vendors.map(vrow).join("");
+const vrow = (v) => `<tr><td data-l="Vendor"><b>${esc(v[0])}</b></td><td data-l="Category">${esc(v[1])}</td><td data-l="Monthly" class="n mono">$${v[2].toLocaleString()}</td><td data-l="Share"><div class="bar" style="min-width:90px"><i style="width:${(v[2] / max) * 100}%"></i></div></td><td data-l="Finding"><span class="tag ${v[4]}">${esc(v[3])}</span></td></tr>`;
 const people = [["MO", "#E3C88E", "Maya Okafor", "Owner · Decision Maker", "maya@harborpine.example", "(541) 555-0177"], ["LO", "#8FB3EA", "Luis Ortega", "Operations Manager", "luis@harborpine.example", "(541) 555-0188"], ["PS", "#6CC191", "Priya Shah", "Bookkeeper (Outside)", "priya@ledgerwise.example", "(541) 555-0123"], ["DK", "#B79CE6", "Dana Kim", "Café Lead, Westside", "dana@harborpine.example", "(541) 555-0164"]];
 const prow = (p) => `<div class="ev hov" style="--c:var(--gold)" tabindex="0"><span class="av" style="background:${p[1]};width:30px;height:30px">${p[0]}</span><div><div class="t">${esc(p[2])}</div><div class="s">${esc(p[3])}</div></div><span class="w">${ic("mail")}</span><div class="pop"><b>${esc(p[2])}</b><div class="note">${esc(p[3])}</div><div style="margin-top:6px">${esc(p[4])}</div><div class="mono">${esc(p[5])}</div><div class="note" style="margin-top:6px">Last talked 2 days ago</div></div></div>`;
-$("#peopleA").innerHTML = people.map(prow).join(""); $("#peopleB").innerHTML = people.map(prow).join("");
-$("#peopleC").innerHTML = people.map((p) => `<div class="hov" tabindex="0" style="display:flex;gap:9px;align-items:center"><span class="av" style="background:${p[1]};width:30px;height:30px">${p[0]}</span><div style="min-width:0"><div class="ell" style="font-weight:600">${esc(p[2])}</div><div class="note ell">${esc(p[3])}</div></div><div class="pop"><b>${esc(p[2])}</b><div>${esc(p[4])}</div><div class="mono">${esc(p[5])}</div></div></div>`).join("");
+const pmini = (p) => `<div class="hov" tabindex="0" style="display:flex;gap:9px;align-items:center"><span class="av" style="background:${p[1]};width:30px;height:30px">${p[0]}</span><div style="min-width:0"><div class="ell" style="font-weight:600">${esc(p[2])}</div><div class="note ell">${esc(p[3])}</div></div><div class="pop"><b>${esc(p[2])}</b><div>${esc(p[4])}</div><div class="mono">${esc(p[5])}</div></div></div>`;
 const renew = [["Cascade Waste Services", 41, "Auto-renews Jan 19 · +6%", "red"], ["Tillpoint POS", 74, "Annual plan · Feb 21", "amber"], ["High Desert Telecom", 132, "Month-to-month after Apr 20", "gold"], ["Ridge Mutual", 205, "Policy renews Jul 2", "lime"]];
-$("#renew").innerHTML = renew.map((r) => `<div class="rn"><div><b>${esc(r[0])}</b><div class="note">${esc(r[2])}</div></div><div class="bar" style="--c:var(--${r[3]})"><i style="width:${100 - (r[1] / 365) * 100}%"></i></div><span class="tag ${r[3] === "red" ? "r" : r[3] === "amber" ? "a" : r[3] === "lime" ? "l" : "g"}">${r[1]} Days</span></div>`).join("");
+const rrow = (r) => `<div class="rn"><div><b>${esc(r[0])}</b><div class="note">${esc(r[2])}</div></div><div class="bar" style="--c:var(--${r[3]})"><i style="width:${100 - (r[1] / 365) * 100}%"></i></div><span class="tag ${r[3] === "red" ? "r" : r[3] === "amber" ? "a" : r[3] === "lime" ? "l" : "g"}">${r[1]} Days</span></div>`;
 const docs = [["doc", "Signed Proposal", "Aug 4"], ["doc", "Engagement Letter", "Aug 4"], ["file", "Merchant Statements (Sep–Oct)", "Nov 18"], ["doc", "Vendor Inventory", "Dec 6"]];
-$("#docsA").innerHTML = docs.map((d) => `<div class="ev" style="--c:var(--blue)"><span class="ic">${ic(d[0])}</span><div><div class="t">${esc(d[1])}</div></div><span class="w">${esc(d[2])}</span></div>`).join("");
+const pins = [["Signed Proposal", "Aug 4", "#E3C88E"], ["Vendor Inventory", "Updated Dec 6", "#8FB3EA"], ["Savings Summary", "Draft · $18.4K/yr", "#6CC191"], ["Engagement Letter", "Aug 4", "#E3C88E"]];
+const locs = [["Main Office & Bakery", "418 Larch Ave, Bend, OR · 22 Staff", true], ["Westside Café", "1290 Galveston Ave, Bend, OR · 7 Staff"], ["Redmond Kiosk", "88 SW 6th St, Redmond, OR · 5 Staff"]];
 let feed = [
   ["mail", "Email from Maya Okafor", "Re: Phone bill credit. “Perfect, thank you!”", "2 days ago", "var(--blue)", "mail", "Maya confirmed the $140 credit showed up on the December bill."],
   ["call", "Call with Luis Ortega", "14 min · walked through merchant statements", "Dec 4", "var(--lime)", "phone", "Luis will pull Sep–Nov statements from the processor portal. Needs the login reset first."],
   ["file", "Luis uploaded 2 files", "Telecom bills Oct–Nov", "Dec 2", "var(--gold)", "file", "Files landed in Discovery › Telecom."],
   ["meet", "Discovery Review meeting", "With Maya and Luis · 45 min", "Nov 21", "var(--violet)", "cal", "Agreed to focus on waste, merchant fees and phones first. Insurance after renewal quote."],
   ["mail", "Proposal signed", "Vendor & Bill Cost Audit · $6,000", "Aug 4", "var(--gold)", "doc", "Signed by Maya Okafor. 50% deposit paid Aug 6."]];
-let filt = "all";
+const tasks = [
+  ["Send waste hauler cancel letter", "Dec 20", "r", false, "us"], ["Compare 3 phone carrier quotes", "Dec 15", "m", false, "us"], ["Schedule findings review with Maya", "Dec 22", "m", false, "us"], ["Draft savings summary", "Dec 18", "m", false, "us"],
+  ["Merchant statements (Sep–Nov)", "Overdue", "r", false, "client"], ["Insurance policy declarations page", "Dec 16", "m", false, "client"], ["Sign telecom port-out form", "Dec 19", "m", false, "client"],
+  ["Upload signed engagement letter", "Done", "l", true, "us"]];
+
+/* ----- shared renders ----- */
+put("vendors", vendors.map(vrow).join("")); $("#vend").innerHTML = vendors.map(vrow).join("");
+put("people", people.map(prow).join("")); $("#peopleA").innerHTML = people.map(prow).join("");
+put("peopleMini", people.map(pmini).join(""));
+put("renew", renew.map(rrow).join("")); $("#renew").innerHTML = renew.map(rrow).join("");
+$("#docsA").innerHTML = docs.map((d) => `<div class="ev" style="--c:var(--blue)"><span class="ic">${ic(d[0])}</span><div><div class="t">${esc(d[1])}</div></div><span class="w">${esc(d[2])}</span></div>`).join("");
+put("pins", pins.map((p) => `<button class="pchip" data-toast="Opening ${esc(p[0])}"><i style="--g:${p[2]}">${ic("doc")}</i><span>${esc(p[0])}<small>${esc(p[1])}</small></span></button>`).join(""));
+put("locs", locs.map((l) => `<div class="ev" style="--c:var(--gold)"><span class="ic">${ic("pin")}</span><div><div class="t">${esc(l[0])}</div><div class="s">${esc(l[1])}</div></div>${l[2] ? `<span class="tag g">Primary</span>` : "<span></span>"}</div>`).join(""));
+put("intel", `<table class="stack-t"><thead><tr><th>Date</th><th>Client Request</th><th>Result</th><th>Owner</th></tr></thead><tbody>
+  <tr><td data-l="Date" class="mono">12/05</td><td data-l="Request">Question about phone bill credit</td><td data-l="Result"><span class="tag l">Resolved</span></td><td data-l="Owner">Nathan</td></tr>
+  <tr><td data-l="Date" class="mono">11/28</td><td data-l="Request">Add a third location</td><td data-l="Result"><span class="tag l">Done</span></td><td data-l="Owner">Nathan</td></tr>
+  <tr><td data-l="Date" class="mono">11/14</td><td data-l="Request">Unsure which statements to send</td><td data-l="Result"><span class="tag a">Waiting</span></td><td data-l="Owner">Nathan</td></tr></tbody></table>`);
+
+/* map: a drawn street map with location pins (no outside map service in a mockup) */
+const mapSVG = () => {
+  let s = `<svg viewBox="0 0 300 180" preserveAspectRatio="xMidYMid slice" aria-label="Map of 3 locations"><rect width="300" height="180" fill="var(--map-land)"/>`;
+  for (let x = 6; x < 300; x += 26) for (let y = 6; y < 180; y += 20) s += `<rect x="${x}" y="${y}" width="20" height="14" rx="2" fill="var(--map-block)"/>`;
+  s += `<rect x="136" y="64" width="62" height="54" rx="6" fill="var(--map-park)"/><path d="M-10 150 C60 120 90 170 160 140 S260 100 320 120" stroke="var(--map-water)" stroke-width="12" fill="none"/>`;
+  s += `<path d="M0 58 H300 M92 0 V180 M0 122 L300 96" stroke="var(--map-major)" stroke-width="5" fill="none"/>`;
+  [[112, 48, "Main", "#C5A059"], [218, 82, "Westside", "#8FB3EA"], [58, 104, "Redmond", "#8FB3EA"]].forEach(([x, y, l, c]) => { s += `<g><path d="M${x} ${y} c-8 -10 -10 -14 -10 -18 a10 10 0 0 1 20 0 c0 4 -2 8 -10 18z" fill="${c}" stroke="#111A2E" stroke-width="1.5"/><circle cx="${x}" cy="${y - 18}" r="3.5" fill="#111A2E"/><text x="${x}" y="${y + 12}" text-anchor="middle" font-size="10" font-weight="700" fill="#111A2E" style="paint-order:stroke;stroke:#fff;stroke-width:3px">${l}</text></g>`; });
+  return s + `</svg>`;
+};
+put("map", mapSVG());
+
+/* feed + filters */
 const evrow = (e) => `<div class="ev" style="--c:${e[4]}" data-k="${e[0]}"><span class="ic">${ic(e[5])}</span><div><div class="t">${esc(e[1])}</div><div class="s">${esc(e[2])}</div></div><span class="w">${esc(e[3])}</span><div class="more">${esc(e[6])}</div></div>`;
-const drawFeed = () => { $("#feedA").innerHTML = feed.filter((e) => filt === "all" || e[0] === filt).map(evrow).join(""); $("#feedB").innerHTML = feed.map(evrow).join(""); $("#feedC").innerHTML = feed.slice(0, 4).map(evrow).join(""); };
+let filt = "all";
+const fchips = `<button class="chip on" data-f="all">All</button><button class="chip" data-f="mail">Email</button><button class="chip" data-f="call">Calls</button><button class="chip" data-f="meet">Meetings</button><button class="chip" data-f="file">Files</button>`;
+put("fchips", fchips); $("#fchips").innerHTML = fchips;
+const drawFeed = () => { const f = feed.filter((e) => filt === "all" || e[0] === filt); $("#feedA").innerHTML = f.map(evrow).join(""); $$('[data-r="feed"]').forEach((el) => (el.innerHTML = (el.dataset.n ? feed.slice(0, +el.dataset.n) : f).map(evrow).join(""))); };
 drawFeed();
-document.addEventListener("click", (e) => { const ev = e.target.closest(".ev[data-k]"); if (ev) ev.classList.toggle("open"); });
-$$("#fchips .chip").forEach((c) => c.onclick = () => { $$("#fchips .chip").forEach((x) => x.classList.toggle("on", x === c)); filt = c.dataset.f; drawFeed(); });
-const tasks = [["Send waste hauler cancel letter", "Dec 20", "r", false], ["Get merchant statements from Luis", "Overdue", "r", false], ["Compare 3 phone carrier quotes", "Dec 15", "m", false], ["Schedule findings review with Maya", "Dec 22", "m", false], ["Upload signed engagement letter", "Done", "l", true], ["Confirm third location address", "Done", "l", true]];
-const trow = (t, i) => `<label class="task ${t[3] ? "done" : ""}"><input type="checkbox" data-i="${i}" ${t[3] ? "checked" : ""}><span class="tt ell">${esc(t[0])}</span><span class="date ${t[2]}">${esc(t[1])}</span></label>`;
-const drawTasks = () => { $("#tasksC").innerHTML = tasks.slice(0, 4).map(trow).join(""); $("#tasksAll").innerHTML = tasks.map(trow).join(""); };
-drawTasks();
+document.addEventListener("click", (e) => {
+  const ev = e.target.closest(".ev[data-k]"); if (ev) ev.classList.toggle("open");
+  const ef = e.target.closest(".efi"); if (ef) ef.classList.toggle("open");
+  const ch = e.target.closest(".chip[data-f]"); if (ch) { filt = ch.dataset.f; $$(".chip[data-f]").forEach((x) => x.classList.toggle("on", x.dataset.f === filt)); drawFeed(); }
+  const tb = e.target.closest("[data-toast]"); if (tb) { toast(tb.dataset.toast); $("#fab").classList.remove("open"); }
+});
+
+/* tasks with Ours / Client's toggle */
+const tseg = {};
+const trow = (t) => `<label class="task ${t[3] ? "done" : ""}"><input type="checkbox" data-i="${tasks.indexOf(t)}" ${t[3] ? "checked" : ""}><span class="tt ell">${esc(t[0])}</span><span class="date ${t[2]}">${esc(t[1])}</span></label>`;
+const drawTasks = () => {
+  $$('[data-r="taskseg"]').forEach((el, i) => { el.dataset.k ??= i; const who = tseg[el.dataset.k] ?? "us"; const n = (w) => tasks.filter((t) => t[4] === w && !t[3]).length;
+    el.innerHTML = `<button data-w="us" class="${who === "us" ? "on" : ""}">Due From Us ${n("us")}</button><button data-w="client" class="${who === "client" ? "on" : ""}">Due From Client ${n("client")}</button>`;
+    const list = el.closest("section").querySelector('[data-r="tasks"]'); const lim = +(list.dataset.n || 99);
+    list.innerHTML = tasks.filter((t) => t[4] === who).slice(0, lim).map(trow).join("") || `<p class="note">Nothing here.</p>`; });
+  $("#tasksC") && ($("#tasksC").innerHTML = tasks.slice(0, 4).map(trow).join(""));
+};
+document.addEventListener("click", (e) => { const b = e.target.closest('[data-r="taskseg"] button'); if (b) { tseg[b.parentElement.dataset.k] = b.dataset.w; drawTasks(); } });
 document.addEventListener("change", (e) => { if (e.target.matches(".task input")) { const t = tasks[+e.target.dataset.i]; t[3] = e.target.checked; if (t[3]) { t[1] = "Done"; t[2] = "l"; } drawTasks(); toast(t[3] ? "Task Done" : "Task Reopened"); } });
-function tabs(id) { const root = $(id); const host = root.parentElement; $$("button", root).forEach((b) => b.onclick = () => { $$("button", root).forEach((x) => x.classList.toggle("on", x === b)); $$(":scope > [data-p]", host).forEach((p) => p.hidden = p.dataset.p !== b.dataset.t); }); }
-tabs("#tabsA"); tabs("#tabsB"); tabs("#tabsC");
-$$("[data-goto]").forEach((b) => b.onclick = () => $(`#tabsC [data-t="${b.dataset.goto}"]`).click());
-const hints = { Email: ["Write an email…", "Goes to Maya Okafor"], Task: ["What needs to happen?", "Due date and owner next"], Call: ["What did you talk about?", "Logged with today's date"], Note: ["Add a note…", "Internal only, never shown to the client"] };
-let kind = "Email";
-$$("#compB button").forEach((b) => b.onclick = () => { $$("#compB button").forEach((x) => x.classList.toggle("on", x === b)); kind = b.dataset.k; $("#compIn").placeholder = hints[kind][0]; $("#compHint").textContent = hints[kind][1]; });
-$("#compGo").onclick = () => { const v = $("#compIn").value.trim(); if (!v) return toast("Type Something First"); const map = { Email: ["mail", "Email draft saved", "var(--blue)", "mail"], Task: ["task", "Task added", "var(--red)", "check"], Call: ["call", "Call logged", "var(--lime)", "phone"], Note: ["note", "Note added", "var(--gold)", "note"] }[kind]; feed.unshift([map[0], map[1], v, "Just now", map[2], map[3], v]); $("#compIn").value = ""; drawFeed(); toast(map[1]); };
+drawTasks();
+
+/* Journey Track */
+const stages = [["Lead", "Jul 28", "done", 1], ["Proposal", "Aug 4", "done", 1], ["Discovery", "Aug 18", "done", 2], ["Audit", "Week 5 of 8", "now", 3, 62], ["Findings", "Dec 22", "", 1.5], ["Implement", "Jan", "", 2], ["Closed", "Feb", "", 1]];
+put("journey", `<div class="jwrap"><div class="jt">${stages.map((s) => `<div class="jseg ${s[2]}" style="--w:${s[3]}">${s[2] === "now" ? `<span class="fill" style="width:${s[4]}%"></span><span class="jhere" style="left:${s[4]}%">You Are Here · 62%</span>` : ""}<span>${s[2] === "done" ? "✓ " : ""}${esc(s[0])}</span><small>${esc(s[1])}</small></div>`).join("")}</div>
+  <div class="jfoot"><span>Day <b>33</b> of 56</span><span>Next Milestone <b>Findings Review · Dec 22</b></span><span>On Pace <b style="color:var(--lime)">✓</b></span></div></div>`);
+
+/* D: worklist, timeline, conversation */
+const wl = [["HP", "Harbor & Pine Bakery Co.", "Food & Beverage", "Awaiting statements", "High", "#E37064", true], ["NC", "Northwind Ceramics", "Manufacturing", "Awaiting our proposal", "High", "#E37064"], ["BD", "Bluebird Dental Studio", "Healthcare", "Phone call Thursday", "Mid", "#B79CE6"], ["CH", "Copperline HVAC", "Trades", "Follow up", "Low", "#8FB3EA"], ["JF", "Juniper Fitness", "Fitness", "Contract renewal", "Mid", "#B79CE6"]];
+put("worklist", wl.map((w) => `<button class="wlc ${w[6] ? "on" : ""}"><div class="r"><span class="logo" style="width:36px;height:36px;font-size:13px;border-radius:11px">${w[0]}</span><div style="min-width:0"><div class="ell" style="font-weight:700">${esc(w[1])}</div><small>${esc(w[2])}</small></div></div><div class="st2">${ic("doc")}<span class="ell">${esc(w[3])}</span><span class="pri" style="background:${w[5]}">${w[4]}</span></div></button>`).join(""));
+const dtl = [["phone", "var(--lime)", "Dec 4", "Statements walkthrough with Luis", "Checked which processor reports we need. Follow-up created.", "Audit"], ["mail", "var(--blue)", "Dec 7", "Phone bill credit confirmed", "Maya saw the $140 credit land. Asked about the waste contract next.", "Audit"]];
+put("dtimeline", dtl.map((d) => `<div class="dti" style="--c:${d[1]}"><div class="b"><i>${ic(d[0])}</i>${esc(d[2])}</div><div class="cardx"><b>${esc(d[3])}</b><span class="tag g">${esc(d[5])}</span><span class="note">${esc(d[4])}</span><span class="note">Nathan</span></div></div>`).join(""));
+put("convicons", ["phone", "mail", "msg", "check", "cal", "file"].map((n, i) => `<button class="${i === 2 ? "on" : ""}" aria-label="${n}">${ic(n)}</button>`).join(""));
+const msgs = [["them", "Hi Nathan! Did the phone credit go through?", "8:12 AM"], ["me", "It did, $140 back on the December bill. Next up: the waste contract.", "8:20 AM"], ["me", "I put two options in a one-pager for you. Renegotiate or switch haulers.", "8:21 AM"], ["them", "Great, I'll look tonight after close and get back to you.", "8:40 AM"]];
+const drawMsgs = () => put("msgs", msgs.map((m) => `<div class="msg ${m[0]}">${esc(m[1])}<small>${esc(m[2])}</small></div>`).join(""));
+drawMsgs();
+$("#dGo").onclick = () => { const v = $("#dIn").value.trim(); if (!v) return; msgs.push(["me", v, "Just now"]); $("#dIn").value = ""; drawMsgs(); toast("Message Added (Mockup)"); };
+document.addEventListener("click", (e) => { const b = e.target.closest('[data-r="choice"] button'); if (b) $$("button", b.parentElement).forEach((x) => x.classList.toggle("on", x === b)); const p = e.target.closest("[data-ptabs] button, [data-btabs] button"); if (p) $$("button", p.parentElement).forEach((x) => x.classList.toggle("on", x === p)); });
+
+/* E: upcoming / history timeline + assistant */
+const up = [["Dec 15", "10:00 AM", "money", "var(--lime)", "Phone carrier quotes due", "3 carriers · High Desert, Basin, Cascadia Fiber", "$212/mo"], ["Dec 22", "9:00 AM", "cal", "var(--violet)", "Findings Review with Maya & Luis", "Agenda: waste, merchant fees, phones", ""]];
+put("upcoming", up.map((u) => `<div class="trow"><div class="d"><b>${u[0]}</b>${u[1]}</div><div class="ln"><i style="--c:${u[3]};border-color:${u[3]}"></i></div><div class="tcard" style="--c:${u[3]}"><b>${esc(u[4])}</b>${u[6] ? `<span class="amt">${u[6]}</span>` : "<span></span>"}<span class="note">${esc(u[5])}</span></div></div>`).join(""));
+put("history", feed.slice(0, 3).map((f) => `<div class="trow"><div class="d"><b>${esc(f[3])}</b></div><div class="ln"><i style="border-color:${f[4]}"></i></div><div class="tcard" style="--c:${f[4]}" ><b>${esc(f[1])}</b><span></span><span class="note">${esc(f[2])}</span></div></div>`).join(""));
+const answers = {
+  "Why did health go up?": `<b>Relationship Health</b> rose from 61 to 78 since Nov 21. Maya now replies in about a day (was 4), and Luis started uploading files on his own.<div class="trend"><span class="y" style="top:0">100</span><span class="y" style="bottom:0">50</span><svg viewBox="0 0 200 100" preserveAspectRatio="none"><path d="M18 70 L50 74 L80 80 L110 58 L140 46 L170 40 L198 28" fill="none" stroke="#C5A059" stroke-width="2.5" vector-effect="non-scaling-stroke"/><path d="M110 0 V100" stroke="var(--line2)" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/></svg></div><div class="note">Dashed line: Discovery Review meeting.</div>`,
+  "What are we waiting on?": `3 things from the client: <b>merchant statements</b> (9 days late), the <b>insurance declarations page</b> (due Dec 16) and the <b>telecom port-out form</b> (Dec 19).`,
+  "Summarize this client": `Bakery with 3 locations in Central Oregon, 34 staff. We're in <b>week 5 of 8</b> of a cost audit. <b>$18,400/yr</b> in savings found so far, biggest open item is the waste contract renewing Jan 19.`,
+  "Draft a check-in email": `Here's a draft: <i>"Hi Maya, quick update: we've found about $18,400 a year in savings so far. To finish the merchant fee review I still need the Sep–Nov statements from Luis. Can we get those by Friday?"</i>`};
+const chat = [["b", "How can I help with Harbor &amp; Pine?"], ["u", "Why did health go up?"], ["b", answers["Why did health go up?"]]];
+const drawChat = () => { put("chat", chat.map((c) => `<div class="bub ${c[0] === "u" ? "u" : ""}">${c[1]}</div>`).join("")); $$('[data-r="chat"]').forEach((el) => (el.scrollTop = el.scrollHeight)); };
+const ask = (q) => { chat.push(["u", esc(q)], ["b", answers[q] ?? `In the real version, Selah would answer this from the client's records. (Mockup)`]); drawChat(); };
+drawChat();
+put("sugg", Object.keys(answers).slice(1).map((q) => `<button class="chip" data-ask="${esc(q)}">${esc(q)}</button>`).join(""));
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-ask]"); if (b) ask(b.dataset.ask); });
+$("#askGo").onclick = () => { const v = $("#askIn").value.trim(); if (v) { ask(v); $("#askIn").value = ""; } };
+
+/* F: spend map, channel lanes, feed */
+put("tree", vendors.filter((v) => v[5] !== "p").map((v) => `<button class="tb ${v[4] || "n"}" style="grid-area:${v[5]}" data-toast="${esc(v[0])}: ${esc(v[3])}"><span>${esc(v[0])}</span><small>$${v[2].toLocaleString()}/mo · ${esc(v[3])}</small></button>`).join(""));
+const lanes = [["Email", "var(--blue)", [8, 15, 22, 30, 41, 47, 55, 63, 70, 78, 86, 94]], ["Calls", "var(--lime)", [12, 35, 52, 71, 88]], ["Meetings", "var(--violet)", [5, 40, 66, 92]], ["Files", "var(--gold)", [44, 49, 58, 75, 80, 83, 96]]];
+put("lanes", lanes.map((l) => `<div class="lane"><span>${l[0]}</span><div class="trk">${l[2].map((x, i) => `<i style="left:${x}%;--c:${l[1]};--s:${8 + ((i * 7) % 3) * 3}px"></i>`).join("")}</div></div>`).join(""));
+const ef = [["Journey Entered", "Audit stage · Vendor & Bill Cost Audit", "Nov 24, 2026 · 9:10 AM", "var(--gold)", "bolt", "Moved from Discovery after 14 of 19 vendors were collected."], ["Portal Visit", "Maya viewed the Savings Summary draft", "Dec 6 · 9:42 PM", "var(--blue)", "globe", "Spent 6 minutes on the waste section."], ["Files Uploaded", "Luis added telecom bills Oct–Nov", "Dec 2 · 2:15 PM", "var(--gold)", "file", "2 PDFs, sorted into Discovery › Telecom."], ["Email Opened", "Statements reminder opened 3×", "Dec 1 · 7:05 AM", "var(--blue)", "mail", "No reply yet. Try a text instead."], ["Review Left", "4.7 ★ Google rating up from 4.6", "Nov 30", "var(--lime)", "star", "Not ours, but a nice sign the business is healthy."]];
+put("efeed", ef.map((e) => `<div class="efi" style="--c:${e[3]}"><svg class="icon car"><use href="#i-chev"/></svg><span class="ic">${ic(e[4])}</span><div><div class="t">${esc(e[0])}</div><div class="s">${esc(e[1])}</div><div class="w">${esc(e[2])}</div><div class="more">${esc(e[5])}</div></div></div>`).join(""));
+$$("[data-dismiss2]").forEach((b) => b.onclick = () => { b.closest(".it").style.opacity = ".35"; toast("Got It, Hidden"); });
+
+/* tabs (A uses ids; others use data-tabs) */
+function tabs(root) { const host = root.parentElement; $$("button", root).forEach((b) => b.onclick = () => { $$("button", root).forEach((x) => x.classList.toggle("on", x === b)); $$(":scope > [data-p]", host).forEach((p) => p.hidden = p.dataset.p !== b.dataset.t); }); }
+tabs($("#tabsA")); $$("[data-tabs]").forEach(tabs);
 $$("[data-dismiss]").forEach((b) => b.onclick = () => { b.closest(".nb").style.opacity = ".35"; toast("Hidden For 7 Days"); });
-let tt; function toast(m) { const t = $("#toast"); t.textContent = m; t.style.display = "block"; clearTimeout(tt); tt = setTimeout(() => (t.style.display = "none"), 1600); }
-$$("[data-toast]").forEach((b) => b.addEventListener("click", () => { toast(b.dataset.toast); $("#fab").classList.remove("open"); }));
-$("#fabBtn").onclick = () => $("#fab").classList.toggle("open");
+$("#fabBtn").onclick = (e) => { e.stopPropagation(); $("#fab").classList.toggle("open"); };
+
+/* design switcher + theme */
+const ids = ["A", "B", "C", "D", "E", "F"];
 function show(d) { $$(".seg button").forEach((b) => b.classList.toggle("on", b.dataset.d === d)); $$(".design").forEach((s) => s.classList.toggle("on", s.id === "d" + d)); $("#fab").hidden = d !== "C"; try { history.replaceState(null, "", "#option-" + d.toLowerCase()); } catch {} }
 $$(".seg button").forEach((b) => b.onclick = () => { show(b.dataset.d); window.scrollTo(0, 0); });
-const h = (location.hash.match(/option-([abc])/) || [])[1]; if (h) show(h.toUpperCase());
-addEventListener("hashchange", () => { const m = (location.hash.match(/option-([abc])/) || [])[1]; if (m) show(m.toUpperCase()); });
+const fromHash = () => { const m = (location.hash.match(/option-([a-f])/) || [])[1]; if (m) show(m.toUpperCase()); };
+fromHash(); addEventListener("hashchange", fromHash);
 $("#theme").onclick = () => { const r = document.documentElement; const cur = r.dataset.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); r.dataset.theme = cur === "light" ? "dark" : "light"; };
 }
 </script>
