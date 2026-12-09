@@ -25,9 +25,12 @@ export async function saveSavingsTerms(t: SavingsTerms): Promise<Result> {
       review_fee: Math.max(0, Math.round(n(t.bills_reviewed))) * Math.max(0, n(t.fee_per_bill)), share_pct: Math.min(100, Math.max(0, n(t.share_pct))),
       share_months: Math.min(120, Math.max(1, Math.round(n(t.share_months)))), start_month: t.start_month ? `${t.start_month.slice(0, 7)}-01` : null,
       plan: t.plan, cadence_months: Math.min(60, Math.max(1, Math.round(n(t.cadence_months)))),
-      payments: t.plan === "upfront" || t.payments == null ? null : Math.min(maxPayments(t), Math.max(1, Math.round(n(t.payments)))), upfront_discount_pct: Math.min(100, Math.max(0, n(t.upfront_discount_pct))),
+      payments: t.plan === "upfront" || t.plan === "as_you_save" || t.payments == null ? null : Math.min(maxPayments(t), Math.max(1, Math.round(n(t.payments)))), upfront_discount_pct: Math.min(100, Math.max(0, n(t.upfront_discount_pct))),
       share_on_credits: !!t.share_on_credits, credit_review_fee: !!t.credit_review_fee, updated_at: new Date().toISOString(),
-    };
+    } as Record<string, unknown>;
+    // Newer columns (20261211 migration): only sent when used, so saving keeps working before it is applied.
+    if (t.plan === "as_you_save" || (t.save_months != null && t.save_months !== t.share_months)) row.save_months = Math.min(120, Math.max(1, Math.round(n(t.save_months ?? t.share_months))));
+    if (t.locked_monthly_savings != null) row.locked_monthly_savings = Math.max(0, n(t.locked_monthly_savings));
     const { error } = await sb.from("savings_terms").upsert(row);
     if (error) throw new Error(error.message);
     revalidatePath(`/engagements/${t.engagement_id}`);
@@ -90,8 +93,8 @@ export async function createSavingsInvoice(engagementId: string): Promise<Result
     const line = (sort: number, description: string, detail: string, qty: number, unit: string, rate: number) => ({ ...blankLine(sid, sort), description, detail, qty, unit, rate });
     const lines = row.months > 0 ? [line(0, `Savings Share: ${row.label}`, `${pctText(terms.share_pct)} of ${money(tot.monthly)} verified monthly savings × ${monthsText(row.months)}`, 1, "Each", row.shareAmount)] : [];
     if (row.creditShare > 0) lines.push(line(1, "Savings Share: One-Time Credits Recovered", `${pctText(terms.share_pct)} of ${money(tot.credits)} in refunds and credits`, 1, "Each", row.creditShare));
-    if (row.discount > 0) lines.push(line(2, `Up-Front Payment Discount (${pctText(terms.upfront_discount_pct)})`, "For paying the full savings share up front", 1, "Each", -row.discount));
-    if (row.feeCredit > 0) lines.push(line(3, "Review Fee Credit", "Review fee applied toward the savings share", 1, "Each", -row.feeCredit));
+    if (row.discount > 0) lines.push(line(4, `Up-Front Payment Discount (${pctText(terms.upfront_discount_pct)})`, "For paying the full savings share up front", 1, "Each", -row.discount));
+    if (row.feeCredit > 0) lines.push(line(3, "Review Fee Credit", `${money(terms.review_fee)} review fee, spread evenly across the savings share payments`, 1, "Each", -row.feeCredit));
     const ver = vendors.filter((v: SavingsVendor) => v.status === "Verified");
     const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const summary = `<p><b>Savings Summary</b></p><ul>${ver.map((v) => `<li>${esc(v.vendor)}: ${money(v.was_monthly)} → ${money(v.now_monthly)} per month (${money(monthlySaved(v))} saved)${v.one_time_credit ? `, plus ${money(v.one_time_credit)} recovered` : ""}</li>`).join("")}</ul><p>Total verified savings: ${money(tot.monthly)} per month. You keep ${pctText(100 - terms.share_pct)} of the savings for the first ${terms.share_months} months and 100% after that.</p>`;

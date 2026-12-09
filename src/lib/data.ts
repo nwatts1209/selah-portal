@@ -1,7 +1,7 @@
 import "server-only";
 import { supabaseServer } from "@/lib/supabase/server";
 import type { Company, Contact, Role, PickLists, Folder, FileRow, CompanyLite, Engagement, EngagementType, CatalogService } from "@/lib/types";
-import { toService } from "@/lib/services";
+import { toService, withPackageItems } from "@/lib/services";
 
 export async function getPickLists(): Promise<PickLists> {
   const sb = await supabaseServer();
@@ -92,8 +92,11 @@ export async function getDocumentTotals(): Promise<{ id: string; number: string 
 /** The services portfolio, in display order. */
 export async function getServices(): Promise<CatalogService[]> {
   const sb = await supabaseServer();
-  const { data } = await sb.from("services").select("*").order("sort_order").order("name"); // * so starting_files comes along once its migration is applied
-  return (data ?? []).map((r) => toService(r as Record<string, unknown>));
+  const [{ data }, pk] = await Promise.all([
+    sb.from("services").select("*").order("sort_order").order("name"), // * so newer columns come along once their migrations are applied
+    sb.from("service_package_items").select("*").order("sort"),         // errors (ignored) until the catalog migration is applied
+  ]);
+  return withPackageItems((data ?? []).map((r) => toService(r as Record<string, unknown>)), pk.error ? [] : pk.data);
 }
 
 export type ServiceUse = {

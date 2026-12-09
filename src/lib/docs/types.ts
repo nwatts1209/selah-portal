@@ -2,6 +2,7 @@
 import { term } from "../terms";
 import type { CatalogService } from "../types";
 import type { SavingsTerms } from "../savings";
+import type { PayOptionKey, PricingRecipe } from "../recipe";
 export type DocType = "invoice" | "proposal" | "contract" | "change_order" | "document";
 
 export type DocSection = { id: string; title: string; sort: number };
@@ -44,6 +45,17 @@ export type DocExtras = {
   deposit?: boolean;
   /** Number of the document this one was made from, kept when that document is deleted (source_doc_id then clears). */
   source_number?: string;
+  /** Savings share from a Pricing Recipe item (bill audit): the terms, the estimate it's shown with, and the payment option picked. */
+  savings_share?: SavingsShareBlock;
+};
+export type SavingsShareBlock = {
+  service_id: string | null;
+  /** The review fee line; its quantity is the number of bills. */
+  review_line_id: string | null;
+  recipe: PricingRecipe;
+  /** Estimated monthly savings used to show the example amounts. */
+  est_monthly: number;
+  chosen: PayOptionKey | null;
 };
 
 export type DocHeader = {

@@ -12,7 +12,7 @@ import { ThemeToggle } from "@/components/ui/Shell";
 import { useLayoutStore } from "@/lib/useLayout";
 import { term, withArticle } from "@/lib/terms";
 import { computeTotals, contractSummary, dueDateFromTerms, effectiveStatus, lineAmount, milestoneAmounts, round2 } from "@/lib/docs/pricing";
-import { applyCompany, applyEngagement, blankLine, defaultClauses, fileName, lineFromService, withServiceScope } from "@/lib/docs/convert";
+import { applyCompany, applyEngagement, blankLine, defaultClauses, fileName, linesFromService, withServiceScope } from "@/lib/docs/convert";
 import { priceShort } from "@/lib/services";
 import { contractedValue } from "@/lib/docs/rollup";
 import { saveDocument, templateFromDoc } from "@/lib/docs/actions";
@@ -23,6 +23,7 @@ import { CO_REASONS, DOC_TYPES, FILL_FIELDS, LETTERHEADS, STATUS_PILL, newId, ty
 import { letterheadOf } from "./DocTemplate";
 import type { DocClause, DocFull, DocLine, DocLookups, DocRow, LibraryClause, OrgSettings } from "@/lib/docs/types";
 import { DocPreview, PrintCopy } from "./DocPreview";
+import { PayOptionsEditor } from "./PayOptions";
 import { ActionMenu } from "@/components/ui/ActionMenu";
 import { InvoicedCard, LinkPicker, RelatedDocs, useRelated } from "./RelatedDocs";
 import { deleteNote, invoicedAgainst, liveContractFrom } from "@/lib/docs/links";
@@ -229,7 +230,10 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
 
   const addItem = (sectionId: string, svcId: string | null) => {
     const s = lookups.services.find((x) => x.id === svcId);
-    const l: DocLine = s ? lineFromService(sectionId, doc.lines.length, s) : blankLine(sectionId, doc.lines.length);
+    // Recipe items add the review fee + savings share lines and Payment Options; packages add their items + bundle discount.
+    const add = s ? linesFromService(sectionId, doc.lines.length, s, lookups.services) : { lines: [blankLine(sectionId, doc.lines.length)], share: null };
+    if (add.share && doc.extras.savings_share) toast("Payment Options Already Set. Replaced With This Item's.");
+    else if (add.lines.length > 1) toast(s?.kind === "Package" ? "Package Lines Added" : "Review Fee, Share And Payment Options Added");
     // Proposals: the first Core Service added writes the scope, timeline and deliverables (only if the Overview is still empty).
     const autoScope = !!s && doc.doc_type === "proposal" && s.kind === "Core Service" && !doc.summary && (s.phases.length > 0 || s.deliverables.length > 0);
     if (autoScope) toast(`Scope Added From ${s!.name}. Edit It Under Overview.`);
@@ -237,8 +241,8 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
       const d = autoScope ? withServiceScope(prev, s!) : prev;
       const lines = [...d.lines]; let at = -1;
       lines.forEach((x, i) => { if (x.section_id === sectionId) at = i; });
-      lines.splice(at < 0 ? lines.length : at + 1, 0, l);
-      return { ...d, lines };
+      lines.splice(at < 0 ? lines.length : at + 1, 0, ...add.lines);
+      return { ...d, lines, extras: add.share ? { ...d.extras, savings_share: add.share } : d.extras };
     });
   };
   const sectionOptions = [{ v: "document", l: `Whole ${doc_.singular}` }, ...doc.sections.map((s) => ({ v: s.id, l: `Section: ${s.title || "Untitled"}` }))];
@@ -480,6 +484,12 @@ export function DocEditor({ initial, lookups, org, library, rows, banner, source
           </Card>
 
           </>}
+          {/* ---------- Payment Options (savings share) ---------- */}
+          {doc.extras.savings_share && (
+            <Card title="Payment Options" meta={`${doc.extras.savings_share.recipe.share_pct}% × ${doc.extras.savings_share.recipe.share_months} Mo`} color="var(--sl-lime)">
+              <PayOptionsEditor doc={doc} onChange={(b) => setX({ savings_share: b })} />
+            </Card>
+          )}
           {/* ---------- Options ---------- */}
           {doc.doc_type === "proposal" && (
             <Card title="Optional Add-Ons" meta={`${m2(t.optionsTotal)} Selected`} color="var(--sl-blue-soft)">

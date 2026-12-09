@@ -4,109 +4,92 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { KpiTile } from "@/components/ui/KpiTile";
-import { KpiGroup, type DetailRow } from "@/components/ui/DetailsPanel";
+import { DetailsPanel, KpiGroup, type DetailRow, type Details } from "@/components/ui/DetailsPanel";
 import { DataTable } from "@/components/ui/DataTable";
 import { Icon } from "@/components/ui/Icon";
 import { ServiceForm } from "@/components/crm/ServiceForm";
-import { useLayoutStore } from "@/lib/useLayout";
-import { term, withArticle } from "@/lib/terms";
-import { KIND_PILL, priceText } from "@/lib/services";
+import { term } from "@/lib/terms";
+import { CATALOG_TYPES, KIND_PILL, expandPackage, isPickable, priceText } from "@/lib/services";
+import type { ServiceUse } from "@/lib/data";
 import type { CatalogService, EngagementType, PickLists } from "@/lib/types";
+import { fmtDate } from "@/lib/types";
 
-export function ServicesView({ services, types, pickLists, usedThisYear, openNew }: {
-  services: CatalogService[]; types: EngagementType[]; pickLists: PickLists; usedThisYear: Record<string, number>; openNew: boolean;
+/** Cost Item Catalog: every item Selah sells, by type (Core Services, Add-Ons, Rates, Packages, Expenses). */
+export function ServicesView({ services, types, pickLists, usedThisYear, uses, openNew }: {
+  services: CatalogService[]; types: EngagementType[]; pickLists: PickLists; usedThisYear: Record<string, number>;
+  /** Documents and engagements that use each item (any year). */
+  uses: Record<string, ServiceUse[]>; openNew: boolean;
 }) {
-  const [type, setType] = useState("");
+  const [kind, setKind] = useState<string>("");
   const [q, setQ] = useState("");
-  const [archived, setArchived] = useState(false);
-  const [mode, setMode] = useLayoutStore<"cards" | "table">("services:view", "cards");
+  const [retired, setRetired] = useState(false);
   const [adding, setAdding] = useState(openNew);
+  const [sel, setSel] = useState<CatalogService | null>(null);
   const router = useRouter();
-  const typeById = Object.fromEntries(types.map((t) => [t.id, t]));
-  const typeName = (s: CatalogService) => (s.kind === "Expense" ? term("expense").plural : typeById[s.engagement_type_id ?? ""]?.short_name ?? "Any Type");
   const T = term("catalogService");
 
-  const live = services.filter((s) => s.active);
-  const core = live.filter((s) => s.kind === "Core Service");
-  const mins = core.map((s) => s.duration_min_weeks ?? s.duration_max_weeks).filter((x): x is number => x != null && x > 0);
-  const maxs = core.map((s) => s.duration_max_weeks).filter((x): x is number => x != null && x > 0);
-  const typical = mins.length && maxs.length ? `${Math.min(...mins)}–${Math.max(...maxs)} Wks` : "—";
-  const used = Object.values(usedThisYear).reduce((a, b) => a + b, 0);
+  const live = services.filter(isPickable);
+  const order = (s: CatalogService) => CATALOG_TYPES.findIndex((t) => t.kind === s.kind);
+  const items = services
+    .filter((s) => (retired ? !isPickable(s) : isPickable(s)) && (!kind || s.kind === kind)
+      && (!q || [s.name, s.summary, s.code, s.kind, priceText(s)].join(" ").toLowerCase().includes(q.toLowerCase())))
+    .sort((a, b) => order(a) - order(b) || a.sort_order - b.sort_order);
+  const count = (k: string) => live.filter((s) => s.kind === k).length;
+  const inDocs = live.reduce((a, s) => a + (uses[s.id]?.length ?? 0), 0);
+  const tag = (s: CatalogService): [string, string] | null =>
+    s.retired ? ["Retired", "p-bad"] : !s.active ? ["Archived", "p-mute"] : !s.client_visible && s.price_min == null && !s.pricing_recipe && s.kind === "Hourly & Day Rate" ? ["Suggested", "p-att"] : !s.client_visible ? ["Internal", "p-mute"] : null;
+  const svcRow = (s: CatalogService): DetailRow => ({ id: s.id, title: s.name, sub: [s.code, s.kind].filter(Boolean).join(" · "), value: priceText(s) || undefined, onClick: () => setSel(s) });
 
-  const usedTypes = types.filter((t) => services.some((s) => s.engagement_type_id === t.id));
-  const items = services.filter((s) => (archived ? !s.active : s.active) && (!type || s.engagement_type_id === type)
-    && (!q || [s.name, s.summary, s.code, typeName(s)].join(" ").toLowerCase().includes(q.toLowerCase())));
-  const groups: [string, CatalogService[]][] = [[`Core ${T.plural}`, items.filter((s) => s.kind === "Core Service")], [`Add-Ons & ${term("expense").plural}`, items.filter((s) => s.kind !== "Core Service")]];
-  const open = (s: CatalogService) => router.push(`/services/${s.id}`);
-  const svcRow = (s: CatalogService): DetailRow => ({ id: s.id, title: s.name, sub: [typeName(s), s.duration_label].filter(Boolean).join(" · "), value: priceText(s) || undefined, href: `/services/${s.id}` });
+  function detailsOf(s: CatalogService): Details {
+    const t = tag(s);
+    const open: DetailRow = { id: "open", initials: "›", title: s.pricing_recipe || s.pricing_model === "Contingency" ? "Pricing Recipe" : s.kind === "Package" ? "Package Builder" : `Open ${T.singular}`,
+      sub: "Edit, Scope And Pricing", href: `/services/${s.id}`, group: "Item" };
+    const parts: DetailRow[] = s.kind === "Package" ? expandPackage(s, services).parts.map((p) => ({ id: `p-${p.item.id}`, title: p.item.name, sub: `${p.item.code ?? ""} · ${p.qty} ×`, value: `$${p.amount.toLocaleString("en-US")}`, onClick: () => setSel(p.item), group: "Inside" })) : [];
+    const used: DetailRow[] = (uses[s.id] ?? []).map((u) => ({ id: `${u.kind}-${u.id}`, title: u.label, sub: [u.company, u.date ? fmtDate(u.date) : null].filter(Boolean).join(" · "), pill: { text: u.status, tone: "gold" as const }, href: u.href, group: "Used In" }));
+    return {
+      title: s.name, number: priceText(s) || "—", color: "var(--sl-yellow)",
+      sub: [s.code, s.kind, s.unit ? `Per ${s.unit}` : null, s.client_visible ? "Client Sees" : "Internal", t?.[0]].filter(Boolean).join(" · "),
+      description: s.summary ?? undefined,
+      rows: [open, ...parts, ...used], groups: ["Item", "Inside", "Used In"],
+    };
+  }
 
   return (
     <>
       <PageHeader eyebrow="Work" title={T.plural}
-        sub={`Everything Selah offers: what it is, what's included, how long it takes and what it costs. Pick these when you build ${term("proposal").inSentencePlural}, ${term("invoice").inSentencePlural} and ${term("engagement").inSentencePlural}.`}
-        actions={<><Link className="btn" href="/services/questions"><Icon name="edit" />{term("question").singular} Library</Link><button className="btn primary shimmer" onClick={() => setAdding(true)}><Icon name="plus" />New {T.singular}</button></>} />
+        actions={<><Link className="btn" href="/services/questions"><Icon name="edit" />{term("question").singular} Library</Link><button className="btn primary shimmer" onClick={() => setAdding(true)}><Icon name="plus" />New Item</button></>} />
       <KpiGroup>
-        <KpiTile title={`Core ${T.plural}`} value={core.length} back="Your main offers clients can buy."
-          details={() => ({ rows: core.map(svcRow) })} />
-        <KpiTile title="Add-Ons" value={live.filter((s) => s.kind === "Add-On").length} back={`Extras you can add to any ${term("proposal").inSentence} or ${term("invoice").inSentence}.`}
-          details={() => ({ rows: live.filter((s) => s.kind === "Add-On").map(svcRow), empty: "No add-ons yet." })} />
-        <KpiTile title="Typical Timeline" value={typical} back={`Shortest to longest core ${T.inSentence}, from kickoff to final delivery.`} />
-        <KpiTile title="Used This Year" value={used} color="var(--sl-blue-soft)" back={`Times ${withArticle(T.inSentence)} was added to ${withArticle(term("proposal").inSentence)}, ${term("invoice").inSentence} or ${term("engagement").inSentence} this year.`}
-          details={() => { const r = live.filter((s) => usedThisYear[s.id]).sort((a, b) => usedThisYear[b.id] - usedThisYear[a.id]); const max = Math.max(1, ...r.map((s) => usedThisYear[s.id]));
-            return { rows: r.map((s) => ({ ...svcRow(s), value: `${usedThisYear[s.id]}×`, progress: (usedThisYear[s.id] / max) * 100 })), empty: "Nothing used yet this year." }; }} />
+        <KpiTile title="Items" value={live.length} back="Everything you can add to a document." details={() => ({ rows: live.map(svcRow), groups: CATALOG_TYPES.map((t) => t.plural) })} />
+        <KpiTile title="Services" value={count("Core Service")} back="Your main offers." details={() => ({ rows: live.filter((s) => s.kind === "Core Service").map(svcRow) })} />
+        <KpiTile title="Packages" value={count("Package")} back="Items bundled at one price." details={() => ({ rows: live.filter((s) => s.kind === "Package").map(svcRow), empty: "No packages on yet." })} />
+        <KpiTile title="Rates" value={count("Hourly & Day Rate")} back="Hourly and day rates." details={() => ({ rows: live.filter((s) => s.kind === "Hourly & Day Rate").map(svcRow), empty: "No rates yet." })} />
+        <KpiTile title="In Documents" value={inDocs} color="var(--sl-blue-soft)" back={`Times an item was used. ${Object.values(usedThisYear).reduce((a, b) => a + b, 0)} this year.`}
+          details={() => { const r = live.filter((s) => uses[s.id]?.length).sort((a, b) => uses[b.id].length - uses[a.id].length); const max = Math.max(1, ...r.map((s) => uses[s.id].length));
+            return { rows: r.map((s) => ({ ...svcRow(s), value: `${uses[s.id].length}×`, progress: (uses[s.id].length / max) * 100 })), empty: "Nothing used yet." }; }} />
       </KpiGroup>
       <div className="svc-bar">
         <div className="chips" role="group" aria-label="Filter By Type">
-          <button className={`chip ${!type ? "on" : ""}`} aria-pressed={!type} onClick={() => setType("")}>All</button>
-          {usedTypes.map((t) => <button key={t.id} className={`chip ${type === t.id ? "on" : ""}`} aria-pressed={type === t.id} onClick={() => setType(type === t.id ? "" : t.id)}>{t.short_name ?? t.name}</button>)}
-          <button className={`chip ${archived ? "on" : ""}`} aria-pressed={archived} onClick={() => setArchived(!archived)}>Archived</button>
+          <button className={`chip ${!kind ? "on" : ""}`} aria-pressed={!kind} onClick={() => setKind("")}>All</button>
+          {CATALOG_TYPES.map((t) => <button key={t.kind} className={`chip ${kind === t.kind ? "on" : ""}`} aria-pressed={kind === t.kind} onClick={() => setKind(kind === t.kind ? "" : t.kind)}>{t.pill}</button>)}
+          <button className={`chip ${retired ? "on" : ""}`} aria-pressed={retired} onClick={() => setRetired(!retired)}>Retired</button>
         </div>
         <div className="svc-bar-r">
-          <label className="svc-search"><span className="sr-only">Search {T.plural}</span><Icon name="search" /><input className="inp" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${T.inSentencePlural}…`} /></label>
-          <div className="seg" role="group" aria-label="View">
-            <button className={mode === "cards" ? "on" : ""} aria-pressed={mode === "cards"} onClick={() => setMode("cards")}>Cards</button>
-            <button className={mode === "table" ? "on" : ""} aria-pressed={mode === "table"} onClick={() => setMode("table")}>Table</button>
-          </div>
+          <label className="svc-search"><span className="sr-only">Search Catalog</span><Icon name="search" /><input className="inp" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search…" /></label>
         </div>
       </div>
 
-      {mode === "cards" ? (
-        items.length === 0 ? <div className="empty-state">{services.length ? `No ${T.inSentencePlural} match these filters.` : `No ${T.inSentencePlural} yet. Use New ${T.singular} to add your first one.`}</div> :
-        groups.filter(([, a]) => a.length).map(([title, a]) => (
-          <section key={title} className="svc-grp">
-            <h2><i />{title} <small>{a.length}</small></h2>
-            <div className="svc-cards">
-              {a.map((s) => {
-                const price = priceText(s);
-                const facts = ([["Price", price], ["Timeline", s.duration_label], ["Pricing", s.pricing_model]] as [string, string | null][]).filter(([, v]) => v);
-                return (
-                  <button key={s.id} className="svc-card" onClick={() => open(s)}>
-                    <div className="svc-card-t">
-                      <div style={{ minWidth: 0 }}><h3>{s.name}</h3><span className="mono svc-code ell">{[s.code, typeName(s)].filter(Boolean).join(" · ")}</span></div>
-                      <span className={`pill ${KIND_PILL[s.kind] ?? "p-mute"}`}>{s.kind}</span>
-                    </div>
-                    {s.summary && <p>{s.summary}</p>}
-                    {facts.length > 0 && <div className="svc-facts">{facts.map(([k, v]) => <div key={k}><span>{k}</span><b className="ell" title={`${k}: ${v}`}>{v}</b></div>)}</div>}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        ))
-      ) : (
-        <DataTable tableKey="services" rows={items} onRowClick={open}
-          bulk={{ table: "services", noun: "catalogService", nameOf: (s) => s.name, ctx: { pickLists, options: { engagement_type_id: types.map((t) => ({ value: t.id, label: t.name })) } } }}
-          empty={services.length ? `No ${T.inSentencePlural} match these filters.` : `No ${T.inSentencePlural} yet. Use New ${T.singular} to add your first one.`}
-          columns={[
-            { key: "name", label: T.singular, width: 3, text: (s) => s.name, render: (s) => <span className="cellrow"><b className="ell">{s.name}</b><span className="mono note">{s.code}</span></span> },
-            { key: "type", label: "Type", width: 1.6, text: typeName },
-            { key: "price", label: "Price", width: 1.8, text: (s) => priceText(s), sortValue: (s) => s.price_min ?? s.contingency_pct ?? 0 },
-            { key: "timeline", label: "Timeline", width: 1.3, text: (s) => s.duration_label ?? "", sortValue: (s) => s.duration_max_weeks ?? 0 },
-            { key: "pricing_model", label: "Pricing", width: 1.3, text: (s) => s.pricing_model ?? "" },
-            { key: "kind", label: "Kind", width: 1.3, text: (s) => s.kind, render: (s) => <span className={`pill ${KIND_PILL[s.kind] ?? "p-mute"}`}>{s.kind}</span> },
-            { key: "used", label: "Used This Year", width: 1.2, numeric: true, text: (s) => String(usedThisYear[s.id] ?? 0), sortValue: (s) => usedThisYear[s.id] ?? 0 },
-          ]} />
-      )}
+      <DataTable tableKey="services-catalog" rows={items} onRowClick={setSel}
+        groups={kind ? undefined : { of: (s) => s.kind, label: (k) => CATALOG_TYPES.find((t) => t.kind === k)?.plural ?? k }}
+        bulk={{ table: "services", noun: "catalogService", nameOf: (s) => s.name, ctx: { pickLists, options: { engagement_type_id: types.map((t) => ({ value: t.id, label: t.name })) } } }}
+        empty={services.length ? "No Matches" : "No Items Yet"}
+        columns={[
+          { key: "code", label: "Code", width: 1, text: (s) => s.code ?? "", render: (s) => <span className="mono note">{s.code}</span> },
+          { key: "name", label: "Item", width: 3, text: (s) => s.name, render: (s) => { const t = tag(s); return <span className="cellrow"><b className="ell">{s.name}</b>{t && <span className={`pill ${t[1]}`}>{t[0]}</span>}</span>; } },
+          { key: "kind", label: "Type", width: 1.4, text: (s) => s.kind, render: (s) => <span className={`pill ${KIND_PILL[s.kind] ?? "p-mute"}`}>{CATALOG_TYPES.find((t) => t.kind === s.kind)?.pill ?? s.kind}</span> },
+          { key: "price", label: "Price", width: 2.2, text: (s) => priceText(s), sortValue: (s) => s.package_price ?? s.price_min ?? s.default_rate ?? 0 },
+          { key: "used", label: "Used", width: 0.9, numeric: true, text: (s) => String(uses[s.id]?.length ?? 0), sortValue: (s) => uses[s.id]?.length ?? 0 },
+        ]} />
+      {sel && <DetailsPanel list={[detailsOf(sel)]} index={0} onClose={() => setSel(null)} />}
       {adding && <ServiceForm service={null} services={services} types={types} pickLists={pickLists} onClose={() => setAdding(false)} onSaved={(id) => router.push(`/services/${id}`)} />}
     </>
   );

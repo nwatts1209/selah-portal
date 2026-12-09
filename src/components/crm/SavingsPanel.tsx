@@ -104,10 +104,11 @@ export function SavingsPanel({ engagementId, saved, defaults, vendors, invoices 
                   {p.key === "periodic" ? `Every ${t.cadence_months} Months` : p.label}</button>)}
               </div></div>
             {t.plan === "periodic" && numIn("sv-cad", "Bill Every", t.cadence_months, (v) => set({ cadence_months: Math.max(1, Math.round(v)), payments: null }), "months", "1")}
-            {t.plan !== "upfront" && numIn("sv-pays", "Number Of Payments", paymentsOf(t), (v) => set({ payments: Math.min(maxPayments(t), Math.max(1, Math.round(v))) }), `of ${maxPayments(t)}`, "1")}
+            {t.plan === "as_you_save" && numIn("sv-save", "As You Save", t.save_months ?? t.share_months, (v) => set({ save_months: Math.min(120, Math.max(1, Math.round(v))) }), "months", "1")}
+            {(t.plan === "monthly" || t.plan === "periodic") && numIn("sv-pays", "Number Of Payments", paymentsOf(t), (v) => set({ payments: Math.min(maxPayments(t), Math.max(1, Math.round(v))) }), `of ${maxPayments(t)}`, "1")}
             {t.plan === "upfront" && numIn("sv-disc", "Up-Front Discount", t.upfront_discount_pct, (v) => set({ upfront_discount_pct: v }), "%", "0.5")}
             <label className="check full"><input type="checkbox" checked={t.share_on_credits} onChange={(e) => set({ share_on_credits: e.target.checked })} />Charge the share on one-time refunds and credits we recover</label>
-            <label className="check full"><input type="checkbox" checked={t.credit_review_fee} onChange={(e) => set({ credit_review_fee: e.target.checked })} />Credit the review fee toward their savings share</label>
+            <label className="check full"><input type="checkbox" checked={t.credit_review_fee} onChange={(e) => set({ credit_review_fee: e.target.checked })} />Credit the review fee off the share balance (spread over every payment)</label>
           </div>
           <div className="sv-terms">On documents: <b>{money(t.fee_per_bill)} per bill × {t.bills_reviewed} = {money(t.review_fee)} review fee</b>, plus <b>{pctText(t.share_pct)} of verified savings for {monthsText(t.share_months)}</b>, paid {planSentence(t)}.</div>
           <p className="note" style={{ margin: "8px 0 0" }}>Starting values come from Settings → Document Defaults. Agreements use these terms through fill-in fields like <span className="mono">{"{{savings_share}}"}</span>; invoices use them when created.</p>

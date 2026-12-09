@@ -8,5 +8,6 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
   const [services, types, pickLists, uses] = await Promise.all([getServices(), getEngagementTypes(), getPickLists(), getServiceUses()]);
   const year = String(new Date().getFullYear());
   const usedThisYear = Object.fromEntries(services.map((s) => [s.id, usesFor(s, uses).filter((u) => u.date?.startsWith(year)).length]));
-  return <ServicesView services={services} types={types} pickLists={pickLists} usedThisYear={usedThisYear} openNew={sp.new === "1"} />;
+  const usesBy = Object.fromEntries(services.map((s) => [s.id, usesFor(s, uses)]));
+  return <ServicesView services={services} types={types} pickLists={pickLists} usedThisYear={usedThisYear} uses={usesBy} openNew={sp.new === "1"} />;
 }

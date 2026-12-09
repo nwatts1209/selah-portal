@@ -1,3 +1,4 @@
+import type { PricingRecipe } from "./recipe";
 export type Company = {
   id: string; name: string; legal_name: string | null; dba: string | null; aliases: string[];
   status: string; industry: string | null; naics_code: string | null; description: string | null;
@@ -68,7 +69,14 @@ export type CatalogService = {
   addon_ids: string[]; client_visible: boolean; internal_notes: string | null;
   /** Files to ask the client for when an engagement starts. Undefined until the 20261207 migration is applied. */
   starting_files?: string[];
+  /** Cost item catalog (20261211 migration). Undefined until applied. */
+  retired?: boolean;
+  pricing_recipe?: PricingRecipe | null;
+  package_price?: number | null;
+  /** Packages: the items inside (from service_package_items). */
+  package_items?: PackageItem[];
 };
+export type PackageItem = { id?: string; package_id: string; item_id: string; qty: number; sort: number };
 export const fmtDateTime = (d: string | null | undefined) => d ? new Date(d).toLocaleString("en-US", { month: "short", day: "2-digit", hour: "numeric", minute: "2-digit" }) : "—";
 export const fmtTime = (d: string | null | undefined) => d ? new Date(d).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "—";
 

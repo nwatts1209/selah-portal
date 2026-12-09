@@ -1,8 +1,9 @@
 /** Build new documents: blank drafts, conversions, duplicates, and company/engagement auto-fill. Pure functions. */
 import { addDays, computeTotals, dueDateFromTerms } from "./pricing";
 import { DOC_TYPES, newId } from "./types";
-import type { DocFull, DocLookups, DocTemplateRow, DocType, LibraryClause, OrgSettings } from "./types";
-import { scopeHtml } from "../services";
+import type { DocFull, DocLine, DocLookups, DocTemplateRow, DocType, LibraryClause, OrgSettings, SavingsShareBlock } from "./types";
+import { expandPackage, itemRate, scopeHtml } from "../services";
+import { quoteRecipe, type PricingRecipe } from "../recipe";
 import { term } from "../terms";
 
 const FIRST_SECTION: Record<DocType, string> = { invoice: "Services Provided", proposal: "Scope & Fees", contract: "Fee Schedule", change_order: "Changes", document: "Items" };
@@ -41,10 +42,56 @@ export function blankDoc(type: DocType, org: OrgSettings, library: LibraryClause
   };
 }
 
-/** A line item filled from a service: name, detail, unit and rate (the service's starting price). */
+/** A line item filled from a service: name, detail, unit and rate (the service's starting price; a recipe item's fee per bill). */
 export function lineFromService(sectionId: string, sort: number, s: DocLookups["services"][number]) {
   return { ...blankLine(sectionId, sort), service_id: s.id, code: s.code, description: s.name, detail: s.description ?? s.summary ?? null,
-    unit: s.unit ?? "Each", rate: Number(s.price_min ?? s.default_rate ?? 0), is_reimbursable: s.kind === "Expense" || (s.code ?? "").startsWith("EXP") };
+    unit: s.unit ?? "Each", rate: itemRate(s), is_reimbursable: s.kind === "Expense" || (s.code ?? "").startsWith("EXP") };
+}
+
+type Svc = DocLookups["services"][number];
+/** The savings share line: $0 now (it's billed later from verified savings), so totals stay what's due at signing. */
+export function shareLine(sectionId: string, sort: number, s: Pick<Svc, "id" | "code">, r: PricingRecipe): DocLine {
+  return { ...blankLine(sectionId, sort), service_id: s.id, code: s.code, description: `Savings Share · ${+r.share_pct.toFixed(2)}% × ${r.share_months} Mo`,
+    detail: `Billed from verified savings${r.credit_fee ? "; review fees credited off the balance" : ""}. See Payment Options.`, qty: 1, unit: "Each", rate: 0 };
+}
+
+/**
+ * Lines added when an item is picked in a document:
+ * - a Pricing Recipe item → the review fee line (bills × fee per bill) and the savings share line, plus the Payment Options block;
+ * - a package → each item inside at its own price, then a Bundle Discount line (and the share line if a recipe item is inside);
+ * - anything else → one line.
+ */
+export function linesFromService(sectionId: string, sort: number, s: Svc, services: Svc[], bills = 1): { lines: DocLine[]; share: SavingsShareBlock | null } {
+  if (s.pricing_recipe) {
+    const r = s.pricing_recipe;
+    const review: DocLine = { ...lineFromService(sectionId, sort, s), description: `${s.name}: Review Fee`, detail: `Per bill reviewed. Due at signing.`, qty: Math.max(1, bills), unit: "Bill", rate: r.fee_per_bill };
+    return { lines: [review, shareLine(sectionId, sort + 1, s, r)], share: { service_id: s.id, review_line_id: review.id, recipe: r, est_monthly: 0, chosen: null } };
+  }
+  if (s.kind === "Package") {
+    const x = expandPackage(s, services);
+    if (x.parts.length) {
+      const lines: DocLine[] = x.parts.map((p, i) => ({ ...lineFromService(sectionId, sort + i, p.item), qty: p.qty, rate: p.rate,
+        ...(p.item.pricing_recipe ? { description: `${p.item.name}: Review Fee`, unit: "Bill" } : {}) }));
+      if (x.discount > 0) lines.push({ ...blankLine(sectionId, sort + lines.length), service_id: s.id, code: s.code, description: `Bundle Discount · ${s.name}`, detail: null, qty: 1, unit: "Each", rate: -x.discount });
+      let share: SavingsShareBlock | null = null;
+      const rp = x.parts.find((p) => p.item.pricing_recipe);
+      if (rp?.item.pricing_recipe) {
+        const reviewLine = lines[x.parts.indexOf(rp)];
+        lines.push(shareLine(sectionId, sort + lines.length, rp.item, rp.item.pricing_recipe));
+        share = { service_id: rp.item.id, review_line_id: reviewLine.id, recipe: rp.item.pricing_recipe, est_monthly: 0, chosen: null };
+      }
+      return { lines, share };
+    }
+  }
+  return { lines: [lineFromService(sectionId, sort, s)], share: null };
+}
+
+/** Bills on the review fee line, and the example amounts for each payment option. */
+export function shareQuote(doc: Pick<DocFull, "lines" | "extras">) {
+  const b = doc.extras.savings_share;
+  if (!b) return null;
+  const bills = Number(doc.lines.find((l) => l.id === b.review_line_id)?.qty ?? 0) || 0;
+  return { block: b, bills, quote: quoteRecipe(b.recipe, bills, b.est_monthly) };
 }
 
 /** Drop a service's scope into a proposal: phases + timeline go into the Overview, deliverables / not included into the lists. Stays editable. */
@@ -65,9 +112,9 @@ export function applyService(doc: DocFull, serviceId: string, lk: DocLookups): D
   if (!s) return doc;
   const sid = doc.sections[0]?.id ?? null;
   const blank = doc.lines.findIndex((l) => !l.description && !l.rate);
-  const line = lineFromService(sid ?? "", blank >= 0 ? blank : doc.lines.length, s);
-  const lines = blank >= 0 ? doc.lines.map((l, i) => (i === blank ? { ...line, id: l.id, section_id: l.section_id } : l)) : [...doc.lines, line];
-  const next = { ...doc, lines };
+  const add = linesFromService(blank >= 0 ? doc.lines[blank].section_id ?? "" : sid ?? "", blank >= 0 ? blank : doc.lines.length, s, lk.services);
+  const lines = blank >= 0 ? [...doc.lines.slice(0, blank), ...add.lines, ...doc.lines.slice(blank + 1)] : [...doc.lines, ...add.lines];
+  const next = { ...doc, lines: lines.map((l, i) => ({ ...l, sort: i })), extras: add.share ? { ...doc.extras, savings_share: add.share } : doc.extras };
   return doc.doc_type === "proposal" ? withServiceScope(next, s) : next;
 }
 
@@ -114,6 +161,14 @@ export function applyEngagement(doc: DocFull, engagementId: string | null, lk: D
   return next;
 }
 
+/** After lines get fresh ids (same order), point the savings share at the copied review fee line. */
+function remapShare(extras: DocFull["extras"], from: DocLine[], to: DocLine[]): DocFull["extras"] {
+  const ss = extras.savings_share;
+  if (!ss) return extras;
+  const at = from.findIndex((l) => l.id === ss.review_line_id);
+  return { ...extras, savings_share: { ...ss, review_line_id: at >= 0 ? to[at]?.id ?? null : null } };
+}
+
 /** Fresh ids for every child row, keeping line → section and discount → section links. */
 function cloneChildren(src: DocFull) {
   const map = new Map<string, string>();
@@ -130,7 +185,7 @@ export function duplicateDoc(src: DocFull, today: string): DocFull {
     due_date: src.doc_type === "invoice" ? dueDateFromTerms(today, src.terms) ?? src.due_date : src.due_date,
     options: src.options.map((o) => ({ ...o, id: newId() })), payments: [],
     clauses: src.clauses.map((x) => ({ ...x, id: newId() })),
-    extras: JSON.parse(JSON.stringify(src.extras ?? {})), settings: { ...src.settings },
+    extras: remapShare(JSON.parse(JSON.stringify(src.extras ?? {})), src.lines, c.lines), settings: { ...src.settings },
   };
 }
 
@@ -165,6 +220,8 @@ export function convertProposal(src: DocFull, target: "invoice" | "contract", or
     doc.extras = { ...doc.extras, schedule: (src.extras.schedule ?? doc.extras.schedule ?? []).map((m) => ({ ...m, id: newId() })),
       signatures: { ...(doc.extras.signatures ?? {}), ...(src.extras.signatures ?? {}), signed_on: undefined } };
   }
+  // The savings share and the payment option the client picked carry over (pointing at the copied review fee line).
+  if (src.extras.savings_share) doc.extras = remapShare({ ...doc.extras, savings_share: src.extras.savings_share }, src.lines, c.lines);
   return doc;
 }
 
