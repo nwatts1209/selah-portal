@@ -35,6 +35,25 @@ Data concepts that exist in the real system (show them where they make sense):
 - Companies have **Intake** info (basic info gathered at onboarding) and **Discovery** info (software, vendors, contracts and costs gathered during an engagement).
 - Clients will eventually log in to their own, simpler view. Internal data (margins, hours, costs, private notes) never shows on the client side. This prototype is the **owner's** app.
 
+## This Will Be A Real iPhone App
+
+I have an Apple Developer account. The final app will be a **native iPhone app built with React Native (Expo)**, sharing a Supabase backend with the web portal. Android may come later. So design for a real app, not a website:
+
+- Follow Apple's Human Interface Guidelines so it feels at home on iPhone: native-feeling navigation, sheets, haptics, gestures and system fonts or sizes where it makes sense.
+- Use real iOS features where they help:
+  - **Live Activities / Dynamic Island** (e.g., "Email opened", "Follow-up due now")
+  - **Home Screen and Lock Screen widgets** (e.g., who needs a touch today, open pipeline)
+  - **push notifications** with quick actions (Done, Snooze, Call)
+  - **camera business card scanning**
+  - **one-tap call and text** that log automatically
+  - **Siri / Shortcuts** ("Add a business I just met")
+  - **Face ID** sign-in
+  - **share sheet**
+  - **works offline** and syncs later
+- Show these in the prototype too: include mock widget and lock-screen views, notification examples and a Live Activity alongside the main app screens.
+- Plan for App Store rules: Sign in with Apple next to Microsoft/Google sign-in, an in-app Delete Account option, and a privacy-policy link in settings.
+- Keep everything buildable in React Native / Expo. Avoid effects that only work in a browser.
+
 ## What I Want From You
 
 - **Design the app from scratch.** Pick your own visual style, colors, type and layout. Make it distinctive and polished. I don't want a template look.
