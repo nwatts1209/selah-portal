@@ -665,7 +665,7 @@ function taskCard(t,pos){
   const others=['mail','phone','text'].filter(k=>k!==t.kind);
   return `<article class="card dcard" data-pos="${pos}" data-id="${t.id}" data-co="${c.id}">
     <span class="stamp done">Done</span><span class="stamp later">Later</span>
-    <div class="top">${duePill(t)}<span class="mono" style="color:var(--faint)">${esc(t.title)}</span></div>
+    <div class="top">${duePill(t)}<span class="mono cut" style="color:var(--faint)">${esc(t.title)}</span></div>
     <h4 class="cut">${esc(c.name)}</h4>
     <div class="who cut">${esc(p.name)} · ${esc(p.role)} · ${esc(c.city)}</div>
     <p class="why">${esc(t.why)}</p>
