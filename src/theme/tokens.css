@@ -1,6 +1,8 @@
 /* Selah theme tokens — the only place colors, fonts, radii and shadows are defined.
    See design/DESIGN.md section 2. Dark is the default; light follows the system or the toggle. */
 :root {
+  /* Solid (never see-through) color for the top bar and phone tab bar. iPhone Safari tints the status bar from it. */
+  --sl-bar-bg: var(--sl-side-bg);
   /* Brand (from the Selah brand sheet): Primary Navy #111A2E, Metallic Gold #C5A059, Champagne Gold #E3C88E,
      Charcoal #2C2C2C, Fade/BG #F4F4F4. Token names kept from v1: "yellow" = the brand gold (actions). */
   --sl-bg: #0B1222;          --sl-panel: #111A2E;

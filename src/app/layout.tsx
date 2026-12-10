@@ -4,6 +4,7 @@ import { ToastProvider } from "@/components/ui/Toast";
 import { company } from "@/lib/company";
 import { APP_COLORS } from "@/theme/app";
 import { appearanceInit } from "@/lib/appearance";
+import { StatusBarColor } from "@/components/ui/StatusBarColor";
 
 export const metadata: Metadata = {
   title: "Selah Portal",
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false }, // private app; the public site is selahimpact.com
   // Installed app (Add To Home Screen / Install): opens full screen with its own icon.
   applicationName: `${company().name.split(/\s+/)[0]} Portal`,
-  appleWebApp: { capable: true, title: company().name.split(/\s+/)[0], statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: company().name.split(/\s+/)[0], statusBarStyle: "default" },
   formatDetection: { telephone: false },
 };
 // interactiveWidget: when a phone keyboard opens, browsers that support it (Android Chrome, Edge, Samsung Internet) shrink the page
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Cinzel:wght@500;600;700&family=Great+Vibes&family=Allura&family=Dancing+Script:wght@600&family=Homemade+Apple&display=swap" />
       </head>
       <body>
+        <StatusBarColor />
         <div className="topo" aria-hidden="true">
           <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
             <path d="M-40 120 C 160 40 360 220 600 120 S 1040 40 1240 140" /><path d="M-40 170 C 180 90 380 280 600 170 S 1040 90 1240 190" /><path d="M-40 220 C 200 140 400 330 600 220 S 1040 140 1240 240" />

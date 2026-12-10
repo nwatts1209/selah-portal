@@ -12,7 +12,7 @@
 .cp .btn.icon{width:44px;padding:0}
 
 /* top bar (navy in both modes) */
-.cp-top{background:var(--sl-side-bg);color:var(--sl-side-text);position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top,0px);border-bottom:1px solid var(--sl-side-line)}
+.cp-top{background:var(--sl-bar-bg);color:var(--sl-side-text);position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top,0px);border-bottom:1px solid var(--sl-side-line)}
 .cp-top-in{max-width:1080px;margin:0 auto;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:12px}
 .cp-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;min-width:0;flex:0 1 auto}
 .cp-brand .brandmark{background:var(--sl-champagne)}

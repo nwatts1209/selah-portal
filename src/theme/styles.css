@@ -28,7 +28,7 @@
   --sl-glow-soft: 0 10px 26px -12px var(--sl-mood);
   --sl-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 18px 36px -24px rgba(0,0,0,.75);
   --sl-rail-a: rgba(255,255,255,.06);  --sl-rail-b: rgba(255,255,255,.02);  --sl-rail-text: #F4F4F6;
-  --sl-side-bg: rgba(24,25,30,.72);  --sl-side-text: #F4F4F6;  --sl-side-muted: #BDC0C9;  --sl-side-line: rgba(255,255,255,.10);
+  --sl-side-bg: rgba(24,25,30,.72);  --sl-side-text: #F4F4F6;  --sl-side-muted: #BDC0C9;  --sl-side-line: rgba(255,255,255,.10);  --sl-bar-bg: #15151A;
   --sl-champagne: color-mix(in srgb, var(--sl-mood) 62%, #fff);
   --sl-nav-on-bg: #FFFFFF;   --sl-nav-on-ink: #16171B;
   --sl-plate-1: #2A2B31;  --sl-plate-2: #1C1D22;  --sl-plate-3: #111216;
@@ -47,7 +47,7 @@
     --sl-text: #16171B;  --sl-muted: #50535E;  --sl-faint: #6A6D78;
     --sl-yellow-ink: color-mix(in srgb, var(--sl-mood) 62%, #000);  --sl-champagne: color-mix(in srgb, var(--sl-mood) 62%, #000);
     --sl-shadow: inset 0 1px 0 #fff, 0 18px 36px -26px rgba(60,50,30,.45);
-    --sl-side-bg: rgba(255,255,255,.72);  --sl-side-text: #16171B;  --sl-side-muted: #50535E;  --sl-side-line: rgba(30,28,24,.10);
+    --sl-side-bg: rgba(255,255,255,.72);  --sl-side-text: #16171B;  --sl-side-muted: #50535E;  --sl-side-line: rgba(30,28,24,.10);  --sl-bar-bg: #F9F8F7;
     --sl-rail-text: #16171B;  --sl-nav-on-bg: #16171B;  --sl-nav-on-ink: #FFFFFF;  --sl-edge: rgba(255,255,255,.9);
     --sl-scene-a: rgba(255,236,200,.85);  --sl-scene-b: rgba(140,180,120,.35);  --sl-scene-c: color-mix(in srgb, var(--sl-mood) 22%, transparent);
     --sl-lime: #2F7D52;  --sl-blue: #2F5FB0;  --sl-blue-soft: #2F5FB0;  --sl-red: #B4443A;  --sl-on-red: #FFFFFF;  --sl-amber: #A3600F;  --sl-violet: #6B4FA0;
@@ -61,7 +61,7 @@
   --sl-text: #16171B;  --sl-muted: #50535E;  --sl-faint: #6A6D78;
   --sl-yellow-ink: color-mix(in srgb, var(--sl-mood) 62%, #000);  --sl-champagne: color-mix(in srgb, var(--sl-mood) 62%, #000);
   --sl-shadow: inset 0 1px 0 #fff, 0 18px 36px -26px rgba(60,50,30,.45);
-  --sl-side-bg: rgba(255,255,255,.72);  --sl-side-text: #16171B;  --sl-side-muted: #50535E;  --sl-side-line: rgba(30,28,24,.10);
+  --sl-side-bg: rgba(255,255,255,.72);  --sl-side-text: #16171B;  --sl-side-muted: #50535E;  --sl-side-line: rgba(30,28,24,.10);  --sl-bar-bg: #F9F8F7;
   --sl-rail-text: #16171B;  --sl-nav-on-bg: #16171B;  --sl-nav-on-ink: #FFFFFF;  --sl-edge: rgba(255,255,255,.9);
   --sl-scene-a: rgba(255,236,200,.85);  --sl-scene-b: rgba(140,180,120,.35);  --sl-scene-c: color-mix(in srgb, var(--sl-mood) 22%, transparent);
   --sl-lime: #2F7D52;  --sl-blue: #2F5FB0;  --sl-blue-soft: #2F5FB0;  --sl-red: #B4443A;  --sl-on-red: #FFFFFF;  --sl-amber: #A3600F;  --sl-violet: #6B4FA0;
@@ -146,7 +146,7 @@
   --sl-glow-soft: 0 10px 24px -12px var(--iw-hi);
   --sl-shadow: 0 18px 40px -24px rgba(0,0,0,.6);
   --sl-rail-a: rgba(255,255,255,.07);  --sl-rail-b: rgba(255,255,255,.02);  --sl-rail-text: #FFFFFF;
-  --sl-side-bg: color-mix(in srgb, var(--iw-deep) 78%, transparent);  --sl-side-text: #FFFFFF;  --sl-side-muted: rgba(255,255,255,.76);  --sl-side-line: rgba(255,255,255,.10);
+  --sl-side-bg: color-mix(in srgb, var(--iw-deep) 78%, transparent);  --sl-side-text: #FFFFFF;  --sl-side-muted: rgba(255,255,255,.76);  --sl-side-line: rgba(255,255,255,.10);  --sl-bar-bg: color-mix(in srgb, var(--iw-deep) 78%, var(--iw-3));
   --sl-champagne: color-mix(in srgb, var(--iw-hi) 62%, #fff);
   --sl-nav-on-bg: var(--iw-hi);  --sl-nav-on-ink: var(--iw-hi-ink);
   --sl-plate-1: var(--iw-1);  --sl-plate-2: var(--iw-2);  --sl-plate-3: var(--iw-3);
@@ -166,7 +166,7 @@
     --sl-glow: 0 0 0 1px var(--iw-lt-acc);  --sl-glow-soft: 0 8px 20px -10px var(--iw-lt-acc);
     --sl-shadow: 0 14px 34px -22px rgba(0,0,0,.25);
     --sl-rail-a: var(--iw-lt-tint);  --sl-rail-b: var(--iw-lt-bg);  --sl-rail-text: #1F2226;
-    --sl-side-bg: var(--iw-2);  --sl-side-text: #FFFFFF;  --sl-side-muted: rgba(255,255,255,.76);  --sl-side-line: rgba(255,255,255,.10);
+    --sl-side-bg: var(--iw-2);  --sl-side-text: #FFFFFF;  --sl-side-muted: rgba(255,255,255,.76);  --sl-side-line: rgba(255,255,255,.10);  --sl-bar-bg: var(--iw-2);
     --sl-nav-on-bg: var(--iw-hi);  --sl-nav-on-ink: var(--iw-hi-ink);  --sl-champagne: color-mix(in srgb, var(--iw-hi) 62%, #fff);
     --sl-edge: rgba(255,255,255,.9);
     --sl-scrim: rgba(20,22,26,.35);
@@ -182,7 +182,7 @@
   --sl-glow: 0 0 0 1px var(--iw-lt-acc);  --sl-glow-soft: 0 8px 20px -10px var(--iw-lt-acc);
   --sl-shadow: 0 14px 34px -22px rgba(0,0,0,.25);
   --sl-rail-a: var(--iw-lt-tint);  --sl-rail-b: var(--iw-lt-bg);  --sl-rail-text: #1F2226;
-  --sl-side-bg: var(--iw-2);  --sl-side-text: #FFFFFF;  --sl-side-muted: rgba(255,255,255,.76);  --sl-side-line: rgba(255,255,255,.10);
+  --sl-side-bg: var(--iw-2);  --sl-side-text: #FFFFFF;  --sl-side-muted: rgba(255,255,255,.76);  --sl-side-line: rgba(255,255,255,.10);  --sl-bar-bg: var(--iw-2);
   --sl-nav-on-bg: var(--iw-hi);  --sl-nav-on-ink: var(--iw-hi-ink);  --sl-champagne: color-mix(in srgb, var(--iw-hi) 62%, #fff);
   --sl-edge: rgba(255,255,255,.9);
   --sl-scrim: rgba(20,22,26,.35);
@@ -215,7 +215,7 @@
   --sl-glow-soft: 0 10px 24px -12px var(--fg-hi);
   --sl-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 18px 40px -24px rgba(0,0,0,.65);
   --sl-rail-a: rgba(255,255,255,.08);  --sl-rail-b: rgba(255,255,255,.02);  --sl-rail-text: #FFFFFF;
-  --sl-side-bg: color-mix(in srgb, var(--fg-deep) 78%, transparent);  --sl-side-text: #FFFFFF;  --sl-side-muted: rgba(255,255,255,.76);  --sl-side-line: rgba(255,255,255,.10);
+  --sl-side-bg: color-mix(in srgb, var(--fg-deep) 78%, transparent);  --sl-side-text: #FFFFFF;  --sl-side-muted: rgba(255,255,255,.76);  --sl-side-line: rgba(255,255,255,.10);  --sl-bar-bg: color-mix(in srgb, var(--fg-deep) 78%, var(--fg-3));
   --sl-champagne: #E3C88E;
   --sl-nav-on-bg: rgba(0,0,0,.30);  --sl-nav-on-ink: color-mix(in srgb, var(--fg-hi) 62%, #fff);
   --sl-plate-1: var(--fg-1);  --sl-plate-2: var(--fg-2);  --sl-plate-3: var(--fg-3);
@@ -235,7 +235,7 @@
     --sl-glow: 0 0 0 1px var(--fg-lt-acc);  --sl-glow-soft: 0 8px 20px -10px var(--fg-lt-acc);
     --sl-shadow: 0 1px 2px rgba(0,0,0,.04), 0 12px 30px -24px rgba(0,0,0,.3);
     --sl-rail-a: var(--fg-lt-tint);  --sl-rail-b: var(--fg-lt-bg);  --sl-rail-text: #1F2226;
-    --sl-side-bg: rgba(255,255,255,.92);  --sl-side-text: #1F2226;  --sl-side-muted: #55595F;  --sl-side-line: #E3E5E8;
+    --sl-side-bg: rgba(255,255,255,.92);  --sl-side-text: #1F2226;  --sl-side-muted: #55595F;  --sl-side-line: #E3E5E8;  --sl-bar-bg: color-mix(in srgb, #FFFFFF 92%, var(--fg-lt-bg));
     --sl-nav-on-bg: #1F2226;  --sl-nav-on-ink: #FFFFFF;  --sl-edge: rgba(255,255,255,.9);
     --sl-scrim: rgba(20,22,26,.35);
     color-scheme: light;
@@ -250,7 +250,7 @@
   --sl-glow: 0 0 0 1px var(--fg-lt-acc);  --sl-glow-soft: 0 8px 20px -10px var(--fg-lt-acc);
   --sl-shadow: 0 1px 2px rgba(0,0,0,.04), 0 12px 30px -24px rgba(0,0,0,.3);
   --sl-rail-a: var(--fg-lt-tint);  --sl-rail-b: var(--fg-lt-bg);  --sl-rail-text: #1F2226;
-  --sl-side-bg: rgba(255,255,255,.92);  --sl-side-text: #1F2226;  --sl-side-muted: #55595F;  --sl-side-line: #E3E5E8;
+  --sl-side-bg: rgba(255,255,255,.92);  --sl-side-text: #1F2226;  --sl-side-muted: #55595F;  --sl-side-line: #E3E5E8;  --sl-bar-bg: color-mix(in srgb, #FFFFFF 92%, var(--fg-lt-bg));
   --sl-nav-on-bg: #1F2226;  --sl-nav-on-ink: #FFFFFF;  --sl-edge: rgba(255,255,255,.9);
   --sl-scrim: rgba(20,22,26,.35);
   color-scheme: light;
@@ -382,21 +382,25 @@
 
 /* --- Phones (every layout but Classic): bottom tab bar; More opens the full menu --- */
 @media (max-width: 900px) {
-  .side.open { background: linear-gradient(var(--sl-side-bg), var(--sl-side-bg)), var(--sl-panel); }
+  .side.open { background: var(--sl-bar-bg); }
+  /* Docked flush to the bottom edge (like a native app); the bar's color runs under the home indicator. */
   :root[data-layout]:not([data-layout="classic"]) .tabbar {
-    display: flex; gap: 2px; position: fixed; z-index: 50; left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-    padding: 6px; border-radius: 24px; border: 1px solid var(--sl-side-line);
-    background: linear-gradient(var(--sl-side-bg), var(--sl-side-bg)), var(--sl-panel);
-    box-shadow: 0 18px 40px -14px rgba(0,0,0,.55);
+    display: flex; gap: 2px; position: fixed; z-index: 50; left: 0; right: 0; bottom: 0;
+    padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+    border-radius: 20px 20px 0 0; border: 1px solid var(--sl-side-line); border-bottom: 0;
+    background: var(--sl-bar-bg);
+    box-shadow: 0 -10px 30px -16px rgba(0,0,0,.45);
   }
+  /* Some iPhone home-screen apps leave a strip below fixed bars; paint it the bar's color. */
+  :root[data-layout]:not([data-layout="classic"]) .tabbar::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 120px; background: var(--sl-bar-bg); }
   .tabbar > a, .tabbar > button { flex: 1 1 0; min-width: 0; position: relative; display: grid; justify-items: center; gap: 2px; padding: 7px 2px; border: 0; border-radius: 18px; background: none; color: var(--sl-side-muted); text-decoration: none; font-size: 10.5px; font-weight: 700; }
   .tabbar span:not(.tcnt) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tabbar .tcnt { right: calc(50% - 20px); }
   .tabbar .on { background: var(--sl-yellow); color: var(--sl-on-yellow); }
   .tabbar .on .tcnt { background: var(--sl-on-yellow); color: var(--sl-yellow); }
-  :root[data-layout]:not([data-layout="classic"]) .main { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
-  :root[data-layout]:not([data-layout="classic"]) .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
-  :root[data-layout]:not([data-layout="classic"]) .bulkbar { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+  :root[data-layout]:not([data-layout="classic"]) .main { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  :root[data-layout]:not([data-layout="classic"]) .toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  :root[data-layout]:not([data-layout="classic"]) .bulkbar { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* ======================================================================
@@ -409,7 +413,7 @@
 :root[data-layout="forge"] .tbar {
   display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 70; min-height: 64px;
   padding: calc(8px + env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) 8px max(24px, env(safe-area-inset-left, 0px));
-  background: linear-gradient(var(--sl-side-bg), var(--sl-side-bg)), var(--sl-bg); color: var(--sl-side-text); border-bottom: 1px solid var(--sl-side-line);
+  background: var(--sl-bar-bg); color: var(--sl-side-text); border-bottom: 1px solid var(--sl-side-line);
 }
 .tbrand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: var(--sl-champagne); flex: none; }
 .tbrand .brandmark { background: var(--sl-champagne); }
