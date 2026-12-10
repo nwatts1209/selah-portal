@@ -56,7 +56,11 @@ export type Question = { id: string; engagement_type_id: string; section: string
 export type Finding = { id: string; engagement_id: string; title: string; category: string | null; description: string | null; recommendation: string | null; annual_impact: number | null; one_time_cost: number | null; priority: string; effort: string | null; status: string; client_visible: boolean; sort_order: number;
   /** Set when the client approved it in the Client Portal. */
   client_decision?: string | null; client_decided_at?: string | null; client_decided_by?: string | null };
-export type Task = { id: string; engagement_id: string; title: string; status: string; due_date: string | null; assigned_to: string | null; client_action: boolean; sort_order: number };
+export type Task = { id: string; engagement_id: string; title: string; status: string; due_date: string | null; assigned_to: string | null; client_action: boolean; sort_order: number;
+  /** 20261213 migration: the template it came from, and notes. */
+  template_id?: string | null; notes?: string | null };
+/** A standard task for a service (task_templates). due_days = days after the engagement start date. */
+export type TaskTemplate = { id: string; service_id: string; title: string; client_action: boolean; assigned_to: string | null; due_days: number | null; notes: string | null; sort: number };
 export type Meeting = { id: string; engagement_id: string | null; company_id: string | null; title: string; meeting_type: string | null; scheduled_at: string | null; duration_minutes: number | null; location: string | null; attendees: string | null; summary: string | null; key_points: string | null; action_items: string | null; status: string };
 export type ServicePhase = { name: string; start_week: number; end_week: number; steps: string[] };
 export type CatalogService = {

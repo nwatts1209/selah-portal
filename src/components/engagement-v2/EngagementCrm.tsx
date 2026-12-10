@@ -4,6 +4,7 @@ import Link from "next/link";
 import { RearrangeButton, Tiles, type TileDef } from "@/components/ui/Tiles";
 import { ActivityFeed, Deliverables, KvList, NeedsOk, NextBestActions, TasksCard, TelemetryBlade, deliverablesOf, shortDay, type OkItem } from "@/components/crm/CrmBlocks";
 import { journey, stagePlan } from "@/lib/journey";
+import { useTaskAdder } from "@/components/crm/TaskAdd";
 import { nextActions, type ActionState } from "@/lib/nextActions";
 import type { ProcessState } from "@/lib/process";
 import type { ActItem, MoneySummary, SavingsSummary } from "@/lib/engagementV2";
@@ -27,6 +28,8 @@ export function EngagementCrm({ e, c, primary, ps, money: m, savings: sv, docs, 
   editing: boolean; setEditing: (v: boolean) => void;
 }) {
   const [taskWho, setTaskWho] = useState<"us" | "them">("us");
+  const taskEng = useMemo(() => [{ id: e.id, label: [e.number, e.name].filter(Boolean).join(" · "), start_date: e.start_date }], [e.id, e.number, e.name, e.start_date]);
+  const adder = useTaskAdder({ engagements: taskEng, tasks, today });
   const eng = term("engagement");
   const j = useMemo(() => journey(e.stage, history, today, stagePlan(e.start_date, e.target_end_date)), [e.stage, e.start_date, e.target_end_date, history, today]);
   const cur = ps && ps.current < ps.steps.length ? ps.steps[ps.current] : null;
@@ -70,8 +73,8 @@ export function EngagementCrm({ e, c, primary, ps, money: m, savings: sv, docs, 
         { k: "Savings Found", v: sv.found != null ? `${money(sv.found)}/Yr` : "—", color: "var(--sl-lime)" },
       ]} /> },
     { id: "deliv", title: "Deliverables", w: 8, color: "var(--sl-blue-soft)", body: <Deliverables items={items} /> },
-    { id: "tasks", title: "Tasks", meta: `${openTasks.length} Open`, w: 12, color: "var(--sl-amber)",
-      body: <TasksCard tasks={tasks} today={today} who={taskWho} setWho={setTaskWho} fullHref={`/engagements/${e.id}?tab=activity&f=task`} /> },
+    { id: "tasks", title: "Tasks", meta: `${openTasks.length} Open`, w: 12, color: "var(--sl-amber)", action: adder.button,
+      body: <><TasksCard tasks={tasks} today={today} who={taskWho} setWho={setTaskWho} fullHref={`/engagements/${e.id}?tab=activity&f=task`} />{adder.strip}{adder.panel}</> },
     { id: "activity", title: `${eng.singular} Activity`, meta: "Quick Log", w: 12, color: "var(--sl-lime)",
       body: <ActivityFeed items={activity.filter((a) => a.kind !== "task")} log={{ companyId: c.id, engagementId: e.id, who: primary ? `${primary.first_name}` : null, today }} limit={5} fullHref={`/engagements/${e.id}?tab=activity`} /> },
     { id: "ok", title: "Needs Your OK", meta: ok.length ? String(ok.length) : undefined, w: 24, color: "var(--sl-red)", startHidden: !ok.length,

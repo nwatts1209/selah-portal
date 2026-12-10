@@ -33,6 +33,7 @@ import { FileBrowser } from "@/components/crm/FileBrowser";
 import { CommunicationsPanel } from "@/components/crm/CommunicationsPanel";
 import { PortalMessages, type PortalMessage } from "@/components/portal-admin/PortalPanels";
 import { CreatedBar, StartEngagement } from "@/components/engagement-flow/StartEngagement";
+import { taskEngs, useTaskAdder } from "@/components/crm/TaskAdd";
 import { ActivityFeed, CardTabs, FileChips, JourneyList, KeyPeople, KvList, NextBestActions, StrengthBars, TasksCard, avatarIni, avatarTint, pinnedFiles, shortDay, strengthDetails, type PersonCard } from "@/components/crm/CrmBlocks";
 import type { Created } from "@/lib/engagementFlowActions";
 import { intakePct } from "../CompaniesView";
@@ -79,6 +80,8 @@ export function CompanyView(p: Props) {
   const [starting, setStarting] = useState(false);
   const [created, setCreated] = useState<Created[]>([]);
   const [taskWho, setTaskWho] = useState<"us" | "them">("us");
+  const taskEngList = useMemo(() => taskEngs(p.engagements), [p.engagements]);
+  const adder = useTaskAdder({ engagements: isDeleted(c) ? [] : taskEngList, tasks: crm.tasks, today });
   const [inTab, setInTab] = useState<InTab>("intel");
   const logoInput = useRef<HTMLInputElement>(null);
   const router = useRouter(); const toast = useToast();
@@ -237,7 +240,7 @@ export function CompanyView(p: Props) {
       body: <KvList rows={[{ k: "Spend Reviewed", v: `${money(monthly * 12)}/Yr` }, { k: "Savings Found", v: sv.found != null ? `${money(sv.found)}/Yr` : "—", color: "var(--sl-lime)" }, { k: "Our Fee · Paid", v: `${money(fee)} · ${money(paid)}` }, { k: "Return On Fee", v: roi }]} /> },
     { id: "journey", title: `${eng.singular} Journey`, meta: activeEngs.length > 1 ? `${activeEngs.length} Active` : undefined, w: 8, color: "var(--sl-yellow)",
       body: focusJourney ? <JourneyList j={focusJourney} /> : <p className="crm-empty">No {eng.inSentencePlural} yet.</p> },
-    { id: "tasks", title: "Tasks", w: 13, color: "var(--sl-amber)", body: <TasksCard tasks={crm.tasks} today={today} who={taskWho} setWho={setTaskWho} fullHref={focus ? `/engagements/${focus.id}?tab=activity&f=task` : undefined} /> },
+    { id: "tasks", title: "Tasks", w: 13, color: "var(--sl-amber)", action: adder.button, body: <><TasksCard tasks={crm.tasks} today={today} who={taskWho} setWho={setTaskWho} fullHref={focus ? `/engagements/${focus.id}?tab=activity&f=task` : undefined} />{adder.strip}{adder.panel}</> },
     { id: "files", title: "Pinned Files", w: 11, color: "var(--sl-blue-soft)",
       action: <DetailsButton title={term("file").plural} label="Show All" details={() => ({ rows: companyFiles.map((f) => ({ id: f.id, title: f.name, sub: [f.file_role, fmtDate(f.created_at)].filter(Boolean).join(" · "), href: `/companies/${c.id}?tab=files` })), empty: `No ${term("file").inSentencePlural} yet.`, fullHref: `/companies/${c.id}?tab=files`, fullLabel: `Open ${term("file").plural}` })} />,
       body: pins.list.length ? <FileChips files={pins.list} pinnable /> : <p className="crm-empty">No {term("file").inSentencePlural} yet.</p> },

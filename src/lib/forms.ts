@@ -163,6 +163,14 @@ function buildForms(): Record<string, FieldDef[]> {
     { name: "due_date", label: "Due Date", type: "date" },
     { name: "assigned_to", label: "Assigned To", type: "text", placeholder: "e.g. Nathan" },
     { name: "client_action", label: "Client Needs To Do This", type: "check", help: "Shows in their Waiting On You list later." },
+    { name: "notes", label: "Notes", type: "textarea", full: true },
+  ],
+  task_templates: [
+    { name: "title", label: term("task").singular, type: "text", required: true, full: true, tidy: true },
+    { name: "client_action", label: "Client Does This", type: "check", help: `Shows under Due From Client instead of Due From Us.` },
+    { name: "due_days", label: "Due (Days After Start)", type: "number", help: `0 = the ${eng.inSentence} start date. Leave blank for no date.` },
+    { name: "assigned_to", label: "Assigned To", type: "text", placeholder: "e.g. Nathan" },
+    { name: "notes", label: "Notes", type: "textarea", full: true, help: `Copied onto the ${term("task").inSentence} when it's added.` },
   ],
   engagement_meetings: [
     { name: "title", label: `${term("meeting").singular} Title`, type: "text", required: true, full: true },
@@ -250,7 +258,8 @@ WRITABLE.folders.push("parent_id", "company_id");
 WRITABLE.companies.push("logo_path", "google_place_id");
 WRITABLE.files = ["name", "folder_id", "company_id", "engagement_id", "meeting_id", "file_role", "tags", "visibility", "storage_path", "mime_type", "size_bytes", "uploaded_by_name"];
 WRITABLE.findings.push("engagement_id");
-WRITABLE.engagement_tasks.push("engagement_id");
+WRITABLE.engagement_tasks.push("engagement_id", "template_id", "sort_order");
+WRITABLE.task_templates.push("service_id", "sort");
 WRITABLE.engagement_meetings.push("engagement_id", "company_id");
 WRITABLE.discovery_questions.push("engagement_type_id", "archived");
 WRITABLE.engagements.push("client_now", "client_next");

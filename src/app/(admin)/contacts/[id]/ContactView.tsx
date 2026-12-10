@@ -28,6 +28,7 @@ import type { CrmData } from "@/lib/crmData";
 import type { ActItem, ActSource } from "@/lib/engagementV2";
 import { contactTouches, relationshipStrength, type Touch } from "@/lib/relationship";
 import { nextActions } from "@/lib/nextActions";
+import { taskEngs, useTaskAdder } from "@/components/crm/TaskAdd";
 import { ActivityFeed, KvList, NextBestActions, StrengthCard, TasksCard, isClientTask, strengthDetails } from "@/components/crm/CrmBlocks";
 
 const EMPTY_CRM: CrmData = { sources: { comms: [], meetings: [], messages: [], notes: [], uploads: [] }, tasks: [], docs: [], history: [], savings: [], findings: [], actionStates: [] };
@@ -44,6 +45,8 @@ export function ContactView({ contact: c, allContacts, roles, pickLists, compani
 }) {
   const crm = crmIn ?? EMPTY_CRM;
   const [taskWho, setTaskWho] = useState<"us" | "them">("them");
+  const taskEngList = useMemo(() => taskEngs(engagements), [engagements]);
+  const adder = useTaskAdder({ engagements: taskEngList, tasks: crm.tasks, today });
   const [editing, setEditing] = useState(false);
   const [edit, setEdit] = useState(false);
   const [newFor, setNewFor] = useState<Partial<Contact> | null>(null);
@@ -144,7 +147,7 @@ export function ContactView({ contact: c, allContacts, roles, pickLists, compani
         { k: co.singular, v: company ? <Link href={`/companies/${company.id}`}>{company.name}</Link> : "—" },
         { k: "Best Way", v: c.preferred_contact_method ?? "—" },
       ]} /> },
-    ...(company ? [{ id: "tasks", title: "Tasks", w: 24, color: "var(--sl-amber)", body: <TasksCard tasks={crm.tasks} today={today} who={taskWho} setWho={setTaskWho} /> }] : []),
+    ...(company ? [{ id: "tasks", title: "Tasks", w: 24, color: "var(--sl-amber)", action: adder.button, body: <><TasksCard tasks={crm.tasks} today={today} who={taskWho} setWho={setTaskWho} />{adder.strip}{adder.panel}</> }] : []),
   ];
 
   const rail = (

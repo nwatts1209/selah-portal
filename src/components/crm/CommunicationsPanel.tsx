@@ -20,7 +20,7 @@ import {
 import { newPeopleAt, withInfo, type AttachmentRow, type DirectoryEntry, type WithInfo } from "@/lib/commsMatch";
 import { domainOf } from "@/lib/emailAccounts";
 
-export type CommsEngagement = { id: string; name: string; stage?: string | null };
+export type CommsEngagement = { id: string; name: string; stage?: string | null; number?: string | null; status?: string | null; start_date?: string | null };
 type FullMessage = CommItem & { bodyHtml: string; bodyType: "html" | "text"; attachments: Attachment[] };
 
 const PAGE = 25;

@@ -20,7 +20,7 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
     const sb = await supabaseServer();
     const [{ data }, eng, fo, lo] = await Promise.all([
       sb.from("companies").select("*").eq("id", contact.company_id).maybeSingle(),
-      sb.from("engagements").select("id, name, stage").eq("company_id", contact.company_id).order("updated_at", { ascending: false }),
+      sb.from("engagements").select("id, name, stage, number, status, start_date").eq("company_id", contact.company_id).order("updated_at", { ascending: false }),
       sb.from("folders").select("*").eq("company_id", contact.company_id).order("sort_order").order("name"),
       sb.from("company_locations").select("*").eq("company_id", contact.company_id).order("is_primary", { ascending: false }).order("name").limit(1),
     ]);

@@ -9,6 +9,7 @@ import { IdCard, KeyNumbers, RecordLayout } from "@/components/ui/RecordLayout";
 import { ActionMenu } from "@/components/ui/ActionMenu";
 import { DetailsButton, type DetailRow } from "@/components/ui/DetailsPanel";
 import { Tiles, type TileDef } from "@/components/ui/Tiles";
+import { useTaskTemplates } from "@/components/crm/TaskTemplates";
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
 import { ServiceForm } from "@/components/crm/ServiceForm";
@@ -20,7 +21,7 @@ import { KIND_PILL, phaseWeeks, priceText, scaleWeeks } from "@/lib/services";
 import type { ServiceUse } from "@/lib/data";
 import { ServiceQuestionSet } from "@/components/portal-admin/ServiceQuestionSets";
 import type { LibraryQuestion, ServiceQuestion } from "@/lib/questions";
-import type { CatalogService, EngagementType, PickLists } from "@/lib/types";
+import type { CatalogService, EngagementType, PickLists, TaskTemplate } from "@/lib/types";
 import { fmtDate } from "@/lib/types";
 
 type IncKey = "deliverables" | "not_included" | "client_responsibilities" | "starting_files";
@@ -31,11 +32,14 @@ const INC: [IncKey, string, string][] = [
   ["starting_files", "Files To Request", "var(--sl-blue-soft)"],
 ];
 
-export function ServiceView({ service: s, services, types, pickLists, uses, usedThisYear, questions, questionLinks }: {
+export function ServiceView({ service: s, services, types, pickLists, uses, usedThisYear, questions, questionLinks, taskTemplates }: {
   service: CatalogService; services: CatalogService[]; types: EngagementType[]; pickLists: PickLists; uses: ServiceUse[]; usedThisYear: number;
   /** Question Library + starting sets (Questions tile). */
   questions: LibraryQuestion[]; questionLinks: ServiceQuestion[];
+  /** Task Templates tile (null until the task_templates migration is applied). */
+  taskTemplates: TaskTemplate[] | null;
 }) {
+  const tt = useTaskTemplates({ serviceId: s.id, templates: taskTemplates, pickLists });
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState<Partial<CatalogService> | null>(null);
   const [open, setOpen] = useState<Set<number>>(() => new Set([0]));
@@ -147,6 +151,7 @@ export function ServiceView({ service: s, services, types, pickLists, uses, used
       <div className="svc-mini">{typeName && <span><b>{typeName}</b> {term("engagement").singular} Type</span>}<span>{s.client_visible ? "Shown To Clients" : "Internal Only"}</span></div>
     </div>
   ) });
+  if (s.kind !== "Expense") tiles.push({ id: "task-templates", title: `${term("task").singular} Templates`, w: 24, color: "var(--sl-amber)", meta: tt.count ? `${tt.count} · Auto-Offered` : undefined, action: tt.button, body: tt.body });
   if (s.kind !== "Expense") {
     const n = questionLinks.filter((l) => l.service_id === s.id && questions.some((q) => q.id === l.question_id && !q.archived)).length;
     tiles.push({ id: "questions", title: `Starting ${term("question").plural}`, w: 24, color: "var(--sl-violet)", meta: `${n} ${n === 1 ? term("question").singular : term("question").plural}`,
