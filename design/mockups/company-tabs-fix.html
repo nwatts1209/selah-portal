@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Company Page Tabs Fix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#12171C;--bg-2:#191F25;--card:#2A333C;--card-hi:#3B4651;--sunk:#1A2027;
+  --text:#EEF1F4;--muted:#B4BDC7;--faint:#8E99A5;--line:rgba(255,255,255,.09);
+  --accent:#C8733A;--accent-ink:#E79D6A;--on-accent:#fff;
+  --lime:#7CC88F;--amber:#E5B14C;--red:#E9786C;--blue:#86B2EA;
+  --shadow:rgba(0,0,0,.4);
+  --font:Inter,system-ui,sans-serif;--display:Cinzel,Georgia,serif;--mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
+  --bg:#F1F2F3;--bg-2:#E7E9EC;--card:#FFFFFF;--card-hi:#FFFFFF;--sunk:#F2F3F5;
+  --text:#1B2229;--muted:#4D5863;--faint:#66717D;--line:rgba(25,35,45,.12);
+  --accent-ink:#A85A28;--lime:#2F7D52;--amber:#8F5F08;--red:#B4443A;--blue:#2F5FB0;--shadow:rgba(40,50,60,.12)}}
+:root[data-theme="light"]{
+  --bg:#F1F2F3;--bg-2:#E7E9EC;--card:#FFFFFF;--card-hi:#FFFFFF;--sunk:#F2F3F5;
+  --text:#1B2229;--muted:#4D5863;--faint:#66717D;--line:rgba(25,35,45,.12);
+  --accent-ink:#A85A28;--lime:#2F7D52;--amber:#8F5F08;--red:#B4443A;--blue:#2F5FB0;--shadow:rgba(40,50,60,.12)}
+html{--accent-soft:color-mix(in srgb,var(--accent) 16%,transparent);--glow:color-mix(in srgb,var(--accent) 45%,transparent)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.45 var(--font);background:var(--bg);color:var(--text);overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+a{color:inherit}
+svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mono{font-family:var(--mono)}
+.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+
+/* mockup notes bar */
+.mbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 20px;background:var(--bg-2);border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.mbar b{color:var(--text)}
+.mbar .sp{flex:1}
+.seg{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:var(--sunk);border:1px solid var(--line)}
+.seg button{min-height:32px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+
+.page{max-width:1320px;margin:0 auto;padding:18px 20px 60px}
+.crumb{font-size:12.5px;color:var(--faint);display:flex;gap:6px}
+.crumb a{text-decoration:none;color:var(--accent-ink)}
+.ph{display:flex;align-items:center;gap:10px;margin:4px 0 16px}
+.ph h1{font:600 26px/1.2 var(--display);flex:1;min-width:0}
+.btn{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--sunk);font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--accent);border-color:transparent;color:var(--on-accent);box-shadow:0 6px 16px var(--glow)}
+.btn.icon{width:36px;padding:0;justify-content:center}
+
+main{min-width:0}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;align-items:start}
+.card{background:linear-gradient(165deg,var(--card-hi),var(--card) 60%);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 22px var(--shadow)}
+.c-h{display:flex;align-items:center;gap:8px;padding:14px 16px 6px}
+.c-h h3{font:600 15px var(--display);flex:1;min-width:0}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--glow);flex:none}
+.meta{font:600 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.pill{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:11px;font-size:11.5px;font-weight:600;white-space:nowrap;background:var(--sunk);color:var(--muted);border:1px solid var(--line)}
+.pill.g{background:color-mix(in srgb,var(--lime) 16%,transparent);color:var(--lime);border-color:transparent}
+.pill.a{background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--amber);border-color:transparent}
+.pill.o{background:var(--accent-soft);color:var(--accent-ink);border-color:transparent}
+
+/* rail */
+.rail{position:sticky;top:14px;padding:16px}
+.rail .logo{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:700 20px var(--display)}
+.rail .nm{font:600 18px var(--display);margin-top:10px}
+.rail .pills{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0}
+.qa button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--sunk);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.qa svg{color:var(--text)}
+.facts{border-top:1px solid var(--line);padding-top:8px}
+.fact{display:flex;align-items:center;gap:10px;min-height:38px;font-size:13px}
+.fact svg{color:var(--faint)}
+.fact .k{color:var(--faint);width:84px;flex:none;font-size:12px}
+.fact .v{flex:1;min-width:0}
+.bar{height:6px;border-radius:3px;background:var(--sunk);overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:var(--amber);border-radius:3px}
+.rbar{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:12px}
+.alld{width:100%;justify-content:center}
+.alld.on{border-color:var(--accent);color:var(--accent-ink)}
+
+/* TAB BAR */
+.tabsWrap{position:relative;margin-bottom:14px}
+.tabs{display:flex;gap:6px;flex-wrap:nowrap;overflow:hidden;padding:4px;border-radius:999px;background:var(--sunk);border:1px solid var(--line)}
+.tab{position:relative;min-height:38px;padding:0 14px;border-radius:999px;font-weight:600;font-size:13.5px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:none}
+.tab:hover{color:var(--text)}
+.tab[aria-selected="true"]{color:var(--text);background:var(--card-hi);box-shadow:0 0 0 1px var(--accent),0 0 14px var(--glow)}
+.tab .cnt{font:600 11px var(--mono);color:var(--faint)}
+.tab .new{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:9px;background:var(--accent);color:var(--on-accent)}
+.tab.more{margin-left:auto}
+.tab[hidden]{display:none}
+.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:220px;padding:6px;display:none}
+.menu.on{display:block}
+.menu button{width:100%;min-height:40px;padding:0 12px;border-radius:10px;display:flex;align-items:center;gap:8px;text-align:left;font-weight:600;font-size:13.5px}
+.menu button:hover{background:var(--accent-soft)}
+.menu .cnt{margin-left:auto;font:600 11px var(--mono);color:var(--faint)}
+
+/* phone picker */
+.picker{display:none;width:100%;min-height:48px;border-radius:14px;border:1px solid var(--accent);background:var(--sunk);padding:0 14px;align-items:center;gap:10px;font-weight:600;font-size:15px;box-shadow:0 0 12px var(--glow)}
+.picker .lbl{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink)}
+.picker .grow{flex:1;text-align:left}
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;display:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;border-radius:20px 20px 0 0;padding:8px 12px 24px;display:none;max-height:80vh;overflow:auto}
+.sheet::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--faint);margin:2px auto 10px;opacity:.6}
+.sheet.on,.sheetbg.on{display:block}
+.sheet button{width:100%;min-height:50px;padding:0 12px;border-radius:12px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;text-align:left}
+.sheet button[aria-current="true"]{background:var(--accent-soft);color:var(--accent-ink)}
+.sheet .cnt{margin-left:auto;font:600 12px var(--mono);color:var(--faint)}
+
+/* sub tabs */
+.sub{display:flex;gap:4px;flex-wrap:wrap;margin:-4px 0 14px}
+.sub button{min-height:32px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--muted);border:1px solid var(--line)}
+.sub button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-soft)}
+
+/* content */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.kpi{padding:14px 16px}
+.kpi .l{font:600 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.kpi .v{font-size:28px;font-weight:600;color:var(--accent-ink);font-variant-numeric:tabular-nums;margin-top:4px}
+.kpi .s{font-size:12px;color:var(--muted)}
+.rows{padding:4px 8px 10px}
+.r{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 8px;border-radius:10px}
+.r+.r{border-top:1px solid var(--line)}
+.r .t{flex:1;min-width:0;font-weight:600}
+.r .s{font-size:12px;color:var(--muted)}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-ink);font-weight:700;font-size:12px;flex:none}
+.ph-note{padding:28px 16px;text-align:center;color:var(--faint);font-size:13px}
+
+/* PROFILE (new: label / value rows, no chips) */
+.prof{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sec .c-h .pill{height:20px;font-size:10.5px}
+.kv{padding:4px 16px 12px}
+.kv .row{display:grid;grid-template-columns:140px minmax(0,1fr) 28px;align-items:center;gap:10px;min-height:40px;font-size:13.5px}
+.kv .row+.row{border-top:1px solid var(--line)}
+.kv .k{color:var(--faint);font-size:12.5px}
+.kv .v{overflow-wrap:anywhere}
+.kv .v a{color:var(--accent-ink);text-decoration:none}
+.kv .cp{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--faint);opacity:0}
+.kv .row:hover .cp{opacity:1}
+.kv .empty .v{color:var(--faint)}
+.kv .empty .v button{color:var(--accent-ink);font-weight:600;font-size:12.5px}
+.showempty{font-size:12.5px;font-weight:600;color:var(--accent-ink);padding:0 16px 14px;min-height:32px}
+.about{grid-column:1/-1;padding-bottom:14px}
+.about p{padding:4px 16px 0;color:var(--muted);max-width:75ch}
+
+/* before panel */
+.before{border:1px dashed var(--line);border-radius:14px;padding:14px;margin-bottom:16px;display:none}
+.before.on{display:block}
+.before h4{font:600 13px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--red);margin-bottom:8px}
+.before ul{padding-left:18px;color:var(--muted);display:grid;gap:4px}
+.chipsOld{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chipsOld span{padding:8px 12px;border-radius:12px;background:var(--sunk);border:1px solid var(--line);font-size:12px}
+.chipsOld b{display:block;font-size:10.5px;color:var(--faint);font-weight:600}
+
+@media (max-width:1060px){.layout{grid-template-columns:minmax(0,1fr)}.rail{position:static}}
+@media (max-width:760px){
+  .tabs{display:none}.picker{display:flex}
+  .prof{grid-template-columns:1fr}
+  .kv .row{grid-template-columns:110px minmax(0,1fr) 28px}
+  .kv .cp{opacity:1}
+  .page{padding:14px 16px 60px}
+  .ph{flex-wrap:wrap}.ph h1{flex-basis:100%;white-space:normal}
+}
+@media (min-width:761px){.sheet,.sheetbg{display:none!important}}
+</style>
+</head>
+<body>
+<div class="mbar">
+  <b>Mockup · Company Page Tabs</b><span>Sample data only.</span><span class="sp"></span>
+  <span class="seg" role="group" aria-label="Before Or After"><button data-view="after" aria-pressed="true">Fixed</button><button data-view="before" aria-pressed="false">What's Wrong Today</button></span>
+  <span class="seg" role="group" aria-label="Theme"><button data-th="dark" aria-pressed="true">Dark</button><button data-th="light" aria-pressed="false">Light</button></span>
+</div>
+
+<div class="page">
+  <div class="crumb"><a href="#">Companies</a><span>/</span><span>Bluewater Dental</span></div>
+  <div class="ph"><h1 class="ell">Bluewater Dental</h1>
+    <button class="btn">Rearrange</button>
+    <button class="btn pri"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Start Engagement</button>
+    <button class="btn icon" aria-label="More Actions" title="Edit, Delete, Logo — no more 'Go To' items">⋯</button>
+  </div>
+
+  <div class="before" id="before">
+    <h4>What's Wrong Today</h4>
+    <ul>
+      <li>On <b>Overview</b> there's no tab row. The only way to reach Engagements, Documents, etc. is the ⋯ menu ("Go To …").</li>
+      <li>Pick one from the menu and a tab row suddenly appears, with 13 tabs.</li>
+      <li><b>All Details</b> opens a separate-looking page with the old chip boxes:</li>
+    </ul>
+    <div class="chipsOld"><span><b>Legal Name</b>Bluewater Dental PLLC</span><span><b>Industry</b>Dental</span><span><b>EIN</b>81-4402219</span><span><b>Employees</b>14</span><span><b>Founded</b>2011</span><span><b>Main Phone</b>(406) 555-0142</span></div>
+  </div>
+
+  <div class="layout">
+    <aside class="card rail" aria-label="Company Info">
+      <div class="logo">BD</div>
+      <div class="nm">Bluewater Dental</div>
+      <div class="pills"><span class="pill g">Active Client</span><span class="pill">Dental</span><span class="pill">Missoula, MT</span></div>
+      <div class="qa">
+        <button><svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Call</button>
+        <button><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 6l9 7 9-7"/></svg>Email</button>
+        <button><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v15H4zM4 10h16M8 3v4M16 3v4"/></svg>Meet</button>
+        <button><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Note</button>
+      </div>
+      <div class="facts">
+        <div class="fact"><span class="k">Main Phone</span><span class="v mono">(406) 555-0142</span></div>
+        <div class="fact"><span class="k">Website</span><span class="v ell">bluewaterdental.example</span></div>
+        <div class="fact"><span class="k">Size</span><span class="v">14 Staff</span></div>
+        <div class="fact"><span class="k">Google Rating</span><span class="v">4.8 ★</span></div>
+      </div>
+      <div class="rbar"><span>Intake Complete</span><b>72%</b></div>
+      <div class="bar"><i style="width:72%"></i></div>
+      <button class="btn alld" id="alld" data-go="profile"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h4M7 14h6M15 10h2"/></svg>All Details</button>
+    </aside>
+
+    <main>
+      <div class="tabsWrap">
+        <div class="tabs" role="tablist" id="tabs"></div>
+        <div class="card menu" id="moremenu" role="menu"></div>
+        <button class="picker" id="picker" aria-haspopup="dialog"><span class="grow"><span class="lbl">Section</span><br><span id="pickName">Overview</span></span><span>▾</span></button>
+      </div>
+      <div class="sub" id="sub"></div>
+      <div id="body"></div>
+    </main>
+  </div>
+</div>
+
+<div class="sheetbg" id="sheetbg"></div>
+<div class="card sheet" id="sheet" role="dialog" aria-label="Pick A Section"></div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const TABS=[
+  {k:'overview',l:'Overview'},
+  {k:'people',l:'People',n:4,sub:['Contacts','Org Chart']},
+  {k:'work',l:'Engagements',n:2,sub:['Engagements','Solutions']},
+  {k:'money',l:'Documents & Billing',n:5},
+  {k:'conv',l:'Conversations',nw:2,sub:['Email & Calls','Portal Messages']},
+  {k:'discovery',l:'Discovery',n:14,sub:['Software & Vendors','Locations & Domains','Research Notes']},
+  {k:'files',l:'Files',n:8},
+  {k:'profile',l:'Profile'}
+];
+let cur='overview',subI=0;
+
+function tabHTML(t){return `${t.l}${t.n!=null?`<span class="cnt">${t.n}</span>`:''}${t.nw?`<span class="new">${t.nw} New</span>`:''}`}
+function drawTabs(){
+  $('#tabs').innerHTML=TABS.map(t=>`<button class="tab" role="tab" data-go="${t.k}" aria-selected="${t.k===cur}">${tabHTML(t)}</button>`).join('')+
+    `<button class="tab more" id="more" aria-haspopup="menu" hidden>More ▾</button>`;
+  $('#pickName').textContent=TABS.find(t=>t.k===cur).l;
+  $('#alld').classList.toggle('on',cur==='profile');
+  fit();
+}
+/* Desktop: tabs that don't fit move into "More" (no sideways scroll). */
+function fit(){
+  const bar=$('#tabs'),more=$('#more');if(getComputedStyle(bar).display==='none')return;
+  const tabs=[...bar.querySelectorAll('.tab:not(.more)')];tabs.forEach(t=>t.hidden=false);more.hidden=true;
+  const hiddenK=[];
+  if(bar.scrollWidth>bar.clientWidth+1){more.hidden=false;
+    for(let i=tabs.length-1;i>0&&bar.scrollWidth>bar.clientWidth+1;i--){if(tabs[i].dataset.go===cur)continue;tabs[i].hidden=true;hiddenK.unshift(tabs[i].dataset.go)}}
+  $('#moremenu').innerHTML=hiddenK.map(k=>{const t=TABS.find(x=>x.k===k);return `<button role="menuitem" data-go="${k}">${t.l}${t.n!=null?`<span class="cnt">${t.n}</span>`:''}</button>`}).join('');
+}
+function drawSheet(){$('#sheet').innerHTML=TABS.map(t=>`<button data-go="${t.k}" aria-current="${t.k===cur}">${t.l}${t.n!=null?`<span class="cnt">${t.n}</span>`:''}${t.nw?`<span class="cnt" style="color:var(--accent-ink)">${t.nw} New</span>`:''}</button>`).join('')}
+
+const ROWS=(items)=>`<div class="rows">${items.map(([a,t,s,p])=>`<div class="r"><span class="av">${a}</span><span class="t ell">${t}<div class="s ell">${s}</div></span>${p||''}</div>`).join('')}</div>`;
+const card=(t,m,inner)=>`<section class="card"><div class="c-h"><span class="dot"></span><h3>${t}</h3>${m?`<span class="meta">${m}</span>`:''}</div>${inner}</section>`;
+
+function kv(rows,showEmpty){return `<div class="kv">${rows.filter(r=>showEmpty||r[1]).map(([k,v,copy])=>v?`<div class="row"><span class="k">${k}</span><span class="v">${v}</span>${copy?'<button class="cp" title="Copy" aria-label="Copy '+k+'">⧉</button>':'<span></span>'}</div>`:`<div class="row empty"><span class="k">${k}</span><span class="v"><button>+ Add</button></span><span></span></div>`).join('')}</div>`}
+let showEmpty=false;
+const PROF=[
+  ['Company','Intake',[['Legal Name','Bluewater Dental PLLC',1],['DBA','Bluewater Dental'],['Industry','Dental Practice'],['Employees','14'],['Annual Revenue','$2M – $5M'],['Founded','2011'],['Other Names','']]],
+  ['Contact & Web','Intake',[['Main Phone','(406) 555-0142',1],['Website','<a href="#">bluewaterdental.example</a>',1],['Primary Location','218 W Front St, Missoula, MT 59802',1],['Hours','Mon–Thu 7–5 · Fri 7–1'],['Google Rating','4.8 ★ (212 Reviews)'],['LinkedIn',''],['Facebook','']]],
+  ['Legal & Tax','Intake',[['Entity Type','PLLC'],['EIN','81-4402219',1],['Fiscal Year End','December'],['Ownership','Owner-Operated'],['NAICS Code','621210',1]]],
+  ['Relationship','Selah',[['Status','<span class="pill g">Active Client</span>'],['Source','Chamber Mixer'],['Client Since','Mar 4, 2026']]]
+];
+function body(){
+  const t=TABS.find(x=>x.k===cur);
+  $('#sub').innerHTML=t.sub?t.sub.map((s,i)=>`<button data-sub="${i}" aria-pressed="${i===subI}">${s}</button>`).join(''):'';
+  let h='';
+  if(cur==='overview'){
+    h=`<div class="grid">${[['Open Pipeline','$12,000','1 Engagement'],['Savings Found','$8,420/Yr','6 Findings'],['Monthly Spend','$3,910','14 Vendors'],['Open Tasks','5','2 Waiting On Client']].map(([l,v,s])=>`<section class="card kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></section>`).join('')}</div>
+    <div class="grid" style="margin-top:14px">${card('Key People','4',ROWS([['MB','Marcus Bell','Owner · Primary POC','<span class="pill g">Strong</span>'],['RC','Renee Calloway','Office Manager','<span class="pill a">Fading</span>']]))}
+    ${card('Engagement Journey','',ROWS([['VA','Vendor Bill Audit','Discovery · Day 18 Of 45','<span class="pill o">Active</span>']]))}</div>
+    <p class="ph-note">Your Overview tiles stay exactly as they are today. Only the tab row above is new here.</p>`;
+  }else if(cur==='profile'){
+    h=`<div class="prof">${PROF.map(([t,tag,rows])=>`<section class="card sec"><div class="c-h"><span class="dot"></span><h3>${t}</h3><span class="pill ${tag==='Intake'?'':'o'}">${tag}</span></div>${kv(rows,showEmpty)}</section>`).join('')}
+     <section class="card about"><div class="c-h"><span class="dot"></span><h3>About</h3></div><p>Family dental practice, two dentists, paper-heavy front desk.</p></section></div>
+     <button class="showempty" id="showempty">${showEmpty?'Hide Empty Fields':'Show 3 Empty Fields'}</button>`;
+  }else if(cur==='people'){
+    h=subI===0?card('Contacts','4',ROWS([['MB','Marcus Bell','Owner · marcus@bluewaterdental.example','<span class="pill g">Primary POC</span>'],['RC','Renee Calloway','Office Manager',''],['JT','Jordan Tate','Billing Lead',''],['AL','Ava Lund','Hygienist','<span class="pill">Former</span>']])):`<p class="ph-note">Org Chart (unchanged)</p>`;
+  }else if(cur==='work'){
+    h=subI===0?card('Engagements','2',ROWS([['VA','Vendor Bill Audit','Discovery · Started Nov 22','<span class="pill o">Active</span>'],['OE','Operational Efficiency Audit','Proposal','<span class="pill">On Hold</span>']])):`<p class="ph-note">Recommended Solutions (unchanged)</p>`;
+  }else if(cur==='money'){
+    h=card('Documents & Billing','5',ROWS([['P','Proposal P-1042','Sent Nov 20','<span class="pill g">Accepted</span>'],['C','Agreement A-311','Signed Nov 21','<span class="pill g">Signed</span>'],['I','Invoice INV-2209 · $1,800','Due Dec 15','<span class="pill a">Open</span>']]));
+  }else{
+    const s=t.sub?t.sub[subI]:t.l;h=`<section class="card"><p class="ph-note">${s} — same content as today, now one tap away.</p></section>`;
+  }
+  $('#body').innerHTML=h;
+}
+function go(k){cur=k;subI=0;drawTabs();drawSheet();body();closeAll()}
+function closeAll(){$('#moremenu').classList.remove('on');$('#sheet').classList.remove('on');$('#sheetbg').classList.remove('on')}
+
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);if(g.id==='alld')scrollTo({top:0,behavior:'smooth'});return}
+  const s=e.target.closest('[data-sub]');if(s){subI=+s.dataset.sub;body();return}
+  if(e.target.closest('#more')){$('#moremenu').classList.toggle('on');return}
+  if(e.target.closest('#picker')){drawSheet();$('#sheet').classList.add('on');$('#sheetbg').classList.add('on');return}
+  if(e.target.closest('#showempty')){showEmpty=!showEmpty;body();return}
+  if(e.target.closest('#sheetbg')||!e.target.closest('.menu')){closeAll()}
+  const v=e.target.closest('[data-view]');if(v){document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b===v));$('#before').classList.toggle('on',v.dataset.view==='before')}
+  const th=e.target.closest('[data-th]');if(th){document.documentElement.dataset.theme=th.dataset.th;document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-pressed',b===th))}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+addEventListener('resize',fit);
+go('overview');
+if(document.fonts)document.fonts.ready.then(fit);
+})();
+</script>
+</body>
+</html>
