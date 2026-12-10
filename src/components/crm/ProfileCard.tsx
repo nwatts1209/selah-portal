@@ -42,7 +42,7 @@ export function ProfileCard({ company: c, locations, customizing, setCustomizing
 }) {
   const [saved, save] = useLayoutStore<Saved>("card:company-profile-v3", { hidden: [], groups: defaultGroups() });
   const [draft, setDraft] = useState<Saved | null>(null);
-  const [tab, setTab] = useState("all");
+  const [showEmpty, setShowEmpty] = useState(false);
   const [dragging, setDragging] = useState<string | null>(null);
   const drag = useRef<string | null>(null);
   const last = useRef("");
@@ -82,7 +82,8 @@ export function ProfileCard({ company: c, locations, customizing, setCustomizing
     since: { label: "Client Since", value: c.customer_since ? fmtDate(c.customer_since) : "", icon: "calendar" },
   };
   const has = (k: string) => !!F[k]?.value;
-  const visible = (k: string) => customizing || (!hidden.has(k) && has(k));
+  const visible = (k: string) => customizing || (!hidden.has(k) && (has(k) || showEmpty));
+  const emptyCount = groups.reduce((n, g) => n + g.fields.filter((k) => F[k] && !hidden.has(k) && !has(k)).length, 0);
   const set = (fn: (s: Saved) => void) => setDraft((d) => { const n = clone(d ?? saved); n.groups = merge(n.groups ?? defaultGroups()); fn(n); return n; });
   const toggle = (k: string) => set((s) => { s.hidden = s.hidden.includes(k) ? s.hidden.filter((x) => x !== k) : [...s.hidden, k]; });
   const aboutHas = !!c.description || c.tags.length > 0;
@@ -135,8 +136,8 @@ export function ProfileCard({ company: c, locations, customizing, setCustomizing
   const chip = (k: string, groupId: string) => {
     const f = F[k]; const off = hidden.has(k); const empty = !has(k);
     return (
-      <div key={k} className={`pf-chip ${f.value.length > 15 ? "wide" : ""} ${customizing && (off || empty) ? "is-off" : ""} ${dragging === k ? "pc-dragging" : ""}`}
-        onDragOver={(e) => { if (!drag.current || drag.current === k) return; e.preventDefault(); e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); const after = e.clientX > r.left + r.width / 2;
+      <div key={k} className={`pf-chip ${!f.value && !customizing ? "is-empty" : ""} ${customizing && (off || empty) ? "is-off" : ""} ${dragging === k ? "pc-dragging" : ""}`}
+        onDragOver={(e) => { if (!drag.current || drag.current === k) return; e.preventDefault(); e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); const after = e.clientY > r.top + r.height / 2;
           const g = groups.find((x) => x.id === groupId)!; moveField(drag.current, groupId, after ? g.fields[g.fields.indexOf(k) + 1] ?? null : k); }}>
         {customizing && <button type="button" className="pc-grip" draggable onDragStart={(e) => startDrag(k, e)} title={`Drag To Move ${f.label}`} aria-label={`Drag To Move ${f.label}`}><Icon name="grip" size={15} /></button>}
         <span className="pf-i"><Icon name={f.icon} size={15} /></span>
@@ -155,7 +156,7 @@ export function ProfileCard({ company: c, locations, customizing, setCustomizing
     return (
       <div className="pf-grid" onDragOver={(e) => { if (!drag.current) return; e.preventDefault(); if ((e.target as HTMLElement).closest(".pf-chip")) return; moveField(drag.current, g.id, null); }}>
         {keys.map((k) => chip(k, g.id))}
-        {customizing && !keys.length && <div className="note" style={{ padding: 8 }}>Drag a chip here.</div>}
+        {customizing && !keys.length && <div className="note" style={{ padding: 8 }}>Drag a field here.</div>}
       </div>
     );
   };
@@ -167,33 +168,23 @@ export function ProfileCard({ company: c, locations, customizing, setCustomizing
     </div>
   );
   const shownGroups = groups.filter((g) => g.fields.some(visible));
-  const showTab = customizing ? "all" : tab;
-  const tabs: [string, string, number | null][] = [["all", "All", null], ...shownGroups.map((g) => [g.id, g.title, g.fields.filter(visible).length] as [string, string, number]), ...(aboutHas ? [["about", "About", null] as [string, string, null]] : [])];
+  /** Built-in sections are filled at onboarding (Intake); Relationship is Selah's own. */
+  const INTAKE = new Set(["company", "legal", "contact"]);
 
-  if (!customizing && !shownGroups.length && !aboutHas) return <p className="note" style={{ margin: 0 }}>No profile details yet. Use Edit to add them.</p>;
+  if (!customizing && !shownGroups.length && !aboutHas && !emptyCount) return <p className="note" style={{ margin: 0 }}>No profile details yet. Use Edit to add them.</p>;
 
   return (
     <div className={`pf ${customizing ? "pc-cust" : ""}`}>
       {customizing && (
         <div className="pc-bar pf-bar">
-          <div className="grow"><b>Customizing {term("company").singular} Profile.</b> Rename a section by typing in its name. Drag ⋮⋮ (or use the arrows) to reorder sections. Drag a chip&apos;s ⋮⋮ to move it, and click its eye to show or hide it.</div>
+          <div className="grow"><b>Customizing {term("company").singular} Profile.</b> Rename a section by typing in its name. Drag ⋮⋮ (or use the arrows) to reorder sections. Drag a field&apos;s ⋮⋮ to move it, and click its eye to show or hide it.</div>
           <button className="btn sm" onClick={() => set((s) => { s.hidden = []; })}>Show All</button>
           <button className="btn sm" onClick={() => setDraft({ hidden: [], groups: defaultGroups() })}>Reset</button>
           <button className="btn sm" onClick={() => { setDraft(null); setCustomizing(false); }}>Cancel</button>
           <button className="btn sm primary" onClick={() => { save({ hidden: cur.hidden ?? [], groups }); setDraft(null); setCustomizing(false); toast("Profile Saved"); }}>Done</button>
         </div>
       )}
-      {!customizing && (
-        <div className="pf-tabs" role="tablist">
-          {tabs.map(([id, label, n]) => (
-            <button key={id} type="button" role="tab" aria-selected={showTab === id} className={showTab === id ? "on" : ""} onClick={() => setTab(id)}>
-              {label}{n != null && <span className="n">{n}</span>}
-            </button>
-          ))}
-        </div>
-      )}
-      {showTab === "all" ? (
-        <>
+      <div className="pf-secs">
           {(customizing ? groups : shownGroups).map((g, gi) => (
             <section key={g.id} className={`pf-sec ${gDragging === g.id ? "pc-dragging" : ""}`} onDragOver={(e) => overGroup(e, g.id)}>
               {customizing ? (
@@ -203,16 +194,17 @@ export function ProfileCard({ company: c, locations, customizing, setCustomizing
                   <input id={`gt-${g.id}`} className="inp pf-title" value={g.title} onChange={(e) => renameGroup(g.id, e.target.value)} onBlur={(e) => { if (!e.target.value.trim()) renameGroup(g.id, "Untitled Section"); }} />
                   <button type="button" className="kebab" disabled={gi === 0} onClick={() => moveGroup(g.id, gi - 1)} title="Move Section Up" aria-label="Move Section Up"><Icon name="chevUp" /></button>
                   <button type="button" className="kebab" disabled={gi === groups.length - 1} onClick={() => moveGroup(g.id, gi + 1)} title="Move Section Down" aria-label="Move Section Down"><Icon name="chevDown" /></button>
-                  {g.id.startsWith("custom-") && <button type="button" className="kebab" disabled={g.fields.length > 0} onClick={() => removeGroup(g.id)} title={g.fields.length ? "Move its chips out first to delete" : "Delete Section"} aria-label="Delete Section"><Icon name="trash" /></button>}
+                  {g.id.startsWith("custom-") && <button type="button" className="kebab" disabled={g.fields.length > 0} onClick={() => removeGroup(g.id)} title={g.fields.length ? "Move its fields out first to delete" : "Delete Section"} aria-label="Delete Section"><Icon name="trash" /></button>}
                 </div>
-              ) : <h4>{g.title}</h4>}
+              ) : <h4>{g.title}{INTAKE.has(g.id) && <span className="pill p-mute">Intake</span>}</h4>}
               {groupGrid(g)}
             </section>
           ))}
-          {customizing && <button type="button" className="btn sm" style={{ marginTop: 12 }} onClick={addGroup}><Icon name="plus" />Add Section</button>}
-          {!customizing && aboutHas && <section className="pf-sec"><h4>About</h4>{about}</section>}
-        </>
-      ) : showTab === "about" ? about : groupGrid(groups.find((g) => g.id === showTab) ?? groups[0])}
+          {!customizing && aboutHas && <section className="pf-sec pf-wide"><h4>About</h4>{about}</section>}
+      </div>
+      {customizing && <button type="button" className="btn sm" style={{ marginTop: 12 }} onClick={addGroup}><Icon name="plus" />Add Section</button>}
+      {!customizing && emptyCount > 0 && <button type="button" className="btn sm ghost pf-empty-btn" onClick={() => setShowEmpty((v) => !v)}>
+        {showEmpty ? "Hide Empty Fields" : `Show ${emptyCount} Empty ${emptyCount === 1 ? "Field" : "Fields"}`}</button>}
     </div>
   );
 }

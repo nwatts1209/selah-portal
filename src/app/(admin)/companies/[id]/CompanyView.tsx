@@ -18,6 +18,7 @@ import { RecordForm } from "@/components/ui/RecordForm";
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
 import { ActionMenu } from "@/components/ui/ActionMenu";
+import { GroupTabs, type TabGroup, type TabMember } from "@/components/ui/GroupTabs";
 import { DeleteConfirm } from "@/components/ui/DeleteConfirm";
 import { DetailsButton, type Details } from "@/components/ui/DetailsPanel";
 import { DeletedPill } from "@/components/crm/CompanyName";
@@ -101,6 +102,19 @@ export function CompanyView(p: Props) {
   ];
   const unreadMsgs = p.messages.filter((m) => m.sender !== "selah" && !m.admin_read_at).length;
   const tab = TABS.some((t) => t[0] === p.tab) ? p.tab : "overview";
+  // Always-visible tab row: related views grouped so the row stays short (sub-tabs underneath).
+  const tabOf = (k: string): TabMember => { const t = TABS.find((x) => x[0] === k)!; return { key: k, label: t[1], count: t[2] }; };
+  const newBadge = unreadMsgs > 0 ? <span className="pill p-gold" aria-label={`${unreadMsgs} Unread`}>{unreadMsgs} New</span> : undefined;
+  const TAB_GROUPS: TabGroup[] = [
+    { key: "overview", label: "Overview" },
+    { key: "people", label: ct.plural, count: contacts.length, members: [tabOf("contacts"), tabOf("org")] },
+    { key: "work", label: eng.plural, count: p.engagements.length, members: [tabOf("engagements"), tabOf("solutions")] },
+    { key: "billing", label: tabOf("billing").label },
+    { key: "comms", label: term("communication").plural, badge: newBadge, members: [{ ...tabOf("communications"), label: "Email & Calls" }, { ...tabOf("messages"), label: `Portal ${term("message").plural}`, badge: newBadge }] },
+    { key: "discovery", label: "Discovery", count: services.length + locations.length + domains.length + notes.length, members: [tabOf("services"), tabOf("locations"), tabOf("research")] },
+    { key: "files", label: tabOf("files").label, count: companyFiles.length },
+    { key: "profile", label: tabOf("profile").label },
+  ];
   const commEmails = useMemo(() => Array.from(new Set([...contacts].sort((a, b) => Number(a.status === "Former") - Number(b.status === "Former")).map((x) => x.email?.trim().toLowerCase()).filter(Boolean) as string[])), [contacts]);
   const commDomains = useMemo(() => companyDomains(domains.map((d) => d.domain), c.website), [domains, c.website]);
   const directory = useMemo(() => toDirectory(p.allContacts), [p.allContacts]);
@@ -294,7 +308,6 @@ export function CompanyView(p: Props) {
             { label: `Add ${ct.singular}`, icon: <Icon name="users" />, onSelect: () => setContactOpen("new") },
             { label: `New ${term("document").singular}`, icon: <Icon name="doc" />, onSelect: () => router.push(`/documents?new=invoice&company=${c.id}`) },
             { label: `Edit ${co.singular} Details`, icon: <Icon name="edit" />, onSelect: editCompany },
-            ...TABS.filter(([k]) => k !== "overview").map(([k, l]) => ({ label: `Go To ${l}`, icon: <Icon name="list" />, onSelect: () => router.push(`/companies/${c.id}?tab=${k}`) })),
             { label: `Delete ${co.singular}`, icon: <Icon name="trash" />, danger: true, onSelect: () => setDelOpen(true) }]} />
         </> : undefined} />
       <input ref={logoInput} type="file" accept="image/*" hidden onChange={(e) => uploadLogo(e.target.files?.[0])} />
@@ -303,14 +316,8 @@ export function CompanyView(p: Props) {
         <button className="btn primary" onClick={restore} disabled={restoring}><Icon name="refresh" />{restoring ? "Restoring…" : `Restore ${co.singular}`}</button>
       </div>}
       <RecordLayout rail={rail} label={`${co.singular} Info`} aside={aside} asideLabel="Activity">
+      <GroupTabs groups={TAB_GROUPS} current={tab} hrefFor={(k) => `/companies/${c.id}?tab=${k}`} label={`${co.singular} Sections`} />
       {tab === "overview" && <KeyNumbers pageKey="company-keys-v2" tiles={keyTiles} />}
-      {tab !== "overview" && <div className="tabs" role="tablist">
-        {TABS.map(([k, l, n]) => (
-          <Link key={k} href={`/companies/${c.id}?tab=${k}`} scroll={false} role="tab" aria-selected={tab === k} className={`tab ${tab === k ? "on" : ""}`}>
-            {l}{k === "messages" ? (unreadMsgs > 0 && <span className="pill p-gold" aria-label={`${unreadMsgs} Unread`}>{unreadMsgs} New</span>) : n !== undefined ? <span className="cnt">{n}</span> : null}
-          </Link>
-        ))}
-      </div>}
 
       <CreatedBar created={created} onDismiss={() => setCreated([])} />
       {tab === "overview" && <Tiles pageKey="company-crm" tiles={tiles} editing={editing} setEditing={setEditing} />}

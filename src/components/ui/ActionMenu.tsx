@@ -17,7 +17,8 @@ export type ActionItem = {
  * Keyboard: Enter/Space/↓ opens and focuses the first item, ↑/↓/Home/End move, Escape or Tab closes, focus returns to ⋯.
  * Closes on a click outside. Positioned in the viewport (flips up near the bottom) so it never causes sideways scrolling.
  */
-export function ActionMenu({ items, label = "More Options", disabled }: { items: ActionItem[]; label?: string; disabled?: boolean }) {
+export function ActionMenu({ items, label = "More Options", disabled, trigger, triggerClass }: { items: ActionItem[]; label?: string; disabled?: boolean;
+  /** Visible trigger content instead of ⋯ (e.g. "More ▾" on a tab row). */ trigger?: ReactNode; triggerClass?: string }) {
   const id = useId();
   const btn = useRef<HTMLButtonElement>(null), pop = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -68,10 +69,10 @@ export function ActionMenu({ items, label = "More Options", disabled }: { items:
 
   return (
     <span className="amenu">
-      <button ref={btn} type="button" className="kebab amenu-btn" aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined} aria-label={label} title={label}
+      <button ref={btn} type="button" className={triggerClass ?? "kebab amenu-btn"} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined} aria-label={label} title={label}
         disabled={disabled} onClick={() => setOpen((o) => !o)}
         onKeyDown={(e) => { if (e.key === "ArrowDown" && !open) { e.preventDefault(); setOpen(true); } }}>
-        <span aria-hidden="true">⋯</span>
+        {trigger ?? <span aria-hidden="true">⋯</span>}
       </button>
       {open && (
         <div ref={pop} id={id} role="menu" aria-label={label} className="amenu-pop" onKeyDown={onMenuKey}
