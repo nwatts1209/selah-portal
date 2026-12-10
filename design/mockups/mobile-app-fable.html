@@ -86,12 +86,12 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .phone-wrap{flex:none;width:calc(410px*var(--s,1));height:calc(864px*var(--s,1))}
 .phone{width:410px;height:864px;padding:10px;border-radius:58px;transform:scale(var(--s,1));transform-origin:top left;
   background:linear-gradient(145deg,#4a525b,#15181c 40%,#2b3138);box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(255,255,255,.14)}
-.screen{position:relative;width:100%;height:100%;border-radius:48px;overflow:hidden;background:var(--bg);isolation:isolate}
+.screen{position:relative;width:100%;height:100%;border-radius:48px;overflow:hidden;overflow:clip;background:var(--bg);isolation:isolate}
 .screen::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background:radial-gradient(120% 46% at 50% -12%,var(--accent-soft),transparent 70%),
              repeating-linear-gradient(90deg,var(--sheen) 0 1px,transparent 1px 4px)}
 
-.statusbar{position:absolute;top:0;left:0;right:0;height:50px;z-index:55;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0;font-weight:600;font-size:15px;pointer-events:none}
+.statusbar{position:absolute;top:0;left:0;right:0;height:50px;z-index:55;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0;font-weight:600;font-size:15px;pointer-events:none;background:linear-gradient(180deg,var(--bg) 55%,transparent)}
 .statusbar .sys{display:flex;gap:6px;align-items:center}
 .statusbar svg{width:18px;height:14px;fill:currentColor}
 .homebar{position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--bar-text);opacity:.7;z-index:80;pointer-events:none}
@@ -137,6 +137,7 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--sunk);font-size:13.5px;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:transform .15s}
 .chip:active{transform:scale(.95)}
 .chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+.chips.tight{gap:6px}.chips.tight .chip{padding:0 11px;font-size:13px}
 .chip .n{font-family:var(--mono);font-size:11px;opacity:.85}
 
 /* Buttons */
@@ -166,12 +167,12 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .capture .field svg{color:var(--accent-ink)}
 .capture .iconbtn{width:50px;height:50px;border-radius:16px;color:var(--accent-ink)}
 
-.deck{display:grid;padding-bottom:26px;margin-top:4px;touch-action:pan-y}
-.dcard{grid-area:1/1;padding:16px 16px 14px;transform-origin:50% 100%;transition:transform .42s var(--spring),opacity .3s;will-change:transform;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.deck{display:grid;grid-template-columns:minmax(0,1fr);padding-bottom:26px;margin-top:4px;touch-action:pan-y}
+.dcard{grid-area:1/1;min-width:0;padding:16px 16px 14px;transform-origin:50% 100%;transition:transform .42s var(--spring),opacity .3s;will-change:transform;user-select:none;-webkit-user-select:none;touch-action:pan-y}
 .dcard[data-pos="0"]{z-index:3;border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
 .dcard[data-pos="1"]{z-index:2;transform:translateY(13px) scale(.94)}
 .dcard[data-pos="2"]{z-index:1;transform:translateY(26px) scale(.88)}
-.dcard[data-pos="1"]>*,.dcard[data-pos="2"]>*{opacity:.35}
+.dcard[data-pos="1"]>*:not(.stamp),.dcard[data-pos="2"]>*:not(.stamp){opacity:.35}
 .dcard[data-pos="1"],.dcard[data-pos="2"]{pointer-events:none}
 .dcard.out-r{transform:translateX(125%) rotate(12deg);opacity:0;transition:transform .34s ease-in,opacity .34s}
 .dcard.tuck{transform:translateY(40px) scale(.8);opacity:0;z-index:0;transition:transform .32s ease-in,opacity .3s}
@@ -420,7 +421,9 @@ html[data-mode="light"] .sheet{background:var(--card)}
 
 /* ───────────── Real phone: frame goes full-screen ───────────── */
 @media (max-width:500px){
-  .stage{display:block;padding:0}
+  .stage{flex-direction:column;align-items:stretch;gap:0;padding:0}
+  .notes{order:2}
+  .scroll{overscroll-behavior:auto}
   .phone-wrap{width:100%;height:100dvh}
   .phone{width:100%;height:100%;padding:0;border-radius:0;transform:none;box-shadow:none;background:none}
   .screen{border-radius:0}
@@ -452,7 +455,7 @@ html[data-mode="light"] .sheet{background:var(--card)}
     <button class="ghost" data-act="replay">Replay "Email Opened" Alert</button>
 
     <h2>The Idea</h2>
-    <p>Home is a deck of the people who need a touch today. The big button on each card is the fastest way to reach that person. The copper + button captures a new business from anywhere.</p>
+    <p>Home is a deck of the people who need a touch today. The big button on each card is the fastest way to reach that person. The big + button captures a new business from anywhere.</p>
 
     <h2>Catalog Patterns Used</h2>
     <ul>
@@ -492,7 +495,7 @@ html[data-mode="light"] .sheet{background:var(--card)}
         <section class="view" id="v-followups"><div class="scroll"></div></section>
         <section class="view" id="v-search"><div class="scroll"></div></section>
 
-        <div class="searchdock" id="searchdock"><label><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="gsearch" type="search" placeholder="Company, Person Or City" autocomplete="off" aria-label="Search"></label></div>
+        <div class="searchdock" id="searchdock"><label><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="gsearch" type="text" inputmode="search" enterkeyhint="search" placeholder="Company, Person Or City" autocomplete="off" aria-label="Search"></label></div>
 
         <nav class="tabbar" aria-label="Main">
           <svg class="bump" id="bump" viewBox="0 0 96 18" aria-hidden="true"><path class="f" d="M0 18C20 18 26 1.5 48 1.5S76 18 96 18Z"/><path class="s" d="M0 17.4C20 17.4 26 1.5 48 1.5S76 17.4 96 17.4"/></svg>
@@ -632,7 +635,7 @@ function duePill(t){
 function toast(msg,label,fn){
   const el=document.createElement('div');el.className='toast';el.innerHTML=`<span class="m">${esc(msg)}</span>`;
   if(label){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{fn();kill()};el.appendChild(b)}
-  const host=$('#toasts');while(host.children.length>1)host.firstChild.remove();host.appendChild(el);
+  const host=$('#toasts');host.innerHTML='';host.appendChild(el);
   const kill=()=>{el.classList.add('bye');setTimeout(()=>el.remove(),260)};setTimeout(kill,label?4200:2600);
 }
 
@@ -735,7 +738,7 @@ function renderFollowups(){
   const tabs=[['due','Due'],['cold','Going Cold'],['up','Upcoming'],['done','Done']],list=fuList();
   $('#v-followups .scroll').innerHTML=`
   <header class="head"><div class="tt"><div class="eyebrow">Action Items</div><h2>Follow-Ups</h2></div></header>
-  <div class="chips">${tabs.map(([k,l])=>`<button class="chip" data-act="fu-filter" data-v="${k}" aria-pressed="${S.fuFilter===k}">${l}<span class="n">${n(k)}</span></button>`).join('')}</div>
+  <div class="chips tight">${tabs.map(([k,l])=>`<button class="chip" data-act="fu-filter" data-v="${k}" aria-pressed="${S.fuFilter===k}">${l}<span class="n">${n(k)}</span></button>`).join('')}</div>
   ${list.length?list.map(t=>{const c=co(t.co),p=person(c),openRow=S.openTask===t.id;
    return `<div class="swipe ${t.done?'done':''}" data-id="${t.id}"><div class="bg l">${ic('check')}Done</div><div class="bg r">Snooze${ic('clock')}</div>
     <div class="card face"><button class="row" data-act="fu-toggle" data-id="${t.id}" aria-expanded="${openRow}"><span class="bub ${t.due<0&&!t.done?'red':t.cold&&!t.done?'amber':t.done?'green':''}">${ic(t.done?'check':t.kind)}</span>
@@ -800,7 +803,7 @@ function renderProspect(){
     <button class="act" data-act="co-deal" data-id="${c.id}">${ic('deal')}Deal</button>
   </div>
   <div class="sec"><h3>Next Step</h3></div>
-  ${t?`<div class="card pad"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center">${duePill(t)}<span class="mono" style="color:var(--faint)">${dShort(t.due)}</span></div>
+  ${t?`<div class="card pad"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center">${duePill(t)}${t.due>0?'':`<span class="mono" style="color:var(--faint)">${dShort(t.due)}</span>`}</div>
      <div style="font-weight:600;font-size:16px;margin-top:10px">${esc(t.title)}</div><div style="color:var(--muted);font-size:13.5px;margin-top:2px">${esc(t.why)}</div>
      <div class="acts" style="margin-top:12px"><button class="ghost" data-act="task-done" data-id="${t.id}">${ic('check')}Done</button><button class="ghost" data-act="task-snooze" data-id="${t.id}">${ic('clock')}Snooze</button></div></div>`
     :`<div class="card pad"><div style="color:var(--muted);font-size:14px">No Next Step Set.</div><div class="chips" style="margin-top:10px">
@@ -851,7 +854,7 @@ function handoff(kind,c,taskId){
 const sheetEl=$('#sheet');
 function openSheet(type,data,snap){
   S.sheet={type,data:data||{}};sheetEl.innerHTML=SHEETS[type](S.sheet.data);sheetEl.style.setProperty('--y',snap==='half'?'46%':'6%');S.sheet.snap=snap||'full';
-  sheetEl.classList.add('on');$('#scrim').classList.add('on');closeDial(true);
+  sheetEl.classList.add('on');$('#scrim').classList.add('on');closeDial(true);$('#toasts').innerHTML='';
   if(SHEET_INIT[type])SHEET_INIT[type](S.sheet.data);
 }
 function closeSheet(){if(!S.sheet)return;S.sheet=null;sheetEl.classList.remove('on');if(!$('#screen').classList.contains('dial-open'))$('#scrim').classList.remove('on')}
@@ -941,7 +944,7 @@ function sendEmail(){
   const d=S.sheet&&S.sheet.data;if(!d)return;const c=co(d.co),p=person(c),name=TPL[d.tpl][0];
   if(d.logit)log(c,'mail',`${name} Email Sent`);
   if(d.task)finishTask(d.task,true);
-  if(d.remind){S.tasks.push({id:'r'+Date.now(),co:c.id,title:`Check For A Reply From ${first(p)}`,kind:'mail',due:d.days,why:`You Sent The ${name} Email On Dec 10. Nudge If Quiet.`})}
+  if(d.remind){S.tasks.push({id:'r'+Date.now(),co:c.id,title:`Reply Check · ${first(p)}`,kind:'mail',due:d.days,why:`You Sent The ${name} Email On Dec 10. Nudge If Quiet.`})}
   if(S.flow)S.flow.did.email=true;
   closeSheet();renderAll();
   island(`Sent To ${p.name}`,d.remind?`Reminder Set · ${dShort(d.days)} If No Reply`:c.name,'send',S.flow?null:()=>openProspect(c.id));
@@ -979,7 +982,7 @@ function renderFlow(){
   if(f.step===1){
     el.innerHTML=head('Add Business','Step 1 Of 3 · Find It')+`<div class="flowbody">
      <div class="seg" style="margin:8px 0 14px">${[['search','Search'],['scan','Scan Card'],['hand','By Hand']].map(([k,l])=>`<button data-act="fl-mode" data-v="${k}" aria-pressed="${f.mode===k}">${l}</button>`).join('')}</div>
-     ${f.mode==='search'?`<label class="fl"><input id="fl-q" type="search" placeholder=" " autocomplete="off"><span>Business Name Or City</span></label><div id="fl-res"></div>`
+     ${f.mode==='search'?`<label class="fl"><input id="fl-q" type="text" inputmode="search" enterkeyhint="search" placeholder=" " autocomplete="off"><span>Business Name Or City</span></label><div id="fl-res"></div>`
       :f.mode==='scan'?`<div class="finder ${f.scanned?'':''}" id="finder"><div class="bc"><div><em>Highline Brewing Co.</em><b>Owen Castillo</b>General Manager</div><div>(541) 555-0188<br>owen@highlinebrewing.example<br>412 NW Galveston Ave · Bend, OR</div></div><i class="corner a"></i><i class="corner b"></i><i class="corner c"></i><i class="corner d"></i><i class="beam"></i></div>
         <div id="fl-read" style="margin-top:12px">${f.scanned?scanRead():'<p class="hint">Line Up The Card And Tap Capture</p>'}</div>`
       :`<div class="stack"><label class="fl"><input id="fl-hn" placeholder=" " autocomplete="off"><span>Business Name</span></label><label class="fl"><input id="fl-hc" placeholder=" " autocomplete="off" value="Missoula, MT"><span>City</span></label><label class="fl"><input id="fl-hk" placeholder=" " autocomplete="off"><span>What They Do</span></label></div>`}
@@ -1143,6 +1146,7 @@ function fit(){
   moveBump();
 }
 addEventListener('resize',fit);
+$('#screen').addEventListener('scroll',function(){this.scrollTop=0;this.scrollLeft=0});
 fit();go('today');
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(moveBump);
 setTimeout(()=>A.replay(),1500);
