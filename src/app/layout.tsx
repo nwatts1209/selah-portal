@@ -5,6 +5,7 @@ import { company } from "@/lib/company";
 import { APP_COLORS } from "@/theme/app";
 import { appearanceInit } from "@/lib/appearance";
 import { StatusBarColor } from "@/components/ui/StatusBarColor";
+import { LaunchSplash } from "@/components/ui/LaunchSplash";
 
 export const metadata: Metadata = {
   title: "Selah Portal",
@@ -19,6 +20,8 @@ export const metadata: Metadata = {
 // instead of covering it, so the field being typed in stays visible. Others ignore it; useKeepFocusVisible covers them.
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: APP_COLORS.navy, interactiveWidget: "resizes-content" };
 
+const FONTS_URL = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Cinzel:wght@500;600;700&family=Great+Vibes&family=Allura&family=Dancing+Script:wght@600&family=Homemade+Apple&display=swap";
+
 const themeInit = `try{var t=localStorage.getItem('sl-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -28,10 +31,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: themeInit + appearanceInit }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Cinzel:wght@500;600;700&family=Great+Vibes&family=Allura&family=Dancing+Script:wght@600&family=Homemade+Apple&display=swap" />
+        {/* Web fonts load without holding up the first screen (a slow font server used to leave the app blank). */}
+        <script dangerouslySetInnerHTML={{ __html: `(function(){var l=document.createElement('link');l.rel='stylesheet';l.href=${JSON.stringify(FONTS_URL)};document.head.appendChild(l)})();` }} />
+        <noscript><link rel="stylesheet" href={FONTS_URL} /></noscript>
       </head>
       <body>
+        <LaunchSplash />
         <StatusBarColor />
         <div className="topo" aria-hidden="true">
           <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
