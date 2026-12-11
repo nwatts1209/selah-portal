@@ -4,7 +4,8 @@ import { usePathname } from "next/navigation";
 
 /** Paints the phone status bar (and the browser's top area) the same color as the visible top bar, for every scheme,
  *  palette, light/dark and layout. The app no longer draws under the iPhone status bar (iOS adds a dark fade there). */
-const BARS = [".app > .tbar", ".mtop", ".cp-top"];
+/** An open phone menu drawer comes first: it slides up under the status bar, so the bar must match it (no light fade over a dark menu). */
+const BARS = [".side.open", ".app > .tbar", ".mtop", ".cp-top"];
 /** Any CSS color (incl. color-mix results like "color(srgb …)") → #rrggbb, the form every browser takes in theme-color. */
 function toHex(c: string): string {
   const cv = document.createElement("canvas"); cv.width = cv.height = 1;
@@ -29,6 +30,8 @@ export function StatusBarColor() {
     const later = () => requestAnimationFrame(paint);
     const obs = new MutationObserver(later);
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-scheme", "data-layout", "data-pal", "data-mood", "data-theme", "class"] });
+    // The menu drawer opens and closes by toggling its own class, so watch it too.
+    document.querySelectorAll(".side").forEach((el) => obs.observe(el, { attributes: true, attributeFilter: ["class"] }));
     const mq = matchMedia("(prefers-color-scheme: dark)"); mq.addEventListener("change", later);
     const wide = matchMedia("(max-width: 900px)"); wide.addEventListener("change", later);
     return () => { obs.disconnect(); mq.removeEventListener("change", later); wide.removeEventListener("change", later); };
