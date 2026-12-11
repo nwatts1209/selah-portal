@@ -199,3 +199,21 @@
 /* no access */
 .cp-noaccess{min-height:100vh;min-height:100dvh;display:grid;justify-items:center;align-content:center;box-sizing:border-box;padding:max(32px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(32px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .cp-noaccess .cp-card{width:min(440px,100%);gap:14px;text-align:center;align-items:center;padding:28px 22px}
+
+/* Release Gate: locked sections and the payment plan that opens them (design/mockups/ipad/ClientView.dc.html) */
+.cp-lockcard{gap:12px}
+.cp-lockgrp{display:grid;gap:8px}
+.cp-lockgrp>b{font-size:14px}
+.cp-locked{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1px dashed var(--sl-line-strong);background:var(--sl-sunk);min-width:0}
+.cp-locked .lk{flex:none}
+.cp-locked .t{flex:1;min-width:0;display:grid;gap:5px}
+.cp-locked .t b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-locked .t i{display:block;height:7px;border-radius:99px;background:var(--sl-line)}
+.cp-locked .t i+i{width:60%}
+.cp-plan{display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--sl-line)}
+.cp-pstep{display:flex;align-items:center;gap:10px;min-width:0}
+.cp-pstep .n{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;border:2px solid var(--sl-yellow);color:var(--sl-yellow-ink)}
+.cp-pstep.done .n{background:var(--sl-lime);border-color:var(--sl-lime);color:var(--sl-on-yellow)}
+.cp-pstep .t{min-width:0}
+.cp-pstep .t b{display:block;font-size:15px}
+.cp-pstep .t small{display:block;color:var(--sl-muted);font-size:13px}

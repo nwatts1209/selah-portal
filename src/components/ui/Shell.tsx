@@ -29,6 +29,7 @@ const sections = (): { label?: string; items: Item[] }[] => [
     { href: "/services", label: term("catalogService").plural, icon: "layers", top: true },
     { href: "/services/questions", label: `${term("question").singular} Library`, icon: "edit" },
     { href: "/documents", label: term("document").plural, icon: "doc", top: true },
+    { href: "/money", label: "Money", icon: "money" },
     { href: "/tools", label: "Tools", icon: "calc" },
   ] },
   { label: "Marketing", items: [

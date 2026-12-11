@@ -116,3 +116,26 @@ a.ov-person:hover{border-color:var(--sl-line-strong)}
 .act-side{display:flex;gap:6px;align-items:center}
 @media (max-width:520px){.act-ev{grid-template-columns:32px minmax(0,1fr)}.act-side{grid-column:2;justify-self:start}}
 .act-more{align-self:center}
+
+/* Release Gate card (ReleaseGate.tsx; design/mockups/ipad/Engagement.dc.html) */
+.rg{margin-bottom:14px;display:grid;gap:12px;min-width:0}
+.rg .c-h{margin-bottom:0}
+.rg-help{margin:0}
+.rg-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px 14px}
+.rg-form .full{grid-column:1/-1}
+.rg-steps{display:flex;flex-wrap:wrap;gap:10px}
+.rg-step{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 180px;padding:10px 12px;border-radius:14px;background:var(--sl-sunk);border:1px solid var(--sl-line)}
+.rg-step .n{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;border:2px solid var(--sl-yellow);color:var(--sl-yellow-ink)}
+.rg-step.done .n{background:var(--sl-lime);border-color:var(--sl-lime);color:var(--sl-on-yellow)}
+.rg-step .t{min-width:0}
+.rg-step .t b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rg-step .t small{display:block;color:var(--sl-muted);font-size:12.5px}
+.rg-list{display:grid;gap:6px}
+.rg-row{display:flex;align-items:center;gap:10px;min-width:0;padding:6px 0;border-bottom:1px solid var(--sl-line)}
+.rg-row .lk{flex:none;width:22px;text-align:center;color:var(--sl-muted)}
+.rg-row .lk.on{color:var(--sl-lime)}
+.rg-row .t{flex:1;min-width:0;display:grid}
+.rg-row .t b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.rg-row .t small{color:var(--sl-muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rg-row select{flex:none;width:auto;min-width:130px}
+.rg-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
