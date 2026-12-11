@@ -27,6 +27,10 @@ import { isDeleted, liveCompanies } from "@/lib/companies";
 import { restoreCompanies } from "@/lib/deleteActions";
 import { cascadeNote, countOf } from "@/lib/bulk";
 import type { Company, Contact, Role, PickLists } from "@/lib/types";
+import { useStudio } from "@/lib/useStudio";
+import { Ring, StageBlade, StagePill } from "@/components/studio/Studio";
+import { Connected, NextStep, StudioRows, Trio, companyStats, kMoney, type StudioData } from "@/components/studio/StudioList";
+import { money } from "@/lib/types";
 import { fullName, fmtDate } from "@/lib/types";
 
 export const intakePct = (c: Company) => {
@@ -34,9 +38,11 @@ export const intakePct = (c: Company) => {
   return Math.round((filled / INTAKE_FIELDS.length) * 100);
 };
 
-export function CompaniesView({ companies, contacts, roles, pickLists, logos, places = {}, openNew = false, initialView = "all" }: { companies: Company[]; contacts: Contact[]; roles: Role[]; pickLists: PickLists; logos: Record<string, string>;
+export function CompaniesView({ companies, contacts, roles, pickLists, logos, places = {}, openNew = false, initialView = "all", studio: sd }: { companies: Company[]; contacts: Contact[]; roles: Role[]; pickLists: PickLists; logos: Record<string, string>;
   /** "City, ST" per company (primary location), shown on cards. */
-  places?: Record<string, string>; openNew?: boolean; initialView?: "all" | "clients" | "leads" | "web" | "deleted" }) {
+  places?: Record<string, string>; openNew?: boolean; initialView?: "all" | "clients" | "leads" | "web" | "deleted";
+  /** Engagements, money and findings for the iPad Studio card list (DESIGN.md section 11). */
+  studio?: StudioData }) {
   const [q, setQ] = useState(""); const [status, setStatus] = useState(""); const [industry, setIndustry] = useState("");
   const [view, setView] = useState<"all" | "clients" | "leads" | "web" | "deleted">(initialView);
   const [adding, setAdding] = useState(openNew);
@@ -103,6 +109,7 @@ export function CompaniesView({ companies, contacts, roles, pickLists, logos, pl
 
   // List + preview (Forge CRM mockup): on wide screens a row shows in the preview pane; elsewhere it opens the page.
   const wide = useWide();
+  const studioOn = useStudio() && !!sd;
   const [sel, setSel] = useState<string | null>(null);
   const picked = rows.find((c) => c.id === sel) ?? (wide ? [...rows].sort((a, b) => a.name.localeCompare(b.name))[0] : undefined);
   const keyTiles: TileDef[] = [
@@ -134,7 +141,14 @@ export function CompaniesView({ companies, contacts, roles, pickLists, logos, pl
         <div className="field-row"><label className="fl" htmlFor="coi">Industry</label><select id="coi" className="sel" value={industry} onChange={(e) => setIndustry(e.target.value)}><option value="">All Industries</option>{[...new Set(companies.map((c) => c.industry).filter(Boolean))].map((s) => <option key={s!}>{s}</option>)}</select></div>
         <CardViewControls id="companies" prefs={prefs} set={setPrefs} groupLabel="Status" />
       </div>
-      {!cards && <SplitList id="companies" list={<DataTable tableKey="companies-list" rows={rows} onRowClick={(c) => (wide ? setSel(c.id) : router.push(`/companies/${c.id}`))} bulk={bulk} empty={empty} columns={columns}
+      {!cards && studioOn && sd && <SplitList id="companies" list={<StudioRows label={co.plural} rows={[...rows].sort((a, b) => a.name.localeCompare(b.name))} picked={wide ? picked?.id : undefined} empty={empty}
+          onPick={(c) => (wide ? setSel(c.id) : router.push(`/companies/${c.id}`))}
+          row={(c) => { const st = companyStats(c.id, sd); return { lead: <CompanyLogo company={c} url={logos[c.id]} big />, title: c.name,
+            sub: [c.industry, places[c.id]].filter(Boolean).join(" · ") || c.status, pill: st.main && st.main.status === "Active" ? <StagePill stage={st.main.stage} /> : <span className={`pill ${STATUS_PILL[c.status]}`}>{c.status}</span>,
+            num: st.savings ? kMoney(st.savings) : "—", numSub: "Found / Yr" }; }} />}
+        preview={wide && picked ? <StudioCompanyPreview c={picked} logo={logos[picked.id]} poc={pocOf(picked)} contacts={contactCount[picked.id] ?? 0} intake={intakePct(picked)} place={places[picked.id]} sd={sd}
+          onEdit={() => setEditing(picked)} /> : null} />}
+      {!cards && !studioOn && <SplitList id="companies" list={<DataTable tableKey="companies-list" rows={rows} onRowClick={(c) => (wide ? setSel(c.id) : router.push(`/companies/${c.id}`))} bulk={bulk} empty={empty} columns={columns}
           rowClass={(c) => (wide && picked?.id === c.id ? "pv-cur" : "")} />}
         preview={wide && picked ? <CompanyPreview c={picked} logo={logos[picked.id]} poc={pocOf(picked)} contacts={contactCount[picked.id] ?? 0} intake={intakePct(picked)} place={places[picked.id]}
           onEdit={() => setEditing(picked)} onRestore={() => restore([picked], () => {})} /> : null} />}
@@ -206,5 +220,43 @@ function CompanyPreview({ c, logo, poc, contacts, intake, place, onEdit, onResto
         { icon: "calendar", label: "Last Updated", value: fmtDate(c.updated_at) },
       ]}
       foot={<Link className="btn primary" href={`/companies/${c.id}`}>Open {co.singular}</Link>} />
+  );
+}
+
+/** iPad Studio preview beside the card list (design/mockups/ipad/Companies.dc.html). */
+function StudioCompanyPreview({ c, logo, poc, contacts, intake, place, sd, onEdit }: { c: Company; logo?: string; poc?: Contact; contacts: number; intake: number; place?: string; sd: StudioData; onEdit: () => void }) {
+  const co = term("company"), eng = term("engagement"), ct = term("contact"), fnd = term("finding"), inv = term("invoice");
+  const st = companyStats(c.id, sd), m = st.main;
+  const live = m && m.status === "Active";
+  const next = m?.client_next;
+  return (
+    <section className="card spv" aria-label={`${co.singular} Preview`}>
+      <div className="top">
+        <CompanyLogo company={c} url={logo} big />
+        <div className="grow">
+          <div className="st-eb">{[co.singular, c.industry, place].filter(Boolean).join(" · ")}</div>
+          <div className="nm">{c.name}</div>
+          <div className="pills"><span className={`pill ${STATUS_PILL[c.status]}`}>{c.status}</span>{live && m.stage !== c.status && <StagePill stage={m.stage} />}{isWebsiteLead(c) && <WebsiteLeadPill />}</div>
+        </div>
+        <Ring value={intake} size={64} color={intake === 100 ? "var(--sl-lime)" : "var(--sl-yellow)"} label={`${intake}%`} sub="Intake" title={`Intake ${intake}% collected`} />
+      </div>
+      {m && <div><div className="st-eb" style={{ marginBottom: 6 }}>{m.name}</div><StageBlade stage={m.stage} labels="current" /></div>}
+      <Trio items={[{ label: "Found / Yr", value: st.savings ? kMoney(st.savings) : "—", color: "var(--sl-lime)" }, { label: "Billed", value: money(st.billed) }, { label: "Paid", value: money(st.paid), color: st.owed ? undefined : "var(--sl-lime)" }]} />
+      <Connected links={[
+        { icon: "users", label: ct.plural, n: contacts, href: `/companies/${c.id}?tab=contacts` },
+        { icon: "list", label: eng.plural, n: st.engagements.length, href: `/companies/${c.id}?tab=engagements` },
+        { icon: "star", label: fnd.plural, n: st.findings, href: m ? `/engagements/${m.id}?tab=findings` : `/companies/${c.id}?tab=engagements` },
+        { icon: "money", label: inv.plural, n: st.invoices, href: `/companies/${c.id}?tab=billing` },
+      ]} />
+      {next ? <NextStep text={next} href={m ? `/engagements/${m.id}` : undefined} />
+        : !poc ? <NextStep text={`Pick A Primary ${ct.singular}`} href={`/companies/${c.id}?tab=contacts`} />
+        : intake < 100 ? <NextStep text="Finish Intake" when={`${intake}%`} href={`/companies/${c.id}?tab=profile`} /> : null}
+      <div className="acts">
+        <Link className="btn primary" href={`/companies/${c.id}`}>Open {co.singular}</Link>
+        {c.main_phone && <a className="btn icon" href={`tel:${c.main_phone}`} aria-label="Call" title="Call"><Icon name="phone" /></a>}
+        {poc?.email && <a className="btn icon" href={`mailto:${poc.email}`} aria-label={`Email ${fullName(poc)}`} title={`Email ${fullName(poc)}`}><Icon name="mail" /></a>}
+        <button className="btn icon" onClick={onEdit} aria-label={`Edit ${co.singular}`} title={`Edit ${co.singular}`}><Icon name="edit" /></button>
+      </div>
+    </section>
   );
 }

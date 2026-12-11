@@ -25,6 +25,9 @@ import { fmtDate, fullName, initials } from "@/lib/types";
 import { contactTouches, relationshipStrength, type Strength, type TouchSources } from "@/lib/relationship";
 import { DetailsButton } from "@/components/ui/DetailsPanel";
 import { StrengthCard } from "@/components/crm/CrmBlocks";
+import { useStudio } from "@/lib/useStudio";
+import { Ring } from "@/components/studio/Studio";
+import { StudioRows } from "@/components/studio/StudioList";
 
 const byName = (a: Contact, b: Contact) => fullName(a).toLowerCase().localeCompare(fullName(b).toLowerCase());
 
@@ -60,6 +63,7 @@ export function ContactsView({ contacts, roles, pickLists, companies, openNew = 
 
   // List + preview (Forge CRM mockup): on wide screens a row shows in the preview pane; elsewhere it opens the page.
   const wide = useWide();
+  const studioOn = useStudio();
   const [sel, setSel] = useState<string | null>(null);
   const picked = rows.find((c) => c.id === sel) ?? (wide ? [...rows].sort(byName)[0] : undefined);
   const pick = (id: string) => (id !== "new" && wide ? setSel(id) : openContact(id));
@@ -99,7 +103,15 @@ export function ContactsView({ contacts, roles, pickLists, companies, openNew = 
         <div className="field-row"><label className="fl" htmlFor="cc">{cw.singular}</label><select id="cc" className="sel" value={co} onChange={(e) => setCo(e.target.value)}><option value="">All {cw.plural}</option>{companies.filter((c) => !c.deleted_at || c.id === co).map((c) => <option key={c.id} value={c.id}>{c.deleted_at ? `${c.name} (Deleted)` : c.name}</option>)}<option value="none">No {cw.singular}</option></select></div>
         <CardViewControls id="contacts" prefs={prefs} set={setPrefs} groupLabel={cw.singular} />
       </div>
-      {!cards && <SplitList id="contacts" list={<ContactsTable tableKey="contacts-list" compact strength={strength} contacts={rows} allContacts={contacts} roles={roles} companies={companies} onOpen={pick} empty={emptyText}
+      {!cards && <SplitList id="contacts" list={studioOn
+          // iPad Studio: a card per person with a warmth ring (relationship strength) around their initials.
+          ? <StudioRows label={term("contact").plural} rows={[...rows].sort(byName)} picked={wide ? picked?.id : undefined} empty={emptyText} onPick={(c) => pick(c.id)}
+              row={(c) => { const st = strength?.[c.id]; return {
+                lead: <Ring value={st?.score ?? 0} size={46} stroke={4} color={st?.color ?? "var(--sl-muted)"} label={initials(c)} title={st ? `${st.tier}, ${st.score} of 100` : "No touches yet"} />,
+                title: fullName(c), sub: [c.job_title, coOf(c.company_id)?.name].filter(Boolean).join(" · ") || c.status,
+                pill: st ? <span className="st-pill" style={{ "--c": st.color } as React.CSSProperties}>{st.tier}</span> : undefined,
+                num: st?.lastDays == null ? "—" : st.lastDays <= 0 ? "Today" : `${st.lastDays}d`, numSub: "Last Touch" }; }} />
+          : <ContactsTable tableKey="contacts-list" compact strength={strength} contacts={rows} allContacts={contacts} roles={roles} companies={companies} onOpen={pick} empty={emptyText}
           rowClass={(c) => (wide && picked?.id === c.id ? "pv-cur" : "")} />}
         preview={wide && picked ? <ContactPreview c={picked} company={coOf(picked.company_id)} roles={rolesOfContact(picked, roles)} boss={picked.reports_to_id ? contacts.find((x) => x.id === picked.reports_to_id) : undefined} onEdit={() => setOpen(picked.id)} strength={strength?.[picked.id]} sources={sources} /> : null} />}
       {cards && (

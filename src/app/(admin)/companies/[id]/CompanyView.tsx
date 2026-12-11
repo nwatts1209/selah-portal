@@ -49,6 +49,8 @@ import { buildActivity, savingsSummary } from "@/lib/engagementV2";
 import type { CrmData } from "@/lib/crmData";
 import type { Engagement, EngagementType, Company, Contact, Domain, FileRow, Folder, Location, Meeting, Note, PickLists, Role, Service, CompanyLite } from "@/lib/types";
 import { fullName, money, fmtDate } from "@/lib/types";
+import { useStudio } from "@/lib/useStudio";
+import { ConnectsHub, Story, stageColor, type StoryItem } from "@/components/studio/Studio";
 
 type Props = {
   company: Company; logoUrl?: string; tab: string; contacts: Contact[]; allContacts: Contact[]; roles: Role[];
@@ -241,6 +243,15 @@ export function CompanyView(p: Props) {
   };
   const fullOf: Record<InTab, string> = { intel: "research", vendors: "services", people: "contacts", locs: "locations", radar: "services" };
 
+  const studioOn = useStudio();
+  const engName = Object.fromEntries(p.engagements.map((x) => [x.id, x.name]));
+  const companyStory: StoryItem[] = [
+    ...(c.customer_since ? [{ at: c.customer_since, what: `Became A Client`, color: "var(--sl-lime)" }] : [{ at: c.created_at, what: `Added To The ${term("company").singular} List`, color: "var(--sl-muted)" }]),
+    ...crm.history.map((h) => ({ at: h.entered_at, what: `${engName[h.engagement_id] ?? eng.singular} Moved To ${h.stage}`, color: stageColor(h.stage) })),
+    ...crm.findings.filter((f) => (f as { created_at?: string }).created_at).map((f) => ({ at: (f as { created_at?: string }).created_at!, what: `${term("finding").singular}: ${f.title}${f.annual_impact ? ` · ${money(f.annual_impact)}/Yr` : ""}`, color: "var(--sl-lime)" })),
+    ...crm.docs.filter((d) => d.issue_date && d.status !== "Draft").map((d) => ({ at: d.issue_date!, what: `${d.number ?? term("document").singular} ${d.status === "Paid" ? "Paid" : "Sent"} · ${money(d.total)}`, color: d.status === "Paid" ? "var(--sl-lime)" : "var(--sl-blue-soft)" })),
+    ...crm.sources.meetings.filter((m) => m.scheduled_at && m.scheduled_at <= new Date().toISOString() && m.status !== "Canceled").map((m) => ({ at: m.scheduled_at!, what: m.title, color: "var(--sl-violet)" })),
+  ];
   const tiles: TileDef[] = [
     { id: "nba", title: "Next Best Actions", meta: "From Contracts, Tasks & Activity", w: 24, color: "var(--sl-yellow)",
       body: <NextBestActions actions={actions} saved={crm.actionStates} today={today} handlers={{ onNote: addNote, onEditCompany: editCompany }} /> },
@@ -255,6 +266,17 @@ export function CompanyView(p: Props) {
     { id: "files", title: "Pinned Files", w: 11, color: "var(--sl-blue-soft)",
       action: <DetailsButton title={term("file").plural} label="Show All" details={() => ({ rows: companyFiles.map((f) => ({ id: f.id, title: f.name, sub: [f.file_role, fmtDate(f.created_at)].filter(Boolean).join(" · "), href: `/companies/${c.id}?tab=files` })), empty: `No ${term("file").inSentencePlural} yet.`, fullHref: `/companies/${c.id}?tab=files`, fullLabel: `Open ${term("file").plural}` })} />,
       body: pins.list.length ? <FileChips files={pins.list} pinnable /> : <p className="crm-empty">No {term("file").inSentencePlural} yet.</p> },
+    // iPad Studio extras (design/mockups/ipad/Company.dc.html): how everything links up, and the story so far.
+    ...(studioOn ? [
+      { id: "connects", title: "How It All Connects", meta: "Tap A Group", w: 12, color: "var(--sl-blue-soft)",
+        body: <ConnectsHub center={<CompanyLogo company={c} url={p.logoUrl} big />} groups={[
+          { label: ct.plural, n: people.length, items: people.map((x) => x.name), href: `/companies/${c.id}?tab=contacts` },
+          { label: eng.plural, n: p.engagements.length, items: p.engagements.map((x) => x.name), href: `/companies/${c.id}?tab=engagements` },
+          { label: ven.plural, n: services.length, items: [...services].sort((a, b) => Number(b.monthly_cost ?? 0) - Number(a.monthly_cost ?? 0)).map((x) => x.vendor || x.name), href: `/companies/${c.id}?tab=services` },
+          { label: term("file").plural, n: companyFiles.length, items: companyFiles.map((f) => f.name), href: `/companies/${c.id}?tab=files` },
+        ]} /> },
+      { id: "story", title: "Story So Far", w: 12, color: "var(--sl-yellow)", body: <Story items={companyStory} /> },
+    ] : []),
     { id: "more", title: "Records", w: 24, color: "var(--sl-blue-soft)",
       action: <Link className="btn sm ghost" href={`/companies/${c.id}?tab=${fullOf[inTab]}`} scroll={false}>Open Full ›</Link>,
       body: <><CardTabs tabs={inTabs} on={inTab} set={setInTab} />{inBody[inTab]}</> },

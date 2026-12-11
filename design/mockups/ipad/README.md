@@ -25,3 +25,9 @@ Tablet-first design for iPad Pro 11": landscape (1210 × 834) is the main layout
 
 `*.dc.html` files are design-canvas artboards (built from `<x-dc>` templates), not app code.
 The Release Gate needs new database fields before it can be built for real.
+
+## Built In The App
+
+- **Phase 1 (merged):** the iPad Studio frame: side rail, 44px touch targets, picked automatically on a tablet.
+- **Phase 2:** Home (Today River, Money rings, Needs You, stage constellation, flip Savings tile) as its own iPad page; Companies, Contacts and Engagements as card lists with a preview pane from 1000px wide; "How It All Connects" and "Story So Far" tiles on Company and Contact; the progress band on Engagement. Shared pieces live in `src/components/studio/`; `useStudio()` (`src/lib/useStudio.ts`) turns them on only in the iPad Studio layout, so other layouts are unchanged.
+- **Still mockup only:** Release Gate, Money page, Finding Detail, Report Builder, What The Client Sees (Phase 3, needs new database fields); Research Bench, Quick Capture, Meeting Mode, Ink Notes (Phase 4).

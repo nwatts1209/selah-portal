@@ -2,6 +2,7 @@
 import "./record.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLayoutStore } from "@/lib/useLayout";
+import { useStudioSplit } from "@/lib/useStudio";
 
 const MIN = 300, MAX = 560, DEF = 340;
 /** Width (px) at and above which the list shows a preview pane beside it. Matches `.sl-split` in record.css. */
@@ -10,13 +11,15 @@ export const SPLIT_MIN_VIEWPORT = 1200;
 /** True when the list page shows its preview pane (wide screens). On narrower screens a row opens the record. */
 export function useWide() {
   const [wide, setWide] = useState(false);
+  const studio = useStudioSplit();
   useEffect(() => {
     const mq = window.matchMedia(`(min-width: ${SPLIT_MIN_VIEWPORT}px)`);
     const on = () => setWide(mq.matches);
     on(); mq.addEventListener("change", on);
     return () => mq.removeEventListener("change", on);
   }, []);
-  return wide;
+  // iPad Studio shows the preview from 1000px (an 11" iPad in landscape is 1194px wide).
+  return wide || studio;
 }
 
 /**

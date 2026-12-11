@@ -28,6 +28,8 @@ import { saveRecord } from "@/lib/actions";
 import { uploadFiles } from "@/lib/upload";
 import type { Company, CompanyLite, Contact, Engagement, EngagementType, FileRow, Finding, Meeting, Note, PickLists, Task } from "@/lib/types";
 import { fmtDate, money } from "@/lib/types";
+import { useStudio } from "@/lib/useStudio";
+import { StageBlade } from "@/components/studio/Studio";
 
 export type DocEvent = { id: string; number: string | null; doc_type: string; title: string | null; total: number; sent_at: string | null };
 export type SigRow = { document_id: string | null; kind: string; status: string; reminder_days: number | null; expires_at: string | null; created_at: string | null; completed_at: string | null };
@@ -100,6 +102,7 @@ export function EngagementView(p: Props) {
     { key: "documents", label: term("document").plural, count: p.docs.length }, { key: "activity", label: "Activity" }, { key: "files", label: fl.plural, count: files.length },
   ];
   const tab = tabs.some((t) => t.key === p.tab) ? p.tab : "overview";
+  const studioOn = useStudio();
   const add = (table: string, title: string, initial?: Record<string, unknown>) => setForm({ table, title, initial });
   const addFinding = () => add("findings", `Add ${fnd.singular}`, { status: "Identified", priority: "Medium" });
   async function toggleShow(f: Finding) {
@@ -118,6 +121,19 @@ export function EngagementView(p: Props) {
       <EngagementHeader e={e} c={c} logoUrl={p.logoUrl} type={type} services={p.services} primary={primary} owner={p.owner} health={health} tabs={tabs} tab={tab}
         steps={stepNames.length ? { current: stepIdx, count: stepNames.length, name: stepNames[Math.min(stepIdx, stepNames.length - 1)] } : undefined} fee={feeText(e)}
         onAddFinding={addFinding} onEdit={() => setEdit(true)} onMessage={() => setMsg(true)}>
+
+      {/* iPad Studio progress band (design/mockups/ipad/Engagement.dc.html): how far along, the day count, the finish date and the stage bar. */}
+      {studioOn && <section className="card eband" aria-label="Progress">
+        <div className="row">
+          <div><small>Overall</small><b>{stepNames.length ? `${Math.round((Math.min(stepIdx, stepNames.length) / stepNames.length) * 100)}%` : "—"}</b></div>
+          <div><small>Day</small><b>{tl.daysUsed != null ? `${tl.daysUsed}${tl.daysTotal ? ` / ${tl.daysTotal}` : ""}` : "—"}</b></div>
+          <div><small>Finish</small><b>{e.target_end_date ? fmtDate(e.target_end_date) : "Not Set"}</b></div>
+          <span className={`pill ${health.pill}`}>{health.label}</span>
+          <span className="sp" />
+          {sv.found != null && <div><small>Found</small><b style={{ color: "var(--sl-lime)" }}>{money(sv.found)}/Yr</b></div>}
+        </div>
+        <StageBlade stage={e.stage} labels />
+      </section>}
 
       {tab === "overview" && <EngagementCrm e={e} c={c} primary={primary} ps={ps} money={m} savings={sv} docs={p.docs} tasks={tasks} files={files} messages={p.messages} questions={p.questions}
         activity={activity} history={p.history ?? []} deliverables={p.deliverables ?? []} services={p.services} today={p.today} actionStates={p.actionStates ?? []} editing={arrange} setEditing={setArrange} />}
