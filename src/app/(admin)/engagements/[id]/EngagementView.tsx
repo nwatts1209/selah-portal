@@ -30,6 +30,7 @@ import type { Company, CompanyLite, Contact, Engagement, EngagementType, FileRow
 import { fmtDate, money } from "@/lib/types";
 import { useStudio } from "@/lib/useStudio";
 import { StageBlade } from "@/components/studio/Studio";
+import { ReleaseGate } from "@/components/engagement-v2/ReleaseGate";
 
 export type DocEvent = { id: string; number: string | null; doc_type: string; title: string | null; total: number; sent_at: string | null };
 export type SigRow = { document_id: string | null; kind: string; status: string; reminder_days: number | null; expires_at: string | null; created_at: string | null; completed_at: string | null };
@@ -145,6 +146,7 @@ export function EngagementView(p: Props) {
       {tab === "calculators" && p.calculators}
 
       {tab === "findings" && <div>
+        <ReleaseGate e={e} findings={findings} docs={p.docs} />
         <div className="toolbar" style={{ alignItems: "center" }}>
           <span className="grow note">{findings.filter((f) => f.client_visible).length} Shown To Client · {findings.filter((f) => f.client_decision === "approved").length} Approved By Client</span>
           <button className="btn primary shimmer" onClick={addFinding}><Icon name="plus" />Add {fnd.singular}</button>

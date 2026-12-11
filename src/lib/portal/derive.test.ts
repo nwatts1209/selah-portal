@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { isAnswered, msgTime, savingsSummary, setPortalTimeZone, shortDate, systemText, todos, trackerSteps } from "./derive";
+import { isAnswered, msgTime, releasePlans, savingsSummary, setPortalTimeZone, shortDate, systemText, todos, trackerSteps } from "./derive";
 import type { Portal, PortalFinding } from "./types";
 
 const f = (o: Partial<PortalFinding>): PortalFinding => ({ id: "f", engagement_id: "e", title: "T", category: null, recommendation: null, annual_impact: 100, one_time_cost: null, status: "Identified", client_decision: null, client_decided_at: null, ...o });
 const base: Portal = {
   contact: { id: "c", first_name: "Marcus", full_name: "Marcus Reyes", email: "m@x.test" }, company: { id: "co", name: "Co" },
-  engagements: [], documents: [], findings: [], questions: [], file_requests: [], files: [], meetings: [], messages: [],
+  engagements: [], documents: [], findings: [], locked: [], questions: [], file_requests: [], files: [], meetings: [], messages: [],
   org: { consultantName: "Pat Lee", consultantTitle: null, phone: null, email: null }, choices: [],
 };
 
@@ -59,5 +59,17 @@ describe("client portal rules", () => {
     expect(isAnswered(0)).toBe(true);
     expect(isAnswered("No")).toBe(true);
     expect(systemText({ id: "m", sender: "system", author_name: null, body: "Marcus Reyes approved: Lines", file_ids: [], created_at: "", read: true }, "Marcus Reyes")).toBe("You approved: Lines");
+  });
+});
+
+describe("release plans", () => {
+  it("groups locked findings by the payment that opens them", () => {
+    const inv = { id: "i", number: "INV-1", title: null, doc_type: "invoice" as const, status: "Sent", issue_date: null, due_date: "2026-12-20", total: 1000, amount_paid: 500, balance_due: 500, sent_at: null, engagement_id: "e",
+      signUrl: null, needsMySignature: false, viewUrl: null, signed: false, completedAt: null };
+    const e = { id: "e", name: "E", stage: "Audit", status: "Active", start_date: null, target_end_date: null, closed_date: null, client_now: null, client_next: null, service: null, type: null, history: [],
+      release: { rule: "plan" as const, payments: 2, level: 1, invoice_id: "i" } };
+    const plans = releasePlans({ engagements: [e], documents: [inv], locked: [{ id: "a", engagement_id: "e", category: "Process", locked: true, release_step: 2 }, { id: "b", engagement_id: "e", category: null, locked: true, release_step: 9 }] });
+    expect(plans).toHaveLength(1);
+    expect(plans[0].steps.map((s) => [s.paid, s.opens])).toEqual([[true, 0], [false, 2]]);
   });
 });

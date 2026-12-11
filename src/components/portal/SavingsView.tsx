@@ -2,7 +2,9 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useToast } from "@/components/ui/Toast";
-import { findingPill, firstName, isWaiting, money, savingsSummary } from "@/lib/portal/derive";
+import { findingPill, firstName, isWaiting, longDate, money, releasePlans, savingsSummary } from "@/lib/portal/derive";
+import Link from "next/link";
+import { term } from "@/lib/terms";
 import { approveSaving } from "@/lib/portal/actions";
 import type { PortalFinding } from "@/lib/portal/types";
 import { usePortal } from "./PortalContext";
@@ -16,6 +18,7 @@ export function SavingsView() {
   const [busy, setBusy] = useState(false);
   const s = savingsSummary(p.findings);
   const who = firstName(p.org.consultantName) || "We";
+  const plans = releasePlans(p);
 
   async function approve(f: PortalFinding) {
     setBusy(true);
@@ -53,8 +56,32 @@ export function SavingsView() {
             </div>
           );
         })}
-        {!p.findings.length && <p className="cp-empty">We&apos;ll list savings here as we find them.</p>}
+        {!p.findings.length && !p.locked.length && <p className="cp-empty">We&apos;ll list savings here as we find them.</p>}
       </section>
+      {plans.map((pl) => (
+        <section key={pl.e.id} className="cp-card cp-lockcard" aria-label={`Locked Sections For ${pl.e.name}`}>
+          <span className="cp-eyebrow">{pl.e.name}</span>
+          {pl.steps.map((st) => st.opens > 0 && (
+            <div key={st.n} className="cp-lockgrp">
+              <b>{pl.steps.length > 1 ? `Opens After Payment ${st.n}` : `Opens When ${term("invoice").singular} Is Paid`}</b>
+              {pl.locked.filter((l) => l.step === st.n).map((l) => (
+                <div key={l.id} className="cp-locked"><span className="lk" aria-hidden>🔒</span><span className="t"><b>{l.category ?? "Finding"}</b><i aria-hidden /><i aria-hidden /></span></div>
+              ))}
+            </div>
+          ))}
+          {pl.invoice && <div className="cp-plan">
+            <span className="cp-eyebrow">{pl.steps.length > 1 ? "Your Payment Plan" : "To Open The Rest"}</span>
+            {pl.steps.map((st) => (
+              <div key={st.n} className={`cp-pstep ${st.paid ? "done" : ""}`}>
+                <span className="n" aria-hidden>{st.paid ? "✓" : st.n}</span>
+                <span className="t"><b>{pl.steps.length > 1 ? `Payment ${st.n} · ` : ""}{money(st.amount)}</b>
+                  <small>{st.paid ? "Paid" : pl.invoice?.due_date ? `Due ${longDate(pl.invoice.due_date)}` : "Not Paid Yet"}{st.opens ? ` · Opens ${st.opens} ${st.opens === 1 ? "Section" : "Sections"}` : ""}</small></span>
+              </div>
+            ))}
+            <Link className="btn primary" href="/portal/invoices">See {term("invoice").singular}</Link>
+          </div>}
+        </section>
+      ))}
       {confirm && (
         <Sheet title="Approve This Change?" onClose={() => !busy && setConfirm(null)}>
           <div className="cp-step now"><i className="dot" /><div>

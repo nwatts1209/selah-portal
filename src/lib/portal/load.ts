@@ -3,7 +3,7 @@ import { cache } from "react";
 import { supabaseServer } from "@/lib/supabase/server";
 import { appUrl, buildCompanyInfo, setCompanyInfo, type CompanyInfo, type CompanyInput } from "@/lib/company";
 import { unsealText } from "@/lib/esign";
-import type { Portal, PortalChoice, PortalChoiceOption, PortalDocument, PortalOrg, RawDocument, RawPortal } from "./types";
+import type { Portal, PortalChoice, PortalFinding, PortalLocked, PortalChoiceOption, PortalDocument, PortalOrg, RawDocument, RawPortal } from "./types";
 
 type OrgRow = CompanyInput & { consultant_name?: string | null; consultant_title?: string | null };
 
@@ -59,7 +59,9 @@ export const loadPortal = cache(async (): Promise<{ portal: Portal | null; compa
   };
   const portal: Portal = {
     contact: raw.contact, company: raw.company,
-    engagements: raw.engagements ?? [], findings: raw.findings ?? [], questions: raw.questions ?? [],
+    engagements: raw.engagements ?? [], questions: raw.questions ?? [],
+    findings: (raw.findings ?? []).filter((f): f is PortalFinding => !("locked" in f && f.locked)),
+    locked: (raw.findings ?? []).filter((f): f is PortalLocked => "locked" in f && f.locked === true),
     file_requests: raw.file_requests ?? [], files: raw.files ?? [], meetings: raw.meetings ?? [], messages: raw.messages ?? [],
     documents: (raw.documents ?? []).map(safeDoc),
     org: orgOut,

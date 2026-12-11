@@ -5,7 +5,8 @@
 import { STAGES } from "@/lib/types";
 import { term } from "@/lib/terms";
 import { choiceTopic, chosenName, openChoices } from "./choices";
-import type { Portal, PortalDocument, PortalEngagement, PortalFinding, PortalMeeting, PortalMessage, PortalQuestion } from "./types";
+import { planSteps, type PlanStep } from "@/lib/release";
+import type { Portal, PortalDocument, PortalEngagement, PortalFinding, PortalLocked, PortalMeeting, PortalMessage, PortalQuestion } from "./types";
 
 /* ---------- formatting ---------- */
 /**
@@ -222,4 +223,17 @@ export function systemText(m: PortalMessage, myName: string | null | undefined) 
   const me = (myName ?? "").trim();
   if (me && m.body.startsWith(`${me} `)) return `You ${m.body.slice(me.length + 1)}`;
   return m.body;
+}
+
+/* ---------- Release Gate: locked findings and the payment plan that opens them ---------- */
+export type ReleasePlan = { e: PortalEngagement; invoice: PortalDocument | null; steps: (PlanStep & { opens: number })[]; locked: (PortalLocked & { step: number })[] };
+/** One plan per engagement that still has locked findings. A finding set to a later step than the plan has opens with the last payment. */
+export function releasePlans(p: Pick<Portal, "engagements" | "locked" | "documents">): ReleasePlan[] {
+  return p.engagements.filter((e) => p.locked.some((l) => l.engagement_id === e.id)).map((e) => {
+    const r = e.release;
+    const invoice = (r?.invoice_id && p.documents.find((d) => d.id === r.invoice_id)) || null;
+    const steps = planSteps(r?.rule ?? "paid", r?.payments, invoice, r?.level ?? 0);
+    const locked = p.locked.filter((l) => l.engagement_id === e.id).map((l) => ({ ...l, step: r?.rule === "plan" ? Math.min(Math.max(1, l.release_step), steps.length) : 1 }));
+    return { e, invoice, locked, steps: steps.map((st) => ({ ...st, opens: locked.filter((l) => l.step === st.n).length })) };
+  });
 }

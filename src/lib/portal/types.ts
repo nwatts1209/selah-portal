@@ -16,7 +16,13 @@ export type Stage = { stage: string; entered_at: string };
 export type PortalEngagement = {
   id: string; name: string; stage: string; status: string | null; start_date: string | null; target_end_date: string | null;
   closed_date: string | null; client_now: string | null; client_next: string | null; service: string | null; type: string | null; history: Stage[];
+  /** Release Gate (20261211_release_gate): when finding details open. Missing before that migration (= open right away). */
+  release?: PortalRelease;
 };
+/** rule: paid = when the invoice is paid in full · plan = step by step as payments come in · now = right away. level: steps open (1000 = all). */
+export type PortalRelease = { rule: "paid" | "plan" | "now"; payments: number; level: number; invoice_id: string | null };
+/** A finding the client can't open yet: only its category and the payment that opens it. */
+export type PortalLocked = { id: string; engagement_id: string; category: string | null; locked: true; release_step: number };
 export type FindingStatus = "Identified" | "Recommended" | "Approved" | "Implemented";
 export type PortalFinding = {
   id: string; engagement_id: string; title: string; category: string | null; recommendation: string | null;
@@ -43,7 +49,7 @@ export type PortalChoice = {
 export type RawPortal = {
   contact: { id: string; first_name: string | null; full_name: string | null; email: string | null } | null;
   company: { id: string; name: string } | null;
-  engagements: PortalEngagement[]; documents: RawDocument[]; findings: PortalFinding[]; questions: PortalQuestion[];
+  engagements: PortalEngagement[]; documents: RawDocument[]; findings: (PortalFinding | PortalLocked)[]; questions: PortalQuestion[];
   file_requests: PortalFileRequest[]; files: PortalFile[]; meetings: PortalMeeting[]; messages: PortalMessage[];
 };
 
@@ -61,4 +67,8 @@ export type PortalDocument = Omit<RawDocument, "request"> & {
 /** The consultant and business details the client sees. */
 export type PortalOrg = { consultantName: string; consultantTitle: string | null; phone: string | null; email: string | null };
 
-export type Portal = Omit<RawPortal, "documents"> & { documents: PortalDocument[]; org: PortalOrg; choices: PortalChoice[] };
+export type Portal = Omit<RawPortal, "documents" | "findings"> & { documents: PortalDocument[]; org: PortalOrg; choices: PortalChoice[];
+  /** Findings open to the client. */
+  findings: PortalFinding[];
+  /** Findings still locked by the Release Gate (no title or amount). */
+  locked: PortalLocked[] };

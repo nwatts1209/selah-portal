@@ -1,0 +1,33 @@
+/* Money page (MoneyView.tsx; design/mockups/ipad/Money.dc.html). Uses the Studio row and head styles. */
+.mb .srow{min-height:58px}
+.mb-item{display:grid;gap:8px;min-width:0}
+.mb-dots{display:flex;gap:5px;flex:none}
+.mb-dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--sl-amber)}
+.mb-dots i.paid{background:var(--sl-lime);border-color:var(--sl-lime)}
+.mb-dots i.late{background:var(--sl-red);border-color:var(--sl-red)}
+.mb .srow .pill{flex:none;min-width:84px;justify-content:center}
+.mb-pv{display:grid;gap:12px;min-width:0}
+.mb-pvh{display:flex;align-items:center;gap:10px;min-width:0}
+.mb-pvh .tx{flex:1;min-width:0}
+.mb-pvh .tx b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mb-pvh .tx small{display:block;color:var(--sl-muted);font-size:12px}
+.mb-steps{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.mb-steps li{display:flex;gap:10px;min-width:0;position:relative;padding-bottom:8px}
+.mb-steps li:not(:last-child)::after{content:"";position:absolute;left:14px;top:32px;bottom:0;width:2px;background:var(--sl-line)}
+.mb-steps .n{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;border:2px solid var(--sl-amber);color:var(--sl-amber)}
+.mb-steps li.done .n{background:var(--sl-lime);border-color:var(--sl-lime);color:var(--sl-on-yellow)}
+.mb-steps li.late .n{border-color:var(--sl-red);color:var(--sl-red)}
+.mb-steps .t{flex:1;min-width:0;display:grid;gap:2px}
+.mb-steps .l{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.mb-steps .l b{flex:1;min-width:0;font-size:13.5px}
+.mb-steps small{color:var(--sl-muted);font-size:12px}
+.mb-steps li.done .l small{color:var(--sl-lime)}
+.mb-acts{display:flex;gap:8px;flex-wrap:wrap}
+.mb-acts .btn{flex:1 1 140px;justify-content:center}
+.mb-weeks{display:flex;gap:14px;align-items:flex-end;height:120px;margin:6px 0 8px}
+.mb-week{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}
+.mb-week .bar{width:100%;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--sl-lime),color-mix(in srgb,var(--sl-lime) 35%,transparent))}
+.mb-week small{font-size:11px;color:var(--sl-muted);white-space:nowrap}
+.mb-week .a{color:var(--sl-text)}
+@media (max-width:860px){ .mb .tboard.mixboard .tile[data-tile="invoices"],.mb .tboard.mixboard .tile[data-tile="cash"]{grid-column:1/-1!important} }
+@media (max-width:640px){ .mb .srow .num,.mb-dots{display:none} }

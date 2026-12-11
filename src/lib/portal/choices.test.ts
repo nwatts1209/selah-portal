@@ -14,7 +14,7 @@ const choice = (o: Partial<PortalChoice> = {}): PortalChoice => ({
   ...o,
 });
 const base: Portal = {
-  contact: null, company: null, engagements: [], documents: [], findings: [], questions: [], file_requests: [], files: [], meetings: [], messages: [],
+  contact: null, company: null, engagements: [], documents: [], findings: [], locked: [], questions: [], file_requests: [], files: [], meetings: [], messages: [],
   org: { consultantName: "Nathan Watts", consultantTitle: null, phone: null, email: null }, choices: [],
 };
 
