@@ -1,0 +1,319 @@
+<title>Telecom Line Audit</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Telecom Line Audit rebuild: Current Plan (features + used checkboxes + one-time costs) -> New Rate (kept features carry over) -> After The Audit summary -> results. Colors from design/DESIGN.md; dark + light. */
+:root{
+  --bg:#0B1222;--panel:#111A2E;--surface:rgba(17,26,46,.94);--surface2:rgba(25,36,60,.9);--line:rgba(160,178,214,.16);--line2:rgba(160,178,214,.3);
+  --text:#F1EEE6;--muted:#B4BAC6;--faint:#98A1B3;--gold:#C5A059;--gold-ink:#E3C88E;--lime:#6CC191;--blue:#8FB3EA;--red:#E37064;--amber:#E09A50;--violet:#B79CE6;
+  --side:#0A1120;--side-muted:#A9B1C1;--side-line:rgba(160,178,214,.14);
+  --glow:0 0 0 1px rgba(197,160,89,.5),0 0 18px rgba(197,160,89,.24);--shadow:0 10px 30px rgba(0,0,0,.35);
+  --serif:'Cinzel',Georgia,serif;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',Menlo,monospace;color-scheme:dark;
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#F4F4F4;--panel:#FFFFFF;--surface:rgba(255,255,255,.96);--surface2:#F7F6F2;--line:rgba(17,26,46,.12);--line2:rgba(17,26,46,.24);--text:#1F2433;--muted:#50555F;--faint:#696E78;--gold-ink:#8C6A2C;--lime:#2F7D52;--blue:#2F5FB0;--red:#B4443A;--amber:#A3600F;--violet:#6B4FA0;--side:#111A2E;--shadow:0 8px 24px rgba(17,26,46,.08);color-scheme:light}}
+:root[data-theme="light"]{--bg:#F4F4F4;--panel:#FFFFFF;--surface:rgba(255,255,255,.96);--surface2:#F7F6F2;--line:rgba(17,26,46,.12);--line2:rgba(17,26,46,.24);--text:#1F2433;--muted:#50555F;--faint:#696E78;--gold-ink:#8C6A2C;--lime:#2F7D52;--blue:#2F5FB0;--red:#B4443A;--amber:#A3600F;--violet:#6B4FA0;--side:#111A2E;--shadow:0 8px 24px rgba(17,26,46,.08);color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.mock{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px dashed var(--line2);background:color-mix(in srgb,var(--gold) 6%,transparent);font-size:12.5px;color:var(--muted)}
+.mock b{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink)}
+.main{max-width:1400px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left,0px)) 60px}
+.eyebrow{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-ink)}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.head h1{margin:0;font-family:var(--serif);font-size:26px;font-weight:600}
+.sub{color:var(--muted);font-size:13.5px;margin:2px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 13px;border-radius:10px;border:1px solid var(--line2);background:var(--surface2);font-weight:600;white-space:nowrap}
+.btn.sm{min-height:32px;padding:0 10px;font-size:12.5px}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#111A2E}
+.btn.ghost{background:transparent}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px 16px;box-shadow:var(--shadow);min-width:0;overflow-wrap:anywhere;--c:var(--gold)}
+.c-h{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.c-h .dot{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.c-h h3{margin:0;font-family:var(--serif);font-size:15.5px;flex:1;min-width:0}
+.meta{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.split{display:grid;grid-template-columns:minmax(0,var(--lw,58%)) 12px minmax(0,1fr);align-items:start}
+.drag{align-self:stretch;cursor:col-resize;display:grid;place-items:start center;padding-top:120px}
+.drag::before{content:"";width:4px;height:60px;border-radius:999px;background:var(--line2)}
+.drag:hover::before{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.col{display:grid;gap:14px;min-width:0}
+.sticky{position:sticky;top:12px}
+/* groups */
+.grp{margin:0;padding:12px 14px 14px;border:1px solid color-mix(in srgb,var(--g) 40%,transparent);border-left:4px solid var(--g);border-radius:14px;background:color-mix(in srgb,var(--g) 6%,var(--surface));min-width:0}
+.gh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px}
+.gh h2{margin:0;font-family:var(--serif);font-weight:600;font-size:16px;flex:1;min-width:0}
+.gdot{width:10px;height:10px;border-radius:3px;background:var(--g);box-shadow:0 0 8px var(--g);flex:none}
+.gtot{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--g)}
+.gnote{margin:0 0 10px;font-size:12px;color:var(--muted)}
+.grp .inp:focus,.grp .sel:focus{border-color:var(--g);box-shadow:0 0 0 1px var(--g);outline:none}
+.base{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px 12px;margin-bottom:12px}
+.fr{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fl{font-size:12px;font-weight:600;color:var(--muted)}
+.inp,.sel{min-height:38px;border-radius:10px;border:1px solid var(--line2);background:var(--surface2);padding:0 10px;width:100%;min-width:0}
+.aff{position:relative;min-width:0}.aff .pre,.aff .suf{position:absolute;top:50%;transform:translateY(-50%);color:var(--faint);font-size:12px;pointer-events:none}
+.aff .pre{left:9px}.aff .suf{right:9px}.aff.hp .inp{padding-left:20px}.aff.hs .inp{padding-right:44px}
+.sec{margin-top:12px;border-top:1px dashed var(--line2);padding-top:10px}
+.sech{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.sech b{font-size:13px;flex:1;min-width:0}
+.sech .meta{color:var(--faint)}
+/* item rows (features + one-time costs) */
+.items{display:grid;gap:8px}
+.item{display:grid;grid-template-columns:auto minmax(0,1.6fr) minmax(0,.9fr) minmax(0,.8fr) minmax(0,.9fr) minmax(0,.8fr) auto;gap:8px;align-items:end;padding:10px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);position:relative}
+.item.ot{grid-template-columns:minmax(0,1.6fr) minmax(0,1.1fr) minmax(0,.9fr) auto auto}
+.nouse .item{grid-template-columns:minmax(0,1.6fr) minmax(0,.9fr) minmax(0,.8fr) minmax(0,.9fr) minmax(0,.8fr) auto}
+.item .desc{grid-column:1/-1}
+.item .fl{font-size:11px}
+.item .inp{min-height:34px;font-size:13px}
+.item .sub-t{font-family:var(--mono);font-size:12px;font-weight:600;text-align:right;padding-bottom:8px;white-space:nowrap}
+.chk{display:flex;flex-direction:column;align-items:center;gap:4px;padding-bottom:6px}
+.chk input{width:20px;height:20px;accent-color:var(--lime);cursor:pointer}
+.chk span{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.item.off{opacity:.6;border-style:dashed}
+.item.off .sub-t{text-decoration:line-through;color:var(--faint)}
+.tag{position:absolute;right:10px;top:-9px;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:1px 8px;border-radius:999px;background:var(--panel);border:1px solid var(--g);color:var(--g)}
+.tag.drop{border-color:var(--red);color:var(--red)}
+.x{width:30px;height:30px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--muted);margin-bottom:3px}
+.x:hover{border-color:var(--red);color:var(--red)}
+.x[disabled]{opacity:.35;cursor:not-allowed}
+.empty{font-size:12.5px;color:var(--faint);padding:8px 2px}
+.tick{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);padding-bottom:9px;white-space:nowrap}
+.tick input{width:17px;height:17px;accent-color:var(--gold)}
+/* after audit summary */
+.sumg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.sbox{padding:10px 12px;border-radius:12px;background:var(--surface2);border:1px solid var(--line)}
+.sbox .k{font-size:11.5px;font-weight:600;color:var(--muted)}
+.sbox .v{font-family:var(--serif);font-weight:600;font-size:18px;line-height:1.2;margin-top:2px}
+.sbox .d{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.arrow{color:var(--faint);font-family:var(--sans);font-size:14px;margin:0 4px}
+.lst{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:4px;font-size:12.5px}
+.lst li{display:flex;gap:8px;justify-content:space-between;padding:5px 2px;border-bottom:1px solid var(--line)}
+.lst li b{font-family:var(--mono);font-weight:600;white-space:nowrap}
+.lst .k1{color:var(--lime)}.lst .k0{color:var(--red)}.lst .k2{color:var(--gold-ink)}
+/* results */
+.yr{font-family:var(--serif);font-size:clamp(30px,4vw,44px);font-weight:700;color:var(--lime);line-height:1.05}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
+.kpi{perspective:800px;cursor:pointer;border:0;background:none;padding:0;text-align:left;container-type:inline-size;min-width:0}
+.kpi-in{position:relative;display:grid;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.kpi.flip .kpi-in{transform:rotateY(180deg)}
+.kpi-f,.kpi-b{grid-area:1/1;min-height:92px;min-width:0;overflow-wrap:anywhere;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--surface2);border:1px solid var(--line);border-top:4px solid var(--kc);border-radius:14px;padding:10px 12px}
+.kpi-b{transform:rotateY(180deg);font-size:12px;color:var(--muted)}
+.kpi-f .k{font-size:12px;font-weight:600;color:var(--muted)}
+.kpi-f .v{font-family:var(--serif);font-size:clamp(16px,13cqw,22px);font-weight:600;margin-top:2px;color:var(--kc);line-height:1.15}
+.kpi-f .d{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.bars{display:flex;gap:18px;align-items:flex-end;height:120px;padding:0 6px;border-bottom:1px solid var(--line2)}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.bars b{font-family:var(--mono);font-size:12px}
+.bars i{display:block;width:100%;max-width:90px;border-radius:8px 8px 0 0;background:var(--bc);transition:height .35s}
+.barl{display:flex;gap:18px;padding:4px 6px 0;font-size:12px;color:var(--muted)}.barl span{flex:1;text-align:center}
+.rows{display:grid;margin-top:12px}
+.rows div{display:flex;justify-content:space-between;gap:12px;padding:7px 2px;border-bottom:1px solid var(--line);font-size:13px}
+.rows div span:last-child{font-family:var(--mono);font-weight:600;text-align:right}
+.rows div.tot{border-bottom:0;border-top:2px solid var(--gold);font-weight:700}
+.rows div.h{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-ink);border-bottom:0;padding-top:12px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.how{margin-top:12px;font-size:12px;color:var(--muted);background:color-mix(in srgb,var(--gold) 8%,transparent);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:8px 10px}
+.how code{font-family:var(--mono);font-size:11.5px;color:var(--text)}
+@media (max-width:980px){.split{grid-template-columns:minmax(0,1fr)}.drag{display:none}.sticky{position:static}}
+@media (max-width:640px){
+  .item,.nouse .item{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .item.ot{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .item .ttl{grid-column:1/-1}
+  .item .chk{grid-column:1/-1;flex-direction:row;justify-content:flex-start;padding:0}
+  .item .x{justify-self:end}
+  .item .sub-t{text-align:left;padding-bottom:6px}
+  .head h1{font-size:22px}
+}
+</style>
+<div class="mock"><b>Mockup</b> Telecom Line Audit, rebuilt. Sample numbers. Type in any box, check or uncheck features, add rows. Everything recalculates live.
+  <button class="btn sm ghost" id="theme" style="margin-left:auto">Light / Dark</button></div>
+<main class="main">
+  <div class="head"><div><div class="eyebrow">Calculators · Bill Audits</div><h1>Telecom Line Audit</h1>
+    <p class="sub">What they pay today, what the new rate costs, and what changes.</p></div>
+    <div style="display:flex;gap:8px"><button class="btn sm ghost" id="reset">Reset</button></div></div>
+
+  <div class="split" id="split">
+    <div class="col">
+      <!-- CURRENT -->
+      <section class="grp" style="--g:var(--blue)" aria-labelledby="h-cur">
+        <div class="gh"><span class="gdot"></span><h2 id="h-cur">Current Plan</h2><span class="gtot" id="t-cur"></span></div>
+        <p class="gnote">From their phone bill. Check <b>Used</b> on any feature they actually use: checked features carry over to the New Rate.</p>
+        <div class="base">
+          <div class="fr" style="grid-column:span 2"><label class="fl" for="c-name">Carrier / Plan</label><input class="inp" id="c-name" value="Current Carrier · Business Plan"></div>
+          <div class="fr"><label class="fl" for="c-lines">Number Of Lines</label><input class="inp" id="c-lines" type="number" min="0" step="1" inputmode="numeric"></div>
+          <div class="fr"><label class="fl" for="c-cost">Cost Per Line / Mo</label><div class="aff hp"><span class="pre">$</span><input class="inp" id="c-cost" type="number" min="0" step="0.01" inputmode="decimal"></div></div>
+        </div>
+        <div class="sec"><div class="sech"><b>Paid Features &amp; Add-Ons</b><span class="meta">Per line, per company, or both</span><button class="btn sm" data-add="cur-f">+ Add Feature</button></div><div class="items" id="cur-f"></div></div>
+        <div class="sec"><div class="sech"><b>One-Time Costs</b><span class="meta">Last 12 months</span><button class="btn sm" data-add="cur-o">+ Add Cost</button></div><div class="items" id="cur-o"></div></div>
+      </section>
+
+      <!-- NEW -->
+      <section class="grp" style="--g:var(--gold)" aria-labelledby="h-new">
+        <div class="gh"><span class="gdot"></span><h2 id="h-new">New Rate</h2><span class="gtot" id="t-new"></span></div>
+        <p class="gnote">The quote or renegotiated plan. Features checked as Used above show here automatically: set their new price. Everything in this box is being used.</p>
+        <div class="base">
+          <div class="fr" style="grid-column:span 2"><label class="fl" for="n-name">Carrier / Plan</label><input class="inp" id="n-name" value="New Carrier · Quote"></div>
+          <div class="fr"><label class="fl" for="n-lines">Number Of Lines</label><input class="inp" id="n-lines" type="number" min="0" step="1" inputmode="numeric"></div>
+          <div class="fr"><label class="fl" for="n-cost">Cost Per Line / Mo</label><div class="aff hp"><span class="pre">$</span><input class="inp" id="n-cost" type="number" min="0" step="0.01" inputmode="decimal"></div></div>
+        </div>
+        <div class="sec nouse"><div class="sech"><b>Paid Features &amp; Add-Ons</b><span class="meta" id="carry-n"></span><button class="btn sm" data-add="new-f">+ Add Feature</button></div><div class="items" id="new-f"></div></div>
+        <div class="sec"><div class="sech"><b>One-Time Costs</b><span class="meta">To switch or set up</span><button class="btn sm" data-add="new-o">+ Add Cost</button></div><div class="items" id="new-o"></div></div>
+      </section>
+
+      <!-- AFTER -->
+      <section class="grp" style="--g:var(--lime)" aria-labelledby="h-after">
+        <div class="gh"><span class="gdot"></span><h2 id="h-after">After The Audit</h2><span class="meta">Summary · no typing here</span></div>
+        <p class="gnote">Everything that changes, side by side.</p>
+        <div class="sumg" id="sum"></div>
+        <ul class="lst" id="sumlist"></ul>
+      </section>
+    </div>
+
+    <div class="drag" id="drag" title="Drag To Resize, Double-Click To Reset" role="separator" aria-orientation="vertical" aria-label="Drag To Resize"></div>
+
+    <div class="col sticky">
+      <section class="card" style="--c:var(--lime)" aria-live="polite">
+        <div class="c-h"><span class="dot"></span><h3>Results</h3><span class="meta">Live</span></div>
+        <div class="eyebrow">Yearly Savings</div>
+        <div class="yr" id="r-yr"></div>
+        <p class="sub" id="r-mo"></p>
+        <div class="kpis" id="kpis"></div>
+        <div class="bars"><div><b id="b-now"></b><i id="i-now" style="--bc:var(--red)"></i></div><div><b id="b-new"></b><i id="i-new" style="--bc:var(--lime)"></i></div></div>
+        <div class="barl"><span>Today / Mo</span><span>New / Mo</span></div>
+        <div class="rows" id="rows"></div>
+        <div class="how"><b>How It's Figured</b><br>
+          <code>Monthly = Lines × Cost Per Line + Σ(Feature Per Line × Its Lines) + Σ(Feature Per Company)</code><br>
+          Today counts every feature on the bill (used or not). The New Rate counts only what's in that box.
+          Year One adds one-time costs; refundable deposits are shown but not counted as a cost.</div>
+        <div class="acts"><button class="btn primary">Save As Finding</button><button class="btn">Add To Proposal</button><button class="btn ghost">Copy Results</button></div>
+      </section>
+    </div>
+  </div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>`${n<0?"−":""}$${Math.abs(Math.round(n)).toLocaleString("en-US")}`;
+const money2=n=>`${n<0?"−":""}$${Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+const N=x=>{const n=parseFloat(x);return Number.isFinite(n)?n:0};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const TYPES=["Activation Fee","Deposit (Refundable)","Equipment / Phones","Repair","Insurance Claim / Deductible","Early Termination Fee","Port-Out / Transfer Fee","Other"];
+let uid=1;const id=()=>"i"+(uid++);
+function seed(){uid=1;return{
+  cur:{lines:14,cost:42,f:[
+    {id:id(),title:"Device Protection",desc:"Insurance on each phone, $199 deductible per claim",perLine:15,lines:"",perCo:0,used:true},
+    {id:id(),title:"Mobile Hotspot",desc:"20 GB hotspot add-on",perLine:10,lines:4,perCo:0,used:true},
+    {id:id(),title:"International Calling",desc:"Calls to Canada and Mexico",perLine:10,lines:3,perCo:0,used:false},
+    {id:id(),title:"Visual Voicemail",desc:"Voicemail to text",perLine:3,lines:"",perCo:0,used:false},
+    {id:id(),title:"Account Manager Portal",desc:"Online admin dashboard",perLine:0,lines:"",perCo:25,used:false}],
+   o:[{id:id(),title:"Cracked Screen Repair",type:"Repair",amt:129,per:false},
+      {id:id(),title:"Lost Phone Claims (2)",type:"Insurance Claim / Deductible",amt:398,per:false}]},
+  nw:{lines:9,cost:30,f:[],o:[
+      {id:id(),title:"Activation",type:"Activation Fee",amt:35,per:true},
+      {id:id(),title:"Account Deposit",type:"Deposit (Refundable)",amt:500,per:false},
+      {id:id(),title:"Old Contract Buyout",type:"Early Termination Fee",amt:200,per:false}]},
+  newPrice:{}}}
+let S=seed();
+// new-rate prices for carried features (kept separately so unchecking/rechecking remembers them)
+function syncCarry(){
+  const kept=S.cur.f.filter(f=>f.used);
+  const added=S.nw.f.filter(f=>!f.from);
+  const carried=kept.map(k=>{const old=S.nw.f.find(f=>f.from===k.id);return old?Object.assign(old,{title:k.title,desc:k.desc}):(S.newPrice[k.id]||{id:id(),from:k.id,title:k.title,desc:k.desc,perLine:k.perLine,lines:k.lines,perCo:k.perCo})});
+  carried.forEach(c=>S.newPrice[c.from]=c);
+  S.nw.f=[...carried,...added];
+}
+const fLines=(f,all)=>f.lines===""||f.lines==null?all:Math.min(N(f.lines),all);
+const fCost=(f,all)=>N(f.perLine)*fLines(f,all)+N(f.perCo);
+const oCost=(o,all)=>N(o.amt)*(o.per?all:1);
+const isDep=o=>o.type==="Deposit (Refundable)";
+
+function featRow(f,side){
+  const all=S[side].lines, cur=side==="cur";
+  return `<div class="item ${cur&&!f.used?"off":""}" data-id="${f.id}" data-k="${side}-f">
+    ${cur?`<label class="chk"><input type="checkbox" data-f="used" ${f.used?"checked":""} aria-label="Used: ${esc(f.title)}"><span>Used</span></label>`:""}
+    ${!cur&&f.from?`<span class="tag">Kept From Current</span>`:""}${cur&&!f.used?`<span class="tag drop">Drop</span>`:""}
+    <div class="fr ttl"><label class="fl">Feature</label><input class="inp" data-f="title" value="${esc(f.title)}" placeholder="e.g. Device Protection"></div>
+    <div class="fr"><label class="fl">Per Line / Mo</label><div class="aff hp"><span class="pre">$</span><input class="inp" type="number" min="0" step="0.01" data-f="perLine" value="${f.perLine||""}" placeholder="0"></div></div>
+    <div class="fr"><label class="fl">On Lines</label><input class="inp" type="number" min="0" step="1" data-f="lines" value="${f.lines}" placeholder="All ${all}"></div>
+    <div class="fr"><label class="fl">Per Company / Mo</label><div class="aff hp"><span class="pre">$</span><input class="inp" type="number" min="0" step="0.01" data-f="perCo" value="${f.perCo||""}" placeholder="0"></div></div>
+    <div class="sub-t" data-sub>${money2(fCost(f,all))}/mo</div>
+    <button class="x" data-del title="${!cur&&f.from?"Uncheck Used in Current Plan to drop this":"Remove"}" aria-label="Remove ${esc(f.title)}" ${!cur&&f.from?"disabled":""}>✕</button>
+    <div class="fr desc"><input class="inp" data-f="desc" value="${esc(f.desc)}" placeholder="Description (what it is, what's included)" aria-label="Description"></div>
+  </div>`}
+function otRow(o,side){
+  return `<div class="item ot" data-id="${o.id}" data-k="${side}-o">
+    ${isDep(o)?`<span class="tag" style="--g:var(--blue)">Comes Back</span>`:""}
+    <div class="fr ttl"><label class="fl">Cost</label><input class="inp" data-f="title" value="${esc(o.title)}" placeholder="e.g. Activation"></div>
+    <div class="fr"><label class="fl">Type</label><select class="sel inp" data-f="type">${TYPES.map(t=>`<option ${t===o.type?"selected":""}>${t}</option>`).join("")}</select></div>
+    <div class="fr"><label class="fl">Amount</label><div class="aff hp"><span class="pre">$</span><input class="inp" type="number" min="0" step="0.01" data-f="amt" value="${o.amt||""}" placeholder="0"></div></div>
+    <label class="tick"><input type="checkbox" data-f="per" ${o.per?"checked":""}> × Each Line</label>
+    <button class="x" data-del aria-label="Remove ${esc(o.title)}">✕</button>
+  </div>`}
+function renderLists(){
+  syncCarry();
+  $("cur-f").innerHTML=S.cur.f.map(f=>featRow(f,"cur")).join("")||`<div class="empty">No paid features yet.</div>`;
+  $("new-f").innerHTML=S.nw.f.map(f=>featRow(f,"nw")).join("")||`<div class="empty">Check Used on a current feature, or add one.</div>`;
+  $("cur-o").innerHTML=S.cur.o.map(o=>otRow(o,"cur")).join("")||`<div class="empty">None.</div>`;
+  $("new-o").innerHTML=S.nw.o.map(o=>otRow(o,"nw")).join("")||`<div class="empty">None.</div>`;
+  const k=S.nw.f.filter(f=>f.from).length;$("carry-n").textContent=k?`${k} kept from current`:"";
+  calc();
+}
+function totals(side){
+  const s=S[side],all=N(s.lines),lines=all*N(s.cost),feats=s.f.reduce((a,f)=>a+fCost(f,all),0);
+  const ot=s.o.filter(o=>!isDep(o)).reduce((a,o)=>a+oCost(o,all),0),dep=s.o.filter(isDep).reduce((a,o)=>a+oCost(o,all),0);
+  return{all,lines,feats,mo:lines+feats,ot,dep};
+}
+function calc(){
+  const c=totals("cur"),n=totals("nw");
+  const unused=S.cur.f.filter(f=>!f.used),unusedMo=unused.reduce((a,f)=>a+fCost(f,c.all),0);
+  const mo=c.mo-n.mo,yr=mo*12,y1=(c.mo*12+c.ot)-(n.mo*12+n.ot),netOt=n.ot-c.ot,pay=mo>0?Math.max(0,n.ot)/mo:null;
+  $("t-cur").textContent=`${money2(c.mo)}/mo`;$("t-new").textContent=`${money2(n.mo)}/mo`;
+  document.querySelectorAll(".item[data-k$='-f']").forEach(el=>{const side=el.dataset.k.split("-")[0];const f=S[side].f.find(x=>x.id===el.dataset.id);if(f){el.querySelector("[data-sub]").textContent=`${money2(fCost(f,S[side].lines))}/mo`;const li=el.querySelector("[data-f=lines]");li.placeholder=`All ${S[side].lines}`}});
+  $("sum").innerHTML=[
+    ["Lines",`${c.all}<span class="arrow">→</span>${n.all}`,`${Math.max(0,c.all-n.all)} fewer lines`],
+    ["Cost Per Line",`${money2(N(S.cur.cost))}<span class="arrow">→</span>${money2(N(S.nw.cost))}`,"Base rate, before features"],
+    ["Features / Mo",`${money(c.feats)}<span class="arrow">→</span>${money(n.feats)}`,`${S.nw.f.filter(f=>f.from).length} kept · ${unused.length} dropped · ${S.nw.f.filter(f=>!f.from).length} added`],
+    ["Monthly Total",`${money(c.mo)}<span class="arrow">→</span>${money(n.mo)}`,`${money(mo)} less each month`],
+    ["One-Time Costs",`${money(c.ot)}<span class="arrow">→</span>${money(n.ot)}`,`Last 12 mo → to switch`],
+    ["Refundable Deposits",money(n.dep),"Paid up front, comes back"]
+  ].map(([k,v,d])=>`<div class="sbox"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join("");
+  $("sumlist").innerHTML=[
+    ...S.nw.f.filter(f=>f.from).map(f=>{const was=fCost(S.cur.f.find(x=>x.id===f.from),c.all),now=fCost(f,n.all);return`<li><span class="k1">✓ Keep · ${esc(f.title)}</span><b>${money2(was)} → ${money2(now)}/mo</b></li>`}),
+    ...unused.map(f=>`<li><span class="k0">✕ Drop · ${esc(f.title)} (not used)</span><b>−${money2(fCost(f,c.all))}/mo</b></li>`),
+    ...S.nw.f.filter(f=>!f.from).map(f=>`<li><span class="k2">＋ Add · ${esc(f.title)}</span><b>+${money2(fCost(f,n.all))}/mo</b></li>`)
+  ].join("");
+  $("r-yr").textContent=money(yr);$("r-yr").style.color=yr<0?"var(--red)":"var(--lime)";
+  $("r-mo").textContent=`${money(mo)} a month · ${c.mo?Math.round(mo/c.mo*100):0}% ${mo<0?"higher":"lower"}`;
+  const K=[["Monthly Savings",money(mo),`${money(c.mo)} → ${money(n.mo)}`,"var(--lime)","Today's monthly total minus the New Rate's monthly total."],
+    ["Year One Savings",money(y1),`Counts ${money(n.ot)} to switch`,"var(--gold-ink)","12 months of savings, plus this year's one-time costs on the current plan, minus the one-time costs to switch. Deposits not counted."],
+    ["Pays Back In",pay==null?"—":pay<0.05?"Right Away":`${pay.toFixed(1)} Mo`,`${money(n.ot)} to switch`,"var(--blue)","One-time costs to switch ÷ monthly savings."],
+    ["Lines Cut",String(Math.max(0,c.all-n.all)),`${c.all} → ${n.all}`,"var(--amber)","Current lines minus new lines."],
+    ["Unused Features",money(unusedMo)+"/mo",`${unused.length} not used`,"var(--red)","Features on today's bill that weren't checked as Used."]];
+  $("kpis").innerHTML=K.map(([k,v,d,col,back])=>`<button class="kpi" style="--kc:${col}" aria-label="${k}: ${v}. Tap for how it's figured."><div class="kpi-in"><div class="kpi-f"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div><div class="kpi-b">${back}</div></div></button>`).join("");
+  document.querySelectorAll(".kpi").forEach(e=>e.onclick=()=>e.classList.toggle("flip"));
+  const mx=Math.max(c.mo,n.mo,1);$("b-now").textContent=money(c.mo);$("b-new").textContent=money(n.mo);
+  $("i-now").style.height=c.mo/mx*80+"%";$("i-new").style.height=n.mo/mx*80+"%";
+  const R=[["h","Today"],["Lines",`${c.all} × ${money2(N(S.cur.cost))} = ${money2(c.lines)}`],["Features (all on bill)",money2(c.feats)],["Monthly",money2(c.mo)],["One-time (last 12 mo)",money2(c.ot)],
+    ["h","New Rate"],["Lines",`${n.all} × ${money2(N(S.nw.cost))} = ${money2(n.lines)}`],["Features (all used)",money2(n.feats)],["Monthly",money2(n.mo)],["One-time to switch",money2(n.ot)],["Refundable deposits",money2(n.dep)],
+    ["h","Savings"],["Per month",money2(mo)],["Year one (after one-time)",money2(y1)],["Every year after",money2(yr),1]];
+  $("rows").innerHTML=R.map(r=>r[0]==="h"?`<div class="h">${r[1]}</div>`:`<div class="${r[2]?"tot":""}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join("");
+}
+function bindBase(){[["c-lines","cur","lines"],["c-cost","cur","cost"],["n-lines","nw","lines"],["n-cost","nw","cost"]].forEach(([el,s,k])=>{$(el).value=S[s][k];$(el).oninput=e=>{S[s][k]=N(e.target.value);calc()}})}
+document.addEventListener("input",e=>{const it=e.target.closest(".item");if(!it)return;const[side,kind]=it.dataset.k.split("-");const arr=S[side][kind];const o=arr.find(x=>x.id===it.dataset.id);const f=e.target.dataset.f;if(!o||!f)return;
+  if(e.target.type==="checkbox"){o[f]=e.target.checked;if(f==="used"){renderLists();return}calc();return}
+  o[f]=["title","desc","type"].includes(f)?e.target.value:(f==="lines"&&e.target.value===""?"":N(e.target.value));
+  if(f==="type"){renderLists();return}
+  if(side==="cur"&&kind==="f"&&(f==="title"||f==="desc")){const c=S.nw.f.find(x=>x.from===o.id);if(c){c[f]=o[f];const el=document.querySelector(`.item[data-id="${c.id}"] [data-f="${f}"]`);if(el)el.value=o[f]}}
+  calc()});
+document.addEventListener("change",e=>{if(e.target.matches(".item select"))e.target.dispatchEvent(new Event("input",{bubbles:true}))});
+document.addEventListener("click",e=>{
+  const a=e.target.closest("[data-add]");if(a){const[side,kind]=a.dataset.add.split("-");const s=side==="cur"?"cur":"nw";
+    S[s][kind].push(kind==="f"?{id:id(),title:"",desc:"",perLine:0,lines:"",perCo:0,used:true}:{id:id(),title:"",type:"Other",amt:0,per:false});
+    renderLists();const last=$(a.dataset.add).lastElementChild?.querySelector("[data-f=title]");last?.focus();return}
+  const d=e.target.closest("[data-del]");if(d&&!d.disabled){const it=d.closest(".item");const[side,kind]=it.dataset.k.split("-");S[side][kind]=S[side][kind].filter(x=>x.id!==it.dataset.id);if(side==="cur")delete S.newPrice[it.dataset.id];renderLists()}});
+$("reset").onclick=()=>{S=seed();bindBase();renderLists()};
+$("theme").onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":!matchMedia("(prefers-color-scheme: light)").matches;r.dataset.theme=dark?"light":"dark"};
+// drag bar
+const sp=$("split");$("drag").onpointerdown=e=>{e.preventDefault();const r=sp.getBoundingClientRect();const mv=ev=>{const w=Math.min(Math.max(ev.clientX-r.left,420),r.width-340);sp.style.setProperty("--lw",w+"px")};const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up)};addEventListener("pointermove",mv);addEventListener("pointerup",up)};
+$("drag").ondblclick=()=>sp.style.removeProperty("--lw");
+bindBase();renderLists();
+</script>
