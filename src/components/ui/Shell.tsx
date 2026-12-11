@@ -44,7 +44,8 @@ const appName = () => `${company().name.split(/\s+/)[0]} Portal`;
 
 /**
  * Admin app frame. Every layout's pieces are rendered once and CSS shows the right ones for <html data-layout>
- * (set before paint, so there's no flash): Classic / Atelier / Command Center use the side menu; Forge uses the top bar.
+ * (set before paint, so there's no flash): Classic / Atelier / Command Center use the side menu; Forge uses the top bar;
+ * iPad Studio shows the side menu as a slim rail (items marked data-rail) with Search + More.
  * On phones every layout but Classic adds a bottom tab bar whose More button opens the full menu.
  */
 export function Shell({ children, userName, userId }: { children: React.ReactNode; userName: string; userId: string }) {
@@ -82,15 +83,18 @@ export function Shell({ children, userName, userId }: { children: React.ReactNod
               it.soon ? (
                 <button key={it.href} className="navitem soon" onClick={() => toast("Coming In A Later Phase")}><Icon name={it.icon} /><span className="nl">{it.label}</span><span className="soon-t">Later</span></button>
               ) : (
-                <Link key={it.href} href={it.href} title={it.label} className={isOn(path, it.href) ? "on" : ""}><Icon name={it.icon} /><span className="nl">{it.label}</span>{badge(it)}</Link>
+                <Link key={it.href} href={it.href} title={it.label} className={isOn(path, it.href) ? "on" : ""} data-rail={it.top || it.href === "/notifications" ? "" : undefined}><Icon name={it.icon} /><span className="nl">{it.label}</span>{badge(it)}</Link>
               ),
             )}
           </nav>
         ))}
+        {/* iPad Studio rail only: search + More (opens this menu as a full drawer) */}
+        <button type="button" className="side-rb" onClick={openPalette} aria-label="Search Or Jump To"><Icon name="search" /><span className="nl">Search</span></button>
+        <button type="button" className="side-rb" onClick={() => setOpen(true)} aria-label="More Menu Items"><Icon name="dots" /><span className="nl">More</span></button>
         <div className="spacer" />
         <div className="side-me" title={userName}><span className="sh-av">{initials(userName)}</span><span className="nl"><b>{userName.split("@")[0]}</b><small>Admin</small></span><ThemeToggle /></div>
         <nav className="nav">
-          <Link href="/settings" title="Settings" className={path.startsWith("/settings") ? "on" : ""}><Icon name="gear" /><span className="nl">Settings</span></Link>
+          <Link href="/settings" title="Settings" className={path.startsWith("/settings") ? "on" : ""} data-rail=""><Icon name="gear" /><span className="nl">Settings</span></Link>
           <form action="/auth/signout" method="post"><button className="navitem" type="submit" title="Sign Out"><Icon name="logout" /><span className="nl">Sign Out</span></button></form>
         </nav>
       </aside>

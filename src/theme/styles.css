@@ -1,7 +1,7 @@
 /* Selah appearance (DESIGN.md section 2b). Two independent choices, both picked in Settings → Appearance and saved per device:
    1. COLOR SCHEME  <html data-scheme="…"> (+ data-pal for the Forge / Ironwood metal, data-mood for Aurora).
       Only redefines --sl-* color tokens and the page background. Classic (Navy & Gold) = tokens.css as is.
-   2. LAYOUT        <html data-layout="…">: forge (default) | atelier | command | classic.
+   2. LAYOUT        <html data-layout="…">: forge (default) | tablet (iPad Studio) | atelier | command | classic.
       The app frame (side menu, Forge top bar, phone tab bar) and the card finish. Reads tokens only, never sets colors,
       so any scheme works with any layout.
    The init script (appearanceInit in src/lib/appearance.ts) sets both before paint. Nothing saved → Forge layout + Forge Copper.
@@ -447,13 +447,13 @@
   .tbrand b { display: block; font-size: 16px; overflow: hidden; text-overflow: ellipsis; }
 }
 /* Page title like the mockup: bigger Cinzel, actions sit on the title's baseline */
-:root[data-layout="forge"] .head { align-items: flex-end; }
-:root[data-layout="forge"] .head h1 { font-size: 30px; font-weight: 700; letter-spacing: .02em; }
+:root:is([data-layout="forge"], [data-layout="tablet"]) .head { align-items: flex-end; }
+:root:is([data-layout="forge"], [data-layout="tablet"]) .head h1 { font-size: 30px; font-weight: 700; letter-spacing: .02em; }
 @media (max-width: 900px) { :root[data-layout="forge"] .head h1 { font-size: 24px; } }
 /* Plates: cards and KPI tiles get the brushed sheen and four corner rivets (the tokens hide both in light mode) */
-:root[data-layout="forge"] :is(.card, .kpi) { background-image: var(--sl-sheen); }
-:root[data-layout="forge"] .kpi { position: relative; }
-:root[data-layout="forge"] :is(.card, .kpi)::before {
+:root:is([data-layout="forge"], [data-layout="tablet"]) :is(.card, .kpi) { background-image: var(--sl-sheen); }
+:root:is([data-layout="forge"], [data-layout="tablet"]) .kpi { position: relative; }
+:root:is([data-layout="forge"], [data-layout="tablet"]) :is(.card, .kpi)::before {
   content: ""; position: absolute; inset: 7px; pointer-events: none; border-radius: 12px;
   background:
     radial-gradient(circle at 0 0, var(--sl-rivet) 1.6px, transparent 2.2px) 0 0/100% 100% no-repeat,
@@ -461,13 +461,13 @@
     radial-gradient(circle at 0 100%, var(--sl-rivet) 1.6px, transparent 2.2px) 0 0/100% 100% no-repeat,
     radial-gradient(circle at 100% 100%, var(--sl-rivet) 1.6px, transparent 2.2px) 0 0/100% 100% no-repeat;
 }
-:root[data-layout="forge"] .tile.tbare > .card { background: none; }
-:root[data-layout="forge"] .tile.tbare > .card::before { display: none; }
+:root:is([data-layout="forge"], [data-layout="tablet"]) .tile.tbare > .card { background: none; }
+:root:is([data-layout="forge"], [data-layout="tablet"]) .tile.tbare > .card::before { display: none; }
 /* Sunk inputs, like a stamped plate; calm gold mono eyebrow on card headers */
-:root[data-layout="forge"] :is(.inp, .sel, .nf) { background-color: var(--sl-sunk); }
-:root[data-layout="forge"] .c-h h3 { font-weight: 600; }
-:root:is([data-layout="forge"], [data-layout="atelier"]) .c-h .meta { font-size: 10.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--sl-faint); }
-:root[data-layout="forge"] .c-h .meta { color: var(--sl-yellow-ink); }
+:root:is([data-layout="forge"], [data-layout="tablet"]) :is(.inp, .sel, .nf) { background-color: var(--sl-sunk); }
+:root:is([data-layout="forge"], [data-layout="tablet"]) .c-h h3 { font-weight: 600; }
+:root:is([data-layout="forge"], [data-layout="atelier"], [data-layout="tablet"]) .c-h .meta { font-size: 10.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--sl-faint); }
+:root:is([data-layout="forge"], [data-layout="tablet"]) .c-h .meta { color: var(--sl-yellow-ink); }
 /* Phone menu drawer (opened from the tab bar's More) */
 :root[data-layout="forge"] .side .nav a.on { background: var(--sl-nav-on-bg); color: var(--sl-nav-on-ink); box-shadow: inset 3px 0 0 var(--sl-yellow); }
 
@@ -548,6 +548,57 @@
 :root[data-layout="command"] .btn.primary { box-shadow: var(--sl-glow), 0 0 14px color-mix(in srgb, var(--sl-yellow) 30%, transparent); }
 :root[data-layout="command"] .tbl thead th:not(.sorted) { box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--sl-yellow) 35%, transparent); }
 
+/* ======================================================================
+   iPad Studio layout (DESIGN.md section 11) — a slim side rail (icon + label) instead of the top bar, Forge plates,
+   big touch targets, both orientations. Turned on automatically on tablets (src/lib/appearance.ts) or in Settings.
+   Rail shows the main items (data-rail); More opens the full menu as a drawer. Phones (< 700px) fall back to the tab bar.
+   Source: design/mockups/ipad/.
+   ====================================================================== */
+.side-rb { display: none; }
+:root[data-layout="tablet"] { --sl-radius: 18px;  --sl-radius-sm: 12px;  --sl-gap: 14px;  --sl-rec-rail: 280px;  --sl-rail-w: 100px; }
+:root[data-layout="tablet"] .app > .tbar { display: none; }
+/* Touch first: nothing smaller than a fingertip; 16px inputs so iPad Safari doesn't zoom in. */
+:root[data-layout="tablet"] :is(.btn, .tab, .segbtns button) { min-height: 44px; }
+:root[data-layout="tablet"] .btn.icon { min-width: 44px; }
+:root[data-layout="tablet"] :is(.inp, .sel, .nf input, textarea) { min-height: 44px; font-size: 16px; }
+@media (min-width: 700px) {
+  :root[data-layout="tablet"] .app { grid-template-columns: var(--sl-rail-w) minmax(0,1fr); align-content: stretch; }
+  :root[data-layout="tablet"] .mtop, :root[data-layout="tablet"] .app > .tabbar { display: none; }
+  :root[data-layout="tablet"][data-layout] .main { padding: calc(16px + env(safe-area-inset-top, 0px)) max(22px, env(safe-area-inset-right, 0px)) 28px 22px; }
+  :root[data-layout="tablet"][data-layout] .toast { bottom: 24px; }
+  :root[data-layout="tablet"][data-layout] .bulkbar { bottom: 20px; }
+  /* The rail */
+  :root[data-layout="tablet"] .side:not(.open) {
+    position: sticky; top: 0; height: 100vh; width: auto; transform: none; overflow: visible;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 8px calc(12px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+    align-items: stretch; gap: 2px;
+  }
+  :root[data-layout="tablet"] .side:not(.open) :is(.navlab, .brand div, .navcnt.soft, .nav form) { display: none; }
+  :root[data-layout="tablet"] .side:not(.open) .brand { justify-content: center; padding: 2px 0 12px; }
+  :root[data-layout="tablet"] .side:not(.open) .nav { gap: 2px; }
+  :root[data-layout="tablet"] .side:not(.open) .nav a:not([data-rail]) { display: none; }
+  :root[data-layout="tablet"] .side:not(.open) :is(.nav a, .side-rb) {
+    position: relative; flex-direction: column; justify-content: center; align-items: center; gap: 4px; min-height: 58px; padding: 7px 4px;
+    border-radius: 16px; font-size: 10.5px; font-weight: 650; letter-spacing: -.01em; text-align: center; color: var(--sl-side-muted);
+  }
+  :root[data-layout="tablet"] .side:not(.open) :is(.nav a, .side-rb) .nl { max-width: 100%; }
+  :root[data-layout="tablet"] .side:not(.open) .nav a.on { background: color-mix(in srgb, var(--sl-yellow) 20%, transparent); color: var(--sl-yellow-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sl-yellow) 55%, transparent), 0 10px 22px -14px var(--sl-yellow); }
+  :root[data-layout="tablet"] .side:not(.open) .nav .navcnt { position: absolute; top: 3px; right: 8px; min-width: 18px; height: 18px; padding: 0 5px; font-size: 10px; margin: 0; }
+  :root[data-layout="tablet"] .side:not(.open) .nav + .nav { border-top: 0; }
+  :root[data-layout="tablet"] .side-rb { display: flex; width: 100%; border: 0; background: none; cursor: pointer; }
+  :root[data-layout="tablet"] .side-rb:hover { color: var(--sl-side-text); }
+  :root[data-layout="tablet"] .side:not(.open) .side-me { display: flex; flex-direction: column; gap: 6px; padding: 6px 4px; margin: 6px 0 0; border: 0; }
+  :root[data-layout="tablet"] .side:not(.open) .side-me .nl { display: none; }
+  /* More: the full labeled menu slides over as a drawer */
+  :root[data-layout="tablet"] .side.open { position: fixed; left: 0; top: 0; bottom: 0; width: 280px; transform: none; z-index: 90; height: auto; overflow-y: auto; padding-top: calc(18px + env(safe-area-inset-top, 0px)); }
+  :root[data-layout="tablet"] .side.open .side-rb { display: none; }
+  :root[data-layout="tablet"] .side.open .side-me { display: flex; }
+}
+/* Short landscape screens: tighten the rail so every item fits without scrolling */
+@media (min-width: 700px) and (max-height: 760px) {
+  :root[data-layout="tablet"] .side:not(.open) :is(.nav a, .side-rb) { min-height: 50px; padding: 5px 4px; }
+}
+
 /* Classic layout = globals.css as is: side menu with a gold-tinted page-you're-on and a gold edge. */
 
 /* ######################################################################
@@ -592,6 +643,9 @@
 .ap-lay.forge { grid-template-columns: 1fr; grid-template-rows: 14px 1fr; padding: 0 0 8px; gap: 8px; }
 .ap-lay.forge .n { border-radius: 0; border: 0; border-bottom: 1px solid var(--sl-side-line); background-image: linear-gradient(90deg, var(--sl-champagne) 0 10px, transparent 10px 22px, var(--sl-nav-on-bg) 22px 44px, transparent 44px 48px, var(--sl-side-line) 48px 70px, transparent 70px 74px, var(--sl-side-line) 74px 96px, transparent 96px); background-size: auto 8px; background-position: 8px 3px; }
 .ap-lay.forge .b { padding: 0 8px; }
+.ap-lay.tablet { grid-template-columns: 16% 1fr; }
+.ap-lay.tablet .n { border-radius: 8px; background-image: linear-gradient(var(--sl-champagne), var(--sl-champagne)), linear-gradient(var(--sl-nav-on-bg), var(--sl-nav-on-bg)), linear-gradient(var(--sl-side-line), var(--sl-side-line)), linear-gradient(var(--sl-side-line), var(--sl-side-line)); background-size: 10px 10px, 14px 12px, 14px 8px, 14px 8px; background-position: 50% 6px, 50% 24px, 50% 42px, 50% 56px; }
+.ap-lay.tablet .b i:not(:first-child) { border-radius: 8px; background-image: var(--sl-sheen); }
 .ap-lay.forge .b i:not(:first-child) { border-radius: 8px; background-image: radial-gradient(circle at 4px 4px, var(--sl-text) 1px, transparent 1.6px), radial-gradient(circle at calc(100% - 4px) 4px, var(--sl-text) 1px, transparent 1.6px), var(--sl-sheen); }
 /* Atelier: side pill + slate band */
 .ap-lay.atelier .n { background-image: linear-gradient(var(--sl-nav-on-bg), var(--sl-nav-on-bg)); background-size: 76% 9px; border-radius: 8px; }
