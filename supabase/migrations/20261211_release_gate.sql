@@ -31,8 +31,8 @@ create or replace function public.release_invoice(p_engagement uuid)
 returns public.documents language sql stable security definer set search_path = public as $$
   select d.* from public.documents d join public.engagements e on e.id = p_engagement
   where d.engagement_id = p_engagement and d.doc_type = 'invoice' and d.status not in ('Draft', 'Void')
-    and (e.release_invoice_id is null or d.id = e.release_invoice_id)
-  order by (d.id = e.release_invoice_id) desc, coalesce(d.sent_at, d.created_at) desc
+  -- Same pick as src/lib/moneyBoard.ts gateInvoice(): the chosen one if it is still live, else the newest by issue date.
+  order by coalesce(d.id = e.release_invoice_id, false) desc, d.issue_date desc nulls last, coalesce(d.sent_at, d.created_at) desc
   limit 1
 $$;
 
@@ -67,6 +67,9 @@ end $$;
 revoke all on function public.release_invoice(uuid) from public, anon;
 revoke all on function public.release_level(uuid) from public, anon;
 revoke all on function public.set_engagement_released(uuid, boolean) from public, anon;
+-- Supabase grants new functions to signed-in users by default; only client_portal() (running as the owner) may call these two.
+revoke all on function public.release_invoice(uuid) from authenticated;
+revoke all on function public.release_level(uuid) from authenticated;
 grant execute on function public.set_engagement_released(uuid, boolean) to authenticated;
 
 -- Client Portal: same as before, plus each engagement's release state and locked findings shown as locked.
