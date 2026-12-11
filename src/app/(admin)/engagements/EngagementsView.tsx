@@ -149,7 +149,7 @@ export function EngagementsView({ engagements, types, companies, contacts, roles
         })}
         {!rows.length && <p className="note">{engagements.length ? `No ${eng.inSentencePlural} match these filters.` : `No ${eng.inSentencePlural} yet. Use New ${eng.singular} to add your first one.`}</p>}
       </div>}
-      {!studioOn && <SplitList id="engagements" list={<DataTable tableKey="engagements-list" rows={rows} onRowClick={(e) => (wide ? setSel(e.id) : router.push(`/engagements/${e.id}`))}
+      {!studioOn && <SplitList id="engagements" list={<DataTable tableKey="engagements-list" rows={rows} onRowClick={(e) => (wide ? setSel(e.id) : router.push(`/engagements/${e.id}`))} rowHref={(e) => (wide ? null : `/engagements/${e.id}`)}
           rowClass={(e) => (wide && picked?.id === e.id ? "pv-cur" : "")}
           bulk={{ table: "engagements", noun: "engagement", nameOf: (e) => e.name, ctx: { pickLists, options: { engagement_type_id: types.map((t) => ({ value: t.id, label: t.name })) } } }}
           empty={engagements.length ? `No ${eng.inSentencePlural} match these filters.` : `No ${eng.inSentencePlural} yet. Use New ${eng.singular} to add your first one.`}

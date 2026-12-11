@@ -153,7 +153,7 @@ export function EngagementView(p: Props) {
           <Link className="btn" href={`/engagements/${e.id}/report`}><Icon name="doc" />Report Builder</Link>
           <button className="btn primary shimmer" onClick={addFinding}><Icon name="plus" />Add {fnd.singular}</button>
         </div>
-        <DataTable tableKey="findings" rows={findings} bulk={{ table: "findings", noun: "finding", nameOf: (f) => f.title, ctx: { pickLists: p.pickLists } }} onRowClick={(f) => router.push(`/engagements/${e.id}/findings/${f.id}`)} empty={`No ${fnd.inSentencePlural} yet.`} columns={[
+        <DataTable tableKey="findings" rows={findings} bulk={{ table: "findings", noun: "finding", nameOf: (f) => f.title, ctx: { pickLists: p.pickLists } }} onRowClick={(f) => router.push(`/engagements/${e.id}/findings/${f.id}`)} rowHref={(f) => `/engagements/${e.id}/findings/${f.id}`} empty={`No ${fnd.inSentencePlural} yet.`} columns={[
           { key: "title", label: fnd.singular, width: 3, text: (f) => [f.title, approvedText(f)].filter(Boolean).join(" · "),
             render: (f) => <span className="ql-q"><b>{f.title}</b>{f.client_decision === "approved" && <ApprovedBadge f={f} />}</span> },
           { key: "category", label: "Category", width: 1.6, text: (f) => f.category ?? "" },

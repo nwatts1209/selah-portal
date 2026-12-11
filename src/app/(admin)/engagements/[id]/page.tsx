@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { getSessionProfile } from "@/lib/supabase/server";
+import { getSessionProfile, supabaseServer } from "@/lib/supabase/server";
 import { getCompanyLites, getContacts, getEngagementTypes, getPickLists, logoUrls } from "@/lib/data";
 import type { Company, Engagement, FileRow, Finding, Meeting, Note, Task } from "@/lib/types";
 import { getEngagementQuestions } from "@/lib/questionData";
@@ -27,12 +27,15 @@ const MOVED: Record<string, string> = { meetings: "activity&f=meeting", communic
 export default async function EngagementPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; f?: string }> }) {
   const { id } = await params; const { tab, f } = await searchParams;
   if (tab && MOVED[tab]) redirect(`/engagements/${id}?tab=${MOVED[tab]}`);
-  const { sb, profile } = await getSessionProfile();
-  const { data: e } = await sb.from("engagements").select("*").eq("id", id).maybeSingle();
+  // The login check and the engagement load run side by side.
+  const sbEarly = await supabaseServer();
+  const [{ sb, profile }, { data: e }] = await Promise.all([getSessionProfile(), sbEarly.from("engagements").select("*").eq("id", id).maybeSingle()]);
   if (!e) notFound();
   const eng = e as Engagement;
-  const [{ data: company }, types, companies, contacts, pickLists, qs, freq, fnd, tsk, mtg, fls, comms, svT, svV, svI, org, esv, docs, chk, docRows, notes, msgs, hist, actionStates] = await Promise.all([
-    sb.from("companies").select("*").eq("id", eng.company_id).maybeSingle(),
+  const [{ data: company, logos }, types, companies, contacts, pickLists, qs, freq, fnd, tsk, mtg, fls, comms, svT, svV, svI, org, esv, docs, chk, docRows, notes, msgs, hist, actionStates, { data: ownerRow }] = await Promise.all([
+    // Company and its logo link in one chain, so the logo doesn't wait for everything else.
+    sb.from("companies").select("*").eq("id", eng.company_id).maybeSingle()
+      .then(async (r) => ({ data: r.data, logos: r.data ? await logoUrls([r.data as Company]) : ({} as Record<string, string>) })),
     getEngagementTypes(), getCompanyLites(), getContacts(), getPickLists(),
     getEngagementQuestions(id),
     sb.from("file_requests").select("*").eq("engagement_id", id).order("sort").order("created_at"),
@@ -46,15 +49,15 @@ export default async function EngagementPage({ params, searchParams }: { params:
     sb.from("savings_invoices").select("*, documents(number, status)").eq("engagement_id", id),
     getOrgSettings(),
     sb.from("engagement_services").select("sort, services(*)").eq("engagement_id", id).order("sort"),
-    sb.from("documents").select("id, number, doc_type, status, sent_at, title, total, extras, created_at, document_lines(service_id, qty, rate)").eq("engagement_id", id).order("created_at", { ascending: false }),
+    sb.from("documents").select("id, number, doc_type, status, sent_at, title, total, extras, created_at, document_lines(service_id, qty, rate), signature_requests(document_id, kind, status, reminder_days, expires_at, created_at, completed_at)").eq("engagement_id", id).order("created_at", { ascending: false }),
     sb.from("engagement_checklist").select("item_key, done_at, skipped").eq("engagement_id", id),
     getDocRows({ engagementId: id }),
     sb.from("research_notes").select("*").eq("company_id", eng.company_id).or(`engagement_id.is.null,engagement_id.eq.${id}`).order("noted_on", { ascending: false }),
     sb.from("portal_messages").select("*").eq("engagement_id", id).order("created_at", { ascending: false }).limit(200),
     sb.from("engagement_stage_history").select("stage, entered_at").eq("engagement_id", id).order("entered_at"),
     getActionStates(),
+    eng.owner_id ? sb.from("profiles").select("full_name, email").eq("id", eng.owner_id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
-  const { data: ownerRow } = eng.owner_id ? await sb.from("profiles").select("full_name, email").eq("id", eng.owner_id).maybeSingle() : { data: null };
   const ownerName = (ownerRow?.full_name as string) || (ownerRow?.email as string) || "";
   const typeName = types.find((t) => t.id === eng.engagement_type_id)?.name ?? "";
   const vendors = (svV.data ?? []).map((v) => cleanVendor(v));
@@ -64,12 +67,10 @@ export default async function EngagementPage({ params, searchParams }: { params:
     return { ...i, amount: Number(i.amount), credit_share: Number(i.credit_share), fee_credit: Number(i.fee_credit), months_covered: Number(i.months_covered), number: d?.number ?? null, status: d?.status ?? null }; });
   // Next Step card: what the data says has happened, and what the one-click buttons need.
   type DocRow = { id: string; number: string | null; doc_type: string; status: string; sent_at: string | null; title: string | null; total: number; extras: Record<string, unknown> | null; document_lines: { service_id: string | null; qty: number; rate: number }[] };
-  const docList = (docs.data ?? []) as DocRow[];
-  const [{ data: sigRows }, logos] = await Promise.all([
-    docList.length ? sb.from("signature_requests").select("document_id, kind, status, reminder_days, expires_at, created_at, completed_at").in("document_id", docList.map((d) => d.id)) : Promise.resolve({ data: [] }),
-    company ? logoUrls([company as Company]) : Promise.resolve({} as Record<string, string>),
-  ]);
-  const sigs = (sigRows ?? []) as SigRow[];
+  // Signature requests come along with the documents (one trip instead of two).
+  const docsWithSigs = (docs.data ?? []) as (DocRow & { signature_requests?: SigRow[] | null })[];
+  const sigs: SigRow[] = docsWithSigs.flatMap((d) => d.signature_requests ?? []);
+  const docList: DocRow[] = docsWithSigs.map((d) => { const { signature_requests, ...rest } = d; void signature_requests; return rest; });
   const engServices = (esv.data ?? []).map((r) => (Array.isArray(r.services) ? r.services[0] : r.services)).filter(Boolean).map((r) => toService(r as Record<string, unknown>));
   const facts = factsFrom({
     primaryContactId: eng.primary_contact_id, contacts: contacts.filter((x) => x.company_id === eng.company_id), serviceCount: engServices.length || (eng.service_id ? 1 : 0),

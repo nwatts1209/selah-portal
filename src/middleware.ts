@@ -22,7 +22,10 @@ export async function middleware(request: NextRequest) {
       },
     },
   );
-  const { data: { user } } = await sb.auth.getUser();
+  // Verifies the login token locally with the project's public key (and refreshes it when it has expired),
+  // instead of a round trip to the sign-in server on every page.
+  const { data: claimsData } = await sb.auth.getClaims();
+  const user = claimsData?.claims?.sub ? { id: claimsData.claims.sub } : null;
   const path = request.nextUrl.pathname;
   // Already signed in and opening the sign-in page (e.g. the installed app's start screen): go straight in.
   // Not during a password reset, which signs you in first and then asks for the new password on /login.
