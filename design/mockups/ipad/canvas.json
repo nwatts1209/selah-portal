@@ -1,0 +1,17 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-11T01:01:18Z"},"title":"Selah iPad App","launch":{"view":"canvas"},"pages":[],
+"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":1210,"h":834,"title":"Home · Today","is_interactive":true,"radius":28},
+"Companies.dc.html":{"x":1290,"y":0,"w":1210,"h":834,"title":"Companies","is_interactive":true,"radius":28},
+"Contacts.dc.html":{"x":2580,"y":0,"w":1210,"h":834,"title":"Contacts","is_interactive":true,"radius":28},
+"Engagements.dc.html":{"x":3870,"y":0,"w":1210,"h":834,"title":"Engagements","is_interactive":true,"radius":28},
+"Company.dc.html":{"x":0,"y":1240,"w":1210,"h":834,"title":"Company Details","is_interactive":true,"radius":28},
+"Contact.dc.html":{"x":1290,"y":1240,"w":1210,"h":834,"title":"Contact Details","is_interactive":true,"radius":28},
+"Engagement.dc.html":{"x":2580,"y":1240,"w":1210,"h":834,"title":"Engagement Workspace","is_interactive":true,"radius":28},
+"Research.dc.html":{"x":3870,"y":1240,"w":1210,"h":834,"title":"Research Bench · Apple Pencil","is_interactive":true,"radius":28}
+},
+"order":["Main.dc.html","Companies.dc.html","Contacts.dc.html","Engagements.dc.html","Company.dc.html","Contact.dc.html","Engagement.dc.html","Research.dc.html"],
+"notes":{
+"t1":{"x":0,"y":-300,"text":"Selah iPad · Home And Lists","kind":"title1","maxW":5080},
+"t2":{"x":0,"y":960,"text":"Selah iPad · Records And Work","kind":"title1","maxW":5080}
+},
+"designSystems":[]}
