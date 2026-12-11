@@ -217,3 +217,8 @@
 .cp-pstep .t{min-width:0}
 .cp-pstep .t b{display:block;font-size:15px}
 .cp-pstep .t small{display:block;color:var(--sl-muted);font-size:13px}
+
+/* Published report (Report Builder → Publish To Client) */
+.cp-report{gap:12px}
+.cp-report b{display:block;font-size:15px;margin-bottom:4px}
+.cp-report p{margin:0;white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere}

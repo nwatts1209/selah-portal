@@ -1,0 +1,61 @@
+/* Finding Detail (FindingDetail.tsx; design/mockups/ipad/Finding.dc.html). Theme tokens only. */
+.fd-top{display:flex;align-items:center;gap:12px;margin-bottom:6px;min-width:0;flex-wrap:wrap}
+.fd-top .who{flex:1 1 260px;min-width:0}
+.fd-top h1{margin:2px 0 0;font-family:var(--sl-font-display);font-size:clamp(22px,3vw,30px);line-height:1.15;overflow-wrap:anywhere}
+.fd-top .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fd-top .pager{display:flex;gap:6px}
+.fd-top .btn.icon span{font-size:22px;line-height:1}
+.fd small{display:block;font-size:12px;color:var(--sl-muted)}
+
+.fd-nums{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-end}
+.fd-nums>div{min-width:0}
+.fd-nums b{font-size:20px;font-weight:800}
+.fd-nums .big b{font-size:40px;line-height:1;color:var(--sl-lime)}
+.fd-nums .big span{color:var(--sl-muted)}
+.fd-nums .conf{flex-basis:100%}
+.fd-nums .conf .segbtns{margin-top:4px}
+
+.fd-text{display:grid;gap:12px}
+.fd-text p{margin:2px 0 0;white-space:pre-wrap;line-height:1.5;overflow-wrap:anywhere}
+
+.fd-math{display:grid;gap:12px;min-width:0}
+.fd-math .vs{display:grid;grid-template-columns:auto minmax(60px,1fr) auto;gap:12px;align-items:center}
+.fd-math .vs b{font-size:22px;font-weight:800}
+.fd-math .vs b span{font-size:13px;color:var(--sl-muted);font-weight:600}
+.fd-math .vs b.ok{color:var(--sl-lime)}
+.fd-math .bar{display:grid;gap:4px}
+.fd-math .bar i{display:block;height:8px;border-radius:6px;background:var(--sl-amber)}
+.fd-math .bar i.after{background:var(--sl-lime)}
+.fd-math dl{margin:0;display:grid;gap:2px}
+.fd-math dl>div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--sl-line);min-width:0}
+.fd-math dt{color:var(--sl-muted);min-width:0;overflow-wrap:anywhere}
+.fd-math dd{margin:0;font-weight:700;white-space:nowrap}
+.fd-math dl>div.b dt,.fd-math dl>div.b dd{color:var(--sl-text);font-weight:800}
+.fd-math .btn,.fd-proof .btn{justify-self:start}
+
+.fd-proof{display:grid;gap:10px}
+
+.fd-who{display:grid;gap:10px}
+.fd-vis{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:14px;cursor:pointer;text-align:left;color:var(--sl-text);
+  border:1px solid color-mix(in srgb,var(--sl-amber) 55%,transparent);background:color-mix(in srgb,var(--sl-amber) 10%,var(--sl-surface))}
+.fd-vis.on{border-color:color-mix(in srgb,var(--sl-lime) 55%,transparent);background:color-mix(in srgb,var(--sl-lime) 10%,var(--sl-surface))}
+.fd-vis .t{flex:1;min-width:0}
+.fd-vis .t b{display:block}
+.fd-who .kv{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.fd-who .kv label,.fd-who .kv small{font-size:13px;color:var(--sl-muted)}
+.fd-who .kv select{width:auto;min-width:130px}
+
+.fd-prio button.on{background:var(--c);border-color:var(--c);color:var(--sl-on-red)}
+
+.fd-dec{display:grid;gap:8px}
+.fd-dec button{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 14px;border-radius:14px;border:1px solid var(--sl-line);background:var(--sl-sunk);color:var(--sl-text);font-weight:600;cursor:pointer;text-align:left}
+.fd-dec button i{width:14px;height:14px;border-radius:50%;border:2px solid var(--c);flex:none}
+.fd-dec button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--sl-surface))}
+.fd-dec button.on i{background:var(--c)}
+.fd-dec .note{margin:2px 0 0}
+
+.fd-notes{width:100%;min-height:110px;resize:vertical;font-size:15px;line-height:1.5}
+
+.fd-pick{display:grid;gap:4px;max-height:50vh;overflow:auto}
+.fd-pick .check{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;padding:8px 4px;border-bottom:1px solid var(--sl-line)}
+.fd-pick .check small{grid-column:2}

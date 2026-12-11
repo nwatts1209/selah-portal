@@ -58,6 +58,13 @@ export function SavingsView() {
         })}
         {!p.findings.length && !p.locked.length && <p className="cp-empty">We&apos;ll list savings here as we find them.</p>}
       </section>
+      {p.engagements.filter((e) => e.report && (e.report.summary?.trim() || e.report.next_steps?.trim())).map((e) => (
+        <section key={`r${e.id}`} className="cp-card cp-report" aria-label={`Your Report For ${e.name}`}>
+          <span className="cp-eyebrow">Your Report · {e.name}</span>
+          {e.report!.summary?.trim() && <div><b>Summary</b><p>{e.report!.summary}</p></div>}
+          {e.report!.next_steps?.trim() && <div><b>Next Steps</b><p>{e.report!.next_steps}</p></div>}
+        </section>
+      ))}
       {plans.map((pl) => (
         <section key={pl.e.id} className="cp-card cp-lockcard" aria-label={`Locked Sections For ${pl.e.name}`}>
           <span className="cp-eyebrow">{pl.e.name}</span>

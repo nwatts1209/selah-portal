@@ -18,7 +18,10 @@ export type PortalEngagement = {
   closed_date: string | null; client_now: string | null; client_next: string | null; service: string | null; type: string | null; history: Stage[];
   /** Release Gate (20261211_release_gate): when finding details open. Missing before that migration (= open right away). */
   release?: PortalRelease;
+  /** Published report text (20261212_finding_detail_report). Missing or null until Nathan publishes it. */
+  report?: PortalReport | null;
 };
+export type PortalReport = { summary: string | null; next_steps: string | null; published_at: string };
 /** rule: paid = when the invoice is paid in full · plan = step by step as payments come in · now = right away. level: steps open (1000 = all). */
 export type PortalRelease = { rule: "paid" | "plan" | "now"; payments: number; level: number; invoice_id: string | null };
 /** A finding the client can't open yet: only its category and the payment that opens it. */
