@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Selah iPad · Contacts</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}*{box-sizing:border-box;min-width:0}a{color:#F6B98E;text-decoration:none}a:hover{color:#FFD9BD}
+.app{width:1210px;height:834px;display:flex;overflow:hidden;color:#fff;font:14px/1.4 Inter,system-ui,sans-serif;background:radial-gradient(700px 420px at 88% -8%,rgba(255,255,255,.07),transparent 60%),linear-gradient(140deg,#3B4651 0%,#2A333C 48%,#191F25 100%)}
+.rail{width:84px;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 0 14px;background:rgba(14,18,22,.62);border-right:1px solid rgba(255,255,255,.09)}
+.logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font:700 20px Cinzel,serif;color:#191F25;background:linear-gradient(135deg,#E3C88E,#C8733A);margin-bottom:12px}
+.rl{width:72px;min-height:58px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:rgba(255,255,255,.74);font-size:10.5px;font-weight:600;border:0;background:none;cursor:pointer}
+.rl:hover{color:#fff}.rl.on{color:#FFD9BD;background:rgba(200,115,58,.2);box-shadow:inset 0 0 0 1px rgba(200,115,58,.6),0 10px 22px -12px #C8733A}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.main{flex:1;display:flex;flex-direction:column;gap:14px;padding:16px 22px 18px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.11);border-radius:20px;padding:14px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 40px -26px rgba(0,0,0,.7)}
+.eb{font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#E3C88E}
+.h1{margin:0;font:700 27px/1.15 Cinzel,serif}.h2{margin:0;font:600 15px/1.2 Cinzel,serif}
+.mu{color:rgba(255,255,255,.8)}.fa{color:rgba(255,255,255,.66)}.mono{font-family:"JetBrains Mono",monospace}
+.pill{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:99px;font-size:11.5px;font-weight:600;white-space:nowrap;border:1px solid}
+.p-cu{color:#F6B98E;border-color:rgba(200,115,58,.55);background:rgba(200,115,58,.16)}.p-gr{color:#7EE0AE;border-color:rgba(76,201,138,.5);background:rgba(76,201,138,.13)}.p-bl{color:#B5CEF3;border-color:rgba(143,179,234,.5);background:rgba(143,179,234,.13)}.p-am{color:#F6C189;border-color:rgba(240,166,90,.5);background:rgba(240,166,90,.13)}.p-rd{color:#FF9C9C;border-color:rgba(255,122,122,.5);background:rgba(255,122,122,.13)}.p-vi{color:#D8C8F6;border-color:rgba(199,178,240,.5);background:rgba(199,178,240,.13)}
+.btn{height:44px;padding:0 16px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;font:600 14px Inter,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;cursor:pointer}
+.btn.pri{border:0;background:linear-gradient(135deg,#D98448,#B5622D);box-shadow:0 10px 24px -10px #C8733A}
+.srch{flex:1;max-width:440px;height:46px;border-radius:15px;display:flex;align-items:center;gap:10px;padding:0 14px;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.72)}
+.srch input{flex:1;border:0;background:none;color:#fff;font:15px Inter,sans-serif;outline:0}.srch input::placeholder{color:rgba(255,255,255,.62)}
+.mg{display:grid;place-items:center;flex:none;border-radius:13px;font:800 14px Inter,sans-serif;color:#191F25}
+.row{display:flex;align-items:center;gap:10px}.ink{font:600 21px/1.15 Caveat,cursive;color:#F6B98E}
+</style>
+</helmet>
+
+<div class="app">
+    <nav class="rail" aria-label="Main">
+    <div class="logo">S</div>
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="6"><a href="{{n.href}}" class="{{n.cls}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{n.d}}"></path></svg><span>{{n.label}}</span></a></sc-for>
+    <div style="flex:1"></div>
+    <a href="Research.dc.html" class="rl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"></path></svg><span>Ink</span></a>
+    <div class="mg" style="width:42px;height:42px;border-radius:50%;background:#E3C88E;margin-top:8px">NW</div>
+  </nav>
+
+  <main class="main">
+    <header class="row" style="gap:14px">
+      <div style="flex:1"><div class="eb">17 Contacts · 7 Companies</div><h1 class="h1">Contacts</h1></div>
+      <label class="srch" style="max-width:300px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M21 21l-5-5"></path></svg><input placeholder="Name, Company, Role…" aria-label="Search Contacts"></label>
+      <div class="row" role="group" aria-label="Group" style="gap:2px;padding:4px;border-radius:15px;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.12)">
+        <button class="btn" style="height:38px;border:0;background:rgba(200,115,58,.25);color:#FFD9BD">Wall</button>
+        <button class="btn" style="height:38px;border:0;background:none">By Company</button>
+        <button class="btn" style="height:38px;border:0;background:none">Org Charts</button>
+      </div>
+      <button class="btn pri"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New Contact</button>
+    </header>
+
+    <div class="row" style="gap:6px">
+      <button class="pill p-cu" style="height:32px;padding:0 13px;cursor:pointer">Everyone</button>
+      <button class="pill" style="height:32px;padding:0 13px;cursor:pointer;color:#fff;border-color:rgba(255,255,255,.16);background:none">Decision Makers 6</button>
+      <button class="pill" style="height:32px;padding:0 13px;cursor:pointer;color:#fff;border-color:rgba(255,255,255,.16);background:none">Billing 4</button>
+      <button class="pill" style="height:32px;padding:0 13px;cursor:pointer;color:#fff;border-color:rgba(255,255,255,.16);background:none">Gone Quiet 3</button>
+      <span style="flex:1"></span>
+      <span class="row fa" style="gap:12px;font-size:11.5px"><span class="row" style="gap:5px"><i style="width:10px;height:10px;border-radius:50%;background:#C8733A"></i>This Week</span><span class="row" style="gap:5px"><i style="width:10px;height:10px;border-radius:50%;background:#E3C88E"></i>This Month</span><span class="row" style="gap:5px"><i style="width:10px;height:10px;border-radius:50%;background:#8FB3EA"></i>Gone Quiet</span></span>
+    </div>
+
+    <div style="flex:1;display:flex;min-height:0">
+      <section style="flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-content:start">
+        <sc-for list="{{cards}}" as="p" hint-placeholder-count="8">
+          <button onClick="{{p.pick}}" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px 12px;border-radius:18px;color:#fff;cursor:pointer;text-align:center;border:1px solid {{p.bd}};background:{{p.bg}};box-shadow:{{p.sh}}">
+            <span style="width:62px;height:62px;border-radius:50%;padding:3px;background:conic-gradient({{p.warm}} {{p.deg}},rgba(255,255,255,.1) 0)"><span class="mg" style="width:100%;height:100%;border-radius:50%;background:#2A333C;color:#fff;border:3px solid #232B33;font-size:16px">{{p.ini}}</span></span>
+            <span style="font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%">{{p.name}}</span>
+            <span class="fa" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%">{{p.role}}</span>
+            <span class="row" style="gap:6px;padding:3px 9px 3px 3px;border-radius:99px;background:rgba(255,255,255,.06);max-width:100%"><span class="mg" style="width:20px;height:20px;border-radius:6px;font-size:9px;background:{{p.cc}};color:{{p.ci}}">{{p.cm}}</span><span style="font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" class="mu">{{p.co}}</span></span>
+            <span class="mono fa" style="font-size:10.5px">{{p.touch}}</span>
+          </button>
+        </sc-for>
+      </section>
+
+      <div aria-label="Drag To Resize" style="width:22px;flex:none;display:grid;place-items:center;cursor:col-resize"><span style="width:4px;height:56px;border-radius:4px;background:rgba(227,200,142,.55);box-shadow:0 0 10px rgba(200,115,58,.6)"></span></div>
+
+      <section class="card" style="width:372px;flex:none;display:flex;flex-direction:column;gap:12px;padding:18px">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">
+          <span style="width:92px;height:92px;border-radius:50%;padding:4px;background:conic-gradient({{s.warm}} {{s.deg}},rgba(255,255,255,.1) 0);box-shadow:0 0 26px -6px {{s.warm}}"><span class="mg" style="width:100%;height:100%;border-radius:50%;background:#2A333C;color:#fff;border:4px solid #232B33;font-size:24px">{{s.ini}}</span></span>
+          <div style="font:700 21px/1.2 Cinzel,serif">{{s.name}}</div>
+          <div class="mu" style="font-size:13px">{{s.role}}</div>
+          <a href="Company.dc.html" class="row" style="gap:8px;padding:5px 12px 5px 5px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#fff"><span class="mg" style="width:26px;height:26px;border-radius:8px;font-size:10px;background:{{s.cc}};color:{{s.ci}}">{{s.cm}}</span><span style="font-size:12.5px;font-weight:600">{{s.co}}</span><span class="fa">›</span></a>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
+          <button class="btn" style="height:52px;flex-direction:column;gap:2px;font-size:11px;padding:0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg>Call</button>
+          <button class="btn" style="height:52px;flex-direction:column;gap:2px;font-size:11px;padding:0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>Text</button>
+          <button class="btn" style="height:52px;flex-direction:column;gap:2px;font-size:11px;padding:0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M3 6h18v12H3zM3 6l9 7 9-7"></path></svg>Email</button>
+          <button class="btn" style="height:52px;flex-direction:column;gap:2px;font-size:11px;padding:0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg>Ink</button>
+        </div>
+        <div style="display:grid;gap:0;font-size:13px">
+          <div class="row" style="padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08)"><span class="fa" style="flex:1">Roles</span><span class="row" style="gap:4px"><sc-for list="{{s.tags}}" as="t" hint-placeholder-count="2"><span class="pill p-bl" style="height:22px;font-size:11px">{{t}}</span></sc-for></span></div>
+          <div class="row" style="padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08)"><span class="fa" style="flex:1">Prefers</span><b>{{s.pref}}</b></div>
+          <div class="row" style="padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08)"><span class="fa" style="flex:1">Reports To</span><b>{{s.boss}}</b></div>
+          <div class="row" style="padding:7px 0"><span class="fa" style="flex:1">Last Touch</span><b style="color:{{s.warm}}">{{s.touch}}</b></div>
+        </div>
+        <div style="padding:10px 12px;border-radius:14px;background:rgba(255,248,236,.05);border:1px dashed rgba(227,200,142,.35)"><div class="eb" style="margin-bottom:2px">Latest Ink</div><div class="ink" style="font-size:19px">{{s.ink}}</div></div>
+        <a href="Contact.dc.html" class="btn pri" style="margin-top:auto">Open Contact</a>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1210,"height":834}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { sel: 0 }; }
+  renderVals() {
+    const ME = 'Contacts.dc.html', ME2 = 'Contact.dc.html';
+    const NAV = [
+      ['Home','Main.dc.html','M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
+      ['Companies','Companies.dc.html','M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M2 21h20'],
+      ['Contacts','Contacts.dc.html','M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M22 20v-1a4 4 0 0 0-3-3.9M16 5.1a3 3 0 0 1 0 5.8'],
+      ['Engagements','Engagements.dc.html','M3 8h18v12H3zM8 8V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3M3 13h18'],
+      ['Money','Money.dc.html','M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6'],
+      ['Research','Research.dc.html','M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14M21 21l-6-6M10 7v6M7 10h6']
+    ];
+    const nav = NAV.map(n => ({ label: n[0], href: n[1], d: n[2], cls: 'rl' + (n[1] === ME || (ME2 && n[1] === ME2) ? ' on' : '') }));
+
+    const HOT = '#C8733A', WARM = '#E3C88E', COOL = '#8FB3EA';
+    const P = (ini, name, role, co, cm, cc, ci, warm, deg, touch, tags, pref, boss, ink) => ({ ini, name, role, co, cm, cc, ci, warm, deg, touch, tags, pref, boss, ink });
+    const people = [
+      P('DW','Dana Whitfield','Practice Manager','Juniper Flats Veterinary','JF','#E3C88E','#191F25',HOT,'330deg','Today · Email',['Day-To-Day','Billing'],'Text','Dr. Marcus Ellery','Linen contract auto-renews 3/1'),
+      P('ME','Dr. Marcus Ellery','Owner','Juniper Flats Veterinary','JF','#E3C88E','#191F25',WARM,'220deg','9 Days · Meeting',['Decision Maker'],'Phone','—','Wants savings shown monthly'),
+      P('PN','Priya Natarajan','COO','Copperline Logistics','CL','#C8733A','#fff',HOT,'340deg','Yesterday · Call',['Decision Maker','Champion'],'Email','Owner','Loves the vendor map view'),
+      P('SP','Sam Patel','AP Lead','Copperline Logistics','CL','#C8733A','#fff',HOT,'300deg','2 Days · Files',['Billing'],'Email','Priya Natarajan','Sends bills on Fridays'),
+      P('TR','Tom Reyes','Controller','Ridgeway Auto Group','RA','#4CC98A','#191F25',WARM,'250deg','6 Days · Email',['Billing','Decision Maker'],'Phone','GM','Call 4:30 about carriers'),
+      P('AM','Alicia Moreno','Office Manager','Harbor & Pine Dental','HP','#C7B2F0','#191F25',HOT,'320deg','Today · Meeting',['Day-To-Day'],'Text','Dr. Lin','Uploads bills from phone'),
+      P('BO','Ben Okafor','Director','Brightside Montessori','BM','#8FB3EA','#191F25',WARM,'200deg','3 Days · Question',['Decision Maker'],'Email','Board','Asked about payment plan'),
+      P('GL','Grace Lindqvist','Owner','Mesa Verde Bakery','MV','rgba(255,255,255,.2)','#fff',COOL,'90deg','34 Days · Email',['Decision Maker'],'Phone','—','Referral from Dana')
+    ];
+    const sel = this.state.sel;
+    const cards = people.map((p, i) => ({ ...p, pick: () => this.setState({ sel: i }),
+      bd: i === sel ? 'rgba(200,115,58,.75)' : 'rgba(255,255,255,.09)',
+      bg: i === sel ? 'linear-gradient(180deg,rgba(200,115,58,.22),rgba(200,115,58,.06))' : 'rgba(255,255,255,.045)',
+      sh: i === sel ? '0 14px 28px -16px #C8733A' : 'none' }));
+    return { nav, cards, s: people[sel] };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Selah iPad · Meeting Mode</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}*{box-sizing:border-box;min-width:0}a{color:#F6B98E;text-decoration:none}a:hover{color:#FFD9BD}
+.app{width:1210px;height:834px;display:flex;overflow:hidden;color:#fff;font:14px/1.4 Inter,system-ui,sans-serif;background:radial-gradient(700px 420px at 88% -8%,rgba(255,255,255,.07),transparent 60%),linear-gradient(140deg,#3B4651 0%,#2A333C 48%,#191F25 100%)}
+.rail{width:84px;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 0 14px;background:rgba(14,18,22,.62);border-right:1px solid rgba(255,255,255,.09)}
+.logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font:700 20px Cinzel,serif;color:#191F25;background:linear-gradient(135deg,#E3C88E,#C8733A);margin-bottom:12px}
+.rl{width:72px;min-height:58px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:rgba(255,255,255,.74);font-size:10.5px;font-weight:600;border:0;background:none;cursor:pointer}
+.rl:hover{color:#fff}.rl.on{color:#FFD9BD;background:rgba(200,115,58,.2);box-shadow:inset 0 0 0 1px rgba(200,115,58,.6),0 10px 22px -12px #C8733A}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.main{flex:1;display:flex;flex-direction:column;gap:14px;padding:16px 22px 18px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.11);border-radius:20px;padding:14px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 40px -26px rgba(0,0,0,.7)}
+.eb{font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#E3C88E}
+.h1{margin:0;font:700 27px/1.15 Cinzel,serif}.h2{margin:0;font:600 15px/1.2 Cinzel,serif}
+.mu{color:rgba(255,255,255,.8)}.fa{color:rgba(255,255,255,.66)}.mono{font-family:"JetBrains Mono",monospace}
+.pill{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:99px;font-size:11.5px;font-weight:600;white-space:nowrap;border:1px solid}
+.p-cu{color:#F6B98E;border-color:rgba(200,115,58,.55);background:rgba(200,115,58,.16)}.p-gr{color:#7EE0AE;border-color:rgba(76,201,138,.5);background:rgba(76,201,138,.13)}.p-bl{color:#B5CEF3;border-color:rgba(143,179,234,.5);background:rgba(143,179,234,.13)}.p-am{color:#F6C189;border-color:rgba(240,166,90,.5);background:rgba(240,166,90,.13)}.p-rd{color:#FF9C9C;border-color:rgba(255,122,122,.5);background:rgba(255,122,122,.13)}.p-vi{color:#D8C8F6;border-color:rgba(199,178,240,.5);background:rgba(199,178,240,.13)}
+.btn{height:44px;padding:0 16px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;font:600 14px Inter,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;cursor:pointer}
+.btn.pri{border:0;background:linear-gradient(135deg,#D98448,#B5622D);box-shadow:0 10px 24px -10px #C8733A}
+.srch{flex:1;max-width:440px;height:46px;border-radius:15px;display:flex;align-items:center;gap:10px;padding:0 14px;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.72)}
+.srch input{flex:1;border:0;background:none;color:#fff;font:15px Inter,sans-serif;outline:0}.srch input::placeholder{color:rgba(255,255,255,.62)}
+.mg{display:grid;place-items:center;flex:none;border-radius:13px;font:800 14px Inter,sans-serif;color:#191F25}
+.row{display:flex;align-items:center;gap:10px}.ink{font:600 21px/1.15 Caveat,cursive;color:#F6B98E}
+</style>
+</helmet>
+
+<div class="app">
+    <nav class="rail" aria-label="Main">
+    <div class="logo">S</div>
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="6"><a href="{{n.href}}" class="{{n.cls}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{n.d}}"></path></svg><span>{{n.label}}</span></a></sc-for>
+    <div style="flex:1"></div>
+    <a href="Research.dc.html" class="rl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"></path></svg><span>Ink</span></a>
+    <div class="mg" style="width:42px;height:42px;border-radius:50%;background:#E3C88E;margin-top:8px">NW</div>
+  </nav>
+
+  <main class="main" style="gap:12px">
+    <header class="row" style="gap:14px">
+      <a href="Main.dc.html" class="btn" aria-label="Back To Home" style="width:44px;padding:0">‹</a>
+      <div style="flex:1"><div class="eb">Meeting Mode · Copperline Logistics · Video Call</div><h1 class="h1" style="font-size:24px">Findings Walkthrough</h1></div>
+      <span class="row mono" style="gap:8px;height:40px;padding:0 14px;border-radius:12px;background:rgba(255,122,122,.12);border:1px solid rgba(255,122,122,.45);color:#FF9C9C;font-size:13px"><span style="width:9px;height:9px;border-radius:50%;background:#FF7A7A;box-shadow:0 0 10px #FF7A7A"></span>18:42 · Notes On</span>
+      <button class="btn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v12H3zM8 21h8M12 17v4"></path></svg>Share Screen</button>
+      <button class="btn pri">End &amp; Recap</button>
+    </header>
+
+    <div style="flex:1;display:flex;gap:12px;min-height:0">
+      <section class="card" style="width:220px;flex:none;display:flex;flex-direction:column;gap:6px">
+        <div class="eb">Agenda</div>
+        <sc-for list="{{agenda}}" as="a" hint-placeholder-count="6">
+          <div class="row" style="gap:9px;min-height:36px">
+            <span class="mg" style="width:22px;height:22px;border-radius:50%;font-size:11px;background:{{a.bg}};color:{{a.fg}};border:1.5px solid {{a.bd}}">{{a.mark}}</span>
+            <span style="flex:1;font-size:12.5px;line-height:1.25;color:{{a.tc}}">{{a.t}}</span>
+            <span class="mono fa" style="font-size:10px">{{a.m}}</span>
+          </div>
+        </sc-for>
+        <div style="margin-top:auto;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)">
+          <div class="eb" style="margin-bottom:6px">On The Call</div>
+          <div class="row" style="gap:6px">
+            <span class="mg" style="width:34px;height:34px;border-radius:50%;background:#C8733A;color:#fff;font-size:12px">PN</span>
+            <span class="mg" style="width:34px;height:34px;border-radius:50%;background:#E3C88E;font-size:12px">SP</span>
+            <span class="mg" style="width:34px;height:34px;border-radius:50%;background:#8FB3EA;font-size:12px">NW</span>
+          </div>
+        </div>
+      </section>
+
+      <section style="flex:1;display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div class="card" style="flex:1;display:flex;flex-direction:column;gap:14px;padding:22px 26px;border-color:rgba(200,115,58,.5);background:radial-gradient(500px 260px at 80% 0%,rgba(200,115,58,.16),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02))">
+          <div class="row"><span class="eb" style="flex:1">Finding {{n}} Of {{total}} · What The Client Sees</span><span class="{{f.pc}}">{{f.area}}</span></div>
+          <h2 class="h1" style="font-size:30px">{{f.title}}</h2>
+          <div class="fa" style="font-size:15px;line-height:1.5;max-width:560px">{{f.why}}</div>
+          <div style="display:grid;grid-template-columns:70px 1fr;gap:10px 14px;align-items:center;margin-top:6px">
+            <span class="eb" style="color:#FF9C9C">Today</span><span style="height:26px;border-radius:8px;width:100%;background:linear-gradient(90deg,#FF7A7A,#F0A65A);box-shadow:0 0 16px rgba(255,122,122,.35)"></span>
+            <span class="eb" style="color:#7EE0AE">After</span><span style="height:26px;border-radius:8px;width:{{f.w}};background:#4CC98A;box-shadow:0 0 16px rgba(76,201,138,.4)"></span>
+          </div>
+          <div class="row" style="gap:8px;flex-wrap:wrap"><span class="fa" style="font-size:12px">Proof:</span><sc-for list="{{f.proof}}" as="p" hint-placeholder-count="2"><span class="pill p-bl">{{p}}</span></sc-for></div>
+          <div class="row" style="gap:28px;margin-top:4px">
+            <div><div class="eb" style="color:#FF9C9C">Today</div><b style="font-size:26px;color:#FF9C9C">{{f.now}}</b></div>
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:30px;height:30px;color:#E3C88E"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+            <div><div class="eb" style="color:#7EE0AE">After</div><b style="font-size:26px;color:#7EE0AE">{{f.after}}</b></div>
+            <span style="flex:1"></span>
+            <div style="text-align:right"><div class="eb">Saves Each Year</div><b style="font-size:40px;line-height:1;color:#7EE0AE">{{f.amt}}</b></div>
+          </div>
+          <div class="row" style="gap:10px;margin-top:auto">
+            <button onClick="{{prev}}" class="btn" aria-label="Previous Finding" style="width:52px;padding:0;font-size:20px">‹</button>
+            <sc-for list="{{choices}}" as="c" hint-placeholder-count="3">
+              <button onClick="{{c.pick}}" class="btn" style="flex:1;height:52px;font-size:14px;border-color:{{c.bd}};background:{{c.bg}};color:{{c.fg}}">{{c.label}}</button>
+            </sc-for>
+            <button onClick="{{next}}" class="btn" aria-label="Next Finding" style="width:52px;padding:0;font-size:20px">›</button>
+          </div>
+        </div>
+        <div class="row" style="gap:6px;justify-content:center">
+          <sc-for list="{{dots}}" as="d" hint-placeholder-count="4"><span style="width:{{d.w}};height:8px;border-radius:5px;background:{{d.c}}"></span></sc-for>
+        </div>
+      </section>
+
+      <section class="card" style="width:256px;flex:none;display:flex;flex-direction:column;gap:8px;padding:14px">
+        <div class="row"><span class="eb" style="flex:1">My Notes</span><span class="pill p-am" style="height:20px;font-size:10px">Internal</span></div>
+        <div style="flex:1;border-radius:14px;background:#FBF8F2;padding:10px 14px;background-image:repeating-linear-gradient(180deg,transparent 0 33px,#E6DECF 33px 34px);overflow:hidden">
+          <div class="ink" style="color:#2A3A55;font-size:22px;line-height:34px">Priya: "card fees = yes, do it now"</div>
+          <div class="ink" style="color:#2A3A55;font-size:22px;line-height:34px">Sam owns the CardPoint call</div>
+          <div class="ink" style="color:#B5602A;font-size:22px;line-height:34px">dispatch → wants demo first</div>
+        </div>
+        <div class="eb" style="margin-top:4px">Decided So Far</div>
+        <div class="row" style="gap:6px;flex-wrap:wrap"><span class="pill p-gr">{{yes}}</span><span class="pill p-bl">{{think}}</span><span class="pill p-rd">{{no}}</span></div>
+        <div class="fa" style="font-size:11px;line-height:1.4">Answers save to each Finding's Client Decision.</div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1210,"height":834}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { i: 1, dec: { 0: 0 } }; }
+  renderVals() {
+    const ME = 'Main.dc.html', ME2 = null;
+    const NAV = [
+      ['Home','Main.dc.html','M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
+      ['Companies','Companies.dc.html','M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M2 21h20'],
+      ['Contacts','Contacts.dc.html','M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M22 20v-1a4 4 0 0 0-3-3.9M16 5.1a3 3 0 0 1 0 5.8'],
+      ['Engagements','Engagements.dc.html','M3 8h18v12H3zM8 8V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3M3 13h18'],
+      ['Money','Money.dc.html','M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6'],
+      ['Research','Research.dc.html','M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14M21 21l-6-6M10 7v6M7 10h6']
+    ];
+    const nav = NAV.map(n => ({ label: n[0], href: n[1], d: n[2], cls: 'rl' + (n[1] === ME || (ME2 && n[1] === ME2) ? ' on' : '') }));
+
+    const F = [
+      { title: 'Dispatch Typed Twice', area: 'Process', pc: 'pill p-cu', why: 'Orders are keyed into the job board, then again into billing. About 6 hours a week goes to retyping.', now: '6 Hrs / Wk', after: '0.5 Hrs / Wk', amt: '$15.6K', w: '9%', proof: ['Staff Interview', 'Job Board Export'] },
+      { title: 'Card Fees On Tiered Pricing', area: 'Vendor & Bill', pc: 'pill p-gr', why: 'Your card processor charges a blended 3.41%. Businesses your size pay about 2.62% on a pass-through plan.', now: '3.41%', after: '2.62%', amt: '$14.2K', w: '77%', proof: ['Aug Statement', 'Sep Statement', 'Pricing Schedule'] },
+      { title: 'Fuel Cards Matched By Hand', area: 'Process', pc: 'pill p-cu', why: 'Fuel card charges are matched to trucks by hand each week. The card company can tag them automatically.', now: '4 Hrs / Wk', after: 'Automatic', amt: '$8.2K', w: '4%', proof: ['Fuel Card Report', 'Staff Interview'] },
+      { title: 'Duplicate Phone Lines At Yard 2', area: 'Vendor & Bill', pc: 'pill p-gr', why: 'Yard 2 has two phone plans covering the same 9 lines. One can be cancelled with no change for staff.', now: '2 Plans', after: '1 Plan', amt: '$6.1K', w: '50%', proof: ['Brightline Bill · Yard 2', 'Line Inventory'] }
+    ];
+    const i = this.state.i, dec = this.state.dec, f = F[i];
+    const C = [['They Said Yes','#4CC98A','#7EE0AE'],['Thinking About It','#8FB3EA','#B5CEF3'],['Not Now','#FF7A7A','#FF9C9C']];
+    const choices = C.map((c, k) => { const on = dec[i] === k;
+      return { label: c[0], pick: () => this.setState({ dec: { ...dec, [i]: k } }), bd: on ? c[1] : 'rgba(255,255,255,.16)', bg: on ? c[1] + '33' : 'rgba(255,255,255,.06)', fg: on ? c[2] : '#fff' }; });
+    const A = [['Hello & Goals','2m'],['Savings Scorecard','5m'],['Go Through Findings','20m'],['Payment Plan & Release','5m'],['Next Steps','3m']];
+    const agenda = A.map((a, k) => { const st = k < 2 ? 'done' : k === 2 ? 'now' : 'next';
+      return { t: a[0], m: a[1], mark: st === 'done' ? '✓' : String(k + 1),
+        bg: st === 'done' ? '#4CC98A' : st === 'now' ? 'rgba(200,115,58,.3)' : 'transparent', fg: '#fff', bd: st === 'done' ? '#4CC98A' : st === 'now' ? '#C8733A' : 'rgba(255,255,255,.3)',
+        tc: st === 'next' ? 'rgba(255,255,255,.7)' : '#fff' }; });
+    const dots = F.map((x, k) => ({ w: k === i ? '28px' : '8px', c: k === i ? '#C8733A' : dec[k] === 0 ? '#4CC98A' : dec[k] === 1 ? '#8FB3EA' : dec[k] === 2 ? '#FF7A7A' : 'rgba(255,255,255,.25)' }));
+    const vals = Object.values(dec);
+    return { nav, f, n: i + 1, total: F.length, choices, agenda, dots,
+      prev: () => this.setState({ i: (i + F.length - 1) % F.length }), next: () => this.setState({ i: (i + 1) % F.length }),
+      yes: vals.filter(v => v === 0).length + ' Yes', think: vals.filter(v => v === 1).length + ' Thinking', no: vals.filter(v => v === 2).length + ' No' };
+  }
+}
+</script>
+</body>
+</html>

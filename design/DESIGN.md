@@ -12,14 +12,14 @@ The layout and behavior reference is `design/reference-mockup.html` (the approve
 |---|---|---|
 | 1 | **Mockup first.** Show a clickable mockup with sample data and wait for approval before building real pages. | Every new page/feature |
 | 2 | **Everything comes from the theme file and the terms file.** No hard-coded colors, sizes, radii, shadows or app words. | All code |
-| 3 | **Rearrange Tiles.** Any page with cards/tiles (details pages, dashboards, home) gets Rearrange / Reset / Cancel / Save: drag to move, resize width and height, resize small tiles inside a main tile, hide/show tiles. Saved per user. | Details pages, dashboards, any tile page |
+| 3 | **Rearrange Tiles.** Any page with cards/tiles (details pages, dashboards, home) gets Rearrange / Reset / Cancel / Save: drag to move, resize width and height, resize small tiles inside a main tile, hide/show tiles. Saved per user. (iPad: press and hold to start, section 11.) | Details pages, dashboards, any tile page |
 | 4 | **Customizable Dashboards.** Dashboard-style pages use the shared Dashboard + Card Builder system (section 8), not one-off hard-coded cards. | Admin Home, Financials, Pipeline, any overview page |
 | 5 | **Resizable table columns.** Every table and every card with columns: drag a header edge to resize, double-click to reset, "Reset Columns" option, widths saved per user. | Every table |
-| 6 | **Glow Rail table headers** (section 6). Never plain headers. | Every table |
+| 6 | **Glow Rail table headers** (section 6). Never plain headers. (iPad: lists are cards + a preview pane instead of tables, section 11.) | Every table |
 | 7 | **No horizontal scrolling anywhere.** Everything is fluid, fills the full screen width, and shrinks cleanly. | Every page |
 | 8 | **Drag bar between side-by-side panes** (form + preview, list + details, folders + files). Panes become tabs on phones. | Split layouts |
 | 9 | **Compact KPI tiles that flip** to show their description on the back. | Metric tiles |
-| 9b | **Tap for details.** If a tile or card stands for a list of things (a count, a money total, "Waiting On Clients"), tapping it opens the shared **Details panel** (`DetailsPanel.tsx`): a drawer on the right on desktop, a bottom sheet on phones, with the number, what it means, filter chips and the real rows, each opening its record. The small ⓘ on the tile flips it instead. Tiles in a row page with ‹ › (swipe on phones). Cards that show only part of a list get a **See All ›** button that opens the same panel. A tile holding one fixed value (a price, a timeline, "Last Contact") has nothing behind it, so it keeps tap-to-flip. | Metric tiles, summary cards |
+| 9b | **Tap for details.** If a tile or card stands for a list of things (a count, a money total, "Waiting On Clients"), tapping it opens the shared **Details panel** (`DetailsPanel.tsx`): a drawer on the right on desktop, a bottom sheet on phones, with the number, what it means, filter chips and the real rows, each opening its record. The small ⓘ on the tile flips it instead. Tiles in a row page with ‹ › (swipe on phones). Cards that show only part of a list get a **See All ›** button that opens the same panel. A tile holding one fixed value (a price, a timeline, "Last Contact") has nothing behind it, so it keeps tap-to-flip. (iPad: the Details panel opens as a side pane, section 11.) | Metric tiles, summary cards |
 | 10 | **Title Case** for every heading, label, button, tab and column header. | All UI text |
 | 11 | **Text never breaks mid-word.** Overflow is cut off with "…" and shows in full in a hover helper. | All UI text |
 | 12 | **Documents/PDFs on white paper**, fit-to-width, with zoom, in both dark and light mode. | Document previews, proposals, invoices, deliverables |
@@ -75,6 +75,7 @@ Settings → Appearance has two independent choices, both saved per device (like
   - **Forge** (default, `crm-blend-forge.html`): top menu bar on desktop (main items + More menu, bell, Light/Dark, account menu with Settings / Sign Out), bottom tab bar on phones (Home, Companies, Contacts, Work, More → full menu). Riveted plate cards with a brushed sheen, sunk inputs, Cinzel titles, gold mono card eyebrows.
   - **Atelier** (Theme C, `crm-blend-atelier.html`): labeled side menu with a solid pill and a user card at the foot, icon-only menu at 901–1180px, slate metric band on KPI tiles (in the scheme's metal), roomier cards.
   - **Command Center** (Theme D): floating side rail with a lit gold edge, gold pill (glowing) for the page you're on, gold-filled tabs, lit card edges, gold table-header rule.
+  - **iPad Studio** (`tablet`, section 11): slim side rail with icon + label (Home, Notifications, Companies, Contacts, Engagements, Services, Documents, Search, More, Settings), Forge plates, 44px touch targets, 16px inputs. Chosen automatically on a tablet when nothing is saved on that device; phones under 700px fall back to the tab bar.
   - **Classic**: the original side menu and card finish.
   - Every layout but Classic: pill buttons/toggles, phone bottom tab bar, user card + Light/Dark live in the menu (not repeated in page headers).
 - The Shell (`src/components/ui/Shell.tsx`) renders the side menu, the Forge top bar and the phone tab bar once from one shared menu list; CSS shows the right pieces for the layout. Sticky panels use `top: calc(var(--sl-shell-top) + …)` so they sit under the Forge top bar.
@@ -95,7 +96,7 @@ Rules: schemes only redefine tokens + page background; layouts only use tokens. 
 - Text contrast is never low: secondary text is `--sl-muted`, never dimmer.
 
 ## 4. Layout
-- **Shell:** depends on the Layout (section 2b). Classic: collapsible left sidebar (icon + label, active item = soft gold tint with a gold left bar, Settings pinned at the bottom), a slide-out drawer with a sticky top bar under 900px. Forge: top menu bar + phone tab bar. Atelier / Command Center: side menu + phone tab bar.
+- **Shell:** depends on the Layout (section 2b). Classic: collapsible left sidebar (icon + label, active item = soft gold tint with a gold left bar, Settings pinned at the bottom), a slide-out drawer with a sticky top bar under 900px. Forge: top menu bar + phone tab bar. Atelier / Command Center: side menu + phone tab bar. iPad app: Studio side rail (section 11).
 - **Header:** page title + one-line subtitle on the left; theme toggle + user chip on the right.
 - **Full width**, no max-width. Tight gaps (14px), no big empty spaces.
 - **Card grid:** 12 columns. Card sizes: S ¼, M ⅓, L ½, W ⅔, XL full. Under 1180px, S/M go to ½ and L/W to full. Under 620px everything is full width except S, which sits 2 per row.
@@ -175,3 +176,21 @@ Nothing typed is lost unless it's saved or thrown away on purpose. Built once, u
 - Forms/pages whose state lives in React use `useDraft({ form, label, value, setValue, version, save })` (`src/lib/drafts/useDraft.tsx`). Call `clear()` only after the server confirms the save. RecordForm and the document editor already do.
 - `UnsavedHost` (in both app shells) asks Save Changes / Leave, Keep Draft / Undo Changes And Leave (red, press-and-hold) before links and Back, uses the browser prompt on tab close, and warns (never blocks) on Sign Out.
 - Drafts are per person + page + record in localStorage, survive logout, and expire after 14 days. Use `hasUnsavedChanges()` (`src/lib/drafts/guard.ts`) before anything destructive.
+
+## 11. Tablet (iPad App) Rules — Approved By Nathan, Dec 11 2026
+The iPad app has its own "Studio" look; it does not copy the website or the phone app. Mockups: `design/mockups/ipad/`.
+These four rules replace the ones above **on iPad only**. Everything else in this file still applies.
+
+| Old Rule | iPad Rule |
+|---|---|
+| Forge top menu bar (section 4) | **Studio side rail:** a slim left rail with icon + label (Home, Companies, Contacts, Engagements, Money, Research), Ink at the bottom, user chip last. Easier to reach with a thumb. |
+| Glow Rail tables with resizable columns (rules 5, 6, section 6) | **Card list + preview pane:** lists are tappable cards on the left; the selected record previews on the right, with the drag bar between them (rule 8). Big touch targets, no tiny column edges. Glow Rail tables stay on the website. |
+| Rearrange via a drag handle (rule 3, section 7) | **Press and hold to rearrange:** hold a tile until tiles jiggle, then drag and resize, like the iPad home screen. Reset / Cancel / Save still apply. |
+| Details panel as an overlay drawer (rule 9b) | **Details as a side pane:** tapping a tile opens the Details panel beside the list (an inspector pane), so you never lose your place. The ⓘ still flips the tile. |
+
+**Also on iPad:**
+- **Both orientations.** Landscape (1210 × 834 on an 11" iPad Pro) is the main layout. Portrait (834 × 1194) restacks the same pieces (side-by-side panes stack, wide rows become 2-column grids); it never just shrinks.
+- **Touch first.** Every tap target is at least 44px. Nothing depends on hover.
+- **Apple Pencil (Ink).** Bills and PDFs open on white paper (rule 12) with pen, highlighter, lasso and eraser. Lasso turns a marked line into a Finding. Handwritten notes are read into text and linked to the right company, contact and engagement. Ink notes are internal unless marked otherwise.
+- **Everything stays contained** (section above) is checked at both orientations before shipping.
+
