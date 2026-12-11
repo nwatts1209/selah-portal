@@ -106,6 +106,12 @@ button.rec-score:hover .rec-score-t b{color:var(--sl-yellow-ink)}
   .sl-split{grid-template-columns:minmax(0,1fr)}
   .sl-split>.dragbar,.sl-prev{display:none}
 }
+/* iPad Studio (DESIGN.md section 11): list + preview from 1000px, so an 11" iPad in landscape gets the pane. Matches STUDIO_SPLIT_MIN. */
+@media (min-width:1000px) and (max-width:1199px){
+  :root[data-layout="tablet"] .sl-split:not(.nopv){grid-template-columns:minmax(0,1fr) 12px var(--pw,340px)}
+  :root[data-layout="tablet"] .sl-split>.dragbar{display:block}
+  :root[data-layout="tablet"] .sl-prev{display:block}
+}
 
 /* Record number chip after a name (e.g. ENG-1041). */
 .rec-num{display:inline-block;vertical-align:middle;margin-left:8px;font-family:var(--sl-font-mono);font-size:11.5px;font-weight:600;letter-spacing:.04em;color:var(--sl-muted);border:1px solid var(--sl-line-strong);border-radius:99px;padding:1px 8px;white-space:nowrap}

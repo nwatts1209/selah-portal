@@ -21,6 +21,9 @@ import type { CompanyLite, Contact, Engagement, EngagementType, PickLists, Role 
 import { STAGES, money, fmtDate } from "@/lib/types";
 import { journey, stagePlan, type Journey } from "@/lib/journey";
 import { TelemetryBlade } from "@/components/crm/CrmBlocks";
+import { useStudio } from "@/lib/useStudio";
+import { Mono, StageBlade, StagePill, monoOf, stageColor } from "@/components/studio/Studio";
+import { kMoney } from "@/components/studio/StudioList";
 
 export const STATUS_PILL_E: Record<string, string> = { Active: "p-info", "On Hold": "p-att", Complete: "p-done", Lost: "p-mute" };
 export function feeText(e: Pick<Engagement, "fee_type" | "fee_amount" | "hourly_rate" | "contingency_pct">) {
@@ -73,6 +76,7 @@ export function EngagementsView({ engagements, types, companies, contacts, roles
 
   // List + preview (Forge CRM mockup): on wide screens a row shows in the preview pane; elsewhere it opens the page.
   const wide = useWide();
+  const studioOn = useStudio();
   const [sel, setSel] = useState<string | null>(null);
   const picked = rows.find((e) => e.id === sel) ?? (wide ? rows[0] : undefined);
   const today = new Date().toISOString().slice(0, 10);
@@ -126,7 +130,26 @@ export function EngagementsView({ engagements, types, companies, contacts, roles
         <div className="field-row"><span className="fl">Show</span><div className="segbtns" role="group" aria-label="Show">{([["all", "All"], ["on", "On Track"], ["behind", "Behind"], ["waiting", "Waiting On Client"]] as const).map(([k, l]) => <button key={k} type="button" className={track === k ? "on" : ""} aria-pressed={track === k} onClick={() => setTrack(k)}>{l}</button>)}</div></div>
         <div className="field-row"><label className="fl" htmlFor="es">Status</label><select id="es" className="sel" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All Statuses</option>{["Active", "On Hold", "Complete", "Lost"].map((s) => <option key={s}>{s}</option>)}</select></div>
       </div>
-      <SplitList id="engagements" list={<DataTable tableKey="engagements-list" rows={rows} onRowClick={(e) => (wide ? setSel(e.id) : router.push(`/engagements/${e.id}`))}
+      {studioOn && <div className="ecards" role="list" aria-label={eng.plural}>
+        {rows.map((e) => {
+          const cp = coById[e.company_id], j = journeys[e.id], open = openTasks(e.id), late = open.filter((x) => x.due_date && x.due_date < today).length, behind = isBehind(e), s = savings(e.id);
+          return <Link key={e.id} href={`/engagements/${e.id}`} className="card ecard" role="listitem">
+            <div className="row"><Mono text={monoOf(cp?.name ?? e.name)} color={stageColor(e.stage)} size={32} /><span className="co">{cp?.name ?? ""}</span><StagePill stage={e.stage} /></div>
+            <div className="ttl">{e.name}</div>
+            <div><StageBlade stage={e.stage} />
+              <div className="ewhen" style={{ marginTop: 5 }}><span>{j?.dayNumber ? `Day ${j.dayNumber}${j.totalPlan ? ` / ${j.totalPlan}` : ""}` : e.status}</span>
+                <span style={behind ? { color: "var(--sl-red)" } : undefined}>{behind ? "Behind · " : ""}{e.target_end_date ? `Due ${fmtDate(e.target_end_date)}` : "No Target Date"}</span></div></div>
+            <div className="foot">
+              <div><small>Fee</small><b>{feeText(e)}</b></div>
+              <div><small>Found / Yr</small><b style={{ color: s ? "var(--sl-lime)" : undefined }}>{s ? kMoney(s) : "—"}</b></div>
+              <span className="sp" />
+              {open.length > 0 && <span className={`pill ${late ? "p-bad" : "p-att"}`}>{open.length} {open.length === 1 ? term("task").singular : term("task").plural}{late ? ` · ${late} Late` : ""}</span>}
+            </div>
+          </Link>;
+        })}
+        {!rows.length && <p className="note">{engagements.length ? `No ${eng.inSentencePlural} match these filters.` : `No ${eng.inSentencePlural} yet. Use New ${eng.singular} to add your first one.`}</p>}
+      </div>}
+      {!studioOn && <SplitList id="engagements" list={<DataTable tableKey="engagements-list" rows={rows} onRowClick={(e) => (wide ? setSel(e.id) : router.push(`/engagements/${e.id}`))}
           rowClass={(e) => (wide && picked?.id === e.id ? "pv-cur" : "")}
           bulk={{ table: "engagements", noun: "engagement", nameOf: (e) => e.name, ctx: { pickLists, options: { engagement_type_id: types.map((t) => ({ value: t.id, label: t.name })) } } }}
           empty={engagements.length ? `No ${eng.inSentencePlural} match these filters.` : `No ${eng.inSentencePlural} yet. Use New ${eng.singular} to add your first one.`}
@@ -151,7 +174,7 @@ export function EngagementsView({ engagements, types, companies, contacts, roles
               { icon: "target", label: "Target End", value: picked.target_end_date ? fmtDate(picked.target_end_date) : null },
             ]}
             foot={<Link className="btn primary" href={`/engagements/${picked.id}`}>Open {eng.singular}</Link>} />;
-        })() : null} />
+        })() : null} />}
     </> },
     listTile({ id: "duesoon", title: "Due Soon", meta: "Next 7 Days", w: 12, color: "var(--sl-red)", empty: "Nothing due this week.", rows: dueRows, details: { groups: ["Late", "This Week"] } }),
     listTile({ id: "ending", title: "Ending Soon", meta: "Target End", w: 12, color: "var(--sl-blue-soft)", empty: "No target dates set.", rows: endingSoon }),

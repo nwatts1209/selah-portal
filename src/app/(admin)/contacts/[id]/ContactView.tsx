@@ -25,6 +25,8 @@ import { term, pluralOf } from "@/lib/terms";
 import type { Company, CompanyLite, Contact, Folder, Location, PickLists, Role } from "@/lib/types";
 import { fullName, initials, fmtDate } from "@/lib/types";
 import type { CrmData } from "@/lib/crmData";
+import { useStudio } from "@/lib/useStudio";
+import { ConnectsHub, Ring, Story, type StoryItem } from "@/components/studio/Studio";
 import type { ActItem, ActSource } from "@/lib/engagementV2";
 import { contactTouches, relationshipStrength, type Touch } from "@/lib/relationship";
 import { nextActions } from "@/lib/nextActions";
@@ -131,6 +133,7 @@ export function ContactView({ contact: c, allContacts, roles, pickLists, compani
   }), [c, s.lastDays, today, crm.tasks]);
   const feed: ActItem[] = [...touches].sort((a, b) => b.at.localeCompare(a.at)).map((t, i) => ({ key: `${t.kind}-${t.at}-${i}`, kind: "note" as ActItem["kind"], source: TOUCH_SRC[t.kind], refId: String(i), at: t.at, title: t.title || TOUCH_LABEL[t.kind], sub: TOUCH_LABEL[t.kind], upcoming: false }));
   const primaryRole = myRoles[0]?.name;
+  const studioOn = useStudio();
   const crmTiles: TileDef[] = [
     { id: "nba", title: "Next Best Actions", meta: `For ${c.first_name}`, w: 24, color: "var(--sl-yellow)",
       body: <NextBestActions actions={actions} saved={crm.actionStates} today={today} /> },
@@ -144,6 +147,17 @@ export function ContactView({ contact: c, allContacts, roles, pickLists, compani
         { k: co.singular, v: company ? <Link href={`/companies/${company.id}`}>{company.name}</Link> : "—" },
         { k: "Best Way", v: c.preferred_contact_method ?? "—" },
       ]} /> },
+    // iPad Studio extras (design/mockups/ipad/Contact.dc.html): who and what this person links to, and their story.
+    ...(studioOn ? [
+      { id: "connects", title: "How It All Connects", meta: "Tap A Group", w: 12, color: "var(--sl-blue-soft)",
+        body: <ConnectsHub center={<Ring value={s.score} size={56} stroke={5} color={s.color} label={initials(c)} title={`${s.tier}, ${s.score} of 100`} />} groups={[
+          { label: co.singular, n: company ? 1 : 0, items: company ? [company.name] : [], href: company ? `/companies/${company.id}` : `/contacts/${c.id}` },
+          { label: eng.plural, n: engagements.length, items: engagements.map((x) => x.name), href: company ? `/companies/${company.id}?tab=engagements` : `/contacts/${c.id}` },
+          { label: "People", n: coworkers.length + directs.length + (boss ? 1 : 0), items: [...(boss ? [boss] : []), ...directs, ...coworkers].map((x) => fullName(x)), href: company ? `/companies/${company.id}?tab=contacts` : `/contacts/${c.id}` },
+          { label: "Touches", n: touches.length, items: [...touches].sort((a, b) => b.at.localeCompare(a.at)).map((t) => t.title || TOUCH_LABEL[t.kind]), href: `/contacts/${c.id}?tab=communications` },
+        ]} /> },
+      { id: "story", title: "Story So Far", w: 12, color: "var(--sl-yellow)", body: <Story items={touches.map((t): StoryItem => ({ at: t.at, what: t.title || TOUCH_LABEL[t.kind], color: t.kind === "meeting" || t.kind === "call" ? "var(--sl-violet)" : "var(--sl-blue-soft)" }))} /> },
+    ] : []),
     ...(company ? [{ id: "tasks", title: "Tasks", w: 24, color: "var(--sl-amber)", body: <TasksCard tasks={crm.tasks} today={today} who={taskWho} setWho={setTaskWho} /> }] : []),
   ];
 
