@@ -54,9 +54,11 @@ export function contactColumns({ allContacts, roles, companies, compact = false,
 export const contactBulk = (companies: CompanyLite[]): BulkOptions<Contact> =>
   ({ table: "contacts", noun: "contact", nameOf: fullName, ctx: { pickLists: {}, companies } });
 
-export function ContactsTable({ tableKey, contacts, allContacts, roles, companies, pickCompanies, onOpen, compact, rowClass, empty, strength }: {
+export function ContactsTable({ tableKey, contacts, allContacts, roles, companies, pickCompanies, onOpen, compact, rowClass, empty, strength, hrefOf }: {
   strength?: Record<string, Strength>;
   tableKey: string; contacts: Contact[]; allContacts: Contact[]; roles: Role[]; companies?: CompanyLite[]; onOpen: (id: string) => void;
+  /** The contact page a row opens, so it can start loading on first touch. */
+  hrefOf?: (id: string) => string | null;
   /** Companies offered in Bulk Edit when the table has no company column (e.g. on a company page). */
   pickCompanies?: CompanyLite[];
   /** Fewer columns (the Contacts list page). */
@@ -66,7 +68,7 @@ export function ContactsTable({ tableKey, contacts, allContacts, roles, companie
 }) {
   const ct = term("contact");
   return (
-    <DataTable tableKey={tableKey} rows={contacts} onRowClick={(c) => onOpen(c.id)} empty={empty ?? `No ${ct.inSentencePlural} yet.`} rowClass={rowClass}
+    <DataTable tableKey={tableKey} rows={contacts} onRowClick={(c) => onOpen(c.id)} rowHref={hrefOf ? (c) => hrefOf(c.id) : undefined} empty={empty ?? `No ${ct.inSentencePlural} yet.`} rowClass={rowClass}
       bulk={contactBulk(companies ?? pickCompanies ?? [])}
       columns={contactColumns({ allContacts, roles, companies, compact, strength })} />
   );

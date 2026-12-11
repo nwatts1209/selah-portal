@@ -60,7 +60,7 @@ export function DocumentsList({ rows, names, today, tableKey, showCompany = true
         <div className="grow searchbox"><label className="fl" htmlFor={`${tableKey}-q`} style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Search {doc.plural}</label>
           <Icon name="search" /><input id={`${tableKey}-q`} className="inp" type="search" value={q} placeholder={`Search Number, ${co.singular}, Status…`} onChange={(e) => setQ(e.target.value)} /></div>
       </div>
-      <DataTable tableKey={tableKey} columns={cols} rows={shown} onRowClick={(r) => router.push(`/documents?doc=${r.id}`)} empty={`No ${doc.inSentencePlural} match.`}
+      <DataTable tableKey={tableKey} columns={cols} rows={shown} onRowClick={(r) => router.push(`/documents?doc=${r.id}`)} rowHref={(r) => `/documents?doc=${r.id}`} empty={`No ${doc.inSentencePlural} match.`}
         bulk={{ table: "documents", noun: "document", noEdit: true, nameOf: (r) => [r.number, r.title || DOC_TYPES[r.doc_type].label, coName(names, r)].filter(Boolean).join(" · ") }} />
     </div>
   );

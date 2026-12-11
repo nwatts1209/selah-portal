@@ -1,0 +1,21 @@
+/* Instant loading screen (loading.tsx). Theme tokens only. */
+.pl-wrap{position:relative;min-width:0}
+.pl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Thin moving bar across the top of the content area: "working on it". */
+.pl-bar{position:sticky;top:0;height:3px;border-radius:3px;margin-bottom:var(--sl-gap);overflow:hidden;
+  background:var(--sl-line)}
+.pl-bar::after{content:"";position:absolute;inset:0;width:40%;border-radius:inherit;background:var(--sl-yellow);
+  animation:pl-slide 1.1s ease-in-out infinite}
+@keyframes pl-slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.pl-head{display:grid;gap:10px;margin:6px 0 calc(var(--sl-gap) * 1.5)}
+.pl-line{border-radius:var(--sl-radius-sm);background:var(--sl-surface-2);animation:pl-pulse 1.4s ease-in-out infinite}
+.pl-eyebrow{width:120px;height:12px}
+.pl-title{width:min(320px,70%);height:28px}
+.pl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--sl-gap)}
+.pl-tile{display:grid;gap:12px;align-content:start;min-height:140px}
+.pl-wide{grid-column:1 / -1;min-height:110px}
+.pl-t1{width:40%;height:14px}
+.pl-t2{width:75%;height:26px}
+.pl-t3{width:55%;height:12px}
+@keyframes pl-pulse{50%{opacity:.45}}
+@media (prefers-reduced-motion: reduce){.pl-line,.pl-bar::after{animation:none}}

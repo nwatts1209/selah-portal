@@ -15,7 +15,7 @@ export default async function FindingPage({ params }: { params: Promise<{ id: st
   const { id, fid } = await params;
   const { sb, profile } = await getSessionProfile();
   const [{ data: e }, { data: list }, { data: files }, docs, pickLists] = await Promise.all([
-    sb.from("engagements").select("*").eq("id", id).maybeSingle(),
+    sb.from("engagements").select("*, company:companies(name)").eq("id", id).maybeSingle(), // company name comes along
     sb.from("findings").select("*").eq("engagement_id", id).order("sort_order").order("created_at"),
     sb.from("files").select("*").eq("engagement_id", id).order("created_at", { ascending: false }),
     getDocRows({ engagementId: id }), getPickLists(),
@@ -23,8 +23,9 @@ export default async function FindingPage({ params }: { params: Promise<{ id: st
   const findings = (list ?? []) as Finding[];
   const f = findings.find((x) => x.id === fid);
   if (!e || !f) notFound();
-  const eng = e as Engagement;
-  const { data: co } = await sb.from("companies").select("name").eq("id", eng.company_id).maybeSingle();
+  const { company: coJoin, ...engRow } = e as Engagement & { company: { name: string } | { name: string }[] | null };
+  const eng = engRow as Engagement;
+  const co = Array.isArray(coJoin) ? coJoin[0] : coJoin;
 
   // The Math: re-run the saved calculation with today's formulas, or list a comparison's options.
   let math: FindingMath = null;

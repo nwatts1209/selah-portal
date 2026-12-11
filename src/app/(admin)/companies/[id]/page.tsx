@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getSessionProfile } from "@/lib/supabase/server";
+import { getSessionProfile, supabaseServer } from "@/lib/supabase/server";
 import { getCompanyLites, getContacts, getEngagements, getEngagementTypes, getFiles, getPickLists, getRoles, logoUrls } from "@/lib/data";
 import type { Company, Domain, Location, Note, Service } from "@/lib/types";
 import { CompanyView } from "./CompanyView";
@@ -13,8 +13,9 @@ export const dynamic = "force-dynamic";
 
 export default async function CompanyPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
   const { id } = await params; const { tab } = await searchParams;
-  const { sb, profile } = await getSessionProfile();
-  const { data: company } = await sb.from("companies").select("*").eq("id", id).maybeSingle();
+  // The login check and the company load run side by side.
+  const sbEarly = await supabaseServer();
+  const [{ sb, profile }, { data: company }] = await Promise.all([getSessionProfile(), sbEarly.from("companies").select("*").eq("id", id).maybeSingle()]);
   if (!company) notFound();
   const [contacts, allContacts, roles, pickLists, companies, files, loc, dom, svc, notes, engagements, engTypes, calcs, msgs] = await Promise.all([
     getContacts(id), getContacts(), getRoles(), getPickLists(), getCompanyLites(), getFiles(),

@@ -50,7 +50,7 @@ export function ToolsHub({ saved, company = null }: { saved: SavedCalc[]; compan
       <section className="card" style={{ "--c": "var(--sl-violet)", marginTop: 4 } as React.CSSProperties}>
         <div className="c-h"><span className="dot" /><h3>Saved Calculations</h3>
           <span className="meta">{open.length ? `${open.length} Open Recommendations · ${money(openValue)}/yr` : `${saved.length} Saved`}</span></div>
-        <DataTable tableKey="tools-saved" rows={saved} onRowClick={(s) => router.push(`/tools/${s.calc_key}?saved=${s.id}`)}
+        <DataTable tableKey="tools-saved" rows={saved} onRowClick={(s) => router.push(`/tools/${s.calc_key}?saved=${s.id}`)} rowHref={(s) => `/tools/${s.calc_key}?saved=${s.id}`}
           empty={`Nothing saved yet. Open a calculator and use Save To A ${co.singular}.`}
           columns={[
             { key: "company", label: co.singular, width: 2, text: (s) => s.company_name ?? "", render: (s) => <b className="ell">{s.company_name ?? "—"}</b> },

@@ -353,7 +353,7 @@ export function CompanyView(p: Props) {
         <Link className="kebab" href={`/tools?company=${c.id}`} title="Open Tools" aria-label="Open Tools"><Icon name="calc" /></Link></div>
         <RecommendedSolutions calcs={p.calcs} companyId={c.id} types={p.engTypes} /></section>}
 
-      {tab === "contacts" && <ContactsTable tableKey="company-contacts" contacts={contacts} allContacts={p.allContacts} roles={roles} pickCompanies={p.companies} onOpen={setContactOpen} />}
+      {tab === "contacts" && <ContactsTable tableKey="company-contacts" contacts={contacts} allContacts={p.allContacts} roles={roles} pickCompanies={p.companies} onOpen={setContactOpen} hrefOf={(id) => `/contacts/${id}`} />}
 
       {tab === "org" && <section className="card"><div className="c-h"><span className="dot" /><h3>Org Chart</h3><span className="meta">Built From &quot;Reports To&quot;</span></div>
         <OrgChart contacts={contacts.filter((x) => x.status !== "Former")} roles={roles} onOpen={setContactOpen} /></section>}
@@ -403,7 +403,7 @@ export function CompanyView(p: Props) {
           <span className="grow" />
           <button className="btn primary shimmer" onClick={() => (gone ? readOnly() : setStarting(true))}><Icon name="plus" />New {eng.singular}</button>
         </div>
-        <DataTable tableKey="company-engagements" rows={p.engagements} bulk={{ table: "engagements", noun: "engagement", nameOf: (x) => x.name, ctx: { ...ctx, options: { engagement_type_id: p.engTypes.map((t) => ({ value: t.id, label: t.name })) } } }} onRowClick={(x) => router.push(`/engagements/${x.id}`)} empty={`No ${eng.inSentencePlural} yet.`} columns={[
+        <DataTable tableKey="company-engagements" rows={p.engagements} bulk={{ table: "engagements", noun: "engagement", nameOf: (x) => x.name, ctx: { ...ctx, options: { engagement_type_id: p.engTypes.map((t) => ({ value: t.id, label: t.name })) } } }} onRowClick={(x) => router.push(`/engagements/${x.id}`)} rowHref={(x) => `/engagements/${x.id}`} empty={`No ${eng.inSentencePlural} yet.`} columns={[
           { key: "name", label: eng.singular, width: 3, render: (x) => <b className="ell">{x.name}</b>, text: (x) => x.name },
           { key: "type", label: "Type", width: 1.6, text: (x) => p.engTypes.find((t) => t.id === x.engagement_type_id)?.short_name ?? "" },
           { key: "stage", label: "Stage", width: 1.4, render: (x) => <span className={`pill ${x.stage === "Closed" ? "p-done" : "p-att"}`}>{x.stage}</span> },

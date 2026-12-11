@@ -148,7 +148,7 @@ export function CompaniesView({ companies, contacts, roles, pickLists, logos, pl
             num: st.savings ? kMoney(st.savings) : "—", numSub: "Found / Yr" }; }} />}
         preview={wide && picked ? <StudioCompanyPreview c={picked} logo={logos[picked.id]} poc={pocOf(picked)} contacts={contactCount[picked.id] ?? 0} intake={intakePct(picked)} place={places[picked.id]} sd={sd}
           onEdit={() => setEditing(picked)} /> : null} />}
-      {!cards && !studioOn && <SplitList id="companies" list={<DataTable tableKey="companies-list" rows={rows} onRowClick={(c) => (wide ? setSel(c.id) : router.push(`/companies/${c.id}`))} bulk={bulk} empty={empty} columns={columns}
+      {!cards && !studioOn && <SplitList id="companies" list={<DataTable tableKey="companies-list" rows={rows} onRowClick={(c) => (wide ? setSel(c.id) : router.push(`/companies/${c.id}`))} rowHref={(c) => (wide ? null : `/companies/${c.id}`)} bulk={bulk} empty={empty} columns={columns}
           rowClass={(c) => (wide && picked?.id === c.id ? "pv-cur" : "")} />}
         preview={wide && picked ? <CompanyPreview c={picked} logo={logos[picked.id]} poc={pocOf(picked)} contacts={contactCount[picked.id] ?? 0} intake={intakePct(picked)} place={places[picked.id]}
           onEdit={() => setEditing(picked)} onRestore={() => restore([picked], () => {})} /> : null} />}

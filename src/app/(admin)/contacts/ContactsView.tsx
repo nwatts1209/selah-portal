@@ -111,7 +111,7 @@ export function ContactsView({ contacts, roles, pickLists, companies, openNew = 
                 title: fullName(c), sub: [c.job_title, coOf(c.company_id)?.name].filter(Boolean).join(" · ") || c.status,
                 pill: st ? <span className="st-pill" style={{ "--c": st.color } as React.CSSProperties}>{st.tier}</span> : undefined,
                 num: st?.lastDays == null ? "—" : st.lastDays <= 0 ? "Today" : `${st.lastDays}d`, numSub: "Last Touch" }; }} />
-          : <ContactsTable tableKey="contacts-list" compact strength={strength} contacts={rows} allContacts={contacts} roles={roles} companies={companies} onOpen={pick} empty={emptyText}
+          : <ContactsTable tableKey="contacts-list" compact strength={strength} contacts={rows} allContacts={contacts} roles={roles} companies={companies} onOpen={pick} hrefOf={(id) => (wide ? null : `/contacts/${id}`)} empty={emptyText}
           rowClass={(c) => (wide && picked?.id === c.id ? "pv-cur" : "")} />}
         preview={wide && picked ? <ContactPreview c={picked} company={coOf(picked.company_id)} roles={rolesOfContact(picked, roles)} boss={picked.reports_to_id ? contacts.find((x) => x.id === picked.reports_to_id) : undefined} onEdit={() => setOpen(picked.id)} strength={strength?.[picked.id]} sources={sources} /> : null} />}
       {cards && (
