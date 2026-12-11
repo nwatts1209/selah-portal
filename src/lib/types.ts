@@ -49,6 +49,8 @@ export type Engagement = {
   scope_summary: string | null; goals: string | null; internal_notes: string | null; is_example: boolean; service_id?: string | null; created_at: string; updated_at: string;
   /** Release Gate (when the client can open finding details). Missing until the release-gate migration is applied. */
   release_rule?: "paid" | "plan" | "now"; release_invoice_id?: string | null; release_payments?: number; released_at?: string | null; released_by?: string | null;
+  /** Report Builder (20261212 migration; missing before it). */
+  report?: EngagementReport; report_published_at?: string | null;
   /** What the client reads under their tracker in the Client Portal. */
   client_now?: string | null; client_next?: string | null;
   /** Who runs it (a profile id) and its human number, e.g. ENG-1001 (filled in by the database). */
@@ -59,7 +61,12 @@ export type Finding = { id: string; engagement_id: string; title: string; catego
   /** Set when the client approved it in the Client Portal. */
   client_decision?: string | null; client_decided_at?: string | null; client_decided_by?: string | null;
   /** Release Gate: which payment opens it (1 = the first). Missing until the release-gate migration is applied. */
-  release_step?: number };
+  release_step?: number;
+  /** Finding Detail (20261212 migration; missing before it): how sure we are, private notes, proof files. Admin only. */
+  confidence?: "High" | "Medium" | "Low" | null; internal_note?: string | null; proof_file_ids?: string[];
+  calculation_id?: string | null; comparison_id?: string | null; created_at?: string };
+/** Report Builder settings on an engagement. Section keys come from src/lib/report.ts. */
+export type EngagementReport = { summary?: string | null; next_steps?: string | null; order?: string[]; hidden?: string[] };
 export type Task = { id: string; engagement_id: string; title: string; status: string; due_date: string | null; assigned_to: string | null; client_action: boolean; sort_order: number };
 export type Meeting = { id: string; engagement_id: string | null; company_id: string | null; title: string; meeting_type: string | null; scheduled_at: string | null; duration_minutes: number | null; location: string | null; attendees: string | null; summary: string | null; key_points: string | null; action_items: string | null; status: string };
 export type ServicePhase = { name: string; start_week: number; end_week: number; steps: string[] };
