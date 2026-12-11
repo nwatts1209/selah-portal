@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Selah iPad · Home Upright</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}*{box-sizing:border-box;min-width:0}a{color:#F6B98E;text-decoration:none}a:hover{color:#FFD9BD}
+.app{width:1210px;height:834px;display:flex;overflow:hidden;color:#fff;font:14px/1.4 Inter,system-ui,sans-serif;background:radial-gradient(700px 420px at 88% -8%,rgba(255,255,255,.07),transparent 60%),linear-gradient(140deg,#3B4651 0%,#2A333C 48%,#191F25 100%)}
+.rail{width:84px;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 0 14px;background:rgba(14,18,22,.62);border-right:1px solid rgba(255,255,255,.09)}
+.logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font:700 20px Cinzel,serif;color:#191F25;background:linear-gradient(135deg,#E3C88E,#C8733A);margin-bottom:12px}
+.rl{width:72px;min-height:58px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:rgba(255,255,255,.74);font-size:10.5px;font-weight:600;border:0;background:none;cursor:pointer}
+.rl:hover{color:#fff}.rl.on{color:#FFD9BD;background:rgba(200,115,58,.2);box-shadow:inset 0 0 0 1px rgba(200,115,58,.6),0 10px 22px -12px #C8733A}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.main{flex:1;display:flex;flex-direction:column;gap:14px;padding:16px 22px 18px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.11);border-radius:20px;padding:14px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 40px -26px rgba(0,0,0,.7)}
+.eb{font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#E3C88E}
+.h1{margin:0;font:700 27px/1.15 Cinzel,serif}.h2{margin:0;font:600 15px/1.2 Cinzel,serif}
+.mu{color:rgba(255,255,255,.8)}.fa{color:rgba(255,255,255,.66)}.mono{font-family:"JetBrains Mono",monospace}
+.pill{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:99px;font-size:11.5px;font-weight:600;white-space:nowrap;border:1px solid}
+.p-cu{color:#F6B98E;border-color:rgba(200,115,58,.55);background:rgba(200,115,58,.16)}.p-gr{color:#7EE0AE;border-color:rgba(76,201,138,.5);background:rgba(76,201,138,.13)}.p-bl{color:#B5CEF3;border-color:rgba(143,179,234,.5);background:rgba(143,179,234,.13)}.p-am{color:#F6C189;border-color:rgba(240,166,90,.5);background:rgba(240,166,90,.13)}.p-rd{color:#FF9C9C;border-color:rgba(255,122,122,.5);background:rgba(255,122,122,.13)}.p-vi{color:#D8C8F6;border-color:rgba(199,178,240,.5);background:rgba(199,178,240,.13)}
+.btn{height:44px;padding:0 16px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;font:600 14px Inter,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;cursor:pointer}
+.btn.pri{border:0;background:linear-gradient(135deg,#D98448,#B5622D);box-shadow:0 10px 24px -10px #C8733A}
+.srch{flex:1;max-width:440px;height:46px;border-radius:15px;display:flex;align-items:center;gap:10px;padding:0 14px;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.72)}
+.srch input{flex:1;border:0;background:none;color:#fff;font:15px Inter,sans-serif;outline:0}.srch input::placeholder{color:rgba(255,255,255,.62)}
+.mg{display:grid;place-items:center;flex:none;border-radius:13px;font:800 14px Inter,sans-serif;color:#191F25}
+.row{display:flex;align-items:center;gap:10px}.ink{font:600 21px/1.15 Caveat,cursive;color:#F6B98E}
+</style>
+</helmet>
+
+<div class="app" style="width:834px;height:1194px">
+    <nav class="rail" aria-label="Main">
+    <div class="logo">S</div>
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="6"><a href="{{n.href}}" class="{{n.cls}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{n.d}}"></path></svg><span>{{n.label}}</span></a></sc-for>
+    <div style="flex:1"></div>
+    <a href="Research.dc.html" class="rl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"></path></svg><span>Ink</span></a>
+    <div class="mg" style="width:42px;height:42px;border-radius:50%;background:#E3C88E;margin-top:8px">NW</div>
+  </nav>
+
+  <main class="main" style="gap:12px">
+    <header style="display:flex;flex-direction:column;gap:10px">
+      <div class="row" style="gap:12px">
+        <div style="flex:1"><div class="eb">Thursday · Dec 11</div><h1 class="h1">Good Morning, Nathan</h1></div>
+        <button class="btn" aria-label="Alerts" style="width:44px;padding:0;position:relative"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"></path></svg><span style="position:absolute;top:-4px;right:-4px;width:18px;height:18px;border-radius:50%;background:#FF7A7A;font-size:10px;display:grid;place-items:center">4</span></button>
+        <a href="Capture.dc.html" class="btn pri"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Capture</a>
+      </div>
+      <div class="srch" style="max-width:none"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14M21 21l-6-6"></path></svg><input placeholder="Find Anything, Or Scribble With Pencil…" aria-label="Search"></div>
+    </header>
+
+    <section class="card" style="display:flex;flex-direction:column;gap:8px">
+      <div class="row"><span class="eb" style="flex:1">Today</span><span class="pill p-cu">4 Meetings</span></div>
+      <sc-for list="{{today}}" as="t" hint-placeholder-count="4">
+        <div class="row" style="gap:12px;min-height:46px">
+          <span class="mono" style="width:56px;font-size:11.5px;color:{{t.tc}}">{{t.time}}</span>
+          <span style="width:4px;align-self:stretch;border-radius:4px;background:{{t.c}};box-shadow:0 0 10px {{t.glow}}"></span>
+          <span style="flex:1;min-width:0"><b style="display:block;font-size:13.5px;color:{{t.tc2}}">{{t.title}}</b><span class="fa" style="font-size:11.5px">{{t.sub}}</span></span>
+          <span class="{{t.pc}}">{{t.tag}}</span>
+        </div>
+      </sc-for>
+      <a href="Meeting.dc.html" class="btn pri" style="height:42px;font-size:13px">Start Meeting Mode · Copperline 11:30</a>
+    </section>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <section class="card" style="display:flex;align-items:center;gap:14px">
+        <svg viewBox="0 0 110 110" width="104" height="104" aria-hidden="true" style="transform:rotate(-90deg);flex:none">
+          <circle cx="55" cy="55" r="48" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="8"></circle><circle cx="55" cy="55" r="48" fill="none" stroke="#E3C88E" stroke-width="8" stroke-linecap="round" stroke-dasharray="183 302"></circle>
+          <circle cx="55" cy="55" r="36" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="8"></circle><circle cx="55" cy="55" r="36" fill="none" stroke="#C8733A" stroke-width="8" stroke-linecap="round" stroke-dasharray="145 226"></circle>
+          <circle cx="55" cy="55" r="24" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="8"></circle><circle cx="55" cy="55" r="24" fill="none" stroke="#4CC98A" stroke-width="8" stroke-linecap="round" stroke-dasharray="90 151"></circle>
+        </svg>
+        <div style="display:grid;gap:6px;font-size:12px">
+          <div class="eb">Money</div>
+          <span><span class="fa">Billed</span> <b>$48.6K</b></span>
+          <span><span class="fa">Collected</span> <b>$31.2K</b></span>
+          <span><span class="fa">Reports Out</span> <b>3 Of 5</b></span>
+          <a href="Money.dc.html" style="font-size:12px;font-weight:600">Open Money ›</a>
+        </div>
+      </section>
+      <section class="card" style="display:flex;flex-direction:column;gap:6px">
+        <div class="row"><span class="eb" style="flex:1">Savings Found</span><button class="btn" aria-label="Flip For Details" style="width:32px;height:32px;padding:0;border-radius:50%;font-size:12px">i</button></div>
+        <b style="font-size:40px;line-height:1;color:#7EE0AE">$257K</b>
+        <span class="fa" style="font-size:12px">A Year, For 7 Companies</span>
+        <svg viewBox="0 0 200 50" width="100%" height="50" aria-hidden="true" preserveAspectRatio="none"><path d="M0 44 L30 40 L60 41 L90 30 L120 32 L150 20 L180 16 L200 8" fill="none" stroke="#4CC98A" stroke-width="2.5"></path><path d="M0 44 L30 40 L60 41 L90 30 L120 32 L150 20 L180 16 L200 8 V50 H0z" fill="rgba(76,201,138,.14)"></path></svg>
+      </section>
+    </div>
+
+    <section class="card" style="display:flex;flex-direction:column;gap:7px">
+      <div class="row"><span class="eb" style="flex:1">Needs You</span><span class="pill p-rd">4</span></div>
+      <sc-for list="{{needs}}" as="n" hint-placeholder-count="4">
+        <a href="{{n.href}}" class="row" style="gap:12px;min-height:50px;padding:4px 10px;border-radius:13px;background:rgba(0,0,0,.16);border:1px solid rgba(255,255,255,.07);color:#fff">
+          <span class="mg" style="width:34px;height:34px;border-radius:10px;background:{{n.bg}};color:{{n.c}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:17px;height:17px"><path d="{{n.d}}"></path></svg></span>
+          <span style="flex:1;min-width:0"><b style="display:block;font-size:13px">{{n.t}}</b><span class="fa" style="font-size:11.5px">{{n.s}}</span></span>
+          <span class="fa" style="font-size:18px">›</span>
+        </a>
+      </sc-for>
+    </section>
+
+    <section class="card" style="flex:1;display:flex;flex-direction:column;gap:8px;min-height:0">
+      <div class="row"><span class="eb" style="flex:1">Ink Notes</span><a href="Capture.dc.html" style="font-size:12px;font-weight:600">+ New Note</a></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:1">
+        <sc-for list="{{inks}}" as="k" hint-placeholder-count="3">
+          <div style="border-radius:14px;padding:10px 12px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:6px">
+            <span class="ink" style="font-size:19px;flex:1">{{k.t}}</span><span class="mono fa" style="font-size:10px">{{k.s}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":834,"height":1194}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ME = 'Main.dc.html', ME2 = null;
+    const NAV = [
+      ['Home','Main.dc.html','M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
+      ['Companies','Companies.dc.html','M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M2 21h20'],
+      ['Contacts','Contacts.dc.html','M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M22 20v-1a4 4 0 0 0-3-3.9M16 5.1a3 3 0 0 1 0 5.8'],
+      ['Engagements','Engagements.dc.html','M3 8h18v12H3zM8 8V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3M3 13h18'],
+      ['Money','Money.dc.html','M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6'],
+      ['Research','Research.dc.html','M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14M21 21l-6-6M10 7v6M7 10h6']
+    ];
+    const nav = NAV.map(n => ({ label: n[0], href: n[1], d: n[2], cls: 'rl' + (n[1] === ME || (ME2 && n[1] === ME2) ? ' on' : '') }));
+
+    const W = 'rgba(255,255,255,.82)';
+    const today = [
+      { time: '9:00', title: 'Discovery · Harbor & Pine Dental', sub: 'Done · 3 Notes Saved', c: 'rgba(255,255,255,.25)', glow: 'transparent', tc: 'rgba(255,255,255,.55)', tc2: W, tag: 'Done', pc: 'pill p-gr' },
+      { time: '11:30', title: 'Findings Walkthrough · Copperline', sub: 'In 1h 15m · 8 Findings · $61.2K A Year', c: '#C8733A', glow: '#C8733A', tc: '#F6B98E', tc2: '#fff', tag: 'Up Next', pc: 'pill p-cu' },
+      { time: '2:00', title: 'Site Visit · Ridgeway Auto Group', sub: 'Yard 2 · Bring Phone Bills', c: '#8FB3EA', glow: 'transparent', tc: 'rgba(255,255,255,.7)', tc2: '#fff', tag: 'On Site', pc: 'pill p-bl' },
+      { time: '4:30', title: 'Call · Tom Reyes', sub: 'Phone Lines Question', c: '#8FB3EA', glow: 'transparent', tc: 'rgba(255,255,255,.7)', tc2: '#fff', tag: 'Call', pc: 'pill p-bl' }
+    ];
+    const needs = [
+      { t: 'Approve Report Release', s: 'Copperline · Payment 1 Received', href: 'Engagement.dc.html', d: 'M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z', c: '#F6B98E', bg: 'rgba(200,115,58,.2)' },
+      { t: 'Invoice Overdue · $4,200', s: 'Northgate Property · 12 Days', href: 'Money.dc.html', d: 'M12 9v4M12 17h.01M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0', c: '#FF9C9C', bg: 'rgba(255,122,122,.18)' },
+      { t: '3 Bills Uploaded', s: 'Harbor & Pine · Ready To Read', href: 'Research.dc.html', d: 'M14 3H6v18h12V7zM14 3v4h4', c: '#E3C88E', bg: 'rgba(227,200,142,.16)' },
+      { t: 'Question From Ben Okafor', s: 'Brightside · Proposal Terms', href: 'Contacts.dc.html', d: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z', c: '#B5CEF3', bg: 'rgba(143,179,234,.16)' }
+    ];
+    const inks = [
+      { t: 'Ask Dana: linen contract auto-renews 3/1', s: 'Dana Whitfield' },
+      { t: 'Fuel surcharge 18%?! benchmark is ~10', s: 'Copperline · Finding' },
+      { t: '3 phone carriers → could be 1', s: 'Ridgeway Auto' }
+    ];
+    return { nav, today, needs, inks };
+  }
+}
+</script>
+</body>
+</html>

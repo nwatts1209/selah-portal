@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Selah iPad · Finding Detail</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}*{box-sizing:border-box;min-width:0}a{color:#F6B98E;text-decoration:none}a:hover{color:#FFD9BD}
+.app{width:1210px;height:834px;display:flex;overflow:hidden;color:#fff;font:14px/1.4 Inter,system-ui,sans-serif;background:radial-gradient(700px 420px at 88% -8%,rgba(255,255,255,.07),transparent 60%),linear-gradient(140deg,#3B4651 0%,#2A333C 48%,#191F25 100%)}
+.rail{width:84px;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 0 14px;background:rgba(14,18,22,.62);border-right:1px solid rgba(255,255,255,.09)}
+.logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font:700 20px Cinzel,serif;color:#191F25;background:linear-gradient(135deg,#E3C88E,#C8733A);margin-bottom:12px}
+.rl{width:72px;min-height:58px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:rgba(255,255,255,.74);font-size:10.5px;font-weight:600;border:0;background:none;cursor:pointer}
+.rl:hover{color:#fff}.rl.on{color:#FFD9BD;background:rgba(200,115,58,.2);box-shadow:inset 0 0 0 1px rgba(200,115,58,.6),0 10px 22px -12px #C8733A}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.main{flex:1;display:flex;flex-direction:column;gap:14px;padding:16px 22px 18px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.11);border-radius:20px;padding:14px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 40px -26px rgba(0,0,0,.7)}
+.eb{font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#E3C88E}
+.h1{margin:0;font:700 27px/1.15 Cinzel,serif}.h2{margin:0;font:600 15px/1.2 Cinzel,serif}
+.mu{color:rgba(255,255,255,.8)}.fa{color:rgba(255,255,255,.66)}.mono{font-family:"JetBrains Mono",monospace}
+.pill{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:99px;font-size:11.5px;font-weight:600;white-space:nowrap;border:1px solid}
+.p-cu{color:#F6B98E;border-color:rgba(200,115,58,.55);background:rgba(200,115,58,.16)}.p-gr{color:#7EE0AE;border-color:rgba(76,201,138,.5);background:rgba(76,201,138,.13)}.p-bl{color:#B5CEF3;border-color:rgba(143,179,234,.5);background:rgba(143,179,234,.13)}.p-am{color:#F6C189;border-color:rgba(240,166,90,.5);background:rgba(240,166,90,.13)}.p-rd{color:#FF9C9C;border-color:rgba(255,122,122,.5);background:rgba(255,122,122,.13)}.p-vi{color:#D8C8F6;border-color:rgba(199,178,240,.5);background:rgba(199,178,240,.13)}
+.btn{height:44px;padding:0 16px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;font:600 14px Inter,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;cursor:pointer}
+.btn.pri{border:0;background:linear-gradient(135deg,#D98448,#B5622D);box-shadow:0 10px 24px -10px #C8733A}
+.srch{flex:1;max-width:440px;height:46px;border-radius:15px;display:flex;align-items:center;gap:10px;padding:0 14px;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.72)}
+.srch input{flex:1;border:0;background:none;color:#fff;font:15px Inter,sans-serif;outline:0}.srch input::placeholder{color:rgba(255,255,255,.62)}
+.mg{display:grid;place-items:center;flex:none;border-radius:13px;font:800 14px Inter,sans-serif;color:#191F25}
+.row{display:flex;align-items:center;gap:10px}.ink{font:600 21px/1.15 Caveat,cursive;color:#F6B98E}
+</style>
+</helmet>
+
+<div class="app">
+    <nav class="rail" aria-label="Main">
+    <div class="logo">S</div>
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="6"><a href="{{n.href}}" class="{{n.cls}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{n.d}}"></path></svg><span>{{n.label}}</span></a></sc-for>
+    <div style="flex:1"></div>
+    <a href="Research.dc.html" class="rl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"></path></svg><span>Ink</span></a>
+    <div class="mg" style="width:42px;height:42px;border-radius:50%;background:#E3C88E;margin-top:8px">NW</div>
+  </nav>
+
+  <main class="main" style="gap:12px">
+    <header class="row" style="gap:14px">
+      <a href="Engagement.dc.html" class="btn" aria-label="Back To Engagement" style="width:44px;padding:0">‹</a>
+      <span class="mg" style="width:52px;height:52px;border-radius:16px;font-size:12px;background:rgba(227,200,142,.2);color:#E3C88E;border:1px solid rgba(227,200,142,.5)">CARD</span>
+      <div style="flex:1"><div class="eb">Finding 2 Of 8 · Copperline Logistics · Bill &amp; Vendor Cost Review</div><h1 class="h1" style="font-size:24px">Card Fees On Tiered Pricing</h1></div>
+      <a href="Research.dc.html" class="btn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg>Open Source</a>
+      <a href="Report.dc.html" class="btn pri"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7zM14 3v4h4"></path></svg>See In Report</a>
+    </header>
+
+    <div style="flex:1;display:flex;gap:12px;min-height:0">
+      <section style="flex:1;display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div class="card" style="display:flex;align-items:center;gap:18px;padding:16px 20px;background:linear-gradient(135deg,rgba(76,201,138,.16),rgba(76,201,138,.03));border-color:rgba(76,201,138,.4)">
+          <div><div class="eb" style="color:#7EE0AE">Saves Them</div><b style="font-size:40px;line-height:1;color:#7EE0AE">$14,200</b><span class="fa"> / Year</span></div>
+          <span style="flex:1"></span>
+          <div style="display:grid;gap:4px;text-align:right;font-size:12.5px"><span class="fa">Monthly</span><b style="font-size:18px">$1,183</b></div>
+          <div style="width:1px;height:44px;background:rgba(255,255,255,.14)"></div>
+          <div style="display:grid;gap:4px;text-align:right;font-size:12.5px"><span class="fa">Confidence</span><b style="font-size:18px;color:#7EE0AE">High</b></div>
+          <div style="width:1px;height:44px;background:rgba(255,255,255,.14)"></div>
+          <div style="display:grid;gap:4px;text-align:right;font-size:12.5px"><span class="fa">Effort</span><b style="font-size:18px">One Call</b></div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:10px">
+          <div class="row"><span class="eb" style="flex:1">The Math</span><span class="fa" style="font-size:11.5px">From 3 Statements · Aug–Oct</span></div>
+          <div style="display:grid;grid-template-columns:150px 1fr 70px;gap:10px 12px;align-items:center;font-size:13px">
+            <span class="fa">They Pay Now</span>
+            <span style="height:22px;border-radius:7px;background:linear-gradient(90deg,#FF7A7A,#F0A65A);width:100%;box-shadow:0 0 14px rgba(255,122,122,.35)"></span>
+            <b style="text-align:right;color:#FF9C9C">3.41%</b>
+            <span class="fa">Fair Market Rate</span>
+            <span style="height:22px;border-radius:7px;background:#4CC98A;width:77%;box-shadow:0 0 14px rgba(76,201,138,.4)"></span>
+            <b style="text-align:right;color:#7EE0AE">2.62%</b>
+          </div>
+          <div class="row" style="gap:8px;margin-top:4px;flex-wrap:wrap">
+            <span class="mg" style="height:52px;padding:0 14px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.1);color:#fff;font:600 13px Inter;display:flex;flex-direction:column;gap:1px"><span class="fa" style="font-size:10.5px">Card Volume</span>$149,700 / Mo</span>
+            <b class="fa" style="font-size:18px">×</b>
+            <span class="mg" style="height:52px;padding:0 14px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.1);color:#fff;font:600 13px Inter;display:flex;flex-direction:column;gap:1px"><span class="fa" style="font-size:10.5px">Rate Gap</span>0.79%</span>
+            <b class="fa" style="font-size:18px">=</b>
+            <span class="mg" style="height:52px;padding:0 14px;border-radius:14px;background:rgba(76,201,138,.14);border:1px solid rgba(76,201,138,.45);color:#7EE0AE;font:700 13px Inter;display:flex;flex-direction:column;gap:1px"><span style="font-size:10.5px;color:#B9EED2">Per Month</span>$1,183</span>
+            <b class="fa" style="font-size:18px">× 12</b>
+          </div>
+        </div>
+
+        <div class="card" style="flex:1;display:flex;flex-direction:column;gap:8px;min-height:0">
+          <div class="row"><span class="eb" style="flex:1">Proof</span><span class="fa" style="font-size:11.5px">Tap To Open · Ink Kept</span></div>
+          <div style="flex:1;display:flex;gap:10px;min-height:0">
+            <sc-for list="{{proof}}" as="p" hint-placeholder-count="3">
+              <a href="Research.dc.html" style="flex:1;display:flex;flex-direction:column;gap:6px;color:#fff">
+                <span style="flex:1;border-radius:10px;background:#FBF8F2 repeating-linear-gradient(180deg,transparent 0 13px,#E4DCCD 13px 17px) 12px 54px / calc(100% - 24px) calc(100% - 66px) no-repeat;padding:10px 12px;position:relative;overflow:hidden;min-height:96px">
+                  <span style="display:block;height:5px;width:60%;background:#C9BFAF;border-radius:3px"></span>
+                  <span style="display:block;height:4px;width:85%;background:#DDD5C8;border-radius:3px;margin-top:10px"></span>
+                  <span style="display:block;height:4px;width:72%;background:#DDD5C8;border-radius:3px;margin-top:7px"></span>
+                  <span style="display:block;height:4px;width:80%;background:#DDD5C8;border-radius:3px;margin-top:7px"></span>
+                  <span style="position:absolute;left:8px;right:22px;top:{{p.y}};height:22px;border:2.4px solid #C8733A;border-radius:50%;transform:rotate(-2deg)"></span>
+                </span>
+                <span style="font-size:12px;font-weight:600">{{p.name}}</span><span class="mono fa" style="font-size:10px;margin-top:-4px">{{p.sub}}</span>
+              </a>
+            </sc-for>
+          </div>
+        </div>
+      </section>
+
+      <section style="width:300px;flex:none;display:flex;flex-direction:column;gap:12px">
+        <div class="card" style="display:flex;flex-direction:column;gap:10px">
+          <div class="eb">Who Can See It</div>
+          <button onClick="{{toggleVis}}" class="row" style="height:54px;border-radius:16px;padding:0 12px;cursor:pointer;color:#fff;text-align:left;border:1px solid {{visBd}};background:{{visBg}}">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color:{{visC}}"><path d="{{visD}}"></path></svg>
+            <span style="flex:1"><b style="display:block;font-size:13.5px">{{visWord}}</b><span class="fa" style="font-size:11px">{{visSub}}</span></span>
+            <span style="width:44px;height:26px;border-radius:99px;background:{{visTrack}};position:relative"><span style="position:absolute;top:3px;left:{{visKnob}};width:20px;height:20px;border-radius:50%;background:#fff"></span></span>
+          </button>
+          <div class="row" style="gap:8px;font-size:12px"><span class="fa" style="flex:1">Report Section</span><span class="pill p-cu">Vendor &amp; Bill Findings</span></div>
+          <div class="row" style="gap:8px;font-size:12px"><span class="fa" style="flex:1">Unlocks With</span><span class="pill p-gr">Payment 1 · Paid</span></div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:8px">
+          <div class="eb">Priority</div>
+          <div class="row" role="group" aria-label="Priority" style="gap:2px;padding:3px;border-radius:12px;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.1)">
+            <sc-for list="{{prio}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" style="flex:1;height:38px;border:0;border-radius:9px;cursor:pointer;font:600 12.5px Inter;color:{{o.fg}};background:{{o.bg}}">{{o.label}}</button></sc-for>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:8px">
+          <div class="row"><span class="eb" style="flex:1">Client Decision</span><span class="mono fa" style="font-size:10px">Asked Dec 11</span></div>
+          <sc-for list="{{decide}}" as="d" hint-placeholder-count="3">
+            <button onClick="{{d.pick}}" class="row" style="height:44px;border-radius:13px;padding:0 12px;cursor:pointer;color:#fff;font:600 13px Inter;border:1px solid {{d.bd}};background:{{d.bg}}">
+              <span style="width:12px;height:12px;border-radius:50%;border:2px solid {{d.c}};background:{{d.fill}}"></span><span style="flex:1;text-align:left">{{d.label}}</span>
+            </button>
+          </sc-for>
+        </div>
+
+        <div class="card" style="flex:1;display:flex;flex-direction:column;gap:6px;min-height:0">
+          <div class="row"><span class="eb" style="flex:1">My Ink</span><span class="pill p-am" style="height:20px;font-size:10px">Internal</span></div>
+          <div class="ink" style="font-size:19px">Processor is CardPoint — ask for interchange-plus. Sam has the login.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1210,"height":834}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { vis: true, prio: 0, dec: 0 }; }
+  renderVals() {
+    const ME = 'Engagements.dc.html', ME2 = null;
+    const NAV = [
+      ['Home','Main.dc.html','M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
+      ['Companies','Companies.dc.html','M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M2 21h20'],
+      ['Contacts','Contacts.dc.html','M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M22 20v-1a4 4 0 0 0-3-3.9M16 5.1a3 3 0 0 1 0 5.8'],
+      ['Engagements','Engagements.dc.html','M3 8h18v12H3zM8 8V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3M3 13h18'],
+      ['Money','Money.dc.html','M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6'],
+      ['Research','Research.dc.html','M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14M21 21l-6-6M10 7v6M7 10h6']
+    ];
+    const nav = NAV.map(n => ({ label: n[0], href: n[1], d: n[2], cls: 'rl' + (n[1] === ME || (ME2 && n[1] === ME2) ? ' on' : '') }));
+
+    const v = this.state.vis;
+    const EYE = 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6', NOEYE = 'M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3 3.7M6.6 6.6C3.8 8.4 2 12 2 12s4 7 10 7a9.7 9.7 0 0 0 4.4-1';
+    const prio = ['High', 'Medium', 'Low'].map((l, i) => { const on = i === this.state.prio;
+      return { label: l, pick: () => this.setState({ prio: i }), fg: on ? '#fff' : 'rgba(255,255,255,.72)', bg: on ? ['#C8733A','#8A6A3A','#4A5561'][i] : 'transparent' }; });
+    const D = [['Waiting On Client','#F0A65A'],['Approved · Do It','#4CC98A'],['Not Now','#8FB3EA']];
+    const decide = D.map((d, i) => { const on = i === this.state.dec;
+      return { label: d[0], c: d[1], fill: on ? d[1] : 'transparent', pick: () => this.setState({ dec: i }),
+        bd: on ? d[1] : 'rgba(255,255,255,.1)', bg: on ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.14)' }; });
+    const proof = [
+      { name: 'Aug Merchant Statement', sub: 'CardPoint · 6 Pages', y: '30px' },
+      { name: 'Sep Merchant Statement', sub: 'CardPoint · 6 Pages', y: '46px' },
+      { name: 'Pricing Schedule', sub: 'Contract · Page 3', y: '62px' }
+    ];
+    return { nav, prio, decide, proof,
+      toggleVis: () => this.setState({ vis: !v }),
+      visWord: v ? 'Client Sees This' : 'Only You See This', visSub: v ? 'Shows in their report when unlocked' : 'Kept out of every client view',
+      visD: v ? EYE : NOEYE, visC: v ? '#7EE0AE' : '#F6C189',
+      visBd: v ? 'rgba(76,201,138,.5)' : 'rgba(240,166,90,.5)', visBg: v ? 'rgba(76,201,138,.1)' : 'rgba(240,166,90,.1)',
+      visTrack: v ? '#4CC98A' : 'rgba(255,255,255,.2)', visKnob: v ? '21px' : '3px' };
+  }
+}
+</script>
+</body>
+</html>

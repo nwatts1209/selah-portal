@@ -1,17 +1,207 @@
-{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-11T01:01:18Z"},"title":"Selah iPad App","launch":{"view":"canvas"},"pages":[],
-"boards":{
-"Main.dc.html":{"x":0,"y":0,"w":1210,"h":834,"title":"Home · Today","is_interactive":true,"radius":28},
-"Companies.dc.html":{"x":1290,"y":0,"w":1210,"h":834,"title":"Companies","is_interactive":true,"radius":28},
-"Contacts.dc.html":{"x":2580,"y":0,"w":1210,"h":834,"title":"Contacts","is_interactive":true,"radius":28},
-"Engagements.dc.html":{"x":3870,"y":0,"w":1210,"h":834,"title":"Engagements","is_interactive":true,"radius":28},
-"Company.dc.html":{"x":0,"y":1240,"w":1210,"h":834,"title":"Company Details","is_interactive":true,"radius":28},
-"Contact.dc.html":{"x":1290,"y":1240,"w":1210,"h":834,"title":"Contact Details","is_interactive":true,"radius":28},
-"Engagement.dc.html":{"x":2580,"y":1240,"w":1210,"h":834,"title":"Engagement Workspace","is_interactive":true,"radius":28},
-"Research.dc.html":{"x":3870,"y":1240,"w":1210,"h":834,"title":"Research Bench · Apple Pencil","is_interactive":true,"radius":28}
+{
+"v": 3,
+"createdOnFiles": {
+"v": 1,
+"at": "2026-12-11T01:01:18Z"
 },
-"order":["Main.dc.html","Companies.dc.html","Contacts.dc.html","Engagements.dc.html","Company.dc.html","Contact.dc.html","Engagement.dc.html","Research.dc.html"],
-"notes":{
-"t1":{"x":0,"y":-300,"text":"Selah iPad · Home And Lists","kind":"title1","maxW":5080},
-"t2":{"x":0,"y":960,"text":"Selah iPad · Records And Work","kind":"title1","maxW":5080}
+"title": "Selah iPad App",
+"launch": {
+"view": "canvas"
 },
-"designSystems":[]}
+"pages": [],
+"boards": {
+"Main.dc.html": {
+"x": 0,
+"y": 0,
+"w": 1210,
+"h": 834,
+"title": "Home \u00b7 Today",
+"is_interactive": true,
+"radius": 28
+},
+"Companies.dc.html": {
+"x": 1290,
+"y": 0,
+"w": 1210,
+"h": 834,
+"title": "Companies",
+"is_interactive": true,
+"radius": 28
+},
+"Contacts.dc.html": {
+"x": 2580,
+"y": 0,
+"w": 1210,
+"h": 834,
+"title": "Contacts",
+"is_interactive": true,
+"radius": 28
+},
+"Engagements.dc.html": {
+"x": 3870,
+"y": 0,
+"w": 1210,
+"h": 834,
+"title": "Engagements",
+"is_interactive": true,
+"radius": 28
+},
+"Company.dc.html": {
+"x": 0,
+"y": 1240,
+"w": 1210,
+"h": 834,
+"title": "Company Details",
+"is_interactive": true,
+"radius": 28
+},
+"Contact.dc.html": {
+"x": 1290,
+"y": 1240,
+"w": 1210,
+"h": 834,
+"title": "Contact Details",
+"is_interactive": true,
+"radius": 28
+},
+"Engagement.dc.html": {
+"x": 2580,
+"y": 1240,
+"w": 1210,
+"h": 834,
+"title": "Engagement Workspace",
+"is_interactive": true,
+"radius": 28
+},
+"Research.dc.html": {
+"x": 3870,
+"y": 1240,
+"w": 1210,
+"h": 834,
+"title": "Research Bench \u00b7 Apple Pencil",
+"is_interactive": true,
+"radius": 28
+},
+"Finding.dc.html": {
+"x": 0,
+"y": 2480,
+"w": 1210,
+"h": 834,
+"title": "Finding Detail",
+"is_interactive": true,
+"radius": 28
+},
+"Report.dc.html": {
+"x": 1290,
+"y": 2480,
+"w": 1210,
+"h": 834,
+"title": "Report Builder",
+"is_interactive": true,
+"radius": 28
+},
+"ClientView.dc.html": {
+"x": 2580,
+"y": 2480,
+"w": 1210,
+"h": 834,
+"title": "What The Client Sees",
+"is_interactive": true,
+"radius": 28
+},
+"Money.dc.html": {
+"x": 3870,
+"y": 2480,
+"w": 1210,
+"h": 834,
+"title": "Money & Payment Plans",
+"is_interactive": true,
+"radius": 28
+},
+"Capture.dc.html": {
+"x": 0,
+"y": 3720,
+"w": 1210,
+"h": 834,
+"title": "Quick Capture",
+"is_interactive": true,
+"radius": 28
+},
+"Meeting.dc.html": {
+"x": 1290,
+"y": 3720,
+"w": 1210,
+"h": 834,
+"title": "Meeting Mode",
+"is_interactive": true,
+"radius": 28
+},
+"HomePortrait.dc.html": {
+"x": 2580,
+"y": 3720,
+"w": 834,
+"h": 1194,
+"title": "Home \u00b7 Upright",
+"is_interactive": true,
+"radius": 28
+},
+"ResearchPortrait.dc.html": {
+"x": 3494,
+"y": 3720,
+"w": 834,
+"h": 1194,
+"title": "Research \u00b7 Upright",
+"is_interactive": true,
+"radius": 28
+}
+},
+"order": [
+"Main.dc.html",
+"Companies.dc.html",
+"Contacts.dc.html",
+"Engagements.dc.html",
+"Company.dc.html",
+"Contact.dc.html",
+"Engagement.dc.html",
+"Research.dc.html",
+"Finding.dc.html",
+"Report.dc.html",
+"ClientView.dc.html",
+"Money.dc.html",
+"Capture.dc.html",
+"Meeting.dc.html",
+"HomePortrait.dc.html",
+"ResearchPortrait.dc.html"
+],
+"notes": {
+"t1": {
+"x": 0,
+"y": -300,
+"text": "Selah iPad \u00b7 Home And Lists",
+"kind": "title1",
+"maxW": 5080
+},
+"t2": {
+"x": 0,
+"y": 960,
+"text": "Selah iPad \u00b7 Records And Work",
+"kind": "title1",
+"maxW": 5080
+},
+"t3": {
+"x": 0,
+"y": 2200,
+"text": "Selah iPad \u00b7 Report And Money",
+"kind": "title1",
+"maxW": 5080
+},
+"t4": {
+"x": 0,
+"y": 3440,
+"text": "Selah iPad \u00b7 Capture, Meetings And Upright",
+"kind": "title1",
+"maxW": 5080
+}
+},
+"designSystems": []
+}

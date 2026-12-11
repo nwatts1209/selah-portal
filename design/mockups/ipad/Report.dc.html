@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Selah iPad · Report Builder</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}*{box-sizing:border-box;min-width:0}a{color:#F6B98E;text-decoration:none}a:hover{color:#FFD9BD}
+.app{width:1210px;height:834px;display:flex;overflow:hidden;color:#fff;font:14px/1.4 Inter,system-ui,sans-serif;background:radial-gradient(700px 420px at 88% -8%,rgba(255,255,255,.07),transparent 60%),linear-gradient(140deg,#3B4651 0%,#2A333C 48%,#191F25 100%)}
+.rail{width:84px;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 0 14px;background:rgba(14,18,22,.62);border-right:1px solid rgba(255,255,255,.09)}
+.logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font:700 20px Cinzel,serif;color:#191F25;background:linear-gradient(135deg,#E3C88E,#C8733A);margin-bottom:12px}
+.rl{width:72px;min-height:58px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:rgba(255,255,255,.74);font-size:10.5px;font-weight:600;border:0;background:none;cursor:pointer}
+.rl:hover{color:#fff}.rl.on{color:#FFD9BD;background:rgba(200,115,58,.2);box-shadow:inset 0 0 0 1px rgba(200,115,58,.6),0 10px 22px -12px #C8733A}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.main{flex:1;display:flex;flex-direction:column;gap:14px;padding:16px 22px 18px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.11);border-radius:20px;padding:14px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 40px -26px rgba(0,0,0,.7)}
+.eb{font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#E3C88E}
+.h1{margin:0;font:700 27px/1.15 Cinzel,serif}.h2{margin:0;font:600 15px/1.2 Cinzel,serif}
+.mu{color:rgba(255,255,255,.8)}.fa{color:rgba(255,255,255,.66)}.mono{font-family:"JetBrains Mono",monospace}
+.pill{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:99px;font-size:11.5px;font-weight:600;white-space:nowrap;border:1px solid}
+.p-cu{color:#F6B98E;border-color:rgba(200,115,58,.55);background:rgba(200,115,58,.16)}.p-gr{color:#7EE0AE;border-color:rgba(76,201,138,.5);background:rgba(76,201,138,.13)}.p-bl{color:#B5CEF3;border-color:rgba(143,179,234,.5);background:rgba(143,179,234,.13)}.p-am{color:#F6C189;border-color:rgba(240,166,90,.5);background:rgba(240,166,90,.13)}.p-rd{color:#FF9C9C;border-color:rgba(255,122,122,.5);background:rgba(255,122,122,.13)}.p-vi{color:#D8C8F6;border-color:rgba(199,178,240,.5);background:rgba(199,178,240,.13)}
+.btn{height:44px;padding:0 16px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;font:600 14px Inter,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;cursor:pointer}
+.btn.pri{border:0;background:linear-gradient(135deg,#D98448,#B5622D);box-shadow:0 10px 24px -10px #C8733A}
+.srch{flex:1;max-width:440px;height:46px;border-radius:15px;display:flex;align-items:center;gap:10px;padding:0 14px;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.72)}
+.srch input{flex:1;border:0;background:none;color:#fff;font:15px Inter,sans-serif;outline:0}.srch input::placeholder{color:rgba(255,255,255,.62)}
+.mg{display:grid;place-items:center;flex:none;border-radius:13px;font:800 14px Inter,sans-serif;color:#191F25}
+.row{display:flex;align-items:center;gap:10px}.ink{font:600 21px/1.15 Caveat,cursive;color:#F6B98E}
+</style>
+</helmet>
+
+<div class="app">
+    <nav class="rail" aria-label="Main">
+    <div class="logo">S</div>
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="6"><a href="{{n.href}}" class="{{n.cls}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{n.d}}"></path></svg><span>{{n.label}}</span></a></sc-for>
+    <div style="flex:1"></div>
+    <a href="Research.dc.html" class="rl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"></path></svg><span>Ink</span></a>
+    <div class="mg" style="width:42px;height:42px;border-radius:50%;background:#E3C88E;margin-top:8px">NW</div>
+  </nav>
+
+  <main class="main" style="gap:12px">
+    <header class="row" style="gap:14px">
+      <a href="Engagement.dc.html" class="btn" aria-label="Back To Engagement" style="width:44px;padding:0">‹</a>
+      <div style="flex:1"><div class="eb">Report · Copperline Logistics · Draft 3</div><h1 class="h1" style="font-size:24px">Report Builder</h1></div>
+      <button onClick="{{toggleClient}}" class="row" style="height:44px;padding:0 6px 0 14px;border-radius:14px;cursor:pointer;color:#fff;font:600 13px Inter;border:1px solid {{cvBd}};background:{{cvBg}}">
+        <span>Show As Client</span>
+        <span style="width:44px;height:26px;border-radius:99px;background:{{cvTrack}};position:relative"><span style="position:absolute;top:3px;left:{{cvKnob}};width:20px;height:20px;border-radius:50%;background:#fff"></span></span>
+      </button>
+      <a href="ClientView.dc.html" class="btn pri"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"></path></svg>Publish To Client</a>
+    </header>
+
+    <div style="flex:1;display:flex;gap:12px;min-height:0">
+      <section class="card" style="width:232px;flex:none;display:flex;flex-direction:column;gap:7px">
+        <div class="row"><span class="eb" style="flex:1">Sections</span><span class="fa" style="font-size:10.5px">Hold To Move</span></div>
+        <sc-for list="{{secs}}" as="s" hint-placeholder-count="7">
+          <button onClick="{{s.pick}}" class="row" style="width:100%;gap:8px;min-height:46px;padding:6px 10px;border-radius:13px;cursor:pointer;text-align:left;color:#fff;border:1px solid {{s.bd}};background:{{s.bg}}">
+            <span class="mono fa" style="font-size:10px;width:14px">{{s.n}}</span>
+            <span style="flex:1;font-size:12.5px;font-weight:600;line-height:1.25">{{s.name}}</span>
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;color:{{s.lc}}"><path d="{{s.ld}}"></path></svg>
+          </button>
+        </sc-for>
+        <button class="btn" style="margin-top:auto;height:40px;font-size:12.5px">+ Add Section</button>
+      </section>
+
+      <section style="flex:1;border-radius:22px;background:#2A333C;border:1px solid rgba(255,255,255,.08);padding:16px 26px;display:flex;justify-content:center;overflow:hidden;min-width:0">
+        <div style="width:100%;max-width:470px;background:#FBF8F2;border-radius:6px;box-shadow:0 24px 50px -20px #000;padding:24px 28px;color:#2A2F35;position:relative;overflow:hidden">
+          <div class="row" style="justify-content:space-between;border-bottom:1px solid #D8CFC0;padding-bottom:10px">
+            <span style="font:700 15px Cinzel,serif;letter-spacing:.06em;color:#8A4F25">SELAH</span>
+            <span style="font:600 9.5px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#8A8E94">SECTION 2 · SAVINGS SCORECARD</span>
+          </div>
+          <div style="font:700 21px/1.2 Cinzel,serif;margin-top:16px">Where You Can Save</div>
+          <div style="font-size:12px;color:#5B6066;margin-top:4px">Copperline Logistics · Reviewed Aug–Oct 2026</div>
+          <div class="row" style="margin-top:16px;gap:14px;align-items:flex-end">
+            <div><div style="font:600 9.5px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#2F8F5E">EACH YEAR</div><b style="font-size:38px;line-height:1;color:#2F8F5E">{{total}}</b></div>
+            <div style="font-size:11.5px;color:#5B6066;padding-bottom:4px">{{count}}</div>
+          </div>
+          <div style="display:grid;gap:9px;margin-top:16px">
+            <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+              <div style="display:grid;grid-template-columns:1fr 112px 52px;gap:8px;align-items:center;font-size:11.5px">
+                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.title}}</span>
+                <span style="height:9px;border-radius:5px;background:#ECE5D8"><span style="display:block;height:100%;width:{{r.w}};border-radius:5px;background:#3FAE77"></span></span>
+                <b style="text-align:right">{{r.amt}}</b>
+              </div>
+            </sc-for>
+          </div>
+          <div style="margin-top:16px;padding:10px 12px;border-radius:8px;background:#F2ECDF;font-size:11.5px;line-height:1.45;color:#3E4349">{{note}}</div>
+          <div style="position:absolute;left:28px;right:28px;bottom:14px;display:flex;justify-content:space-between;font:9.5px 'JetBrains Mono',monospace;color:#9A9EA4"><span>Vendor-Neutral · No Referral Fees</span><span>Page 4</span></div>
+        </div>
+      </section>
+
+      <section style="width:270px;flex:none;display:flex;flex-direction:column;gap:12px">
+        <div class="card" style="display:flex;flex-direction:column;gap:7px">
+          <div class="row"><span class="eb" style="flex:1">Ready Check</span><b style="color:#7EE0AE;font-size:13px">5 Of 6</b></div>
+          <sc-for list="{{checks}}" as="c" hint-placeholder-count="6">
+            <div class="row" style="gap:9px;font-size:12px;min-height:26px">
+              <span class="mg" style="width:20px;height:20px;border-radius:50%;font-size:10.5px;background:{{c.bg}};color:{{c.fg}}">{{c.mark}}</span>
+              <span style="flex:1;line-height:1.3">{{c.t}}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;gap:8px">
+          <div class="eb">Hidden From Client</div>
+          <div class="row" style="gap:8px;font-size:12px"><span class="pill p-am">4 Findings</span><span class="pill p-am">4 Ink Notes</span></div>
+          <div class="fa" style="font-size:11.5px;line-height:1.4">Internal items never print, even in early release.</div>
+        </div>
+        <div class="card" style="flex:1;display:flex;flex-direction:column;gap:8px">
+          <div class="eb">Release Plan</div>
+          <div class="row" style="gap:8px"><span style="width:10px;height:10px;border-radius:50%;background:#4CC98A"></span><span style="flex:1;font-size:12px">Sections 1–3</span><span class="mono" style="font-size:10.5px;color:#7EE0AE">Open</span></div>
+          <div class="row" style="gap:8px"><span style="width:10px;height:10px;border-radius:50%;background:#F0A65A"></span><span style="flex:1;font-size:12px">Sections 4–7</span><span class="mono" style="font-size:10.5px;color:#F6C189">Payment 2</span></div>
+          <a href="Money.dc.html" class="btn" style="margin-top:auto;height:40px;font-size:12.5px">See Payment Plan</a>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1210,"height":834}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { sec: 1, client: false }; }
+  renderVals() {
+    const ME = 'Engagements.dc.html', ME2 = null;
+    const NAV = [
+      ['Home','Main.dc.html','M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
+      ['Companies','Companies.dc.html','M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M2 21h20'],
+      ['Contacts','Contacts.dc.html','M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M22 20v-1a4 4 0 0 0-3-3.9M16 5.1a3 3 0 0 1 0 5.8'],
+      ['Engagements','Engagements.dc.html','M3 8h18v12H3zM8 8V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3M3 13h18'],
+      ['Money','Money.dc.html','M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6'],
+      ['Research','Research.dc.html','M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14M21 21l-6-6M10 7v6M7 10h6']
+    ];
+    const nav = NAV.map(n => ({ label: n[0], href: n[1], d: n[2], cls: 'rl' + (n[1] === ME || (ME2 && n[1] === ME2) ? ' on' : '') }));
+
+    const LOCK = 'M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z', OPEN = 'M7 11V7a5 5 0 0 1 9.6-2M5 11h14v10H5z';
+    const S = [['Summary',1],['Savings Scorecard',1],['Vendor & Bill Findings',1],['Process Findings',0],['Software Findings',0],['Savings Tracker',0],['Next Steps & Timeline',0]];
+    const secs = S.map((s, i) => { const on = i === this.state.sec;
+      return { n: String(i + 1), name: s[0], ld: s[1] ? OPEN : LOCK, lc: s[1] ? '#7EE0AE' : '#F6C189', pick: () => this.setState({ sec: i }),
+        bd: on ? 'rgba(200,115,58,.75)' : 'rgba(255,255,255,.08)', bg: on ? 'rgba(200,115,58,.18)' : 'rgba(0,0,0,.14)' }; });
+    const all = [['Dispatch Typed Twice',15.6,1],['Card Fees On Tiered Pricing',14.2,1],['Fuel Cards Matched By Hand',8.2,1],['Unused Software Seats',7.4,0],['Duplicate Phone Lines',6.1,1],['Fuel Surcharge Above Market',4.9,0],['Two GPS Tools, One Job',3.7,0],['Fees On Hauler-Owned Bins',1.1,0]];
+    const c = this.state.client;
+    const list = c ? all.filter(r => r[2]) : all;
+    const sum = list.reduce((a, r) => a + r[1], 0);
+    const rows = list.slice(0, 6).map(r => ({ title: r[0], w: Math.round(r[1] / 15.6 * 100) + '%', amt: '$' + r[1] + 'K' }));
+    const ok = { mark: '✓', bg: 'rgba(76,201,138,.22)', fg: '#7EE0AE' };
+    const checks = [
+      { t: 'Every Finding Has Proof', ...ok }, { t: 'Math Checked Twice', ...ok }, { t: 'Internal Notes Hidden', ...ok },
+      { t: 'Client Names Spelled Right', ...ok }, { t: 'Locks Match Payment Plan', ...ok },
+      { t: 'Next Steps Section Empty', mark: '!', bg: 'rgba(240,166,90,.22)', fg: '#F6C189' }
+    ];
+    return { nav, secs, rows, checks,
+      total: '$' + sum.toFixed(1) + 'K', count: list.length + ' Findings' + (c ? ' · As Client Sees It' : ' · Includes 4 Internal'),
+      note: c ? 'Every number ties back to your own bills. Tap any line in your portal to see the page it came from.' : 'Internal view: 4 findings marked Only You See are shown here and will be left out of the client copy.',
+      toggleClient: () => this.setState({ client: !c }),
+      cvBd: c ? 'rgba(76,201,138,.55)' : 'rgba(255,255,255,.16)', cvBg: c ? 'rgba(76,201,138,.12)' : 'rgba(255,255,255,.06)',
+      cvTrack: c ? '#4CC98A' : 'rgba(255,255,255,.2)', cvKnob: c ? '21px' : '3px' };
+  }
+}
+</script>
+</body>
+</html>

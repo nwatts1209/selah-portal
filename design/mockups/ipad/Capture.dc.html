@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Selah iPad · Quick Capture</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}*{box-sizing:border-box;min-width:0}a{color:#F6B98E;text-decoration:none}a:hover{color:#FFD9BD}
+.app{width:1210px;height:834px;display:flex;overflow:hidden;color:#fff;font:14px/1.4 Inter,system-ui,sans-serif;background:radial-gradient(700px 420px at 88% -8%,rgba(255,255,255,.07),transparent 60%),linear-gradient(140deg,#3B4651 0%,#2A333C 48%,#191F25 100%)}
+.rail{width:84px;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 0 14px;background:rgba(14,18,22,.62);border-right:1px solid rgba(255,255,255,.09)}
+.logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font:700 20px Cinzel,serif;color:#191F25;background:linear-gradient(135deg,#E3C88E,#C8733A);margin-bottom:12px}
+.rl{width:72px;min-height:58px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:rgba(255,255,255,.74);font-size:10.5px;font-weight:600;border:0;background:none;cursor:pointer}
+.rl:hover{color:#fff}.rl.on{color:#FFD9BD;background:rgba(200,115,58,.2);box-shadow:inset 0 0 0 1px rgba(200,115,58,.6),0 10px 22px -12px #C8733A}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.main{flex:1;display:flex;flex-direction:column;gap:14px;padding:16px 22px 18px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.11);border-radius:20px;padding:14px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 40px -26px rgba(0,0,0,.7)}
+.eb{font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#E3C88E}
+.h1{margin:0;font:700 27px/1.15 Cinzel,serif}.h2{margin:0;font:600 15px/1.2 Cinzel,serif}
+.mu{color:rgba(255,255,255,.8)}.fa{color:rgba(255,255,255,.66)}.mono{font-family:"JetBrains Mono",monospace}
+.pill{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:99px;font-size:11.5px;font-weight:600;white-space:nowrap;border:1px solid}
+.p-cu{color:#F6B98E;border-color:rgba(200,115,58,.55);background:rgba(200,115,58,.16)}.p-gr{color:#7EE0AE;border-color:rgba(76,201,138,.5);background:rgba(76,201,138,.13)}.p-bl{color:#B5CEF3;border-color:rgba(143,179,234,.5);background:rgba(143,179,234,.13)}.p-am{color:#F6C189;border-color:rgba(240,166,90,.5);background:rgba(240,166,90,.13)}.p-rd{color:#FF9C9C;border-color:rgba(255,122,122,.5);background:rgba(255,122,122,.13)}.p-vi{color:#D8C8F6;border-color:rgba(199,178,240,.5);background:rgba(199,178,240,.13)}
+.btn{height:44px;padding:0 16px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;font:600 14px Inter,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;cursor:pointer}
+.btn.pri{border:0;background:linear-gradient(135deg,#D98448,#B5622D);box-shadow:0 10px 24px -10px #C8733A}
+.srch{flex:1;max-width:440px;height:46px;border-radius:15px;display:flex;align-items:center;gap:10px;padding:0 14px;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.72)}
+.srch input{flex:1;border:0;background:none;color:#fff;font:15px Inter,sans-serif;outline:0}.srch input::placeholder{color:rgba(255,255,255,.62)}
+.mg{display:grid;place-items:center;flex:none;border-radius:13px;font:800 14px Inter,sans-serif;color:#191F25}
+.row{display:flex;align-items:center;gap:10px}.ink{font:600 21px/1.15 Caveat,cursive;color:#F6B98E}
+</style>
+</helmet>
+
+<div class="app" style="position:relative">
+    <nav class="rail" aria-label="Main">
+    <div class="logo">S</div>
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="6"><a href="{{n.href}}" class="{{n.cls}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{n.d}}"></path></svg><span>{{n.label}}</span></a></sc-for>
+    <div style="flex:1"></div>
+    <a href="Research.dc.html" class="rl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"></path></svg><span>Ink</span></a>
+    <div class="mg" style="width:42px;height:42px;border-radius:50%;background:#E3C88E;margin-top:8px">NW</div>
+  </nav>
+
+  <main class="main" aria-hidden="true" style="opacity:.35">
+    <div class="row"><div style="flex:1"><div class="eb">Thursday · Dec 11</div><h1 class="h1">Good Morning, Nathan</h1></div></div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:12px;flex:1">
+      <div class="card"></div><div class="card"></div><div class="card"></div><div class="card"></div>
+    </div>
+  </main>
+  <div style="position:absolute;inset:0;background:rgba(10,13,16,.62)"></div>
+
+  <section role="dialog" aria-label="Quick Capture" style="position:absolute;left:150px;right:66px;top:56px;bottom:0;border-radius:30px 30px 0 0;background:linear-gradient(180deg,#323C46,#222A32);border:1px solid rgba(200,115,58,.45);border-bottom:0;box-shadow:0 -30px 60px -20px #000;padding:12px 24px 20px;display:flex;flex-direction:column;gap:12px">
+    <span style="align-self:center;width:54px;height:5px;border-radius:5px;background:rgba(255,255,255,.3)"></span>
+    <div class="row" style="gap:12px">
+      <h2 class="h1" style="font-size:22px;flex:1">Quick Capture</h2>
+      <div class="row" role="group" aria-label="Capture Type" style="gap:2px;padding:3px;border-radius:14px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.1)">
+        <sc-for list="{{types}}" as="t" hint-placeholder-count="5">
+          <button onClick="{{t.pick}}" class="row" style="gap:6px;height:40px;padding:0 12px;border:0;border-radius:11px;cursor:pointer;font:600 12.5px Inter;color:{{t.fg}};background:{{t.bg}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:17px;height:17px"><path d="{{t.d}}"></path></svg>{{t.label}}</button>
+        </sc-for>
+      </div>
+      <a href="Main.dc.html" class="btn" aria-label="Close" style="width:44px;padding:0">✕</a>
+    </div>
+
+    <div style="flex:1;display:flex;gap:14px;min-height:0">
+      <div style="flex:1;border-radius:20px;background:#FBF8F2;position:relative;overflow:hidden;background-image:repeating-linear-gradient(180deg,transparent 0 43px,#E6DECF 43px 44px);padding:16px 22px">
+        <div class="ink" style="color:#2A3A55;font-size:34px;line-height:44px">Call Tom @ Ridgeway Fri —</div>
+        <div class="ink" style="color:#2A3A55;font-size:34px;line-height:44px">Yard 2 phone lines look doubled.</div>
+        <div class="ink" style="color:#2A3A55;font-size:34px;line-height:44px">Ask for the carrier acct #</div>
+        <div class="ink" style="color:#B5602A;font-size:30px;line-height:44px;margin-left:40px">→ maybe $500/mo?</div>
+        <span style="position:absolute;left:62px;top:14px;width:84px;height:46px;border:2.4px solid #C8733A;border-radius:50%;transform:rotate(-4deg)"></span>
+        <div class="row" style="position:absolute;right:14px;bottom:14px;gap:6px">
+          <span class="pill" style="background:#191F25;color:#E3C88E;border-color:rgba(227,200,142,.4)">Pencil · Writing</span>
+        </div>
+      </div>
+
+      <div style="width:330px;flex:none;display:flex;flex-direction:column;gap:12px">
+        <div class="card" style="display:flex;flex-direction:column;gap:8px">
+          <div class="eb">I Read It As</div>
+          <div style="font-size:13px;line-height:1.45">Call <b style="color:#F6B98E">Tom Reyes</b> at <b style="color:#F6B98E">Ridgeway Auto Group</b> on <b style="color:#F6B98E">Friday</b>. Yard 2 phone lines look doubled. Ask for the carrier account number. Maybe $500 a month.</div>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;gap:8px">
+          <div class="row"><span class="eb" style="flex:1">Link To</span><span class="fa" style="font-size:10.5px">Tap To Turn Off</span></div>
+          <sc-for list="{{links}}" as="l" hint-placeholder-count="5">
+            <button onClick="{{l.pick}}" class="row" style="width:100%;gap:10px;height:44px;padding:0 10px;border-radius:13px;cursor:pointer;color:#fff;text-align:left;border:1px solid {{l.bd}};background:{{l.bg}};opacity:{{l.op}}">
+              <span class="mg" style="width:28px;height:28px;border-radius:9px;font-size:10.5px;background:{{l.mc}}">{{l.mono}}</span>
+              <span style="flex:1;font-size:13px;font-weight:600">{{l.name}}</span>
+              <span class="mono fa" style="font-size:10px">{{l.kind}}</span>
+            </button>
+          </sc-for>
+        </div>
+        <div class="row" style="gap:10px;margin-top:auto">
+          <button class="btn" style="flex:1">Keep Writing</button>
+          <a href="Main.dc.html" class="btn pri" style="flex:1.4">{{saveWord}}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1210,"height":834}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { type: 1, off: {} }; }
+  renderVals() {
+    const ME = 'Main.dc.html', ME2 = null;
+    const NAV = [
+      ['Home','Main.dc.html','M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
+      ['Companies','Companies.dc.html','M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M2 21h20'],
+      ['Contacts','Contacts.dc.html','M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M22 20v-1a4 4 0 0 0-3-3.9M16 5.1a3 3 0 0 1 0 5.8'],
+      ['Engagements','Engagements.dc.html','M3 8h18v12H3zM8 8V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3M3 13h18'],
+      ['Money','Money.dc.html','M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6'],
+      ['Research','Research.dc.html','M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14M21 21l-6-6M10 7v6M7 10h6']
+    ];
+    const nav = NAV.map(n => ({ label: n[0], href: n[1], d: n[2], cls: 'rl' + (n[1] === ME || (ME2 && n[1] === ME2) ? ' on' : '') }));
+
+    const T = [['Note','M4 20h4L19 9l-4-4L4 16z'],['Task','M5 12l5 5 9-10'],['Photo','M4 7h3l2-3h6l2 3h3v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8'],['Scan Doc','M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10'],['Voice','M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5 11a7 7 0 0 0 14 0M12 18v3']];
+    const types = T.map((t, i) => { const on = i === this.state.type;
+      return { label: t[0], d: t[1], pick: () => this.setState({ type: i }), fg: on ? '#fff' : 'rgba(255,255,255,.72)', bg: on ? '#C8733A' : 'transparent' }; });
+    const L = [['TR','Tom Reyes','Contact','#E3C88E'],['RA','Ridgeway Auto Group','Company','#4CC98A'],['IM','Implementation · Phase 2','Engagement','#C8733A'],['FR','Friday · Dec 12','Due Date','#8FB3EA'],['$','Possible Finding · Phones','Draft','#F0A65A']];
+    const off = this.state.off;
+    const links = L.map((l, i) => { const on = !off[i];
+      return { mono: l[0], name: l[1], kind: l[2], mc: l[3], op: on ? '1' : '.45', pick: () => this.setState({ off: { ...off, [i]: on } }),
+        bd: on ? 'rgba(200,115,58,.5)' : 'rgba(255,255,255,.08)', bg: on ? 'rgba(200,115,58,.1)' : 'rgba(0,0,0,.14)' }; });
+    const n = links.filter(l => l.op === '1').length;
+    return { nav, types, links, saveWord: 'Save · ' + n + ' Links' };
+  }
+}
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 Design canvas: https://claude.ai/artifact/Fwkw3CibDZN2mPHXKaKb7b
 
-Tablet-first design for iPad Pro 11" in landscape (1210 × 834). Sample data only; every name and company is made up.
+Tablet-first design for iPad Pro 11": landscape (1210 × 834) is the main layout; portrait (834 × 1194) restacks the same pieces. Sample data only; every name and company is made up.
 
 | Screen | File | What It Shows |
 |---|---|---|
@@ -14,6 +14,14 @@ Tablet-first design for iPad Pro 11" in landscape (1210 × 834). Sample data onl
 | Engagements | Engagements.dc.html | Stage pipeline filter, engagement cards with service rings and report lock state |
 | Engagement Workspace | Engagement.dc.html | Collect → Findings → Release Report, with the payment-based Release Gate |
 | Research Bench | Research.dc.html | Apple Pencil markup on a bill, lasso to make a Finding, market comparison |
+| Finding Detail | Finding.dc.html | The math, the proof pages, who can see it, priority, client decision |
+| Report Builder | Report.dc.html | Section list with locks, live page preview, "Show As Client" switch, ready check |
+| What The Client Sees | ClientView.dc.html | Client portal view: open sections, locked sections, payment plan, Pay Now |
+| Money & Payment Plans | Money.dc.html | Invoices with payment dots; each payment shows which report sections it unlocks |
+| Quick Capture | Capture.dc.html | Write with Pencil; the app reads it and suggests links (contact, company, due date) |
+| Meeting Mode | Meeting.dc.html | Walk findings with a client, record Yes / Thinking / Not Now live, private notes |
+| Home · Upright | HomePortrait.dc.html | Home restacked for portrait (834 × 1194) |
+| Research · Upright | ResearchPortrait.dc.html | Research restacked for portrait: full-height bill, tools below |
 
 `*.dc.html` files are design-canvas artboards (built from `<x-dc>` templates), not app code.
 The Release Gate needs new database fields before it can be built for real.
