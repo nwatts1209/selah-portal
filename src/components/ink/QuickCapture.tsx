@@ -96,7 +96,7 @@ function QuickCapture({ start, onClose }: { start: CaptureStart; onClose: () => 
   }
 
   return (
-    <Modal title="Quick Capture" onClose={onClose} wide initialFocus=".qc-write" draftId="quick-capture"
+    <Modal title="Quick Capture" onClose={onClose} wide className="qc-modal" initialFocus=".qc-write" draftId="quick-capture"
       footer={<>
         <span className="spacer" />
         <button type="button" className="btn" onClick={onClose}>Cancel</button>
@@ -104,7 +104,7 @@ function QuickCapture({ start, onClose }: { start: CaptureStart; onClose: () => 
           <Icon name="check" />{busy ? "Saving…" : `Save${onCount ? ` · ${onCount} ${onCount === 1 ? "Link" : "Links"}` : ""}`}
         </button>
       </>}>
-      <div className="qc">
+      <div className={`qc ${draw ? "drawing" : ""}`}>
         <div className="qc-kind">
           <div className="segbtns" role="group" aria-label="Capture As">
             {(["Note", "Task"] as const).map((k) => <button key={k} type="button" className={kind === k ? "on" : ""} aria-pressed={kind === k} onClick={() => setKind(k)}>{k}</button>)}
@@ -115,7 +115,7 @@ function QuickCapture({ start, onClose }: { start: CaptureStart; onClose: () => 
         <label className="sr-only" htmlFor="qc-write">Note</label>
         <textarea id="qc-write" className="qc-write" rows={5} value={body} onChange={(e) => setBody(e.target.value)}
           placeholder="Write with your Apple Pencil…" autoCapitalize="sentences" />
-        {draw && <InkPad strokes={strokes} onChange={setStrokes} label="Note Drawing" />}
+        {draw && <InkPad strokes={strokes} onChange={setStrokes} label="Note Drawing" height="clamp(240px, 40dvh, 640px)" />}
 
         <div className="qc-row"><span className="qc-h">Link To</span><span className="spacer" style={{ flex: 1 }} />
           <button type="button" className="btn ghost sm" aria-expanded={change} onClick={() => setChange((c) => !c)}>{change ? "Done" : "Change"}</button></div>
