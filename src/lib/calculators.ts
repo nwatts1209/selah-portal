@@ -32,6 +32,10 @@ export type Calculator = {
   run: (v: Vals, d: CalcDefaults) => Result;
   /** Keep dependent inputs sensible after an input changes. */
   fix?: (v: Vals, changed: string) => Vals;
+  /** Inputs drawn by a calculator's own panel instead of the plain field list. */
+  custom?: "telecom";
+  /** Turns inputs saved by an older version of the calculator into today's inputs. */
+  migrate?: (saved: Vals) => Vals;
 };
 
 export type GroupKind = "them" | "cmp" | "after" | "terms" | "task" | "est" | "inv" | "pay" | "job" | "rates" | "soft" | "emp" | "offer";
@@ -230,32 +234,48 @@ export const CALCULATORS: Calculator[] = [
   },
 
   /* ---------------- Telecom line audit ---------------- */
+  // Approved mockup: design/mockups/telecom-line-audit.html. Current Plan (features with a Used check, one-time costs) →
+  // New Rate (used features carry over, more can be added) → After The Audit summary. Lists are stored as JSON text.
   {
-    id: "telecom", cat: "Bill Audits", icon: "phone", color: "var(--sl-yellow)", name: "Telecom Line Audit", suggests: BILL_AUDIT,
-    blurb: "Lines paid for vs. lines used, plus unused add-ons.", example: "14 lines paid, 8 used → $3,804/yr",
-    formula: "(Lines Paid − Lines In Use) × Cost Per Line + Unused Add-Ons",
-    info: { what: "Finds phone and wireless lines (and add-ons) the business pays for but doesn't use.", where: "The phone bill (lines and add-ons billed) and a quick count of who actually uses a line.",
-      read: "Idle lines × cost per line, plus add-ons nobody uses, is what they can drop each month. Save a carrier quote as its own calculation to compare carriers." },
+    id: "telecom", cat: "Bill Audits", icon: "phone", color: "var(--sl-yellow)", name: "Telecom Line Audit", suggests: BILL_AUDIT, custom: "telecom",
+    blurb: "Today's lines and paid features vs. the new rate, with one-time costs.", example: "14 lines at $42 → 8 lines → $3,024/yr",
+    formula: "Lines × Cost Per Line + Features (Per Line × Lines + Per Company)",
+    info: { what: "Compares what the business pays for phone lines and add-ons today with the new rate after dropping unused lines and features.",
+      where: "The phone bill (lines, cost per line, each paid feature) and the new quote or renegotiated plan.",
+      read: "Check Used on features they actually use: those carry to the New Rate. Year One counts one-time costs (activation, buyouts, repairs, claims)." },
     groups: [
       { kind: "them", inputs: [
-        { key: "paid", label: "Lines Paid For", unit: "#", def: 14, step: "1", help: "Lines on the bill, including tablets, hotspots and old numbers." },
-        { key: "cost", label: "Cost Per Line / Mo", unit: "$", def: 42, help: "Average monthly cost of one line (bill total for lines ÷ number of lines)." },
-        { key: "feat", label: "Unused Add-Ons / Mo", unit: "$", def: 65, help: "Monthly add-ons nobody uses (voicemail-to-text, insurance, international). Enter 0 if none." },
+        { key: "paid", label: "Lines", unit: "#", def: 14, step: "1", help: "Lines on the bill today, including tablets, hotspots and old numbers." },
+        { key: "cost", label: "Cost Per Line / Mo", unit: "$", def: 42, help: "Monthly cost of one line before add-ons." },
+        { key: "curF", label: "Paid Features", unit: "list", def: "[]", help: "Add-ons on the bill. Check Used on the ones they use." },
+        { key: "curO", label: "One-Time Costs", unit: "list", def: "[]", help: "One-time costs in the last 12 months: repairs, insurance claims, replacement phones." },
       ] },
-      { kind: "after", inputs: [{ key: "used", label: "Lines In Use", unit: "#", def: 8, step: "1", help: "Lines someone actually uses. The rest can usually be cancelled or suspended." }] },
+      { kind: "cmp", inputs: [
+        { key: "newLines", label: "Lines", unit: "#", def: 8, step: "1", help: "Lines on the new plan." },
+        { key: "newCost", label: "Cost Per Line / Mo", unit: "$", def: 42, help: "Monthly cost of one line on the new plan." },
+        { key: "newF", label: "Paid Features", unit: "list", def: "[]", help: "Features on the new plan. Used features from today carry over here." },
+        { key: "newO", label: "One-Time Costs", unit: "list", def: "[]", help: "One-time costs to switch: activation, deposits, contract buyouts, phones." },
+      ] },
     ],
+    // Older version: { paid, used, cost, feat } → used lines become the New Rate; unused add-ons become an unused feature.
+    migrate: (s) => ("curF" in s || !("used" in s || "feat" in s) ? s : {
+      ...s, newLines: s.used ?? s.paid, newCost: s.cost,
+      curF: JSON.stringify(Number(s.feat) > 0 ? [{ id: "legacy", title: "Unused Add-Ons", perLine: 0, perCo: Number(s.feat), used: false }] : []),
+    }),
+    fix: (v) => ({ ...v, newF: JSON.stringify(carryTelecom(telList<TelFeature>(v.curF), telList<TelFeature>(v.newF))) }),
     run(v) {
-      const paid = N(v, "paid"), used = Math.min(N(v, "used"), paid), cost = N(v, "cost"), feat = N(v, "feat");
-      const now = paid * cost + feat, after = used * cost, mo = Math.max(0, now - after), idle = Math.max(0, paid - used);
+      const t = telecomTotals(v), mo = t.cur.mo - t.nw.mo, yr = mo * 12;
+      const y1 = (t.cur.mo * 12 + t.cur.oneTime) - (t.nw.mo * 12 + t.nw.oneTime), pay = mo > 0 ? t.nw.oneTime / mo : null;
       return {
         kpis: [
-          { title: "Idle Lines", value: num(idle, 0), color: "var(--sl-amber)", sub: `${num(paid, 0)} paid, ${num(used, 0)} used`, back: "Lines paid for minus lines in use." },
-          { title: "Savings / Mo", value: money(mo), color: "var(--sl-lime)", back: "Idle lines × cost per line + unused add-ons." },
-          { title: "Savings / Yr", value: money(mo * 12), color: "var(--sl-yellow-ink)", back: "Monthly savings × 12." },
+          { title: "Monthly Savings", value: money(mo), color: mo >= 0 ? "var(--sl-lime)" : "var(--sl-red)", sub: `${money(t.cur.mo)} → ${money(t.nw.mo)}`, back: "Today's monthly total minus the new monthly total." },
+          { title: "Year One", value: money(y1), color: "var(--sl-yellow-ink)", sub: `After ${money(t.nw.oneTime)} to switch`, back: "A year of savings, plus this year's one-time costs on the current plan, minus the one-time costs to switch." },
+          { title: "Pays Back In", value: pay == null ? "—" : pay < 0.05 ? "Now" : `${num(pay, 1)} Mo`, color: "var(--sl-blue-soft)", back: "One-time costs to switch ÷ monthly savings." },
         ],
-        rows: [["Idle lines", num(idle, 0)], ["Per month", money2(mo)], ["Today / mo", money2(now)], ["Yearly savings", money2(mo * 12), true]],
-        how: "Check for lines tied to former staff, old tablets and hotspots. Suspending a line is often cheaper than cancelling mid-contract.",
-        summary: `Telecom: ${num(idle, 0)} idle lines ≈ ${money(mo * 12)}/yr`, annualValue: mo * 12, monthly: { now, after },
+        rows: [["Today / mo", money2(t.cur.mo)], ["New / mo", money2(t.nw.mo)], ["One-time today (12 mo)", money2(t.cur.oneTime)], ["One-time to switch", money2(t.nw.oneTime)],
+          ["Year one", money2(y1)], ["Yearly savings", money2(yr), true]],
+        how: "Today counts every feature on the bill, used or not. The New Rate counts only what's in that box.",
+        summary: `Telecom: ${num(t.cur.lines, 0)} → ${num(t.nw.lines, 0)} lines ≈ ${money(yr)}/yr`, annualValue: yr, monthly: { now: t.cur.mo, after: t.nw.mo },
       };
     },
   },
@@ -452,6 +472,43 @@ export const CALCULATORS: Calculator[] = [
   },
 ];
 
+/* ---------- Telecom lists (features and one-time costs) ---------- */
+export type TelFeature = { id: string; title: string; desc?: string; perLine: number; perCo: number; used?: boolean; from?: string; priced?: boolean };
+export type TelCost = { id: string; title: string; amt: number };
+/** A list input (stored as JSON text) → its items. Bad or missing text → []. */
+export function telList<T>(x: unknown): T[] {
+  if (Array.isArray(x)) return x as T[];
+  try { const a = JSON.parse(String(x ?? "[]")); return Array.isArray(a) ? a : []; } catch { return []; }
+}
+/**
+ * Used features from today appear on the New Rate; dropped ones leave it. A carried feature keeps today's price until a
+ * new price is typed on the New Rate (`priced`).
+ */
+export function carryTelecom(cur: TelFeature[], nw: TelFeature[]): TelFeature[] {
+  const added = nw.filter((f) => !f.from);
+  const carried = cur.filter((f) => f.used).map((k) => {
+    const had = nw.find((f) => f.from === k.id);
+    if (had) return had.priced ? { ...had, title: k.title, desc: k.desc } : { ...had, title: k.title, desc: k.desc, perLine: k.perLine, perCo: k.perCo };
+    return { id: `n-${k.id}`, from: k.id, title: k.title, desc: k.desc, perLine: k.perLine, perCo: k.perCo };
+  });
+  return [...carried, ...added];
+}
+export const featureCost = (f: TelFeature, lines: number) => (Number(f.perLine) || 0) * lines + (Number(f.perCo) || 0);
+/** Monthly and one-time totals for Today and the New Rate. */
+export function telecomTotals(v: Vals) {
+  const side = (lines: number, cost: number, f: TelFeature[], o: TelCost[]) => {
+    const feats = f.reduce((a, x) => a + featureCost(x, lines), 0);
+    return { lines, cost, base: lines * cost, feats, mo: lines * cost + feats, oneTime: o.reduce((a, x) => a + (Number(x.amt) || 0), 0), features: f, costs: o };
+  };
+  const curF = telList<TelFeature>(v.curF);
+  return {
+    cur: side(N(v, "paid"), N(v, "cost"), curF, telList<TelCost>(v.curO)),
+    nw: side(N(v, "newLines"), N(v, "newCost"), carryTelecom(curF, telList<TelFeature>(v.newF)), telList<TelCost>(v.newO)),
+  };
+}
+/** Inputs kept as text (picked options and lists), not parsed as numbers. */
+export const isTextInput = (i: CalcInput) => i.unit === "select" || i.unit === "list";
+
 export const CALC_CATS = ["Bill Audits", "Operations", "Pricing"] as const;
 export const calcById = (id: string) => CALCULATORS.find((c) => c.id === id);
 export const allInputs = (c: Calculator) => c.groups.flatMap((g) => g.inputs);
@@ -470,6 +527,7 @@ export function inputBox(i: CalcInput, ofMax?: number | null): { prefix?: "$"; s
 export function startValues(c: Calculator, d: CalcDefaults, saved?: Vals | null): Vals {
   const v: Vals = {};
   for (const i of allInputs(c)) v[i.key] = typeof i.def === "function" ? i.def(d) : i.def;
-  if (saved) for (const [k, x] of Object.entries(saved)) if (k in v) v[k] = x;
+  const s = saved && c.migrate ? c.migrate(saved) : saved;
+  if (s) for (const [k, x] of Object.entries(s)) if (k in v) v[k] = x;
   return c.fix ? c.fix(v, "init") : v;
 }

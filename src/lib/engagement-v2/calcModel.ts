@@ -3,7 +3,7 @@
  * Discovery answers and bills, and small display helpers. Pure (no database, no React). Formulas live in the shared
  * engine (src/lib/calculators.ts); nothing here re-does the math.
  */
-import { allInputs, calcById, money, startValues, type CalcDefaults, type CalcInput, type Calculator, type Vals } from "@/lib/calculators";
+import { allInputs, calcById, money, startValues, telList, type CalcDefaults, type CalcInput, type Calculator, type Vals } from "@/lib/calculators";
 
 /** The calculators on an engagement, in the order of the approved mockup. */
 export const ENGAGEMENT_CALCS = ["telecom", "merchant", "seats", "waste", "renewal"] as const;
@@ -42,6 +42,7 @@ const trim2 = (n: number) => (Number.isInteger(n) ? n.toLocaleString("en-US") : 
 /** An input value as people read it: $1,200 · 3.15% · 14 · 3 mo. */
 export function fmtInput(i: Pick<CalcInput, "unit">, v: unknown): string {
   if (i.unit === "select") return String(v ?? "—");
+  if (i.unit === "list") { const n = telList(v).length; return n ? `${n} ${n === 1 ? "item" : "items"}` : "None"; }
   const n = toNum(v);
   if (!Number.isFinite(n)) return "—";
   if (i.unit === "$") return n % 1 ? `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : money(n);
@@ -65,9 +66,13 @@ export function sharePct(engagementPct: number | null | undefined, termsPct: num
   return fallback;
 }
 
+/** A telecom quote's facts come from its New Rate (lines, cost per line); the Current plan's from today's. */
+const telecomKey = (calcKey: string, k: string, inputs: Vals, isBase: boolean) =>
+  calcKey !== "telecom" || isBase || !("newLines" in inputs) ? k : k === "paid" ? "newLines" : k === "cost" ? "newCost" : k;
+
 /** Key facts shown on a client choice card ("8 lines · $35/line"). Client-safe: inputs only, never fees. */
-export function clientFacts(calcKey: string, inputs: Vals): string {
-  const n = (k: string) => toNum(inputs[k]);
+export function clientFacts(calcKey: string, inputs: Vals, isBase = true): string {
+  const n = (k: string) => toNum(inputs[telecomKey(calcKey, k, inputs, isBase)]);
   const ok = (x: number) => Number.isFinite(x);
   switch (calcKey) {
     case "telecom": return [ok(n("paid")) ? `${trim2(n("paid"))} ${n("paid") === 1 ? "line" : "lines"}` : "", ok(n("cost")) ? `${money(n("cost"))}/line` : ""].filter(Boolean).join(" · ");
@@ -91,10 +96,9 @@ export type Prefill = Record<string, PrefillHit>;
 /** Per calculator, per input (checked in this order): what a Discovery question about it looks like. */
 const RULES: Record<string, [string, RegExp[]][]> = {
   telecom: [
-    ["used", [/\blines?\b.*\b(in use|active|used|actually use)/i, /\b(active|in use|used)\b.*\blines?\b/i]],
+    ["newLines", [/\blines?\b.*\b(in use|active|used|actually use)/i, /\b(active|in use|used)\b.*\blines?\b/i]],
     ["paid", [/\blines?\b.*\b(billed|paid|pay for|on the bill|total)\b/i, /\b(billed|paid|total)\b.*\blines?\b/i, /how many (phone |mobile |cell |wireless )?lines/i]],
     ["cost", [/(cost|price) per line/i, /per[- ]line/i]],
-    ["feat", [/add-?ons?/i, /extra features?/i]],
   ],
   merchant: [
     ["vol", [/(card|credit card) (sales|volume)/i, /(processing|monthly card|monthly) volume/i]],

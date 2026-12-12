@@ -13,7 +13,8 @@ import { useToast } from "@/components/ui/Toast";
 import { useLayoutStore } from "@/lib/useLayout";
 import { term } from "@/lib/terms";
 import { NumberField } from "@/components/ui/NumberField";
-import { GROUPS, allInputs, calcById, inputBox, startValues, type CalcDefaults, type CalcInput, type Vals } from "@/lib/calculators";
+import { TelecomPanel } from "@/components/calculators/TelecomPanel";
+import { GROUPS, allInputs, calcById, inputBox, isTextInput, startValues, type CalcDefaults, type CalcInput, type Vals } from "@/lib/calculators";
 import { saveCalculation } from "@/lib/tools/actions";
 
 export type EngLite = { id: string; company_id: string; name: string; type_name: string | null; stage: string | null };
@@ -36,7 +37,7 @@ export function CalculatorView({ calcId, defaults, companies, engagements, saved
   // Parsed values (numbers where the input is numeric).
   const vals = useMemo(() => {
     const v: Vals = {};
-    for (const i of inputs) v[i.key] = i.unit === "select" ? raw[i.key] : Number(raw[i.key]) || 0;
+    for (const i of inputs) v[i.key] = isTextInput(i) ? raw[i.key] : Number(raw[i.key]) || 0;
     return v;
   }, [raw, inputs]);
   const r = useMemo(() => calc.run(vals, defaults), [calc, vals, defaults]);
@@ -50,7 +51,7 @@ export function CalculatorView({ calcId, defaults, companies, engagements, saved
   }
   function commit(k: string) { // after leaving a number field: let the calculator tidy dependent values
     if (!calc.fix) return;
-    setRaw((cur) => { const v: Vals = {}; for (const i of inputs) v[i.key] = i.unit === "select" ? cur[i.key] : Number(cur[i.key]) || 0; return toRaw(calc.fix!(v, k)); });
+    setRaw((cur) => { const v: Vals = {}; for (const i of inputs) v[i.key] = isTextInput(i) ? cur[i.key] : Number(cur[i.key]) || 0; return toRaw(calc.fix!(v, k)); });
   }
   function pick(p: Vals) {
     let v = { ...vals, ...p };
@@ -141,7 +142,7 @@ export function CalculatorView({ calcId, defaults, companies, engagements, saved
           </section>
           <section className="card" style={{ "--c": "var(--sl-blue-soft)" } as React.CSSProperties}>
             <div className="c-h"><span className="dot" /><h3>Numbers</h3><span className="meta">Updates As You Type</span></div>
-            <div className="tgrps">
+            {calc.custom === "telecom" ? <TelecomPanel raw={raw} set={(p) => setRaw((cur) => ({ ...cur, ...p }))} /> : <div className="tgrps">
               {calc.groups.map((g) => { const G = GROUPS[g.kind]; return (
                 <fieldset className="tgrp" key={g.kind} style={{ "--g": G.color } as React.CSSProperties}>
                   <legend><span className="gdot" />{G.label}</legend>
@@ -149,7 +150,7 @@ export function CalculatorView({ calcId, defaults, companies, engagements, saved
                   <div className="form-grid">{g.inputs.map(field)}</div>
                 </fieldset>
               ); })}
-            </div>
+            </div>}
           </section>
         </div>
         <div className="dragbar" onPointerDown={startDrag} title="Drag To Resize" role="separator" aria-orientation="vertical" />

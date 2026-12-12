@@ -8,7 +8,8 @@ import { NumberField } from "@/components/ui/NumberField";
 import { useToast } from "@/components/ui/Toast";
 import { useLayoutStore } from "@/lib/useLayout";
 import { term } from "@/lib/terms";
-import { allInputs, inputBox, money, type Calculator, type CalcInput, type Vals } from "@/lib/calculators";
+import { TelecomPanel } from "@/components/calculators/TelecomPanel";
+import { allInputs, inputBox, isTextInput, money, type Calculator, type CalcInput, type Vals } from "@/lib/calculators";
 import { fmtInput, prefilledValues, runCalc, type Prefill } from "@/lib/engagement-v2/calcModel";
 import { formatNotes, listToText } from "@/lib/engagement-v2/formatNotes";
 import { saveEngagementCalc } from "@/lib/engagement-v2/calcActions";
@@ -55,7 +56,7 @@ export function CalcWorkbench({ calc, data, prefill, editing, onSaved, onNew }: 
 
   const vals = useMemo(() => {
     const v: Vals = {};
-    for (const i of inputs) v[i.key] = i.unit === "select" ? raw[i.key] : Number(raw[i.key]) || 0;
+    for (const i of inputs) v[i.key] = isTextInput(i) ? raw[i.key] : Number(raw[i.key]) || 0;
     return v;
   }, [raw, inputs]);
   const r = useMemo(() => runCalc(calc, vals, data.defaults), [calc, vals, data.defaults]);
@@ -71,7 +72,7 @@ export function CalcWorkbench({ calc, data, prefill, editing, onSaved, onNew }: 
   }
   function commit(k: string) {
     if (!calc.fix) return;
-    setRaw((cur) => { const v: Vals = {}; for (const i of inputs) v[i.key] = i.unit === "select" ? cur[i.key] : Number(cur[i.key]) || 0; return toRaw(calc.fix!(v, k)); });
+    setRaw((cur) => { const v: Vals = {}; for (const i of inputs) v[i.key] = isTextInput(i) ? cur[i.key] : Number(cur[i.key]) || 0; return toRaw(calc.fix!(v, k)); });
   }
   const tidy = () => { if (!cleanEdited) setCleanText(listToText(formatNotes(notesRaw))); };
 
@@ -104,14 +105,17 @@ export function CalcWorkbench({ calc, data, prefill, editing, onSaved, onNew }: 
     try { await navigator.clipboard.writeText(text); toast("Results Copied"); } catch { toast("Couldn't copy. Your browser blocked it.", true); }
   }
 
+  /** Where a prefilled number came from (turns amber once edited). */
+  const chipFor = (i: CalcInput) => {
+    const hit = prefill[i.key];
+    if (!hit) return null;
+    const edited = String(hit.value) !== String(raw[i.key]);
+    return <span className={`cx-from ${edited ? "edited" : ""}`} title={edited ? `Edited (was ${fmtInput(i, hit.value)}). ${hit.source}` : hit.source}>{edited ? `✎ Edited · was ${fmtInput(i, hit.value)}` : `⛁ ${hit.source}`}</span>;
+  };
   const field = (i: CalcInput) => {
     if (i.show && !i.show(vals)) return null;
     const id = `cx-${calc.id}-${i.key}`;
-    const hit = prefill[i.key];
-    const edited = hit && String(hit.value) !== String(raw[i.key]);
-    const chip = hit
-      ? <span className={`cx-from ${edited ? "edited" : ""}`} title={edited ? `Edited (was ${fmtInput(i, hit.value)}). ${hit.source}` : hit.source}>{edited ? `✎ Edited · was ${fmtInput(i, hit.value)}` : `⛁ ${hit.source}`}</span>
-      : null;
+    const chip = chipFor(i);
     if (i.unit === "select") return (
       <div className="field-row" key={i.key}>
         <label className="fl" htmlFor={id}>{i.label}</label>
@@ -150,7 +154,9 @@ export function CalcWorkbench({ calc, data, prefill, editing, onSaved, onNew }: 
               {editing && <button type="button" className="btn sm ghost" onClick={onNew}>New</button>}
               <button type="button" className="btn sm ghost" onClick={() => setRaw(start())}>Reset</button>
             </div>
-            <div className="form-grid cx-fg">{inputs.map(field)}</div>
+            {calc.custom === "telecom"
+              ? <TelecomPanel raw={raw} set={(p) => setRaw((cur) => ({ ...cur, ...p }))} chips={Object.fromEntries(inputs.filter((i) => prefill[i.key]).map((i) => [i.key, chipFor(i)]))} />
+              : <div className="form-grid cx-fg">{inputs.map(field)}</div>}
             <div className="cx-how"><span className="cx-eyebrow">How It&apos;s Figured</span><span className="cx-mono">{calc.formula ?? calc.info.read}</span></div>
           </section>
         </div>

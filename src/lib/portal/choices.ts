@@ -31,7 +31,7 @@ export function choiceCards(c: PortalChoice): ChoiceCard[] {
     const o = opts.find((x) => x.id === col.id)!;
     const { name, sub } = splitLabel(o.label);
     return {
-      id: col.id, name, sub, monthly: col.monthly, facts: clientFacts(c.calc_key, o.inputs), features: o.notes_list.slice(0, 4),
+      id: col.id, name, sub, monthly: col.monthly, facts: clientFacts(c.calc_key, o.inputs, col.isBase), features: o.notes_list.slice(0, 4),
       savesYear: col.isBase ? null : col.saves, isBase: col.isBase, isRec: col.id === (c.recommended_id ?? cmp.pickId) && !col.isBase, isChosen: c.chosen_id === col.id,
     };
   });

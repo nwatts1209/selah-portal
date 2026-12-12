@@ -8,6 +8,14 @@ import { fmtInput, runCalc } from "./calcModel";
 
 export type CompareOption = { id: string; label: string; inputs: Vals; notes_list: string[] };
 
+/**
+ * An option's monthly cost. Telecom holds today's plan AND a new rate in one calculation: the Current option is priced by
+ * today's plan, a quote by its New Rate. Other calculators price every option by `monthly.now`.
+ */
+export function planMonthly(calc: Calculator, run: { now: number; after: number }, isBase: boolean): number {
+  return calc.custom === "telecom" && !isBase ? run.after : run.now;
+}
+
 /** Compare is allowed for 2–4 rows, all from the same calculator. The reason is shown on the disabled button. */
 export function canCompare(rows: { calc_key: string }[]): { ok: boolean; reason: string; short: string } {
   const keys = new Set(rows.map((r) => r.calc_key));
@@ -80,15 +88,15 @@ export function buildComparison(calc: Calculator, d: CalcDefaults, options: Comp
   const runs = options.map((o) => runCalc(calc, o.inputs, d));
   const baseRun = runs[options.indexOf(base)];
   const cols: CompareCol[] = options.map((o, i) => {
-    const monthly = runs[i].now, isBase = o.id === base.id;
-    return { id: o.id, label: o.label, monthly, yearly: monthly * 12, saves: isBase ? null : Math.round((baseRun.now - monthly) * 12), isBase, isBest: false, isPick: false };
+    const isBase = o.id === base.id, monthly = planMonthly(calc, runs[i], isBase);
+    return { id: o.id, label: o.label, monthly, yearly: monthly * 12, saves: isBase ? null : Math.round((planMonthly(calc, baseRun, true) - monthly) * 12), isBase, isBest: false, isPick: false };
   });
   const others = cols.filter((c) => !c.isBase && (c.saves ?? 0) > 0);
   const best = others.length ? others.reduce((a, b) => ((b.saves ?? 0) > (a.saves ?? 0) ? b : a)) : null;
   if (best) best.isBest = true;
   const pick = cols.find((c) => c.id === recommendedId && !c.isBase) ?? best ?? cols.find((c) => !c.isBase) ?? cols[0];
   pick.isPick = true;
-  const shown = allInputs(calc).filter((i) => runs.some((r) => !i.show || i.show(r.values)));
+  const shown = allInputs(calc).filter((i) => i.unit !== "list" && runs.some((r) => !i.show || i.show(r.values)));
   const inputs: InputRow[] = shown.map((i) => {
     const values = runs.map((r) => fmtInput(i, r.values[i.key]));
     const bv = values[options.indexOf(base)];
@@ -113,8 +121,8 @@ export function savingsVsCurrent(rows: { id: string; calc_key: string; label: st
     const calc = calcById(key);
     const base = list.find((r) => baseIds.includes(r.id)) ?? list.find((r) => looksCurrent(r.label));
     if (!calc || !base) continue;
-    const now = runCalc(calc, base.inputs, d).now;
-    for (const r of list) if (r.id !== base.id) out.set(r.id, Math.round((now - runCalc(calc, r.inputs, d).now) * 12));
+    const now = planMonthly(calc, runCalc(calc, base.inputs, d), true);
+    for (const r of list) if (r.id !== base.id) out.set(r.id, Math.round((now - planMonthly(calc, runCalc(calc, r.inputs, d), false)) * 12));
   }
   return out;
 }

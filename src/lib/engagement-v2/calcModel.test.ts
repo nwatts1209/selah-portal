@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calcById, inputBox, type CalcDefaults } from "@/lib/calculators";
+import { calcById, carryTelecom, inputBox, type CalcDefaults } from "@/lib/calculators";
 import { clientFacts, engagementCalcs, fmtInput, prefillFor, prefilledValues, resolveCalcKey, runCalc, sharePct, splitLabel, toNum } from "./calcModel";
 import { buildComparison, canCompare, comparisonFindingTitle, featureMatrix, featureParts, savingsVsCurrent } from "./calcCompare";
 
@@ -15,7 +15,25 @@ describe("engine additions", () => {
       expect(runCalc(c, {}, D).result.monthly).toBeTruthy();
     }
   });
-  it("telecom matches the mockup math", () => {
+  it("telecom: lines, features (per line / per company, used or not), one-time costs", () => {
+    const curF = [{ id: "f1", title: "Protection", perLine: 15, perCo: 0, used: true }, { id: "f2", title: "Intl", perLine: 10, perCo: 0, used: false }, { id: "f3", title: "Portal", perLine: 0, perCo: 25, used: false }];
+    const r = runCalc(telecom, {
+      paid: 14, cost: 42, curF: JSON.stringify(curF), curO: JSON.stringify([{ id: "o1", title: "Claims", amt: 398 }]),
+      newLines: 9, newCost: 30, newF: JSON.stringify([{ id: "n-f1", from: "f1", title: "Protection", perLine: 12, perCo: 0, priced: true }]), newO: JSON.stringify([{ id: "o2", title: "Activation", amt: 315 }, { id: "o3", title: "Buyout", amt: 200 }]),
+    }, D);
+    expect(r.now).toBe(588 + 210 + 140 + 25); expect(r.after).toBe(270 + 108); expect(r.yearly).toBe(585 * 12);
+    expect(r.result.kpis.find((k) => k.title === "Year One")!.value).toBe("$6,903");
+  });
+  it("telecom: used features carry to the New Rate, unchecked ones leave it", () => {
+    const cur = [{ id: "a", title: "Hotspot", perLine: 10, perCo: 0, used: true }, { id: "b", title: "Intl", perLine: 5, perCo: 0, used: false }];
+    const carried = carryTelecom(cur, [{ id: "x", title: "Added", perLine: 0, perCo: 20 }]);
+    expect(carried.map((f) => f.title)).toEqual(["Hotspot", "Added"]);
+    expect(carryTelecom(cur, [{ ...carried[0], perLine: 0 }, carried[1]])[0].perLine).toBe(10); // follows today's price…
+    const kept = carryTelecom(cur, [{ ...carried[0], perLine: 0, priced: true }, carried[1]]);
+    expect(kept[0].perLine).toBe(0); // …until a new price is typed
+    expect(carryTelecom([{ ...cur[0], used: false }, cur[1]], kept).map((f) => f.title)).toEqual(["Added"]);
+  });
+  it("telecom: older saved inputs still open with the same math", () => {
     const r = runCalc(telecom, { paid: 14, used: 8, cost: 42, feat: 65 }, D);
     expect(r.now).toBe(653); expect(r.after).toBe(336); expect(r.yearly).toBe(3804);
   });
@@ -80,11 +98,11 @@ describe("prefillFor", () => {
   it("matches Discovery answers by saves_to and question text", () => {
     const p = prefillFor("telecom", { answers });
     expect(p.paid).toEqual({ value: 14, source: "From Discovery: 14 lines" });
-    expect(p.used).toEqual({ value: 8, source: "From Discovery: 8 lines" });
+    expect(p.newLines).toEqual({ value: 8, source: "From Discovery: 8 lines" });
   });
   it("one answer never feeds two inputs", () => {
     const p = prefillFor("telecom", { answers: [answers[1]] });
-    expect(p.used).toBeTruthy(); expect(p.paid).toBeUndefined();
+    expect(p.newLines).toBeTruthy(); expect(p.paid).toBeUndefined();
   });
   it("money answers show as money", () => expect(prefillFor("merchant", { answers }).vol?.source).toBe("From Discovery: $118,000"));
   it("uses bills for cost per line", () => {
@@ -144,8 +162,9 @@ describe("buildComparison", () => {
   ];
   it("figures savings against Current and finds the best", () => {
     const c = buildComparison(telecom, D, opts, "a");
-    expect(c.cols.map((x) => x.monthly)).toEqual([653, 280, 264]);
-    expect(c.cols.map((x) => x.saves)).toEqual([null, 4476, 4668]);
+    // Current is priced by today's plan; each quote by its New Rate.
+    expect(c.cols.map((x) => x.monthly)).toEqual([653, 280, 240]);
+    expect(c.cols.map((x) => x.saves)).toEqual([null, 4476, 4956]);
     expect(c.bestId).toBe("c"); expect(c.pickId).toBe("c");
     expect(c.cols.find((x) => x.id === "c")!.isBest).toBe(true);
   });
@@ -153,7 +172,7 @@ describe("buildComparison", () => {
   it("can't recommend the current plan; set as current changes the math", () => {
     const c = buildComparison(telecom, D, opts, "b", "b");
     expect(c.pickId).not.toBe("b");
-    expect(c.cols.find((x) => x.id === "a")!.saves).toBe(Math.round((280 - 653) * 12));
+    expect(c.cols.find((x) => x.id === "a")!.saves).toBe(Math.round((280 - 336) * 12));
   });
   it("highlights inputs that differ from Current", () => {
     const c = buildComparison(telecom, D, opts, "a");
@@ -168,8 +187,8 @@ describe("buildComparison", () => {
   it("quotes are worth their savings vs the Current plan", () => {
     const rows = opts.map((o) => ({ id: o.id, calc_key: "telecom", label: o.label, inputs: o.inputs }));
     const m = savingsVsCurrent([...rows, { id: "s", calc_key: "seats", label: "Seats", inputs: {} }], D);
-    expect(m.get("b")).toBe(4476); expect(m.get("c")).toBe(4668); expect(m.has("a")).toBe(false); expect(m.has("s")).toBe(false);
-    expect(savingsVsCurrent(rows, D, ["b"]).get("a")).toBe(Math.round((280 - 653) * 12));
+    expect(m.get("b")).toBe(4476); expect(m.get("c")).toBe(4956); expect(m.has("a")).toBe(false); expect(m.has("s")).toBe(false);
+    expect(savingsVsCurrent(rows, D, ["b"]).get("a")).toBe(Math.round((280 - 336) * 12));
   });
   it("finding titles", () => {
     expect(comparisonFindingTitle("Verizon · Business Unlimited Quote", false)).toBe("Switch To Verizon");
