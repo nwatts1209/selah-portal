@@ -49,6 +49,7 @@
   --sl-font: Inter, "Segoe UI", system-ui, sans-serif;
   --sl-font-display: Cinzel, "Trajan Pro", Georgia, serif;
   --sl-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --sl-font-hand: Caveat, "Bradley Hand", "Segoe Print", cursive; /* Apple Pencil notes */
   color-scheme: dark;
 }
 @media (prefers-color-scheme: light) {
