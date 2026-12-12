@@ -24,10 +24,16 @@ export function lassoText(poly: Pt[], items: TextItem[]): string {
   return lines.map((l) => l.sort((a, b) => a.x - b.x).map((t) => t.str.trim()).join(" ")).join("\n").trim();
 }
 
-/** The last dollar amount in some text (bills put the price at the end of a line). */
+/**
+ * The last money amount in some text (bills put the price at the end of a line).
+ * Reads "$1,640.00", "$95" and plain "15.00" (many phone bills print no "$"). A plain number needs cents,
+ * so percents, dates, counts and phone numbers are not mistaken for money.
+ */
 export function lastAmount(text: string): number | null {
-  const m = [...text.matchAll(/\$\s?(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?/g)];
+  const re = /\$\s?(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?|(?<![\d.,/$-])(\d{1,3}(?:,\d{3})+|\d+)(\.\d{2})(?!\.?\d|%)/g;
+  const m = [...text.matchAll(re)];
   if (!m.length) return null;
   const last = m[m.length - 1];
-  return Number(last[1].replace(/,/g, "") + (last[2] ?? ""));
+  const whole = last[1] ?? last[3], cents = last[1] ? last[2] : last[4];
+  return Number(whole.replace(/,/g, "") + (cents ?? ""));
 }

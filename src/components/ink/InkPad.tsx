@@ -15,14 +15,31 @@ const cls = (s: InkStroke) => (s.t === "hi" ? "ink-hi" : s.t === "lasso" ? "ink-
  * Strokes are kept in a 0–1000-wide box (see lib/ink.ts) so a drawing looks the same at any size.
  * The lasso tool draws a dashed loop and hands its points to `onLasso`.
  */
+/**
+ * Palm rejection, shared by every Pencil surface on the page. Once the Pencil has been used on this device,
+ * a resting palm (a "touch") never draws, and taps on Undo / Clear while writing are ignored.
+ */
+const pen = { seen: false, at: 0 };
+const PEN_KEY = "selah-pencil-seen";
+const penUsed = () => {
+  if (!pen.seen && typeof window !== "undefined") { try { pen.seen = window.localStorage.getItem(PEN_KEY) === "1"; } catch {} }
+  return pen.seen;
+};
+const markPen = () => {
+  pen.at = Date.now();
+  if (!pen.seen) { pen.seen = true; try { window.localStorage.setItem(PEN_KEY, "1"); } catch {} }
+};
+/** True when a touch is most likely the palm of the hand that is writing. */
+const palmWhileWriting = () => penUsed() && Date.now() - pen.at < 1500;
+
 export function InkLayer({ strokes, onChange, tool, onLasso, fingerScroll = false, label = "Drawing Pad", className = "", style }: {
   strokes: InkStroke[]; onChange: (s: InkStroke[]) => void; tool: InkTool; onLasso?: (pts: [number, number][]) => void;
   fingerScroll?: boolean; label?: string; className?: string; style?: React.CSSProperties;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState<InkStroke | null>(null);
-  const penSeen = useRef(false);
   const drawing = useRef<number | null>(null);
+  const lastTouch = useRef<{ at: number; n: number } | null>(null); // a stroke a palm left just before the Pencil came down
   const [ratio, setRatio] = useState(1); // height / width, so the 0–1000 box keeps its shape
 
   useEffect(() => {
@@ -56,10 +73,17 @@ export function InkLayer({ strokes, onChange, tool, onLasso, fingerScroll = fals
 
   const down = (e: React.PointerEvent) => {
     if (tool === "hand") return;
-    if (e.pointerType === "pen") penSeen.current = true;
-    else if (e.pointerType === "touch" && (fingerScroll || penSeen.current)) return; // finger scrolls / palm while using the Pencil
+    if (e.pointerType === "pen") {
+      markPen();
+      // The Pencil always wins: drop whatever a palm started, and a stroke a palm left in the last moment.
+      if (drawing.current !== null) { setLive(null); drawing.current = null; }
+      const lt = lastTouch.current;
+      if (lt && Date.now() - lt.at < 1500 && strokes.length === lt.n) onChange(strokes.slice(0, -1));
+      lastTouch.current = null;
+    } else if (e.pointerType === "touch" && (fingerScroll || penUsed())) return; // finger scrolls / palm while using the Pencil
+    else if (drawing.current !== null) return; // a second finger while drawing
     e.preventDefault();
-    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    try { (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); } catch { /* pointer already gone */ }
     drawing.current = e.pointerId;
     const pt = at(e.clientX, e.clientY, e.pressure, e.pointerType);
     if (tool === "eraser") { eraseAt(pt); return; }
@@ -67,6 +91,7 @@ export function InkLayer({ strokes, onChange, tool, onLasso, fingerScroll = fals
   };
   const move = (e: React.PointerEvent) => {
     if (drawing.current !== e.pointerId) return;
+    if (e.pointerType === "pen") pen.at = Date.now();
     const native = e.nativeEvent as PointerEvent;
     const pts = native.getCoalescedEvents?.() ?? [];
     if (tool === "eraser") { eraseAt(at(e.clientX, e.clientY, e.pressure, e.pointerType)); return; }
@@ -85,7 +110,10 @@ export function InkLayer({ strokes, onChange, tool, onLasso, fingerScroll = fals
       if (live.t === "lasso") {
         // Only one loop at a time: the new one replaces the last.
         if (live.p.length > 4) { onChange([...strokes.filter((s) => s.t !== "lasso"), live]); onLasso?.(live.p.map((q) => [q[0], q[1]])); }
-      } else onChange([...strokes, live]);
+      } else {
+        onChange([...strokes, live]);
+        lastTouch.current = e.pointerType === "touch" ? { at: Date.now(), n: strokes.length + 1 } : null;
+      }
     }
     setLive(null);
   };
@@ -108,6 +136,8 @@ export function InkTools({ tool, setTool, tools = ["pen", "hi", "eraser"], strok
   tool: InkTool; setTool: (t: InkTool) => void; tools?: InkTool[]; strokes: InkStroke[]; onChange?: (s: InkStroke[]) => void;
   /** For surfaces with several pages: custom Undo / Clear. */ onUndo?: () => void; onClear?: () => void; children?: React.ReactNode;
 }) {
+  const kind = useRef("mouse");
+  const ok = () => !(kind.current === "touch" && palmWhileWriting()); // a palm brushing the buttons mid-sentence
   const all: Record<InkTool, [string, string]> = { pen: ["edit", "Pen"], hi: ["sun", "Highlighter"], lasso: ["target", "Lasso"], eraser: ["close", "Eraser"], hand: ["move", "Scroll"] };
   return (
     <div className="ink-tools" role="toolbar" aria-label="Drawing Tools">
@@ -116,8 +146,8 @@ export function InkTools({ tool, setTool, tools = ["pen", "hi", "eraser"], strok
       </div>
       {children}
       <span className="spacer" />
-      <button type="button" className="btn ghost sm" disabled={!strokes.length} onClick={() => (onUndo ? onUndo() : onChange?.(strokes.slice(0, -1)))}>Undo</button>
-      <button type="button" className="btn ghost sm" disabled={!strokes.length} onClick={() => (onClear ? onClear() : onChange?.([]))}>Clear</button>
+      <button type="button" className="btn ghost sm" disabled={!strokes.length} onPointerDown={(e) => (kind.current = e.pointerType)} onClick={() => ok() && (onUndo ? onUndo() : onChange?.(strokes.slice(0, -1)))}>Undo</button>
+      <button type="button" className="btn ghost sm" disabled={!strokes.length} onPointerDown={(e) => (kind.current = e.pointerType)} onClick={() => ok() && (onClear ? onClear() : onChange?.([]))}>Clear</button>
     </div>
   );
 }

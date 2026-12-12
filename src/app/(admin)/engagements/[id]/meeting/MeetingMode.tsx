@@ -1,4 +1,5 @@
 "use client";
+import { WriteBox } from "@/components/ink/WriteBox";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -163,7 +164,7 @@ export function MeetingMode({ engagement, companyName, findings, people, userNam
           <section className="card mm-notes" aria-label="My Notes">
             <div className="mm-fhead"><span className="st-eb">My Notes</span><span className="st-pill" style={{ "--c": "var(--sl-amber)" } as React.CSSProperties}>Internal</span></div>
             <label className="sr-only" htmlFor="mm-notes">My Notes</label>
-            <textarea id="mm-notes" className="mm-ink" rows={8} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Write with your Apple Pencil…" />
+            <WriteBox id="mm-notes" label="My Notes" className="mm-ink" rows={8} value={notes} onChange={setNotes} />
             <div className="st-eb">Decided So Far</div>
             <div className="mm-tally">
               {CHOICES.map((c, k) => <span key={c.label} style={{ "--c": c.color } as React.CSSProperties}><b>{groups[k].length}</b>{k === 0 ? "Yes" : k === 1 ? "Thinking" : "Not Now"}</span>)}

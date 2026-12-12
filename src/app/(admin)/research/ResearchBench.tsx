@@ -12,6 +12,7 @@ import { BillPages, type BillPage } from "@/components/research/BillPages";
 import { saveRecord } from "@/lib/actions";
 import { saveMarkup, type Markup } from "@/lib/researchActions";
 import { BILL_TYPES, billType, guessBillType, nextCheck } from "@/lib/billChecks";
+import { WriteBox } from "@/components/ink/WriteBox";
 import { lassoText, lastAmount, type Pt } from "@/lib/lasso";
 import type { InkStroke } from "@/lib/ink";
 import { money } from "@/lib/types";
@@ -209,7 +210,7 @@ function MakeFinding({ bill, lasso, categories, guess, onClose, onSaved }: {
           <div className="segbtns" role="group" aria-label="Per">{(["Month", "Year"] as const).map((p) => <button key={p} type="button" className={per === p ? "on" : ""} aria-pressed={per === p} onClick={() => setPer(p)}>Per {p}</button>)}</div>
         </div>
         {yearly ? <p className="note">{money(yearly)} a year. Change it if only part of this charge is extra.</p> : null}
-        <div className="field-row"><label className="fl" htmlFor="mf-note">Internal Note</label><textarea id="mf-note" className="inp" rows={4} value={note} onChange={(e) => setNote(e.target.value)} /></div>
+        <div className="field-row"><label className="fl" htmlFor="mf-note">Internal Note</label><WriteBox id="mf-note" label="Internal Note" value={note} onChange={setNote} placeholder="" /></div>
         <p className="note">Saved hidden from the client, with this bill attached as proof. Share it from the {fnd.singular} page when it is ready.</p>
       </div>
     </Modal>
