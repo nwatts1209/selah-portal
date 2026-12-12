@@ -68,6 +68,7 @@ select,input{min-height:40px;border-radius:10px;border:1px solid var(--line2);ba
 @keyframes flash{50%{box-shadow:0 0 0 6px rgba(217,168,78,.35),0 0 18px rgba(217,168,78,.9)}}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .legend i{display:inline-block;width:4px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px;background:var(--mc);box-shadow:0 0 6px var(--mc)}
+.decs{justify-self:end;width:auto;min-width:0;height:32px;min-height:32px;max-width:100%;padding:0 26px 0 10px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);box-shadow:inset 3px 0 0 var(--c)}
 .dec{display:inline-flex;gap:4px;flex-wrap:wrap;grid-column:1/-1;margin-top:4px}
 .dec button{min-height:32px;padding:0 10px;border-radius:99px;border:1px solid var(--line2);background:none;font-size:12px;font-weight:600}
 .dec button.on{background:var(--c);border-color:transparent;color:#fff}
@@ -398,7 +399,7 @@ function addItems(list) {
 }
 
 /* ---- Right side: the calculator (or Bill Review) the bill fills in ---- */
-const decBtns = (i) => i.type === "note" ? "" : `<div class="dec" role="group" aria-label="Keep or remove">${Object.entries(DEC).map(([k, v]) => `<button data-dec="${i.id}" data-v="${k}" class="${i.d === k ? "on" : ""}" style="--c:${v.c}" aria-pressed="${i.d === k}">${v.label}</button>`).join("")}</div>`;
+const decBtns = (i) => i.type === "note" ? "<span></span>" : `<select class="decs" data-dec="${i.id}" aria-label="Decision for ${esc(i.name)}" style="--c:${i.d ? DEC[i.d].c : "#9AA0AA"}"><option value="">Decide…</option>${Object.entries(DEC).map(([k, v]) => `<option value="${k}" ${i.d === k ? "selected" : ""}>${v.label}</option>`).join("")}</select>`;
 // Monthly cost of an item (features charged per line count once per line they're on).
 const monthly = (i) => (i.type === "feature" || i.type === "line") ? (i.amt ?? 0) * (i.type === "feature" && i.per !== "line" ? 1 : (i.count ?? 1)) : 0;
 function statusCard() {
@@ -432,7 +433,7 @@ function renderSide() {
   const feats = by("feature"), once = by("once"), tax = by("tax"), cred = by("credit"), notes = by("note");
   const today = S.lines * perLine + feats.reduce((s, f) => s + monthly(f), 0);
   const save = S.items.filter((i) => i.d === "remove" || i.d === "unused").reduce((s, i) => s + monthly(i), 0);
-  const it = (i, extra = "") => `<div class="it"><b>${esc(i.name)}</b><span class="v">${i.amt == null ? "—" : money(i.type === "feature" ? monthly(i) : i.amt)}</span><span class="m">${extra}${i.det.map((d) => `<span class="chip">${esc(d)}</span>`).join("")}</span><span></span>${decBtns(i)}</div>`;
+  const it = (i, extra = "") => `<div class="it"><b>${esc(i.name)}</b><span class="v">${i.amt == null ? "—" : money(i.type === "feature" ? monthly(i) : i.amt)}</span><span class="m">${extra}${i.det.map((d) => `<span class="chip">${esc(d)}</span>`).join("")}</span>${decBtns(i)}</div>`;
   const savings = `<div class="card"><h2>Possible Savings</h2><p class="sub">Monthly charges marked Recommend Removing or Not Used, per year</p><div class="big">${money(save * 12)}</div>
     <div class="bar" style="margin-top:10px"><button class="btn pri" id="mkF" ${save ? "" : "disabled"}>Make Finding</button>${bt().calc ? `<button class="btn" id="toCalc" ${S.items.length ? "" : "disabled"}>Open In Calculator</button>` : ""}</div></div>`;
   let body;
@@ -456,7 +457,7 @@ function renderSide() {
   }
   side.innerHTML = body + savings + statusCard();
   const L = $("#lines"); if (L) L.onchange = (e) => { S.lines = Math.max(0, Number(e.target.value) || 0); renderSide(); };
-  side.querySelectorAll("[data-dec]").forEach((b) => (b.onclick = () => { const i = S.items.find((x) => x.id === Number(b.dataset.dec)); i.d = i.d === b.dataset.v ? null : b.dataset.v; S.done = false; renderSide(); markRows(); }));
+  side.querySelectorAll("[data-dec]").forEach((b) => (b.onchange = () => { const i = S.items.find((x) => x.id === Number(b.dataset.dec)); i.d = b.value || null; S.done = false; renderSide(); markRows(); }));
   $("#mkF").onclick = () => toast("Finding drafted: hidden from the client, this bill attached as proof (mockup)");
   const tc = $("#toCalc"); if (tc) tc.onclick = () => toast(`Opens the ${bt().calc} with these numbers filled in (mockup)`);
   $("#done").onclick = () => { S.done = !S.done; renderSide(); toast(S.done ? "Review marked done" : "Review reopened"); };
