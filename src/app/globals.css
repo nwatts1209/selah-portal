@@ -498,6 +498,7 @@ tr[draggable=true]{cursor:grab}
 .sect h4{margin:0 0 8px;font-family:var(--sl-font-mono);font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sl-yellow-ink)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--sl-panel);border:1px solid var(--sl-yellow);border-radius:12px;padding:10px 16px;display:flex;gap:10px;align-items:center;z-index:95;box-shadow:var(--sl-shadow);max-width:calc(100% - 32px);animation:toastin .2s ease}
 .toast.bad{border-color:var(--sl-red)}
+.toast .toast-act{background:none;border:0;padding:0 4px;min-height:32px;color:var(--sl-yellow-ink);font-weight:700;text-decoration:underline;cursor:pointer}
 @keyframes toastin{from{transform:translate(-50%,20px);opacity:0}to{transform:translateX(-50%);opacity:1}}
 .toast .ok{color:var(--sl-lime);font-weight:700}
 .toast .no{color:var(--sl-red);font-weight:700}
@@ -1390,3 +1391,9 @@ textarea.mono-ish{font-family:var(--sl-font-mono);font-size:13px;line-height:1.5
 .reset-sum .err{color:var(--sl-red)}
 .reset-acts{display:flex;justify-content:flex-end;margin-top:14px}
 .reset-done{margin:12px 0 0;color:var(--sl-lime)}
+
+/* SwipeRow: swipe left to show Delete (components/ui/SwipeRow.tsx) */
+.swipe-row{position:relative;border-radius:var(--sl-radius-sm);overflow:hidden;touch-action:pan-y}
+.swipe-row .swipe-body{position:relative;z-index:1;background:var(--sl-panel);transition:transform .18s ease;touch-action:pan-y}
+.swipe-row .swipe-del{position:absolute;right:0;top:0;bottom:0;width:96px;border:0;background:var(--sl-red);color:var(--sl-on-red);font-weight:700;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.swipe-row .swipe-body{transition:none}}
