@@ -60,7 +60,7 @@ Brand palette (from the Selah brand sheet): **Primary Navy** `#111A2E`, **Metall
   --sl-side-bg: #0A1120;     /* sidebar is navy in BOTH modes (#111A2E in light) */
   --sl-font: Inter, "Segoe UI", system-ui, sans-serif;
   --sl-font-display: Cinzel, "Trajan Pro", Georgia, serif;
-  --sl-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --sl-font-mono: "Inter", system-ui, sans-serif; /* numbers, dates, IDs: plain zero, digits kept even width below */
 }
 /* LIGHT: page #F4F4F4 (Fade/BG), white cards, text #1F2433, gold text #8C6A2C, success #2F7D52, info #2F5FB0, red #B4443A, amber #A3600F, navy sidebar. */
 ```
@@ -90,7 +90,7 @@ Rules: schemes only redefine tokens + page background; layouts only use tokens. 
 - Theme letters: Atelier = Theme C, Command Center V2 = Theme D, Forge = the default.
 
 ## 3. Typography
-- **Cinzel** (classic serif matching the logo) for page and card titles. **Inter** for body and big numbers. **JetBrains Mono** for dates, times, IDs, and small all-caps eyebrow labels (in gold).
+- **Cinzel** (classic serif matching the logo) for page and card titles. **Inter** for body and big numbers. **Inter with even-width digits** (`--sl-font-mono`) for dates, times, IDs, numbers and small all-caps eyebrow labels (in gold). No fonts with a dotted or slashed zero.
 - Base 14px. Labels at least 12px. Page title 28px/600 Cinzel, card title 15px/600 Cinzel, KPI value `clamp(26px, 2.5vw, 34px)`/600 Inter (tabular numbers) in the card's accent color with a faint glow.
 - Title Case everywhere (all-caps short mono labels are OK).
 - Text contrast is never low: secondary text is `--sl-muted`, never dimmer.
