@@ -151,6 +151,8 @@ export function EngagementView(p: Props) {
         <div className="toolbar" style={{ alignItems: "center" }}>
           <span className="grow note">{findings.filter((f) => f.client_visible).length} Shown To Client · {findings.filter((f) => f.client_decision === "approved").length} Approved By Client</span>
           <Link className="btn" href={`/engagements/${e.id}/report`}><Icon name="doc" />Report Builder</Link>
+          <Link className="btn" href={`/engagements/${e.id}/meeting`}><Icon name="users" />Meeting Mode</Link>
+          <Link className="btn" href={`/research?engagement=${e.id}`}><Icon name="search" />Research Bench</Link>
           <button className="btn primary shimmer" onClick={addFinding}><Icon name="plus" />Add {fnd.singular}</button>
         </div>
         <DataTable tableKey="findings" rows={findings} bulk={{ table: "findings", noun: "finding", nameOf: (f) => f.title, ctx: { pickLists: p.pickLists } }} onRowClick={(f) => router.push(`/engagements/${e.id}/findings/${f.id}`)} rowHref={(f) => `/engagements/${e.id}/findings/${f.id}`} empty={`No ${fnd.inSentencePlural} yet.`} columns={[

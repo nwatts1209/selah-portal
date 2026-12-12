@@ -1,5 +1,5 @@
 /** Apple Pencil strokes, stored in a 0–1000 box so a drawing looks the same at any size. */
-export type InkStroke = { /** pen width in box units */ w: number; /** "pen" | "hi" (highlighter) */ t?: "pen" | "hi"; /** [x, y, pressure 0–1] */ p: [number, number, number][] };
+export type InkStroke = { /** pen width in box units */ w: number; /** "pen" | "hi" (highlighter) | "lasso" (Research Bench loop) */ t?: "pen" | "hi" | "lasso"; /** [x, y, pressure 0–1] */ p: [number, number, number][] };
 export type InkNote = {
   id: string; kind: "Note" | "Task"; body: string; strokes: InkStroke[];
   company_id: string | null; contact_id: string | null; engagement_id: string | null;
