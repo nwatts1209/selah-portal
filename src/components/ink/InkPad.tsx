@@ -132,8 +132,9 @@ export function InkLayer({ strokes, onChange, tool, onLasso, fingerScroll = fals
 }
 
 /** The tool buttons shared by every Pencil surface. */
-export function InkTools({ tool, setTool, tools = ["pen", "hi", "eraser"], strokes, onChange, onUndo, onClear, children }: {
+export function InkTools({ tool, setTool, tools = ["pen", "hi", "eraser"], strokes, onChange, onUndo, onClear, labels, children }: {
   tool: InkTool; setTool: (t: InkTool) => void; tools?: InkTool[]; strokes: InkStroke[]; onChange?: (s: InkStroke[]) => void;
+  /** Rename a tool for this surface (e.g. the lasso is "Note" in Mark Up Only). */ labels?: Partial<Record<InkTool, string>>;
   /** For surfaces with several pages: custom Undo / Clear. */ onUndo?: () => void; onClear?: () => void; children?: React.ReactNode;
 }) {
   const kind = useRef("mouse");
@@ -142,7 +143,7 @@ export function InkTools({ tool, setTool, tools = ["pen", "hi", "eraser"], strok
   return (
     <div className="ink-tools" role="toolbar" aria-label="Drawing Tools">
       <div className="segbtns">
-        {tools.map((k) => <button key={k} type="button" className={tool === k ? "on" : ""} aria-pressed={tool === k} onClick={() => setTool(k)}><Icon name={all[k][0]} />{all[k][1]}</button>)}
+        {tools.map((k) => <button key={k} type="button" className={tool === k ? "on" : ""} aria-pressed={tool === k} onClick={() => setTool(k)}><Icon name={all[k][0]} />{labels?.[k] ?? all[k][1]}</button>)}
       </div>
       {children}
       <span className="spacer" />

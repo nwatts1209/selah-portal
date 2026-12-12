@@ -12,6 +12,26 @@ export function inside(pt: Pt, poly: Pt[]): boolean {
   return hit;
 }
 
+/** One line of words inside a loop, with where it sits (0–1000 box) so the page can mark it. */
+export type LassoLine = { text: string; x: number; y: number; w: number; h: number };
+
+/** The words inside the loop, grouped into lines (top to bottom), each with its position. */
+export function lassoLines(poly: Pt[], items: TextItem[]): LassoLine[] {
+  if (poly.length < 3) return [];
+  const got = items.filter((t) => t.str.trim() && inside([t.x + t.w / 2, t.y + t.h / 2], poly)).sort((a, b) => a.y - b.y || a.x - b.x);
+  const lines: TextItem[][] = [];
+  for (const t of got) {
+    const line = lines.find((l) => Math.abs(l[0].y - t.y) < Math.max(4, t.h * 0.6));
+    if (line) line.push(t); else lines.push([t]);
+  }
+  return lines.map((l) => {
+    l.sort((a, b) => a.x - b.x);
+    const x = Math.min(...l.map((t) => t.x)), x1 = Math.max(...l.map((t) => t.x + t.w));
+    const y = Math.min(...l.map((t) => t.y)), y1 = Math.max(...l.map((t) => t.y + t.h));
+    return { text: l.map((t) => t.str.trim()).join("  "), x, y, w: x1 - x, h: y1 - y };
+  });
+}
+
 /** The words whose centers fall inside the loop, joined into lines (top to bottom, left to right). */
 export function lassoText(poly: Pt[], items: TextItem[]): string {
   if (poly.length < 3) return "";

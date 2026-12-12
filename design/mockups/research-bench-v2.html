@@ -110,6 +110,17 @@ svg.ink path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .use{border:1px solid var(--line2);background:none;border-radius:99px;height:28px;padding:0 10px;font-size:12px;font-weight:600}
 .use.on{background:var(--lime);color:#fff;border-color:transparent}
 .empty{font-size:13px;color:var(--faint);padding:6px 2px}
+.tot3{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 16px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:14px;align-items:baseline}
+.tot3 .h{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:right}
+.tot3 b{font:700 15px var(--mono);text-align:right}
+.tot3 b.new{color:var(--lime)}
+.sv{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-top:12px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--lime) 10%,transparent);border:1px solid color-mix(in srgb,var(--lime) 30%,transparent)}
+.sv>span:first-child{flex-basis:100%;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.sv b{font:700 16px var(--mono)}.sv b.big{font-size:26px;color:var(--lime)}.sv small{font-size:12px;font-weight:600;color:var(--muted);margin-left:2px}
+.chk{margin:8px 0 0;font-size:13px;padding:8px 10px;border-radius:10px}
+.chk.ok{color:var(--lime);background:color-mix(in srgb,var(--lime) 10%,transparent)}
+.chk.warn{color:var(--amber);background:color-mix(in srgb,var(--amber) 12%,transparent)}
+.lnk{background:none;border:0;padding:0;color:var(--blue);font-weight:600;text-decoration:underline;min-height:32px}
 .tot2{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:14px}
 .tot2 b{font:700 15px var(--mono);text-align:right}
 .big{font:700 28px var(--disp);color:var(--red)}
@@ -131,6 +142,7 @@ svg.ink path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .pi .amt{font:600 14px var(--mono)}
 .pi input.nm{font-weight:600}
 .pi input.amt{width:110px;text-align:right}
+.pi input.qty{width:56px;text-align:center}
 .pi .r2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .pi .x{margin-left:auto;border:0;background:none;color:var(--faint);font-size:13px;min-height:32px}
 .pi.off{opacity:.45}
@@ -138,7 +150,21 @@ svg.ink path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .what button{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line2);background:none;font-size:13px;font-weight:600}
 .what button.on{background:var(--c);border-color:transparent;color:#fff}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:99px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
-.toast.on{opacity:1}
+.toast.on{opacity:1}.toast.act{pointer-events:auto}
+.toast .undo{margin-left:10px;background:none;border:0;color:var(--mood);font-weight:700;min-height:32px;padding:0 4px;text-decoration:underline}
+.sw{position:relative;border-radius:10px;overflow:hidden;touch-action:pan-y}
+.sw .it{position:relative;z-index:1;background:linear-gradient(var(--s2),var(--s2)),var(--panel);transition:transform .18s;touch-action:pan-y}
+.sw.open .it{transform:translateX(-96px)}
+.swdel{position:absolute;right:0;top:0;bottom:0;width:96px;border:0;background:var(--red);color:#fff;font-weight:700;border-radius:0 10px 10px 0}
+.it button.v{background:none;border:0;padding:0;color:inherit;cursor:pointer;text-decoration:underline dotted color-mix(in srgb,currentColor 40%,transparent);text-underline-offset:3px;min-height:28px}
+.ck{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:44px;border-top:1px solid var(--line);font-size:14px}
+.ck.all{border-top:0;font-weight:700}
+.ck input{width:20px;height:20px;accent-color:var(--mood)}
+.btn.danger{background:var(--red);border-color:transparent;color:#fff}
+.qrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+.qrow input{width:140px;text-align:right}
+.step{display:flex;align-items:center;gap:6px}.step button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--s2);font-size:22px;font-weight:700}.step b{min-width:40px;text-align:center;font:700 20px var(--mono)}
+@media (prefers-reduced-motion:reduce){.sw .it{transition:none}}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 </head>
@@ -236,7 +262,7 @@ const BTYPES = [
 const bt = () => BTYPES.find((b) => b.k === S.btype);
 const btOpts = () => BTYPES.map((b) => `<option value="${b.k}" ${S.btype === b.k ? "selected" : ""}>${b.label}${b.calc ? ` → ${b.calc}` : " → Bill Review"}</option>`).join("");
 const DEC = { keep: { label: "Keep", c: "#2F9E5F" }, remove: { label: "Recommend Removing", c: "#D9A84E" }, unused: { label: "Not Used", c: "#D2483C" } };
-const S = { mode: "review", doc: "bill", btype: "tel", tool: "lasso", ink: { bill: [], doc: [] }, items: [], lines: 4, notes: "", nextId: 1, marks: { bill: [], doc: [] }, done: false };
+const S = { mode: "review", doc: "bill", btype: "tel", tool: "lasso", ink: { bill: [], doc: [] }, items: [], lines: 4, overMo: null, billTotal: null, notes: "", nextId: 1, marks: { bill: [], doc: [] }, done: false };
 
 /* ---- Render the document ---- */
 function renderPaper() {
@@ -253,9 +279,10 @@ function renderPaper() {
 }
 function markRows() {
   document.querySelectorAll(".paper .row").forEach((el) => {
-    const sub = S.doc === "bill" ? S.items.flatMap((x) => x.subs).find((u) => u.src === el.dataset.r) : null;
-    el.classList.toggle("mk", !!sub);
-    el.style.setProperty("--mc", sub ? (sub.d ? DEC[sub.d].c : "#9AA0AA") : "transparent");
+    const us = S.doc === "bill" ? S.items.flatMap((x) => x.subs).filter((u) => u.src.split("#")[0] === el.dataset.r) : [];
+    const pick = ["unused", "remove", "keep"].find((k) => us.some((u) => u.d === k));
+    el.classList.toggle("mk", us.length > 0);
+    el.style.setProperty("--mc", us.length ? (pick ? DEC[pick].c : "#9AA0AA") : "transparent");
   });
 }
 
@@ -331,8 +358,12 @@ function onLasso(poly) {
     const name = text.replace(/\s*·\s*[^·]*$/, (m) => (d && d.querySelector("span") ? "" : m)).trim();
     const sec = row.dataset.sec;
     const typ = sec === "total" ? "note" : guess(name || "Charge", amt, sec);
-    return { id: S.nextId++, src: row.dataset.r, srcs: [row.dataset.r], name: name || (amt != null ? "Charge (no name circled)" : ""), amt, type: typ, per: sec === "acct" ? "acct" : "line",
-      det: details(row.textContent), lineOf: row.dataset.line || "", on: true, needsName: !name, d: null };
+    // "4 × 35.00" on the row and it adds up: four units at 35.00 each, so each one can be kept or removed.
+    const rowText = row.querySelectorAll("[data-t]").length ? [...row.querySelectorAll("[data-t]")].map((x) => x.textContent).join("  ") : row.textContent;
+    const q = rowText.match(/(\d+)\s?[×x]\s?\$?(\d[\d,]*\.\d{2})/);
+    const qty = q && amt != null && Math.abs(Number(q[1]) * Number(q[2].replace(/,/g, "")) - amt) < 0.01 ? Number(q[1]) : 1;
+    return { id: S.nextId++, src: row.dataset.r, srcs: [row.dataset.r], name: name || (amt != null ? "Charge (no name circled)" : ""), amt: qty > 1 ? amt / qty : amt, qty, type: typ, per: sec === "acct" ? "acct" : "line",
+      det: details(rowText).filter((x) => !(qty > 1 && /×/.test(x))), lineOf: row.dataset.line || "", on: true, needsName: !name, d: null };
   });
   openPop(found);
 }
@@ -349,7 +380,7 @@ function sentence(f) {
 }
 function renderPop() {
   const on = P.items.filter((i) => i.on), n = on.length;
-  const sum = on.reduce((s, i) => s + (i.amt ?? 0), 0);
+  const sum = on.reduce((s, i) => s + (i.amt ?? 0) * (i.qty || 1), 0);
   const isTel = S.btype === "tel";
   const kb = `<div class="kb"><label for="popType">This bill is</label><select id="popType">${btOpts()}</select>${bt().calc ? `<span>Fills the ${bt().calc}</span>` : `<span>No calculator yet: saved as a Bill Review</span>`}</div>`;
   const decSel = (f) => f.type === "note" ? "" : `<select class="decs" data-pd="${f.id}" aria-label="Decision for ${esc(f.name)}" style="--c:${f.d ? DEC[f.d].c : "#9AA0AA"}"><option value="">Decide Later</option>${Object.entries(DEC).map(([k, v]) => `<option value="${k}" ${f.d === k ? "selected" : ""}>${v.label}</option>`).join("")}</select>`;
@@ -358,10 +389,10 @@ function renderPop() {
   $("#pop").innerHTML = `<header><h2 id="popT">Here's What I See</h2><p>${n} ${n === 1 ? "item" : "items"}${sum ? ` · ${money(sum)} in all` : ""}. ${P.edit ? "Fix anything that's wrong, then add." : "Is this right?"}</p>${kb}${setAll}</header>
   <div class="body">${P.items.map((f) => {
     const t = TYPES[f.type];
-    if (!P.edit) return `<div class="pi ${f.on ? "" : "off"}"><div class="r1"><span class="tag" style="--c:${t.c}">${t.label}</span><span class="nm">${esc(f.name)}</span><span class="amt">${f.amt == null ? "—" : money(f.amt)}</span></div>
+    if (!P.edit) return `<div class="pi ${f.on ? "" : "off"}"><div class="r1"><span class="tag" style="--c:${t.c}">${t.label}</span><span class="nm">${esc(f.name)}</span><span class="amt">${f.amt == null ? "—" : (f.qty || 1) > 1 ? `${f.qty} × ${money(f.amt)}` : money(f.amt)}</span></div>
       <div class="r2" style="font-size:13px;color:var(--muted)">${sentence(f)}. ${t.hint}.${f.det.length ? " " + f.det.map((d) => `<span class="chip">${esc(d)}</span>`).join(" ") : ""}</div>${f.on ? `<div class="r3">${decSel(f)}</div>` : ""}</div>`;
     return `<div class="pi ${f.on ? "" : "off"}" data-id="${f.id}">
-      <div class="r1"><input class="nm" aria-label="Name" value="${esc(f.name)}" placeholder="What is it called?" data-f="name"><input class="amt" aria-label="Amount" inputmode="decimal" value="${f.amt ?? ""}" placeholder="0.00" data-f="amt">
+      <div class="r1"><input class="nm" aria-label="Name" value="${esc(f.name)}" placeholder="What is it called?" data-f="name"><input class="qty" aria-label="How many" inputmode="numeric" value="${f.qty || 1}" data-f="qty"><span class="sub">×</span><input class="amt" aria-label="Amount each" inputmode="decimal" value="${f.amt ?? ""}" placeholder="0.00" data-f="amt">
         <button class="x" data-f="skip">${f.on ? "Skip" : "Include"}</button></div>
       <div><div class="lbl" style="margin-bottom:4px">What is it?</div><div class="what">${typeKeys.map((k) => `<button data-f="type" data-v="${k}" class="${f.type === k ? "on" : ""}" style="--c:${TYPES[k].c}">${TYPES[k].label}</button>`).join("")}</div></div>
       ${f.type === "feature" && isTel ? `<div class="r2"><span class="lbl">Charged</span><div class="seg"><button data-f="per" data-v="line" class="${f.per === "line" ? "on" : ""}">Per Line</button><button data-f="per" data-v="acct" class="${f.per === "acct" ? "on" : ""}">Per Account</button></div></div>` : ""}
@@ -394,18 +425,20 @@ $("#pop").addEventListener("input", (e) => {
   const card = e.target.closest("[data-id]"); if (!card || !P) return;
   const f = P.items.find((i) => i.id === Number(card.dataset.id));
   if (e.target.dataset.f === "name") f.name = e.target.value;
+  if (e.target.dataset.f === "qty") { const v = parseInt(e.target.value, 10); f.qty = v > 0 ? Math.min(v, 99) : 1; }
   if (e.target.dataset.f === "amt") { const v = Number(e.target.value.replace(/[$,]/g, "")); f.amt = e.target.value.trim() === "" || isNaN(v) ? null : v; }
 });
-$("#scrim").onclick = () => ($("#pop").querySelector('[data-a="cancel"]') || $("#pop").querySelector('[data-a="donenote"]'))?.click();
+$("#scrim").onclick = () => ($("#pop").querySelector('[data-a="cancel"]') || $("#pop").querySelector('[data-s="cancel"]') || $("#pop").querySelector('[data-a="donenote"]'))?.click();
 function addItems(list) {
   // The same charge (same name, kind and price) on several lines becomes one row, counted, each line with its own decision.
   for (const f of list) {
-    if (S.items.some((i) => i.subs.some((u) => u.src === f.src))) continue; // already added
-    const sub = { src: f.src, lineOf: f.lineOf, d: f.type === "note" ? null : f.d };
+    if (S.items.some((i) => i.subs.some((u) => u.src.split("#")[0] === f.src))) continue; // already added
+    const d0 = f.type === "note" ? null : f.d, n = f.qty || 1;
+    const subs = Array.from({ length: n }, (_, k) => ({ src: k ? `${f.src}#${k}` : f.src, lineOf: n > 1 ? `${f.lineOf || "Unit"} ${k + 1} of ${n}`.trim() : f.lineOf, d: d0 }));
     const same = S.items.find((i) => i.type === f.type && i.name.toLowerCase() === f.name.toLowerCase() && i.amt === f.amt);
-    if (same) { same.subs.push(sub); continue; }
-    const { src, srcs, lineOf, on, needsName, d, ...rest } = f;
-    S.items.push({ ...rest, subs: [sub] });
+    if (same) { same.subs.push(...subs); continue; }
+    const { src, srcs, lineOf, on, needsName, d, qty, ...rest } = f;
+    S.items.push({ ...rest, subs });
   }
   S.ink[S.doc] = S.ink[S.doc].filter((s) => s.t !== "lasso"); drawInk();
   closePop(); renderSide(); markRows();
@@ -438,6 +471,43 @@ function statusCard() {
     ${[["Northline Wireless · Nov 2026", st[0], st[1]], ["Tri-County Hauling · Oct 2026", "Review Done", "var(--lime)"], ["Card Statement · Oct 2026", "Not Started", "var(--faint)"]].map(([t, x, c]) => `<div class="rv"><i style="--c:${c}"></i><span>${t}</span><span class="sample">${x}</span></div>`).join("")}</div>`;
 }
 const legend = `<div class="legend"><span><i style="--mc:#2F9E5F"></i>Keep</span><span><i style="--mc:#D9A84E"></i>Recommend Removing</span><span><i style="--mc:#D2483C"></i>Not Used</span><span><i style="--mc:#9AA0AA"></i>Not Decided</span></div>`;
+// A plan billed "4 × 35.00" and each line's "Line Access 35.00" are usually the same money: warn so one gets swiped away.
+function dupWarn(lines) {
+  for (const a of lines) for (const b of lines) if (a !== b && a.id < b.id && a.amt === b.amt && a.amt)
+    return `<p class="chk warn">${esc(a.name)} and ${esc(b.name)} are both ${money(a.amt)} a line. They may be the same charge counted twice. Swipe one away if so.</p>`;
+  return "";
+}
+const REM = (u) => u.d === "remove" || u.d === "unused";
+function totals() {
+  const recur = S.items.filter((i) => i.type === "line" || i.type === "feature");
+  const lassoMo = recur.reduce((s, i) => s + monthlyOf(i), 0);
+  const remMo = recur.reduce((s, i) => s + monthlyOf(i, i.subs.filter(REM)), 0);
+  const once = S.items.filter((i) => i.type === "once");
+  const onceNow = once.reduce((s, i) => s + (i.amt ?? 0) * cnt(i), 0);
+  const onceRem = once.reduce((s, i) => s + (i.amt ?? 0) * i.subs.filter(REM).length, 0);
+  const lassoAll = S.items.filter((i) => i.type !== "note").reduce((s, i) => s + (i.amt ?? 0) * cnt(i), 0);
+  const todayMo = S.overMo ?? lassoMo;
+  return { lassoMo, remMo, todayMo, newMo: Math.max(0, todayMo - remMo), onceNow, onceRem, lassoAll };
+}
+function renderTotals() {
+  const el = $("#tcalc"); if (!el) return;
+  const t = totals();
+  $("#overMo").placeholder = money(t.lassoMo).replace("$", "");
+  let check = "";
+  if (S.billTotal != null) {
+    const gap = Math.round((S.billTotal - t.lassoAll) * 100) / 100;
+    check = Math.abs(gap) < 0.01 ? `<p class="chk ok">✓ Matches the bill: everything is lassoed.</p>`
+      : gap > 0 ? `<p class="chk warn">${money(gap)} on the bill isn't lassoed yet. You may have missed a line.</p>`
+      : `<p class="chk warn">You've lassoed ${money(-gap)} more than the bill total. Something may be counted twice.</p>`;
+  }
+  el.innerHTML = `${S.overMo != null ? `<p class="sub" style="margin:6px 0 0">Typed over. Lassoed lines add up to ${money(t.lassoMo)}. <button class="lnk" id="resetMo">Use Lassoed Amount</button></p>` : ""}${check}
+    <div class="tot3"><span></span><span class="h">Today</span><span class="h">After Changes</span>
+      <span>Monthly</span><b>${money(t.todayMo)}</b><b class="new">${money(t.newMo)}</b>
+      <span>One-Time</span><b>${money(t.onceNow)}</b><b class="new">${money(t.onceNow - t.onceRem)}</b></div>
+    <div class="sv"><span>Possible Savings</span><b>${money(t.remMo)}<small>/mo</small></b><b class="big">${money(t.remMo * 12)}<small>/yr</small></b>${t.onceRem ? `<span class="sub">plus ${money(t.onceRem)} one-time</span>` : ""}</div>`;
+  const r = $("#resetMo"); if (r) r.onclick = () => { S.overMo = null; $("#overMo").value = ""; renderTotals(); };
+  const mk = $("#mkF"); if (mk) mk.disabled = !t.remMo && !t.onceRem;
+}
 function renderSide() {
   const side = $("#side");
   if (S.mode === "mark") {
@@ -455,33 +525,41 @@ function renderSide() {
   const by = (t) => S.items.filter((i) => i.type === t);
   const lineItems = by("line");
   const plan = lineItems.find((i) => /plan/i.test(i.name));
-  const perLine = plan && S.lines ? plan.amt / S.lines : lineItems.length ? lineItems.reduce((s, i) => s + i.amt * cnt(i), 0) / lineItems.reduce((s, i) => s + cnt(i), 0) : 0;
+  const perLine = plan ? plan.amt : lineItems.length ? lineItems.reduce((s, i) => s + i.amt * cnt(i), 0) / lineItems.reduce((s, i) => s + cnt(i), 0) : 0;
   const feats = by("feature"), once = by("once"), tax = by("tax"), cred = by("credit"), notes = by("note");
-  const today = S.lines * perLine + feats.reduce((s, f) => s + monthly(f), 0);
-  const save = S.items.reduce((s, i) => s + monthlyOf(i, i.subs.filter((u) => u.d === "remove" || u.d === "unused")), 0);
-  const it = (i, extra = "") => `<div class="it"><b>${esc(i.name)}</b><span class="v">${i.amt == null ? "—" : (cnt(i) > 1 ? `${money(i.amt)} × ${cnt(i)}` : money(i.amt))}</span><span class="m">${extra}${i.det.map((d) => `<span class="chip">${esc(d)}</span>`).join("")}</span>${decBtns(i)}</div>`;
-  const savings = `<div class="card"><h2>Possible Savings</h2><p class="sub">Monthly charges marked Recommend Removing or Not Used, per year</p><div class="big">${money(save * 12)}</div>
-    <div class="bar" style="margin-top:10px"><button class="btn pri" id="mkF" ${save ? "" : "disabled"}>Make Finding</button>${bt().calc ? `<button class="btn" id="toCalc" ${S.items.length ? "" : "disabled"}>Open In Calculator</button>` : ""}</div></div>`;
+  const save = totals().remMo;
+  const it = (i, extra = "") => `<div class="sw" data-sw="${i.id}"><button class="swdel" data-del="${i.id}" tabindex="-1">Delete</button><div class="it"><b>${esc(i.name)}</b><button class="v" data-edit="${i.id}" aria-label="Change how many or the price: ${esc(i.name)}">${i.amt == null ? "—" : (cnt(i) > 1 ? `${cnt(i)} × ${money(i.amt)}` : money(i.amt))}</button><span class="m">${extra}${i.det.map((d) => `<span class="chip">${esc(d)}</span>`).join("")}</span>${decBtns(i)}</div></div>`;
+  const savings = `<div class="card" id="totals">
+    <h2>Totals</h2><p class="sub">Adds up everything you lasso. Type over Today / Mo if you missed something.</p>
+    <div class="fields" style="margin-top:10px">
+      <label><span class="lbl">Today / Mo</span><input id="overMo" inputmode="decimal" placeholder="0.00" value="${S.overMo ?? ""}"></label>
+      <label><span class="lbl">Bill Total (from the bill)</span><input id="billTotal" inputmode="decimal" placeholder="Optional" value="${S.billTotal ?? ""}"></label>
+    </div>
+    <div id="tcalc"></div>
+    <div class="bar" style="margin-top:10px"><button class="btn pri" id="mkF">Make Finding</button>${bt().calc ? `<button class="btn" id="toCalc" ${S.items.length ? "" : "disabled"}>Open In Calculator</button>` : ""}</div></div>`;
   let body;
   if (S.btype !== "tel") {
     const groups = ["line", "feature", "once", "tax", "credit", "note"].map((k) => [k, by(k)]).filter(([, l]) => l.length);
     body = `<div class="card calc"><h2>${bt().calc ? bt().calc : "Bill Review · " + bt().label}</h2><p class="sub">${bt().calc ? "In the real app these fill that calculator's fields; shown here as a list." : "Everything you lasso is listed here by what it is."}</p>${legend}
-      ${groups.length ? groups.map(([k, l]) => `<div class="lbl" style="margin-top:10px">${TYPES[k].label}s</div><div class="list">${l.map((i) => it(i)).join("")}</div>`).join("") : `<p class="empty">Nothing yet. Lasso lines on the bill.</p>`}
-      <div class="tot2"><span>Total Of Charges</span><b>${money(S.items.reduce((s, i) => s + (i.amt ?? 0) * cnt(i), 0))}</b></div></div>`;
+      ${groups.length ? groups.map(([k, l]) => `<div class="lbl" style="margin-top:10px">${TYPES[k].label}s</div><div class="list">${l.map((i) => it(i)).join("")}</div>`).join("") : `<p class="empty">Nothing yet. Lasso lines on the bill.</p>`}</div>`;
   } else {
     body = `<div class="card calc"><h2>Telecom Line Audit</h2><p class="sub">Current Plan · fills in as you lasso. Same fields as the Telecom calculator.</p>${legend}
     <div class="fields" style="margin-top:10px"><label><span class="lbl">Lines</span><input id="lines" type="number" min="0" step="1" value="${S.lines}"></label>
       <label><span class="lbl">Cost Per Line / Mo</span><input value="${perLine ? money(perLine) : ""}" placeholder="Lasso a line charge" readonly></label></div>
-    ${lineItems.length ? `<div class="lbl" style="margin-top:12px">Line Charges</div><div class="list">${lineItems.map((i) => it(i)).join("")}</div>` : ""}
+    ${dupWarn(lineItems)}${lineItems.length ? `<div class="lbl" style="margin-top:12px">Line Charges</div><div class="list">${lineItems.map((i) => it(i)).join("")}</div>` : ""}
     <div class="lbl" style="margin-top:12px">Paid Features</div>
     <div class="list">${feats.length ? feats.map((f) => it(f, f.per === "line" ? `Per line · on ${cnt(f)} ${cnt(f) === 1 ? "line" : "lines"} ` : "Per account ")).join("") : `<p class="empty">No features yet.</p>`}</div>
     <div class="lbl" style="margin-top:10px">One-Time Costs</div>
     <div class="list">${once.length ? once.map((i) => it(i)).join("") : `<p class="empty">None yet.</p>`}</div>
     ${tax.length || cred.length || notes.length ? `<details style="margin-top:8px"><summary class="lbl" style="cursor:pointer;min-height:32px">Taxes, Credits & Notes · ${tax.length + cred.length + notes.length}</summary><div class="list">${[...tax, ...cred, ...notes].map((i) => it(i, `<span class="tag" style="--c:${TYPES[i.type].c}">${TYPES[i.type].label}</span> `)).join("")}</div></details>` : ""}
-    <div class="tot2"><span>Today / Mo (lines + features)</span><b>${money(today)}</b><span>One-time, this bill</span><b>${money(once.reduce((s, i) => s + i.amt, 0))}</b></div>
   </div>`;
   }
   side.innerHTML = body + savings + statusCard();
+  renderTotals();
+  wireSwipe(side);
+  const num = (v) => { const n = Number(v.replace(/[$,\s]/g, "")); return v.trim() === "" || !isFinite(n) ? null : n; };
+  $("#overMo").oninput = (e) => { S.overMo = num(e.target.value); renderTotals(); };
+  $("#billTotal").oninput = (e) => { S.billTotal = num(e.target.value); renderTotals(); };
   const L = $("#lines"); if (L) L.onchange = (e) => { S.lines = Math.max(0, Number(e.target.value) || 0); renderSide(); };
   side.querySelectorAll("[data-sub]").forEach((b) => (b.onchange = () => {
     const [id, k] = b.dataset.sub.split(":").map(Number), i = S.items.find((x) => x.id === id);
@@ -489,10 +567,72 @@ function renderSide() {
     i.subs[k].d = b.value || null; S.done = false; renderSide(); markRows();
     if (open) side.querySelector(`[data-sub="${id}:0"]`)?.closest("details")?.setAttribute("open", "");
   }));
+
   $("#mkF").onclick = () => toast("Finding drafted: hidden from the client, this bill attached as proof (mockup)");
   const tc = $("#toCalc"); if (tc) tc.onclick = () => toast(`Opens the ${bt().calc} with these numbers filled in (mockup)`);
   $("#done").onclick = () => { S.done = !S.done; renderSide(); toast(S.done ? "Review marked done" : "Review reopened"); };
 }
+
+/* ---- Swipe left to delete; tap the price to change how many ---- */
+function wireSwipe(root) {
+  root.querySelectorAll(".sw").forEach((w) => {
+    const row = w.querySelector(".it"); let x0 = null, y0 = 0, dx = 0, sliding = false;
+    row.addEventListener("pointerdown", (e) => { if (e.target.closest("select,button,summary,input")) return; x0 = e.clientX; y0 = e.clientY; dx = 0; sliding = false; });
+    row.addEventListener("pointermove", (e) => {
+      if (x0 == null) return; dx = e.clientX - x0;
+      if (!sliding && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(e.clientY - y0)) { sliding = true; try { row.setPointerCapture(e.pointerId); } catch {} }
+      if (sliding) row.style.transform = `translateX(${Math.max(-110, Math.min(0, dx + (w.classList.contains("open") ? -96 : 0)))}px)`;
+    });
+    const up = () => { if (x0 == null) return; x0 = null; row.style.transform = "";
+      if (!sliding) return; root.querySelectorAll(".sw.open").forEach((o) => o !== w && o.classList.remove("open")); w.classList.toggle("open", dx < -50 || (w.classList.contains("open") && dx < 30)); };
+    row.addEventListener("pointerup", up); row.addEventListener("pointercancel", up);
+  });
+  root.querySelectorAll("[data-del]").forEach((b) => (b.onclick = () => askDelete(S.items.find((i) => i.id === Number(b.dataset.del)))));
+  root.querySelectorAll("[data-edit]").forEach((b) => (b.onclick = () => editItem(S.items.find((i) => i.id === Number(b.dataset.edit)))));
+}
+const snap = () => JSON.stringify(S.items);
+function afterChange(msg, before) { S.done = false; renderSide(); markRows(); toast(msg, () => { S.items = JSON.parse(before); renderSide(); markRows(); }); }
+function sheet(html) { P = { note: -1 }; $("#pop").innerHTML = html; $("#scrim").classList.remove("hide"); $("#pop").classList.remove("hide"); }
+function askDelete(i) {
+  if (!i) return;
+  const before = snap();
+  if (cnt(i) === 1) { S.items = S.items.filter((x) => x !== i); afterChange(`Deleted ${i.name}`, before); return; }
+  sheet(`<header><h2 id="popT">Delete ${esc(i.name)}?</h2><p>It's on ${cnt(i)} lines. Uncheck any you want to keep.</p></header>
+    <div class="body"><label class="ck all"><input type="checkbox" id="ckAll" checked> All ${cnt(i)}</label>
+    ${i.subs.map((u, k) => `<label class="ck"><input type="checkbox" data-k="${k}" checked><span>${esc(u.lineOf || `Unit ${k + 1}`)}</span><span class="sample">${money(i.amt)}${u.d ? ` · ${DEC[u.d].label}` : ""}</span></label>`).join("")}</div>
+    <footer><button class="btn" data-s="cancel">Cancel</button><span class="grow"></span><button class="btn pri danger" data-s="go">Delete ${cnt(i)}</button></footer>`);
+  const boxes = () => [...$("#pop").querySelectorAll("[data-k]")];
+  const sync = () => { const n = boxes().filter((b) => b.checked).length; const go = $("#pop [data-s=go]"); go.textContent = n === cnt(i) ? `Delete All ${n}` : `Delete ${n}`; go.disabled = !n; $("#ckAll").checked = n === cnt(i); };
+  $("#ckAll").onchange = (e) => { boxes().forEach((b) => (b.checked = e.target.checked)); sync(); };
+  boxes().forEach((b) => (b.onchange = sync)); sync();
+  $("#pop [data-s=cancel]").onclick = closeSheet;
+  $("#pop [data-s=go]").onclick = () => {
+    const del = new Set(boxes().filter((b) => b.checked).map((b) => Number(b.dataset.k)));
+    i.subs = i.subs.filter((_, k) => !del.has(k)); if (!i.subs.length) S.items = S.items.filter((x) => x !== i);
+    closeSheet(); afterChange(`Deleted ${del.size} of ${esc(i.name)}`, before);
+  };
+}
+function editItem(i) {
+  if (!i) return;
+  const before = snap(); let n = cnt(i);
+  sheet(`<header><h2 id="popT">${esc(i.name)}</h2><p>Change how many and the price each.</p></header>
+    <div class="body"><div class="qrow"><span class="lbl">How Many</span><div class="step"><button data-s="minus" aria-label="One less">−</button><b id="qn">${n}</b><button data-s="plus" aria-label="One more">+</button></div></div>
+    <label class="qrow"><span class="lbl">Each</span><input id="qeach" inputmode="decimal" value="${i.amt ?? ""}"></label>
+    <p class="sub" id="qtot"></p><p class="sub">Fewer takes away the last ones added. To pick which ones, swipe the row left instead.</p></div>
+    <footer><button class="btn" data-s="cancel">Cancel</button><span class="grow"></span><button class="btn pri" data-s="go">Save</button></footer>`);
+  const tot = () => { const e = Number($("#qeach").value.replace(/[$,]/g, "")) || 0; $("#qn").textContent = n; $("#qtot").textContent = `${n} × ${money(e)} = ${money(n * e)} a month`; };
+  $("#pop [data-s=minus]").onclick = () => { n = Math.max(1, n - 1); tot(); };
+  $("#pop [data-s=plus]").onclick = () => { n = Math.min(99, n + 1); tot(); };
+  $("#qeach").oninput = tot; tot();
+  $("#pop [data-s=cancel]").onclick = closeSheet;
+  $("#pop [data-s=go]").onclick = () => {
+    const e = Number($("#qeach").value.replace(/[$,]/g, "")); if (!isNaN(e) && $("#qeach").value.trim() !== "") i.amt = e;
+    while (i.subs.length > n) i.subs.pop();
+    while (i.subs.length < n) i.subs.push({ src: `hand-${i.id}-${i.subs.length}`, lineOf: `Added By Hand ${i.subs.length + 1}`, d: i.subs[0]?.d ?? null });
+    closeSheet(); afterChange(`Updated ${i.name}`, before);
+  };
+}
+function closeSheet() { P = null; $("#scrim").classList.add("hide"); $("#pop").classList.add("hide"); }
 
 /* ---- Mark Up Only: circle a spot, write a numbered note ---- */
 function renderPins() {
@@ -527,7 +667,11 @@ function setMode(m) { S.mode = m; $("#mReview").classList.toggle("on", m === "re
 $("#mReview").onclick = () => setMode("review"); $("#mMark").onclick = () => setMode("mark");
 $("#doc").onchange = (e) => { S.doc = e.target.value; if (S.doc === "doc") setMode("mark"); else setMode("review"); renderPaper(); };
 $("#btype").onchange = (e) => { S.btype = e.target.value; renderSide(); };
-let tt; function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("on"), 2600); }
+let tt; function toast(t, undo) {
+  const el = $("#toast"); el.innerHTML = esc(t) + (undo ? ` <button class="undo">Undo</button>` : ""); el.classList.add("on"); el.classList.toggle("act", !!undo);
+  if (undo) el.querySelector(".undo").onclick = () => { undo(); el.classList.remove("on", "act"); };
+  clearTimeout(tt); tt = setTimeout(() => el.classList.remove("on", "act"), undo ? 5000 : 2600);
+}
 window.addEventListener("resize", () => drawInk());
 
 $("#btype").innerHTML = btOpts();
