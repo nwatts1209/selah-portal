@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research Bench v2 mockup</title>
+<meta name="claude:search" content="A clickable mockup of a bill review bench: a sample phone bill you can circle with a pen or mouse, a pop-up that reads what you circled and asks what each item is, and a calculator panel that fills in as you confirm. Also a mark-up-only mode for plain documents. Works like a PDF markup app joined to an audit calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#E9E6E1,#0B0C10);--panel:light-dark(#FBFAF8,#17181D);--s2:light-dark(rgba(255,255,255,.62),rgba(255,255,255,.07));
+--line:light-dark(rgba(30,28,24,.12),rgba(255,255,255,.10));--line2:light-dark(rgba(30,28,24,.22),rgba(255,255,255,.20));
+--ink:light-dark(#16171B,#F4F4F6);--muted:light-dark(#50535E,#BDC0C9);--faint:light-dark(#6A6D78,#9FA2AD);
+--mood:#D9A84E;--mood-ink:light-dark(#87672E,#E8CB94);--on-mood:#1B1306;
+--lime:light-dark(#2F7D52,#5BCB8A);--red:light-dark(#B4443A,#EE7468);--blue:light-dark(#2F5FB0,#7FA9F2);--amber:light-dark(#A3600F,#E7A84F);--violet:light-dark(#6B4FA0,#A98BF0);
+--paper:#FFFDF8;--paper-ink:#22201C;--paper-line:#E4DDD0;
+--disp:Cinzel,Georgia,serif;--mono:"JetBrains Mono",ui-monospace,monospace;--hand:Caveat,"Bradley Hand",cursive}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1400px;margin:0 auto;padding:14px 16px 40px;display:grid;gap:12px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{margin:0;font:700 clamp(20px,2.6vw,26px)/1.1 var(--disp);flex:1;min-width:200px}
+.top small{display:block;font:500 12px Inter;color:var(--muted);margin-bottom:2px}
+.sample{font-size:12px;color:var(--faint)}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line2);background:var(--s2)}
+.btn.pri{background:var(--mood);color:var(--on-mood);border-color:transparent;font-weight:600}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--mood);outline-offset:2px}
+.seg{display:inline-flex;padding:3px;border-radius:99px;background:var(--s2);border:1px solid var(--line)}
+.seg button{border:0;background:none;min-height:38px;padding:0 14px;border-radius:99px;font-size:14px;font-weight:500;color:var(--muted)}
+.seg button.on{background:var(--ink);color:var(--panel)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.lbl{font-size:12px;font-weight:600;color:var(--muted)}
+select,input{min-height:40px;border-radius:10px;border:1px solid var(--line2);background:var(--s2);padding:0 10px;font-size:16px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.bar .grow{flex:1}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);gap:12px;align-items:start}
+@media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}}
+.tools{position:sticky;top:0;z-index:5;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.tools .hint{font-size:12px;color:var(--muted);flex:1;min-width:180px}
+.stage{position:relative;margin-top:10px}
+.paper{position:relative;background:var(--paper);color:var(--paper-ink);border:1px solid var(--paper-line);border-radius:10px;padding:clamp(18px,4vw,44px);box-shadow:0 18px 36px -24px rgba(0,0,0,.6);font:13.5px/1.45 Helvetica,Arial,sans-serif;user-select:none;-webkit-user-select:none}
+.paper h2{margin:0;font:700 20px Helvetica,Arial,sans-serif;letter-spacing:.02em}
+.paper .meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 18px;color:#555;font-size:12.5px}
+.paper h3{margin:18px 0 6px;font:700 13px Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#333;border-bottom:2px solid #222;padding-bottom:3px}
+.paper .row{display:flex;gap:12px;padding:5px 0;border-bottom:1px solid #e6e0d4}
+.paper .row .d{flex:1}
+.paper .row .a{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.paper .row.tot{font-weight:700;border-bottom:0}
+.paper p{margin:0 0 10px;font-size:13.5px}
+.row.hit,.paper p.hit{background:rgba(217,168,78,.22)}
+.row.used{box-shadow:inset 3px 0 0 var(--lime)}
+svg.ink{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
+svg.ink.hand{pointer-events:none}
+svg.ink path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.pen{stroke:#2350C8;stroke-width:3}
+.hi{stroke:#F3D13A;stroke-opacity:.42;stroke-width:20}
+.lasso{stroke:#2F5FB0;stroke-width:2;stroke-dasharray:7 6;fill:rgba(47,95,176,.08)!important}
+
+.side{display:grid;gap:12px}
+.calc h2,.side h2{margin:0;font:700 17px var(--disp)}
+.sub{font-size:12px;color:var(--muted);margin:2px 0 10px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fields label{display:grid;gap:4px}
+.list{display:grid;gap:6px;margin:6px 0 4px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--s2);border:1px solid var(--line)}
+.it b{font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.it .v{font:600 13px var(--mono);text-align:right}
+.it .m{font-size:12px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:99px;font-size:11.5px;font-weight:600;border:1px solid var(--line2);background:var(--s2)}
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:99px;font-size:11.5px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.use{border:1px solid var(--line2);background:none;border-radius:99px;height:28px;padding:0 10px;font-size:12px;font-weight:600}
+.use.on{background:var(--lime);color:#fff;border-color:transparent}
+.empty{font-size:13px;color:var(--faint);padding:6px 2px}
+.tot2{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:14px}
+.tot2 b{font:700 15px var(--mono);text-align:right}
+.big{font:700 28px var(--disp);color:var(--red)}
+.notes{width:100%;min-height:120px;border-radius:10px;border:1px solid var(--paper-line);background:var(--paper);color:var(--paper-ink);font:600 22px/1.35 var(--hand);padding:8px 12px;resize:vertical}
+.hide{display:none!important}
+
+.scrim{position:fixed;inset:0;background:rgba(10,10,12,.45);z-index:40}
+.pop{position:fixed;z-index:41;left:50%;top:50%;transform:translate(-50%,-50%);width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 32px);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line2);border-radius:18px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+@media(max-width:640px){.pop{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;border-radius:18px 18px 0 0;max-height:88dvh}}
+.pop header{padding:14px 16px 8px;border-bottom:1px solid var(--line)}
+.pop header h2{margin:0;font:700 19px var(--disp)}
+.pop header p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.pop .body{padding:12px 16px;overflow:auto;display:grid;gap:8px}
+.pop footer{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pop footer .grow{flex:1}
+.pi{display:grid;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--s2)}
+.pi .r1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pi .r1 .nm{flex:1;min-width:160px;font-weight:600}
+.pi .amt{font:600 14px var(--mono)}
+.pi input.nm{font-weight:600}
+.pi input.amt{width:110px;text-align:right}
+.pi .r2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pi .x{margin-left:auto;border:0;background:none;color:var(--faint);font-size:13px;min-height:32px}
+.pi.off{opacity:.45}
+.what{display:flex;gap:6px;flex-wrap:wrap}
+.what button{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line2);background:none;font-size:13px;font-weight:600}
+.what button.on{background:var(--c);border-color:transparent;color:#fff}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:99px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="btn" href="#" aria-label="Back" onclick="return false">‹</a>
+    <div style="flex:1;min-width:200px"><small>Research · Copperline Logistics · Cost Audit</small><h1>Research Bench</h1></div>
+    <div class="seg" role="group" aria-label="Mode"><button id="mReview" class="on">Bill Review</button><button id="mMark">Mark Up Only</button></div>
+  </div>
+  <div class="card bar">
+    <label class="lbl" for="doc">Document</label>
+    <select id="doc"><option value="bill">Northline Wireless · Nov 2026.pdf</option><option value="doc">Hauling Service Agreement.pdf</option></select>
+    <span class="grow"></span>
+    <label class="lbl" for="btype" id="btypeL">Kind Of Bill</label>
+    <select id="btype"><option value="tel">Phone & Internet → Telecom Line Audit</option><option value="any">Any Other Bill → Charges List</option></select>
+    <span class="sample">Mockup · made-up bill and company</span>
+  </div>
+
+  <div class="grid">
+    <section>
+      <div class="tools" role="toolbar" aria-label="Pencil Tools">
+        <div class="seg" id="tools"></div>
+        <button class="btn sm" id="undo">Undo</button>
+        <span class="hint" id="hint">Pick Lasso, then circle one line or many. Fingers scroll; the Pencil draws.</span>
+      </div>
+      <div class="stage" id="stage">
+        <div class="paper" id="paper"></div>
+        <svg class="ink" id="ink" aria-label="Pencil layer" preserveAspectRatio="xMinYMin meet"></svg>
+      </div>
+    </section>
+
+    <aside class="side" id="side"></aside>
+  </div>
+</div>
+
+<div class="scrim hide" id="scrim"></div>
+<div class="pop hide" id="pop" role="dialog" aria-modal="true" aria-labelledby="popT"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = (n) => (n < 0 ? "-" : "") + "$" + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/* ---- Sample documents (made up) ---- */
+const BILL = { title: "NORTHLINE WIRELESS", meta: ["Account 4410-2287 · Copperline Logistics", "Bill Period Oct 12 – Nov 11, 2026"], secs: [
+  { h: "Account Charges", sec: "acct", rows: [["Business Unlimited Plan · 4 lines", "Line Access 4 × 35.00", "140.00"], ["Account Device Protection", "", "19.00"], ["Cloud Backup 2TB", "", "9.99"]] },
+  { h: "Line (555) 201-4410 · Dana R.", sec: "line", rows: [["Line Access Charge", "", "35.00"], ["International Calling Pass", "", "10.00"], ["Visual Voicemail", "", "2.99"], ["Device Payment 18 of 36", "", "27.78"]] },
+  { h: "Line (555) 201-4411 · Sam O.", sec: "line", rows: [["Line Access Charge", "", "35.00"], ["Mobile Hotspot 15GB", "", "15.00"], ["Visual Voicemail", "", "2.99"]] },
+  { h: "Line (555) 201-4417 · Old Tablet", sec: "line", rows: [["Line Access Charge", "", "35.00"], ["Data Usage 0.0 GB", "", "0.00"]] },
+  { h: "One-Time Charges & Credits", sec: "once", rows: [["Upgrade Fee · 10/18", "", "35.00"], ["Activation Fee", "", "10.00"], ["Loyalty Credit", "", "-25.00"]] },
+  { h: "Taxes, Surcharges & Fees", sec: "tax", rows: [["Federal Universal Service Charge", "18.4%", "11.62"], ["Regulatory Cost Recovery Fee", "4 × 3.50", "14.00"], ["911 Fee", "", "4.80"], ["State Sales Tax", "", "8.21"]] },
+], total: ["Total Due Dec 3, 2026", "421.38"] };
+const DOC = { title: "HAULING SERVICE AGREEMENT", meta: ["Tri-County Hauling Co. · Copperline Logistics", "Signed Mar 4, 2024"], paras: [
+  "1. Term. This Agreement begins on the Effective Date and continues for thirty-six (36) months. It renews automatically for successive thirty-six (36) month terms unless either party gives written notice of non-renewal at least ninety (90) and no more than one hundred eighty (180) days before the end of the then-current term.",
+  "2. Rates. Customer will pay the rates listed in Schedule A. Hauler may raise rates at any time to reflect increases in disposal, fuel, environmental or other costs, with thirty (30) days notice.",
+  "3. Containers. All containers remain the property of Hauler. Customer will pay a container maintenance fee as listed in Schedule A.",
+  "4. Fuel & Environmental Recovery. Hauler will charge a fuel and environmental recovery fee, currently eighteen percent (18%) of service charges, which may change monthly.",
+  "5. Termination. If Customer ends this Agreement early, Customer will pay liquidated damages equal to the average of its six (6) most recent monthly invoices multiplied by the number of months left in the term.",
+] };
+
+/* ---- What a lassoed line probably is ---- */
+const TYPES = {
+  line:    { label: "Line Charge", c: "var(--blue)", hint: "Sets Cost Per Line" },
+  feature: { label: "Feature", c: "var(--violet)", hint: "Goes in Paid Features" },
+  once:    { label: "One-Time Charge", c: "var(--amber)", hint: "Goes in One-Time Costs" },
+  tax:     { label: "Tax / Fee", c: "var(--faint)", hint: "Kept on the bill, not in the savings math" },
+  credit:  { label: "Credit", c: "var(--lime)", hint: "Money back" },
+  note:    { label: "Just A Note", c: "var(--muted)", hint: "Saved as a detail" },
+};
+const guess = (name, amt, sec) => {
+  const n = name.toLowerCase();
+  if (amt == null) return "note";
+  if (amt < 0 || /credit|discount|promo/.test(n)) return "credit";
+  if (/line access|access charge/.test(n) || /plan/.test(n) && sec === "acct") return "line";
+  if (sec === "once" || /upgrade fee|activation|late fee|repair|replacement|claim|restock/.test(n)) return "once";
+  if (sec === "tax" || /tax|surcharge|regulatory|recovery|911|universal/.test(n)) return "tax";
+  if (/device payment/.test(n)) return "once";
+  return "feature";
+};
+const AMT = /-?\$?\s?(\d{1,3}(?:,\d{3})+|\d+)\.(\d{2})\b/g; // 12.34, $12.34, 1,234.56, -25.00 — no $ needed
+const parseAmt = (s) => { const m = [...s.matchAll(AMT)]; if (!m.length) return null; const t = m[m.length - 1][0].replace(/[$,\s]/g, ""); return Number(t); };
+const details = (s) => [...s.matchAll(/\d+(?:\.\d+)?%|\d+\s?×\s?[\d.]+|\d+\s?of\s?\d+|\d+(?:\.\d+)?\s?(?:GB|TB)|\d+x\s?weekly/gi)].map((m) => m[0]);
+
+/* ---- State ---- */
+const S = { mode: "review", doc: "bill", btype: "tel", tool: "lasso", ink: { bill: [], doc: [] }, items: [], lines: 4, notes: "", nextId: 1 };
+
+/* ---- Render the document ---- */
+function renderPaper() {
+  const p = $("#paper");
+  if (S.doc === "bill") {
+    let r = 0;
+    p.innerHTML = `<h2>${BILL.title}</h2><div class="meta">${BILL.meta.map((m) => `<span>${m}</span>`).join("")}</div>` +
+      BILL.secs.map((s) => `<h3>${esc(s.h)}</h3>` + s.rows.map(([d, x, a]) => `<div class="row" data-r="${r++}" data-sec="${s.sec}" data-line="${s.sec === "line" ? esc(s.h) : ""}"><span class="d" data-t>${esc(d)}${x ? ` <span style="color:#666">· ${esc(x)}</span>` : ""}</span><span class="a" data-t>${esc(a)}</span></div>`).join("")).join("") +
+      `<div class="row tot" data-r="${r}" data-sec="total"><span class="d" data-t>${BILL.total[0]}</span><span class="a" data-t>${BILL.total[1]}</span></div>`;
+  } else {
+    p.innerHTML = `<h2>${DOC.title}</h2><div class="meta">${DOC.meta.map((m) => `<span>${m}</span>`).join("")}</div>` + DOC.paras.map((t, i) => `<p data-r="p${i}" data-t>${esc(t)}</p>`).join("");
+  }
+  markUsed(); drawInk();
+}
+function markUsed() {
+  document.querySelectorAll(".paper .row").forEach((el) => el.classList.toggle("used", S.items.some((i) => i.src === el.dataset.r && S.doc === "bill")));
+}
+
+/* ---- Pencil layer ---- */
+const svg = $("#ink");
+let live = null, penSeen = false, drawingId = null;
+// Marks are kept in a 0–1000-wide box so they stay put when the iPad rotates.
+const K = () => 1000 / Math.max(1, svg.clientWidth);
+const pt = (e) => { const r = svg.getBoundingClientRect(), k = K(); return [Math.round((e.clientX - r.left) * k), Math.round((e.clientY - r.top) * k)]; };
+const pathOf = (pts) => pts.map((q, i) => (i ? "L" : "M") + q[0] + " " + q[1]).join("");
+function drawInk() {
+  const all = [...S.ink[S.doc], ...(live ? [live] : [])];
+  svg.setAttribute("viewBox", `0 0 1000 ${Math.round(svg.clientHeight * K())}`);
+  svg.innerHTML = all.map((s) => `<path class="${s.t}" d="${pathOf(s.p)}${s.t === "lasso" && s !== live ? "Z" : ""}"/>`).join("");
+}
+svg.addEventListener("pointerdown", (e) => {
+  if (S.tool === "hand") return;
+  if (e.pointerType === "pen") { penSeen = true; if (live && live.touch) live = null; } // the Pencil always wins over a resting palm
+  else if (e.pointerType === "touch" && penSeen) return; // palm / finger once a Pencil has been used: let it scroll
+  e.preventDefault(); svg.setPointerCapture(e.pointerId); drawingId = e.pointerId;
+  if (S.tool === "erase") { erase(pt(e)); return; }
+  live = { t: S.tool, p: [pt(e)], touch: e.pointerType === "touch" };
+});
+svg.addEventListener("pointermove", (e) => {
+  if (e.pointerId !== drawingId) return;
+  if (S.tool === "erase") { erase(pt(e)); return; }
+  if (!live) return;
+  const q = pt(e), l = live.p[live.p.length - 1];
+  if (Math.hypot(q[0] - l[0], q[1] - l[1]) > 3) { live.p.push(q); drawInk(); }
+});
+const end = (e) => {
+  if (e.pointerId !== drawingId) return; drawingId = null;
+  if (!live) return;
+  const s = live; live = null;
+  if (s.t === "lasso") { if (s.p.length > 6) { S.ink[S.doc] = S.ink[S.doc].filter((x) => x.t !== "lasso"); S.ink[S.doc].push(s); drawInk(); onLasso(s.p); } else drawInk(); return; }
+  if (s.p.length > 1) S.ink[S.doc].push(s); drawInk();
+};
+svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+function erase(q) { const before = S.ink[S.doc].length; S.ink[S.doc] = S.ink[S.doc].filter((s) => !s.p.some((p) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 20)); if (S.ink[S.doc].length !== before) drawInk(); }
+$("#undo").onclick = () => { S.ink[S.doc].pop(); drawInk(); };
+// iPad: let fingers scroll but stop the page scrolling while the Pencil draws.
+svg.addEventListener("touchstart", (e) => { if (S.tool !== "hand" && [...e.touches].some((t) => t.touchType === "stylus")) e.preventDefault(); }, { passive: false });
+svg.addEventListener("touchmove", (e) => { if (S.tool !== "hand" && [...e.touches].some((t) => t.touchType === "stylus")) e.preventDefault(); }, { passive: false });
+
+function renderTools() {
+  const T = [["pen", "Pen"], ["hi", "Highlighter"], ["lasso", "Lasso"], ["erase", "Eraser"], ["hand", "Scroll"]].filter(([k]) => S.mode === "review" || k !== "lasso");
+  if (!T.some(([k]) => k === S.tool)) S.tool = "pen";
+  $("#tools").innerHTML = T.map(([k, l]) => `<button data-k="${k}" class="${S.tool === k ? "on" : ""}" aria-pressed="${S.tool === k}">${l}</button>`).join("");
+  svg.classList.toggle("hand", S.tool === "hand");
+  $("#hint").textContent = S.mode === "review" ? "Pick Lasso, then circle one line or many. Fingers scroll; the Pencil draws." : "Mark it up: circle, highlight, write in the margins. Fingers scroll; the Pencil draws.";
+}
+$("#tools").onclick = (e) => { const b = e.target.closest("button"); if (b) { S.tool = b.dataset.k; renderTools(); } };
+
+/* ---- Lasso → what did I circle? ---- */
+function inside(p, poly) { let h = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if (yi > p[1] !== yj > p[1] && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi || 1e-9) + xi) h = !h; } return h; }
+function onLasso(poly) {
+  const base = svg.getBoundingClientRect(), k = K(), rows = new Map();
+  document.querySelectorAll("#paper [data-t]").forEach((el) => {
+    const r = el.getBoundingClientRect(); const c = [(r.left - base.left + r.width / 2) * k, (r.top - base.top + r.height / 2) * k];
+    // Long text: test a few points along it, not just the middle.
+    const probes = r.width > 160 ? [0.1, 0.3, 0.5, 0.7, 0.9].map((f) => [(r.left - base.left + r.width * f) * k, c[1]]) : [c];
+    if (!probes.some((q) => inside(q, poly))) return;
+    const row = el.closest("[data-r]"); if (!row) return;
+    const g = rows.get(row) ?? { row, parts: [] }; g.parts.push(el); rows.set(row, g);
+  });
+  if (!rows.size) { toast("Nothing readable inside that loop. Try circling the words."); return; }
+  const found = [...rows.values()].map(({ row, parts }) => {
+    const d = parts.find((p) => p.classList.contains("d")), a = parts.find((p) => p.classList.contains("a"));
+    const text = (d ? d.textContent : row.tagName === "P" ? row.textContent : "").trim();
+    const amt = a ? parseAmt(a.textContent) : row.tagName === "P" ? null : null;
+    const name = text.replace(/\s*·\s*[^·]*$/, (m) => (d && d.querySelector("span") ? "" : m)).trim();
+    const sec = row.dataset.sec;
+    const typ = sec === "total" ? "note" : guess(name || "Charge", amt, sec);
+    return { id: S.nextId++, src: row.dataset.r, name: name || (amt != null ? "Charge (no name circled)" : ""), amt, type: typ, per: sec === "acct" ? "acct" : "line",
+      det: details(row.textContent), lineOf: row.dataset.line || "", on: true, needsName: !name };
+  });
+  openPop(found);
+}
+
+/* ---- The "Here's What I See" pop-up ---- */
+let P = null;
+function openPop(found) { P = { items: found, edit: found.some((f) => f.needsName) }; document.querySelectorAll(".row,.paper p").forEach((el) => el.classList.toggle("hit", found.some((f) => f.src === el.dataset.r))); renderPop(); $("#scrim").classList.remove("hide"); $("#pop").classList.remove("hide"); }
+function closePop() { P = null; $("#scrim").classList.add("hide"); $("#pop").classList.add("hide"); document.querySelectorAll(".hit").forEach((el) => el.classList.remove("hit")); }
+function sentence(f) {
+  const t = TYPES[f.type];
+  if (f.type === "note") return `a note: “${esc(f.name)}”`;
+  const where = f.type === "feature" ? (f.per === "line" ? `, charged per line${f.lineOf ? ` (on ${esc(f.lineOf.replace(/^Line /, ""))})` : ""}` : ", charged once for the whole account") : "";
+  return `A <b style="color:${t.c}">${t.label.toLowerCase()}</b> of <b>${f.amt == null ? "?" : money(f.amt)}</b>${where}`;
+}
+function renderPop() {
+  const on = P.items.filter((i) => i.on), n = on.length;
+  const sum = on.reduce((s, i) => s + (i.amt ?? 0), 0);
+  const isTel = S.btype === "tel";
+  const typeKeys = isTel ? ["feature", "line", "once", "tax", "credit", "note"] : ["feature", "once", "tax", "credit", "note"];
+  $("#pop").innerHTML = `<header><h2 id="popT">Here's What I See</h2><p>${n} ${n === 1 ? "item" : "items"}${sum ? ` · ${money(sum)} in all` : ""}. ${P.edit ? "Fix anything that's wrong, then add." : "Is this right?"}</p></header>
+  <div class="body">${P.items.map((f) => {
+    const t = TYPES[f.type];
+    if (!P.edit) return `<div class="pi ${f.on ? "" : "off"}"><div class="r1"><span class="tag" style="--c:${t.c}">${t.label}</span><span class="nm">${esc(f.name)}</span><span class="amt">${f.amt == null ? "—" : money(f.amt)}</span></div>
+      <div class="r2" style="font-size:13px;color:var(--muted)">${sentence(f)}. ${t.hint}.${f.det.length ? " " + f.det.map((d) => `<span class="chip">${esc(d)}</span>`).join(" ") : ""}</div></div>`;
+    return `<div class="pi ${f.on ? "" : "off"}" data-id="${f.id}">
+      <div class="r1"><input class="nm" aria-label="Name" value="${esc(f.name)}" placeholder="What is it called?" data-f="name"><input class="amt" aria-label="Amount" inputmode="decimal" value="${f.amt ?? ""}" placeholder="0.00" data-f="amt">
+        <button class="x" data-f="skip">${f.on ? "Skip" : "Include"}</button></div>
+      <div><div class="lbl" style="margin-bottom:4px">What is it?</div><div class="what">${typeKeys.map((k) => `<button data-f="type" data-v="${k}" class="${f.type === k ? "on" : ""}" style="--c:${TYPES[k].c}">${TYPES[k].label}</button>`).join("")}</div></div>
+      ${f.type === "feature" && isTel ? `<div class="r2"><span class="lbl">Charged</span><div class="seg"><button data-f="per" data-v="line" class="${f.per === "line" ? "on" : ""}">Per Line</button><button data-f="per" data-v="acct" class="${f.per === "acct" ? "on" : ""}">Per Account</button></div></div>` : ""}
+      ${f.det.length ? `<div class="r2"><span class="lbl">Details found</span>${f.det.map((d) => `<span class="chip">${esc(d)}</span>`).join("")}</div>` : ""}
+    </div>`;
+  }).join("")}</div>
+  <footer>${P.edit ? `<button class="btn" data-a="cancel">Cancel</button><span class="grow"></span><button class="btn pri" data-a="add" ${n ? "" : "disabled"}>Add ${n} To ${isTel ? "Calculator" : "Charges"}</button>`
+    : `<button class="btn" data-a="cancel">Cancel</button><span class="grow"></span><button class="btn" data-a="fix">Not Quite, Let Me Fix</button><button class="btn pri" data-a="add">Yes, Add ${n === 1 ? "It" : "All " + n}</button>`}</footer>`;
+  const first = $("#pop .body input.nm"); if (first && !first.value) first.focus();
+}
+$("#pop").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b || !P) return;
+  const card = b.closest("[data-id]"), f = card && P.items.find((i) => i.id === Number(card.dataset.id));
+  if (b.dataset.a === "cancel") { S.ink[S.doc] = S.ink[S.doc].filter((s) => s.t !== "lasso"); drawInk(); closePop(); return; }
+  if (b.dataset.a === "fix") { P.edit = true; renderPop(); return; }
+  if (b.dataset.a === "add") { addItems(P.items.filter((i) => i.on)); return; }
+  if (!f) return;
+  if (b.dataset.f === "type") f.type = b.dataset.v;
+  if (b.dataset.f === "per") f.per = b.dataset.v;
+  if (b.dataset.f === "skip") f.on = !f.on;
+  renderPop();
+});
+$("#pop").addEventListener("input", (e) => {
+  const card = e.target.closest("[data-id]"); if (!card || !P) return;
+  const f = P.items.find((i) => i.id === Number(card.dataset.id));
+  if (e.target.dataset.f === "name") f.name = e.target.value;
+  if (e.target.dataset.f === "amt") { const v = Number(e.target.value.replace(/[$,]/g, "")); f.amt = e.target.value.trim() === "" || isNaN(v) ? null : v; }
+});
+$("#scrim").onclick = () => $("#pop").querySelector('[data-a="cancel"]').click();
+function addItems(list) {
+  // Features with the same name on several lines collapse into one, counted per line.
+  for (const f of list) {
+    const same = S.items.find((i) => i.type === f.type && i.name.toLowerCase() === f.name.toLowerCase() && i.type === "feature");
+    if (same) { same.count = (same.count ?? 1) + 1; continue; }
+    S.items.push({ ...f, used: f.type === "feature" ? false : undefined, count: 1 });
+  }
+  S.ink[S.doc] = S.ink[S.doc].filter((s) => s.t !== "lasso"); drawInk();
+  closePop(); renderSide(); markUsed();
+  toast(`Added ${list.length} ${list.length === 1 ? "item" : "items"}`);
+}
+
+/* ---- Right side: the calculator the bill fills in ---- */
+function renderSide() {
+  const side = $("#side");
+  if (S.mode === "mark") {
+    side.innerHTML = `<div class="card"><h2>Marked-Up Copy</h2><p class="sub">Your circles, highlights and margin notes are saved on top of the document. Nothing is read or added to a calculator.</p>
+      <label class="lbl" for="mnotes">Notes On This Document</label><textarea id="mnotes" class="notes" placeholder="Write with your Apple Pencil…">${esc(S.notes)}</textarea>
+      <div class="bar" style="margin-top:10px"><button class="btn pri" id="saveCopy">Save Copy To Engagement Files</button></div>
+      <p class="sub" style="margin-top:8px">Saves a new file “${$("#doc").selectedOptions[0].text.replace(".pdf", "")} · Marked Up.pdf” next to the original. The original is never changed.</p></div>`;
+    $("#mnotes").oninput = (e) => (S.notes = e.target.value);
+    $("#saveCopy").onclick = () => toast("Saved to Files (mockup)");
+    return;
+  }
+  const by = (t) => S.items.filter((i) => i.type === t);
+  const lineItems = by("line");
+  const plan = lineItems.find((i) => /plan/i.test(i.name));
+  const perLine = plan && S.lines ? plan.amt / S.lines : lineItems.length ? lineItems.reduce((s, i) => s + i.amt, 0) / lineItems.reduce((s, i) => s + (i.count ?? 1), 0) : 0;
+  const feats = by("feature"), once = by("once"), tax = by("tax"), cred = by("credit"), notes = by("note");
+  const featMo = (f) => f.per === "line" ? f.amt * (f.count ?? 1) : f.amt;
+  const today = S.lines * perLine + feats.reduce((s, f) => s + featMo(f), 0);
+  const unused = feats.filter((f) => !f.used).reduce((s, f) => s + featMo(f), 0);
+  const it = (i, extra = "") => `<div class="it"><b>${esc(i.name)}</b><span class="v">${i.amt == null ? "—" : money(i.amt)}</span><span class="m">${extra}${i.det.map((d) => `<span class="chip">${esc(d)}</span>`).join("")}</span><span></span></div>`;
+  if (S.btype === "any") {
+    const groups = ["feature", "once", "tax", "credit", "note"].map((k) => [k, by(k).concat(k === "feature" ? lineItems : [])]).filter(([, l]) => l.length);
+    side.innerHTML = `<div class="card calc"><h2>Charges From This Bill</h2><p class="sub">Any other bill: what you lasso is sorted into a simple list. Each kind of bill can get its own calculator later.</p>
+      ${groups.length ? groups.map(([k, l]) => `<div class="lbl" style="margin-top:8px">${TYPES[k].label}s</div><div class="list">${l.map((i) => it(i)).join("")}</div>`).join("") : `<p class="empty">Nothing yet. Lasso lines on the bill.</p>`}
+      <div class="tot2"><span>Total Of Charges</span><b>${money(S.items.reduce((s, i) => s + (i.amt ?? 0), 0))}</b></div></div>`;
+    return;
+  }
+  side.innerHTML = `<div class="card calc"><h2>Telecom Line Audit</h2><p class="sub">Current Plan · fills in as you lasso. Same fields as the Telecom calculator.</p>
+    <div class="fields"><label><span class="lbl">Lines</span><input id="lines" type="number" min="0" step="1" value="${S.lines}"></label>
+      <label><span class="lbl">Cost Per Line / Mo</span><input value="${perLine ? money(perLine) : ""}" placeholder="Lasso a line charge" readonly></label></div>
+    <div class="lbl" style="margin-top:12px">Paid Features · tap Used for the ones they use</div>
+    <div class="list">${feats.length ? feats.map((f) => `<div class="it"><b>${esc(f.name)}</b><span class="v">${money(featMo(f))}</span>
+      <span class="m">${f.per === "line" ? `${money(f.amt)} per line × ${f.count ?? 1}` : "Per account"}${f.det.map((d) => ` <span class="chip">${esc(d)}</span>`).join("")}</span>
+      <button class="use ${f.used ? "on" : ""}" data-use="${f.id}" aria-pressed="${!!f.used}">${f.used ? "Used ✓" : "Used?"}</button></div>`).join("") : `<p class="empty">No features yet.</p>`}</div>
+    <div class="lbl" style="margin-top:10px">One-Time Costs</div>
+    <div class="list">${once.length ? once.map((i) => it(i)).join("") : `<p class="empty">None yet.</p>`}</div>
+    ${tax.length || cred.length || notes.length ? `<details style="margin-top:8px"><summary class="lbl" style="cursor:pointer;min-height:32px">Taxes, Credits & Notes · ${tax.length + cred.length + notes.length}</summary><div class="list">${[...tax, ...cred, ...notes].map((i) => it(i, `<span class="tag" style="--c:${TYPES[i.type].c}">${TYPES[i.type].label}</span>`)).join("")}</div></details>` : ""}
+    <div class="tot2"><span>Today / Mo (lines + features)</span><b>${money(today)}</b><span>One-time, this bill</span><b>${money(once.reduce((s, i) => s + i.amt, 0))}</b></div>
+  </div>
+  <div class="card"><h2>Possible Savings</h2><p class="sub">Features nobody marked Used, per year</p><div class="big">${money(unused * 12)}</div>
+    <div class="bar" style="margin-top:10px"><button class="btn pri" id="mkF" ${unused ? "" : "disabled"}>Make Finding From Unused Features</button><button class="btn" id="toCalc" ${S.items.length ? "" : "disabled"}>Open In Calculator</button></div></div>`;
+  $("#lines").onchange = (e) => { S.lines = Math.max(0, Number(e.target.value) || 0); renderSide(); };
+  side.querySelectorAll("[data-use]").forEach((b) => (b.onclick = () => { const f = S.items.find((i) => i.id === Number(b.dataset.use)); f.used = !f.used; renderSide(); }));
+  $("#mkF").onclick = () => toast("Finding drafted: hidden from the client, this bill attached as proof (mockup)");
+  $("#toCalc").onclick = () => toast("Opens the Telecom calculator with these numbers filled in (mockup)");
+}
+
+/* ---- Top controls ---- */
+function setMode(m) { S.mode = m; $("#mReview").classList.toggle("on", m === "review"); $("#mMark").classList.toggle("on", m === "mark"); $("#btype").classList.toggle("hide", m === "mark"); $("#btypeL").classList.toggle("hide", m === "mark"); renderTools(); renderSide(); }
+$("#mReview").onclick = () => setMode("review"); $("#mMark").onclick = () => setMode("mark");
+$("#doc").onchange = (e) => { S.doc = e.target.value; if (S.doc === "doc") setMode("mark"); else setMode("review"); renderPaper(); };
+$("#btype").onchange = (e) => { S.btype = e.target.value; renderSide(); };
+let tt; function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("on"), 2600); }
+window.addEventListener("resize", () => drawInk());
+
+renderTools(); renderPaper(); renderSide();
+}
+</script>
+</body>
+</html>
