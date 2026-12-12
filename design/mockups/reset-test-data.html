@@ -1,0 +1,111 @@
+<title>Reset Test Data</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Settings > Reset Test Data: pick companies to keep, one red button, type RESET to confirm. Colors from design/DESIGN.md; dark + light. */
+:root{
+  --bg:#0B1222;--panel:#111A2E;--surface:rgba(17,26,46,.94);--surface2:rgba(25,36,60,.9);--line:rgba(160,178,214,.16);--line2:rgba(160,178,214,.3);
+  --text:#F1EEE6;--muted:#B4BAC6;--faint:#98A1B3;--gold:#C5A059;--gold-ink:#E3C88E;--lime:#6CC191;--blue:#8FB3EA;--red:#E37064;--amber:#E09A50;--violet:#B79CE6;
+  --side:#0A1120;--side-muted:#A9B1C1;--side-line:rgba(160,178,214,.14);
+  --glow:0 0 0 1px rgba(197,160,89,.5),0 0 18px rgba(197,160,89,.24);--shadow:0 10px 30px rgba(0,0,0,.35);
+  --serif:'Cinzel',Georgia,serif;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',Menlo,monospace;color-scheme:dark;
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#F4F4F4;--panel:#FFFFFF;--surface:rgba(255,255,255,.96);--surface2:#F7F6F2;--line:rgba(17,26,46,.12);--line2:rgba(17,26,46,.24);--text:#1F2433;--muted:#50555F;--faint:#696E78;--gold-ink:#8C6A2C;--lime:#2F7D52;--blue:#2F5FB0;--red:#B4443A;--amber:#A3600F;--violet:#6B4FA0;--side:#111A2E;--shadow:0 8px 24px rgba(17,26,46,.08);color-scheme:light}}
+:root[data-theme="light"]{--bg:#F4F4F4;--panel:#FFFFFF;--surface:rgba(255,255,255,.96);--surface2:#F7F6F2;--line:rgba(17,26,46,.12);--line2:rgba(17,26,46,.24);--text:#1F2433;--muted:#50555F;--faint:#696E78;--gold-ink:#8C6A2C;--lime:#2F7D52;--blue:#2F5FB0;--red:#B4443A;--amber:#A3600F;--violet:#6B4FA0;--side:#111A2E;--shadow:0 8px 24px rgba(17,26,46,.08);color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.mock{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-bottom:1px dashed var(--line2);background:color-mix(in srgb,var(--gold) 6%,transparent);font-size:12.5px;color:var(--muted)}
+.mock b{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink)}
+.main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.eyebrow{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-ink)}
+h1{margin:0 0 14px;font-family:var(--serif);font-size:26px;font-weight:600}
+.set{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;align-items:start}
+.rail{display:grid;gap:2px}
+.rail .g{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding:10px 10px 4px}
+.rail button{border:0;background:transparent;text-align:left;padding:7px 10px;border-radius:10px;color:var(--muted);font-weight:500}
+.rail button.on{background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--text);font-weight:600;box-shadow:inset 3px 0 0 var(--gold)}
+.set-h h2{margin:0;font-family:var(--serif);font-size:20px}.set-h p{margin:2px 0 14px;color:var(--muted);font-size:13px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow);max-width:640px}
+.card+.card{margin-top:14px}
+.c-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.c-h .dot{width:8px;height:8px;border-radius:50%;background:var(--c,var(--red));box-shadow:0 0 10px var(--c,var(--red))}
+.c-h h3{margin:0;font-family:var(--serif);font-size:15.5px;flex:1}
+.note{color:var(--muted);font-size:13px;margin:0}
+.lab{font-size:12px;font-weight:600;color:var(--muted);margin:14px 0 6px}
+.keep{display:grid;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.keep label{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid var(--line);cursor:pointer}
+.keep label:first-child{border-top:0}
+.keep input{width:18px;height:18px;accent-color:var(--lime);margin:0}
+.keep .n{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--faint)}
+.keep label.k{background:color-mix(in srgb,var(--lime) 7%,transparent)}
+.sum{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);margin-top:12px}
+.sum b{font-family:var(--mono);color:var(--text)}
+.btn{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:var(--surface2);font-weight:600}
+.btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+.btn.danger[disabled]{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.scrim{position:fixed;inset:0;background:rgba(5,8,15,.55);display:grid;place-items:center;padding:16px;z-index:40}
+.dlg{width:min(440px,100%);background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.dlg h2{margin:0 0 6px;font-family:var(--serif);font-size:18px}
+.inp{width:100%;min-height:40px;border-radius:10px;border:1px solid var(--line2);background:var(--surface2);padding:0 10px;font-family:var(--mono);letter-spacing:.08em}
+.inp:focus{border-color:var(--red);outline:none;box-shadow:0 0 0 1px var(--red)}
+.done{color:var(--lime);font-weight:600}
+@media (max-width:760px){.set{grid-template-columns:minmax(0,1fr)}.rail{display:none}}
+</style>
+<div class="mock"><b>Mockup</b> Settings → Reset Test Data · sample companies · nothing is really deleted here
+  <button class="btn ghost" id="theme" style="margin-left:auto;min-height:30px">Light / Dark</button></div>
+<main class="main">
+  <div class="eyebrow">Settings</div><h1>Settings</h1>
+  <div class="set">
+    <nav class="rail" aria-label="Settings Sections">
+      <div class="g">Business</div><button>Company Profile</button><button>App Words</button><button>Pick Lists</button>
+      <div class="g">Data</div><button>Deletion Log</button><button class="on" aria-current="page">Reset Test Data</button>
+      <div class="g">You</div><button>Sign-In &amp; Security</button><button>Appearance</button>
+    </nav>
+    <div>
+      <div class="set-h"><h2>Reset Test Data</h2><p>Clear out everything you added while testing and start fresh.</p></div>
+      <section class="card">
+        <div class="c-h"><span class="dot"></span><h3>Reset And Clear Test Data</h3></div>
+        <p class="note">Deletes every engagement, document, invoice, file, finding, calculation, message and logged email or call, and every company and contact you don't keep below. Settings, templates, libraries, your login and Outlook stay. Numbering starts over. <b>This can't be undone.</b></p>
+        <div class="lab">Companies To Keep (with their contacts)</div>
+        <div class="keep" id="keep"></div>
+        <div class="sum" id="sum"></div>
+        <div class="acts"><button class="btn danger" id="go">Reset And Clear Test Data</button></div>
+        <p class="note done" id="ok" hidden style="margin-top:12px">✓ Test data cleared. The portal is back to a fresh start.</p>
+      </section>
+    </div>
+  </div>
+</main>
+<div class="scrim" id="dlg" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dh">
+    <h2 id="dh">Clear All Test Data?</h2>
+    <p class="note" id="dsum"></p>
+    <p class="note" style="margin-top:10px">Type <b>RESET</b> to confirm.</p>
+    <input class="inp" id="typed" autocomplete="off" aria-label="Type RESET to confirm" style="margin-top:6px">
+    <div class="acts"><button class="btn ghost" id="cancel">Cancel</button><button class="btn danger" id="confirm" disabled>Delete Everything</button></div>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const C=[["Harbor Point Bakery",2,1],["Lakeside Auto Glass",1,0],["Summit Roofing Co.",3,2],["Bluebird Daycare",2,1],["Cedar Ridge Vet Clinic",1,1],["Personal",1,0]];
+const keep=new Set([0,1]);
+const counts={docs:10,files:4,findings:12,calcs:7};
+function render(){
+  $("keep").innerHTML=C.map(([n,ct],i)=>`<label class="${keep.has(i)?"k":""}"><input type="checkbox" data-i="${i}" ${keep.has(i)?"checked":""}><span>${n}</span><span class="n">${ct} contact${ct===1?"":"s"}</span></label>`).join("");
+  const delCo=C.filter((_,i)=>!keep.has(i)),eng=C.reduce((a,c)=>a+c[2],0);
+  const s=[[delCo.length,"companies"],[delCo.reduce((a,c)=>a+c[1],0),"contacts"],[eng,"engagements"],[counts.docs,"documents & invoices"],[counts.files,"files"],[counts.findings,"findings"],[counts.calcs,"calculations"]];
+  $("sum").innerHTML="Will delete: "+s.map(([n,l])=>`<span><b>${n}</b> ${l}</span>`).join("");
+  $("dsum").innerHTML=`This deletes ${s.map(([n,l])=>`${n} ${l}`).join(", ")}. Keeps ${keep.size} ${keep.size===1?"company":"companies"} and their contacts.`;
+}
+$("keep").onchange=e=>{const i=+e.target.dataset.i;e.target.checked?keep.add(i):keep.delete(i);render()};
+$("go").onclick=()=>{$("typed").value="";$("confirm").disabled=true;$("dlg").hidden=false;$("typed").focus()};
+$("cancel").onclick=()=>$("dlg").hidden=true;
+$("typed").oninput=e=>$("confirm").disabled=e.target.value.trim()!=="RESET";
+$("confirm").onclick=()=>{$("dlg").hidden=true;$("ok").hidden=false;$("go").disabled=true};
+$("theme").onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":!matchMedia("(prefers-color-scheme: light)").matches;r.dataset.theme=dark?"light":"dark"};
+render();
+</script>
