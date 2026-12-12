@@ -68,6 +68,13 @@ select,input{min-height:40px;border-radius:10px;border:1px solid var(--line2);ba
 @keyframes flash{50%{box-shadow:0 0 0 6px rgba(217,168,78,.35),0 0 18px rgba(217,168,78,.9)}}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .legend i{display:inline-block;width:4px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px;background:var(--mc);box-shadow:0 0 6px var(--mc)}
+.pi .r3{display:flex;justify-content:flex-end;margin-top:6px}
+.tally{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.tl{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:99px;font-size:12px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.byline{grid-column:1/-1;margin-top:4px}
+.byline summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font-size:12.5px;font-weight:600;color:var(--muted)}
+.bl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px 0;border-top:1px solid var(--line);font-size:13px}
+.bl span{overflow-wrap:anywhere}
 .decs{justify-self:end;width:auto;min-width:0;height:32px;min-height:32px;max-width:100%;padding:0 26px 0 10px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);box-shadow:inset 3px 0 0 var(--c)}
 .dec{display:inline-flex;gap:4px;flex-wrap:wrap;grid-column:1/-1;margin-top:4px}
 .dec button{min-height:32px;padding:0 10px;border-radius:99px;border:1px solid var(--line2);background:none;font-size:12px;font-weight:600}
@@ -246,9 +253,9 @@ function renderPaper() {
 }
 function markRows() {
   document.querySelectorAll(".paper .row").forEach((el) => {
-    const i = S.doc === "bill" ? S.items.find((x) => x.srcs.includes(el.dataset.r)) : null;
-    el.classList.toggle("mk", !!i);
-    el.style.setProperty("--mc", i ? (i.d ? DEC[i.d].c : "#9AA0AA") : "transparent");
+    const sub = S.doc === "bill" ? S.items.flatMap((x) => x.subs).find((u) => u.src === el.dataset.r) : null;
+    el.classList.toggle("mk", !!sub);
+    el.style.setProperty("--mc", sub ? (sub.d ? DEC[sub.d].c : "#9AA0AA") : "transparent");
   });
 }
 
@@ -325,7 +332,7 @@ function onLasso(poly) {
     const sec = row.dataset.sec;
     const typ = sec === "total" ? "note" : guess(name || "Charge", amt, sec);
     return { id: S.nextId++, src: row.dataset.r, srcs: [row.dataset.r], name: name || (amt != null ? "Charge (no name circled)" : ""), amt, type: typ, per: sec === "acct" ? "acct" : "line",
-      det: details(row.textContent), lineOf: row.dataset.line || "", on: true, needsName: !name };
+      det: details(row.textContent), lineOf: row.dataset.line || "", on: true, needsName: !name, d: null };
   });
   openPop(found);
 }
@@ -345,18 +352,21 @@ function renderPop() {
   const sum = on.reduce((s, i) => s + (i.amt ?? 0), 0);
   const isTel = S.btype === "tel";
   const kb = `<div class="kb"><label for="popType">This bill is</label><select id="popType">${btOpts()}</select>${bt().calc ? `<span>Fills the ${bt().calc}</span>` : `<span>No calculator yet: saved as a Bill Review</span>`}</div>`;
+  const decSel = (f) => f.type === "note" ? "" : `<select class="decs" data-pd="${f.id}" aria-label="Decision for ${esc(f.name)}" style="--c:${f.d ? DEC[f.d].c : "#9AA0AA"}"><option value="">Decide Later</option>${Object.entries(DEC).map(([k, v]) => `<option value="${k}" ${f.d === k ? "selected" : ""}>${v.label}</option>`).join("")}</select>`;
+  const setAll = P.items.filter((f) => f.type !== "note").length > 1 ? `<div class="kb"><label for="popAll">Set all to</label><select id="popAll"><option value="">Choose…</option>${Object.entries(DEC).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("")}<option value="none">Decide Later</option></select></div>` : "";
   const typeKeys = isTel ? ["feature", "line", "once", "tax", "credit", "note"] : ["feature", "once", "tax", "credit", "note"];
-  $("#pop").innerHTML = `<header><h2 id="popT">Here's What I See</h2><p>${n} ${n === 1 ? "item" : "items"}${sum ? ` · ${money(sum)} in all` : ""}. ${P.edit ? "Fix anything that's wrong, then add." : "Is this right?"}</p>${kb}</header>
+  $("#pop").innerHTML = `<header><h2 id="popT">Here's What I See</h2><p>${n} ${n === 1 ? "item" : "items"}${sum ? ` · ${money(sum)} in all` : ""}. ${P.edit ? "Fix anything that's wrong, then add." : "Is this right?"}</p>${kb}${setAll}</header>
   <div class="body">${P.items.map((f) => {
     const t = TYPES[f.type];
     if (!P.edit) return `<div class="pi ${f.on ? "" : "off"}"><div class="r1"><span class="tag" style="--c:${t.c}">${t.label}</span><span class="nm">${esc(f.name)}</span><span class="amt">${f.amt == null ? "—" : money(f.amt)}</span></div>
-      <div class="r2" style="font-size:13px;color:var(--muted)">${sentence(f)}. ${t.hint}.${f.det.length ? " " + f.det.map((d) => `<span class="chip">${esc(d)}</span>`).join(" ") : ""}</div></div>`;
+      <div class="r2" style="font-size:13px;color:var(--muted)">${sentence(f)}. ${t.hint}.${f.det.length ? " " + f.det.map((d) => `<span class="chip">${esc(d)}</span>`).join(" ") : ""}</div>${f.on ? `<div class="r3">${decSel(f)}</div>` : ""}</div>`;
     return `<div class="pi ${f.on ? "" : "off"}" data-id="${f.id}">
       <div class="r1"><input class="nm" aria-label="Name" value="${esc(f.name)}" placeholder="What is it called?" data-f="name"><input class="amt" aria-label="Amount" inputmode="decimal" value="${f.amt ?? ""}" placeholder="0.00" data-f="amt">
         <button class="x" data-f="skip">${f.on ? "Skip" : "Include"}</button></div>
       <div><div class="lbl" style="margin-bottom:4px">What is it?</div><div class="what">${typeKeys.map((k) => `<button data-f="type" data-v="${k}" class="${f.type === k ? "on" : ""}" style="--c:${TYPES[k].c}">${TYPES[k].label}</button>`).join("")}</div></div>
       ${f.type === "feature" && isTel ? `<div class="r2"><span class="lbl">Charged</span><div class="seg"><button data-f="per" data-v="line" class="${f.per === "line" ? "on" : ""}">Per Line</button><button data-f="per" data-v="acct" class="${f.per === "acct" ? "on" : ""}">Per Account</button></div></div>` : ""}
       ${f.det.length ? `<div class="r2"><span class="lbl">Details found</span>${f.det.map((d) => `<span class="chip">${esc(d)}</span>`).join("")}</div>` : ""}
+      ${f.on ? `<div class="r3">${decSel(f)}</div>` : ""}
     </div>`;
   }).join("")}</div>
   <footer>${P.edit ? `<button class="btn" data-a="cancel">Cancel</button><span class="grow"></span><button class="btn pri" data-a="add" ${n ? "" : "disabled"}>Add ${n} To ${isTel ? "Calculator" : "Charges"}</button>`
@@ -376,6 +386,8 @@ $("#pop").addEventListener("click", (e) => {
   renderPop();
 });
 $("#pop").addEventListener("change", (e) => {
+  if (e.target.dataset.pd) { const f = P.items.find((i) => i.id === Number(e.target.dataset.pd)); f.d = e.target.value || null; renderPop(); return; }
+  if (e.target.id === "popAll") { const v = e.target.value; if (v) P.items.forEach((f) => { if (f.type !== "note") f.d = v === "none" ? null : v; }); renderPop(); return; }
   if (e.target.id === "popType") { S.btype = e.target.value; $("#btype").innerHTML = btOpts(); renderPop(); renderSide(); }
 });
 $("#pop").addEventListener("input", (e) => {
@@ -386,12 +398,14 @@ $("#pop").addEventListener("input", (e) => {
 });
 $("#scrim").onclick = () => ($("#pop").querySelector('[data-a="cancel"]') || $("#pop").querySelector('[data-a="donenote"]'))?.click();
 function addItems(list) {
-  // Features with the same name on several lines collapse into one, counted per line.
+  // The same charge (same name, kind and price) on several lines becomes one row, counted, each line with its own decision.
   for (const f of list) {
-    if (S.items.some((i) => i.srcs.includes(f.src))) continue; // already added
-    const same = S.items.find((i) => i.type === "feature" && f.type === "feature" && i.name.toLowerCase() === f.name.toLowerCase());
-    if (same) { same.count = (same.count ?? 1) + 1; same.srcs.push(f.src); continue; }
-    S.items.push({ ...f, d: null, count: 1 });
+    if (S.items.some((i) => i.subs.some((u) => u.src === f.src))) continue; // already added
+    const sub = { src: f.src, lineOf: f.lineOf, d: f.type === "note" ? null : f.d };
+    const same = S.items.find((i) => i.type === f.type && i.name.toLowerCase() === f.name.toLowerCase() && i.amt === f.amt);
+    if (same) { same.subs.push(sub); continue; }
+    const { src, srcs, lineOf, on, needsName, d, ...rest } = f;
+    S.items.push({ ...rest, subs: [sub] });
   }
   S.ink[S.doc] = S.ink[S.doc].filter((s) => s.t !== "lasso"); drawInk();
   closePop(); renderSide(); markRows();
@@ -399,11 +413,23 @@ function addItems(list) {
 }
 
 /* ---- Right side: the calculator (or Bill Review) the bill fills in ---- */
-const decBtns = (i) => i.type === "note" ? "<span></span>" : `<select class="decs" data-dec="${i.id}" aria-label="Decision for ${esc(i.name)}" style="--c:${i.d ? DEC[i.d].c : "#9AA0AA"}"><option value="">Decide…</option>${Object.entries(DEC).map(([k, v]) => `<option value="${k}" ${i.d === k ? "selected" : ""}>${v.label}</option>`).join("")}</select>`;
-// Monthly cost of an item (features charged per line count once per line they're on).
-const monthly = (i) => (i.type === "feature" || i.type === "line") ? (i.amt ?? 0) * (i.type === "feature" && i.per !== "line" ? 1 : (i.count ?? 1)) : 0;
+const decOpts = (d, none = "Decide…") => `<option value="">${none}</option>${Object.entries(DEC).map(([k, v]) => `<option value="${k}" ${d === k ? "selected" : ""}>${v.label}</option>`).join("")}`;
+const dcol = (d) => (d ? DEC[d].c : "#9AA0AA");
+const cnt = (i) => i.subs.length;
+// One row per charge. One line: a single dropdown. Several lines: a tally (Keep × 2 · Not Used × 1) and a By Line list.
+function decBtns(i) {
+  if (i.type === "note") return "<span></span>";
+  if (cnt(i) === 1) return `<select class="decs" data-sub="${i.id}:0" aria-label="Decision for ${esc(i.name)}" style="--c:${dcol(i.subs[0].d)}">${decOpts(i.subs[0].d)}</select>`;
+  const tally = [...Object.keys(DEC), null].map((k) => [k, i.subs.filter((u) => u.d === k).length]).filter(([, n]) => n)
+    .map(([k, n]) => `<span class="tl" style="--c:${dcol(k)}">${k ? DEC[k].label : "Not Decided"} × ${n}</span>`).join("");
+  return `<span></span><div class="tally">${tally}</div>
+    <details class="byline"><summary>By Line · ${cnt(i)}</summary>${i.subs.map((u, k) => `<div class="bl"><span>${esc(u.lineOf || "Account")}</span><select class="decs" data-sub="${i.id}:${k}" aria-label="Decision for ${esc(i.name)}, ${esc(u.lineOf || "Account")}" style="--c:${dcol(u.d)}">${decOpts(u.d)}</select></div>`).join("")}</details>`;
+}
+// Monthly cost of a charge: price × how many lines it's on. Only line charges and features repeat monthly.
+const monthlyOf = (i, subs = i.subs) => (i.type === "feature" || i.type === "line") ? (i.amt ?? 0) * subs.length : 0;
+const monthly = (i) => monthlyOf(i);
 function statusCard() {
-  const n = S.items.length, und = S.items.filter((i) => i.type !== "note" && !i.d).length;
+  const subs = S.items.flatMap((i) => i.type === "note" ? [] : i.subs), n = S.items.reduce((m, i) => m + cnt(i), 0), und = subs.filter((u) => !u.d).length;
   const st = S.done ? ["Review Done", "var(--lime)"] : n ? ["In Progress · Saved", "var(--amber)"] : ["Not Started", "var(--faint)"];
   return `<div class="card"><div class="status"><span class="dot" style="--c:${st[1]}"></span><b>${st[0]}</b><span class="sample">${n} ${n === 1 ? "line" : "lines"} added${und ? ` · ${und} not decided` : ""}</span></div>
     <p class="sub" style="margin-top:6px">${bt().calc ? `Saved to this bill's review and to the ${bt().calc}.` : `No calculator for ${bt().label} yet, so this is saved as a Bill Review on the engagement. Come back anytime to finish it.`}</p>
@@ -429,11 +455,11 @@ function renderSide() {
   const by = (t) => S.items.filter((i) => i.type === t);
   const lineItems = by("line");
   const plan = lineItems.find((i) => /plan/i.test(i.name));
-  const perLine = plan && S.lines ? plan.amt / S.lines : lineItems.length ? lineItems.reduce((s, i) => s + i.amt * (i.count ?? 1), 0) / lineItems.reduce((s, i) => s + (i.count ?? 1), 0) : 0;
+  const perLine = plan && S.lines ? plan.amt / S.lines : lineItems.length ? lineItems.reduce((s, i) => s + i.amt * cnt(i), 0) / lineItems.reduce((s, i) => s + cnt(i), 0) : 0;
   const feats = by("feature"), once = by("once"), tax = by("tax"), cred = by("credit"), notes = by("note");
   const today = S.lines * perLine + feats.reduce((s, f) => s + monthly(f), 0);
-  const save = S.items.filter((i) => i.d === "remove" || i.d === "unused").reduce((s, i) => s + monthly(i), 0);
-  const it = (i, extra = "") => `<div class="it"><b>${esc(i.name)}</b><span class="v">${i.amt == null ? "—" : money(i.type === "feature" ? monthly(i) : i.amt)}</span><span class="m">${extra}${i.det.map((d) => `<span class="chip">${esc(d)}</span>`).join("")}</span>${decBtns(i)}</div>`;
+  const save = S.items.reduce((s, i) => s + monthlyOf(i, i.subs.filter((u) => u.d === "remove" || u.d === "unused")), 0);
+  const it = (i, extra = "") => `<div class="it"><b>${esc(i.name)}</b><span class="v">${i.amt == null ? "—" : (cnt(i) > 1 ? `${money(i.amt)} × ${cnt(i)}` : money(i.amt))}</span><span class="m">${extra}${i.det.map((d) => `<span class="chip">${esc(d)}</span>`).join("")}</span>${decBtns(i)}</div>`;
   const savings = `<div class="card"><h2>Possible Savings</h2><p class="sub">Monthly charges marked Recommend Removing or Not Used, per year</p><div class="big">${money(save * 12)}</div>
     <div class="bar" style="margin-top:10px"><button class="btn pri" id="mkF" ${save ? "" : "disabled"}>Make Finding</button>${bt().calc ? `<button class="btn" id="toCalc" ${S.items.length ? "" : "disabled"}>Open In Calculator</button>` : ""}</div></div>`;
   let body;
@@ -441,14 +467,14 @@ function renderSide() {
     const groups = ["line", "feature", "once", "tax", "credit", "note"].map((k) => [k, by(k)]).filter(([, l]) => l.length);
     body = `<div class="card calc"><h2>${bt().calc ? bt().calc : "Bill Review · " + bt().label}</h2><p class="sub">${bt().calc ? "In the real app these fill that calculator's fields; shown here as a list." : "Everything you lasso is listed here by what it is."}</p>${legend}
       ${groups.length ? groups.map(([k, l]) => `<div class="lbl" style="margin-top:10px">${TYPES[k].label}s</div><div class="list">${l.map((i) => it(i)).join("")}</div>`).join("") : `<p class="empty">Nothing yet. Lasso lines on the bill.</p>`}
-      <div class="tot2"><span>Total Of Charges</span><b>${money(S.items.reduce((s, i) => s + (i.amt ?? 0) * (i.count ?? 1), 0))}</b></div></div>`;
+      <div class="tot2"><span>Total Of Charges</span><b>${money(S.items.reduce((s, i) => s + (i.amt ?? 0) * cnt(i), 0))}</b></div></div>`;
   } else {
     body = `<div class="card calc"><h2>Telecom Line Audit</h2><p class="sub">Current Plan · fills in as you lasso. Same fields as the Telecom calculator.</p>${legend}
     <div class="fields" style="margin-top:10px"><label><span class="lbl">Lines</span><input id="lines" type="number" min="0" step="1" value="${S.lines}"></label>
       <label><span class="lbl">Cost Per Line / Mo</span><input value="${perLine ? money(perLine) : ""}" placeholder="Lasso a line charge" readonly></label></div>
-    ${lineItems.length ? `<div class="lbl" style="margin-top:12px">Line Charges</div><div class="list">${lineItems.map((i) => it(i, (i.count ?? 1) > 1 ? `${i.count} lines · ` : "")).join("")}</div>` : ""}
+    ${lineItems.length ? `<div class="lbl" style="margin-top:12px">Line Charges</div><div class="list">${lineItems.map((i) => it(i)).join("")}</div>` : ""}
     <div class="lbl" style="margin-top:12px">Paid Features</div>
-    <div class="list">${feats.length ? feats.map((f) => it(f, f.per === "line" ? `${money(f.amt)} per line × ${f.count ?? 1} ` : "Per account ")).join("") : `<p class="empty">No features yet.</p>`}</div>
+    <div class="list">${feats.length ? feats.map((f) => it(f, f.per === "line" ? `Per line · on ${cnt(f)} ${cnt(f) === 1 ? "line" : "lines"} ` : "Per account ")).join("") : `<p class="empty">No features yet.</p>`}</div>
     <div class="lbl" style="margin-top:10px">One-Time Costs</div>
     <div class="list">${once.length ? once.map((i) => it(i)).join("") : `<p class="empty">None yet.</p>`}</div>
     ${tax.length || cred.length || notes.length ? `<details style="margin-top:8px"><summary class="lbl" style="cursor:pointer;min-height:32px">Taxes, Credits & Notes · ${tax.length + cred.length + notes.length}</summary><div class="list">${[...tax, ...cred, ...notes].map((i) => it(i, `<span class="tag" style="--c:${TYPES[i.type].c}">${TYPES[i.type].label}</span> `)).join("")}</div></details>` : ""}
@@ -457,7 +483,12 @@ function renderSide() {
   }
   side.innerHTML = body + savings + statusCard();
   const L = $("#lines"); if (L) L.onchange = (e) => { S.lines = Math.max(0, Number(e.target.value) || 0); renderSide(); };
-  side.querySelectorAll("[data-dec]").forEach((b) => (b.onchange = () => { const i = S.items.find((x) => x.id === Number(b.dataset.dec)); i.d = b.value || null; S.done = false; renderSide(); markRows(); }));
+  side.querySelectorAll("[data-sub]").forEach((b) => (b.onchange = () => {
+    const [id, k] = b.dataset.sub.split(":").map(Number), i = S.items.find((x) => x.id === id);
+    const open = !!b.closest("details[open]");
+    i.subs[k].d = b.value || null; S.done = false; renderSide(); markRows();
+    if (open) side.querySelector(`[data-sub="${id}:0"]`)?.closest("details")?.setAttribute("open", "");
+  }));
   $("#mkF").onclick = () => toast("Finding drafted: hidden from the client, this bill attached as proof (mockup)");
   const tc = $("#toCalc"); if (tc) tc.onclick = () => toast(`Opens the ${bt().calc} with these numbers filled in (mockup)`);
   $("#done").onclick = () => { S.done = !S.done; renderSide(); toast(S.done ? "Review marked done" : "Review reopened"); };
