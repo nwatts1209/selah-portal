@@ -21,7 +21,7 @@ create table if not exists public.ink_notes (
 
 comment on table public.ink_notes is 'Quick Capture / Ink Notes written on the iPad. Internal only, never shown to clients.';
 comment on column public.ink_notes.body is 'The note as text (Apple Pencil writing read by iPadOS Scribble, or typed).';
-comment on column public.ink_notes.strokes is 'Optional Pencil drawing: a list of strokes, each {w, c, p: [[x, y, pressure], ...]} in a 0-1000 box.';
+comment on column public.ink_notes.strokes is 'Optional Pencil drawing: a list of strokes, each {w, t, p: [[x, y, pressure], ...]} in a 0-1000 box (t: pen or hi = highlighter).';
 comment on column public.ink_notes.task_id is 'The engagement task made from this note when it was saved as a Task.';
 
 create index if not exists ink_notes_created_idx on public.ink_notes (created_at desc);
