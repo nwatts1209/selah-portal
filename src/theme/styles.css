@@ -692,6 +692,7 @@
 /* Buttons: pills; primary gets the accent glow; plain buttons are outlined on the plate */
 :root[data-layout="forge"] .btn { font-weight: 700; }
 :root[data-layout="forge"] .btn:not(.primary):not(.icon) { background: transparent; border-color: var(--sl-line-strong); }
+:root[data-layout="forge"] .btn.danger.solid:not(:disabled) { background: var(--sl-red); border-color: transparent; color: var(--sl-on-red); }
 :root[data-layout="forge"] .btn.primary { box-shadow: 0 8px 22px -8px var(--sl-yellow), inset 0 1px 0 color-mix(in srgb, var(--sl-on-yellow) 12%, transparent); }
 
 /* Tabs: underline style */

@@ -19,6 +19,7 @@ import { TermsEditor } from "@/components/settings/TermsEditor";
 import { TemplatesEditor } from "@/components/settings/TemplatesEditor";
 import { DocSettingsView } from "./documents/DocSettingsView";
 import { DeletionLog, type DeletionLogRow } from "@/components/settings/DeletionLog";
+import { ResetTestData, type ResetCompany } from "@/components/settings/ResetTestData";
 import { ProcessSettings } from "@/components/settings/ProcessSettings";
 import { SignInSecurityCard } from "@/components/account/SignInSecurityCard";
 import { AppearanceCard } from "@/components/settings/AppearanceCard";
@@ -35,12 +36,12 @@ const listLabel = (k: string): string => ({
   doc_terms: "Invoice Terms", doc_unit: "Line Item Units", payment_method: "Payment Methods",
 } as Record<string, string>)[k] ?? k.split("_").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
 
-type SectionKey = "company" | "terms" | "lists" | "roles" | "process" | "types" | "questions" | "services" | "docs" | "templates" | "clauses" | "deletions" | "integrations" | "account" | "appearance";
+type SectionKey = "company" | "terms" | "lists" | "roles" | "process" | "types" | "questions" | "services" | "docs" | "templates" | "clauses" | "deletions" | "reset" | "integrations" | "account" | "appearance";
 
-export function SettingsView({ roles, pickLists, types, questions, emailAccounts, outlookConfigured, syncLog, termOverrides, org, library, docTerms, serviceCount, templates, docLookups, deletionLog }: {
+export function SettingsView({ roles, pickLists, types, questions, emailAccounts, outlookConfigured, syncLog, termOverrides, org, library, docTerms, serviceCount, templates, docLookups, deletionLog, resetCompanies }: {
   roles: Role[]; pickLists: PickLists; types: EngagementType[]; questions: Question[]; emailAccounts: EmailAccountView[]; outlookConfigured: boolean; syncLog: SyncLogRow[];
   termOverrides: Record<string, TermOverride>; org: OrgSettings; library: LibraryClause[]; docTerms: string[]; serviceCount: number;
-  templates: DocTemplateRow[]; docLookups: DocLookups; deletionLog: DeletionLogRow[];
+  templates: DocTemplateRow[]; docLookups: DocLookups; deletionLog: DeletionLogRow[]; resetCompanies: ResetCompany[];
 }) {
   const params = useSearchParams();
   const GROUPS: [string, [SectionKey, string, number | null][]][] = [
@@ -49,6 +50,7 @@ export function SettingsView({ roles, pickLists, types, questions, emailAccounts
     ["Lists & Options", [["lists", "Pick Lists", Object.keys(pickLists).length], ["roles", term("role").plural, roles.length]]],
     ["Work", [["process", "Your Process", null], ["types", `${term("engagement").singular} Types`, types.length], ["questions", "Discovery Questions", questions.length], ["services", term("catalogService").plural, serviceCount]]],
     [term("document").plural, [["docs", `${term("document").singular} Defaults`, null], ["templates", `${term("document").singular} Templates`, templates.length], ["clauses", "Clause Library", library.length], ["deletions", "Deletion Log", deletionLog.length]]],
+    ["Data", [["reset", "Reset Test Data", null]]],
     ["Connections", [["integrations", "Integrations", null]]],
   ];
   const all = GROUPS.flatMap((g) => g[1]);
@@ -140,6 +142,7 @@ export function SettingsView({ roles, pickLists, types, questions, emailAccounts
     templates: <TemplatesEditor templates={templates} org={org} lookups={docLookups} />,
     clauses: <DocSettingsView part="clauses" org={org} library={library} terms={docTerms} />,
     deletions: <>{head("Deletion Log", `Protected deletes and ${term("company").inSentence} restores. Read-only.`)}<div className="grid"><DeletionLog rows={deletionLog} /></div></>,
+    reset: <>{head("Reset Test Data", "Clear out everything you added while testing and start fresh.")}<div className="grid"><ResetTestData companies={resetCompanies} /></div></>,
     account: <>{head("Sign-In & Security", "Your password, Microsoft sign-in and signed-in devices.")}<div className="grid"><SignInSecurityCard variant="admin" back="/settings?s=account" /></div></>,
     appearance: <>{head("Appearance", "How the portal looks on this device. Switch any time; nothing else changes.")}<div className="grid"><AppearanceCard /></div></>,
     integrations: <>{head("Integrations", "Outside services the portal connects to.")}<div className="grid">
