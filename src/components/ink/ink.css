@@ -58,3 +58,7 @@
 @media (max-width:620px){.modal.qc-modal,.modal.wide.qc-modal{width:100%;height:100dvh}}
 /* With a drawing open, writing and drawing share the page (no scrolling to reach the pad). */
 .qc-modal .qc.drawing textarea.qc-write{min-height:180px;flex:1 1 180px}
+/* WriteBox: a note box that grows, with Write Big for the Pencil */
+.wb{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0}
+.wb textarea.wb-text{width:100%;min-height:96px;max-height:55dvh;overflow-y:auto;resize:vertical}
+.wb .wb-big{align-self:flex-end}

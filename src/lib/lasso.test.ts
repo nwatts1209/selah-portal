@@ -19,6 +19,16 @@ describe("lasso", () => {
     expect(lastAmount("8 Yd $1,640.00 then $95")).toBe(95);
     expect(lastAmount("no money here")).toBeNull();
   });
+  it("reads amounts printed without a dollar sign", () => {
+    expect(lastAmount("Line Access Charge 35.00")).toBe(35);
+    expect(lastAmount("Cloud Backup 2TB 9.99")).toBe(9.99);
+    expect(lastAmount("Business Plan 4 x 35.00 1,140.00")).toBe(1140);
+  });
+  it("does not mistake percents, dates or phone numbers for money", () => {
+    expect(lastAmount("Fuel 18.50% surcharge")).toBeNull();
+    expect(lastAmount("Line (555) 201-4410 · Oct 12")).toBeNull();
+    expect(lastAmount("Period 10.12.2026")).toBeNull();
+  });
 });
 
 describe("bill checks", () => {

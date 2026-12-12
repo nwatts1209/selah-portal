@@ -37,6 +37,9 @@ export function Modal({ title, onClose, children, footer, tone, initialFocus, wi
     const first = (initialFocus && el.querySelector<HTMLElement>(initialFocus)) || el.querySelector<HTMLElement>("input,select,textarea") || el.querySelector<HTMLElement>(FOCUSABLE);
     first?.focus();
     const onKey = (e: KeyboardEvent) => {
+      // Only the top dialog answers keys (a Write Big page can open over another dialog).
+      const all = document.querySelectorAll(".modal");
+      if (all.length > 1 && all[all.length - 1] !== el) return;
       if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close.current(); return; }
       if (e.key !== "Tab") return;
       const els = Array.from(el.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((x) => x.offsetParent !== null || x === document.activeElement);
