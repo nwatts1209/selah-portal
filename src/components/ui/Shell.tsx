@@ -11,6 +11,7 @@ import { useNotifications } from "@/lib/notifications";
 import { NotificationBell } from "./NotificationBell";
 import { UnsavedHost } from "./UnsavedHost";
 import { CommandPalette, openPalette } from "./CommandPalette";
+import { QuickCaptureHost, openQuickCapture } from "@/components/ink/QuickCapture";
 
 type Item = { href: string; label: string; short?: string; icon: string; soon?: boolean; badge?: "all" | "leads"; top?: boolean; tab?: boolean };
 /**
@@ -93,6 +94,8 @@ export function Shell({ children, userName, userId }: { children: React.ReactNod
         <button type="button" className="side-rb" onClick={openPalette} aria-label="Search Or Jump To"><Icon name="search" /><span className="nl">Search</span></button>
         <button type="button" className="side-rb" onClick={() => setOpen(true)} aria-label="More Menu Items"><Icon name="dots" /><span className="nl">More</span></button>
         <div className="spacer" />
+        {/* iPad Studio rail only: Apple Pencil Quick Capture (Phase 4) */}
+        <button type="button" className="side-rb side-ink" onClick={() => openQuickCapture()} aria-label="Quick Capture With Apple Pencil"><Icon name="edit" /><span className="nl">Ink</span></button>
         <div className="side-me" title={userName}><span className="sh-av">{initials(userName)}</span><span className="nl"><b>{userName.split("@")[0]}</b><small>Admin</small></span><ThemeToggle /></div>
         <nav className="nav">
           <Link href="/settings" title="Settings" className={path.startsWith("/settings") ? "on" : ""} data-rail=""><Icon name="gear" /><span className="nl">Settings</span></Link>
@@ -139,6 +142,7 @@ export function Shell({ children, userName, userId }: { children: React.ReactNod
         <button type="button" className={tabMoreOn ? "on" : ""} onClick={() => setOpen(true)} aria-label="More Menu Items"><Icon name="dots" size={20} /><span>More</span></button>
       </nav>
       <UnsavedHost userId={userId} />
+      <QuickCaptureHost />
       <CommandPalette nav={[...sections().flatMap((s) => s.items).filter((it) => !it.soon), { href: "/settings", label: "Settings", icon: "gear" }]} />
     </div>
   );

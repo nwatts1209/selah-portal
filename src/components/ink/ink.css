@@ -1,0 +1,46 @@
+/* Apple Pencil pieces (InkPad, InkPreview, Quick Capture, Ink Notes). Theme tokens only. */
+.ink-pad{display:grid;gap:8px;min-width:0}
+.ink-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ink-tools .spacer{flex:1}
+.ink-tools .segbtns button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px}
+.ink-tools .btn{min-height:44px}
+.ink-surface{position:relative;border-radius:var(--sl-radius-sm);background:var(--sl-paper);border:1px solid var(--sl-paper-line);
+  touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;cursor:crosshair;
+  background-image:repeating-linear-gradient(to bottom,transparent 0 31px,var(--sl-paper-line) 31px 32px)}
+.ink-surface.tool-eraser{cursor:cell}
+.ink-surface svg{position:absolute;inset:0;width:100%;height:100%}
+.ink-pen{fill:none;stroke:var(--sl-paper-ink);stroke-linecap:round;stroke-linejoin:round}
+.ink-hi{fill:none;stroke:var(--sl-yellow);stroke-opacity:.38;stroke-linecap:round;stroke-linejoin:round}
+.ink-preview{display:block;width:100%;max-width:100%}
+.ink-preview .ink-pen{stroke:var(--sl-yellow-ink)}
+
+/* Quick Capture */
+.qc{display:grid;gap:14px;min-width:0}
+.qc-kind{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.qc-kind .segbtns button{min-height:44px;padding:0 16px}
+.qc textarea.qc-write{width:100%;min-height:160px;resize:vertical;border-radius:var(--sl-radius-sm);padding:12px 14px;
+  font:600 22px/1.35 var(--sl-font-hand);color:var(--sl-paper-ink);background:var(--sl-paper);border:1px solid var(--sl-paper-line);
+  background-image:repeating-linear-gradient(to bottom,transparent 0 29px,var(--sl-paper-line) 29px 30px);background-attachment:local}
+.qc-write::placeholder{color:var(--sl-faint)}
+.qc-links{display:grid;gap:8px}
+.qc-link{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border-radius:var(--sl-radius-sm);text-align:left;
+  border:1px solid var(--sl-line);background:var(--sl-surface-2);color:var(--sl-text);cursor:pointer;width:100%;font:inherit}
+.qc-link.on{border-color:color-mix(in srgb,var(--sl-yellow) 55%,transparent);background:color-mix(in srgb,var(--sl-yellow) 10%,transparent)}
+.qc-link:not(.on){opacity:.55}
+.qc-link .mono{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;font:700 12px var(--sl-font);
+  color:var(--sl-on-yellow);background:var(--c,var(--sl-yellow))}
+.qc-link .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.qc-link .kd{flex:none;color:var(--sl-muted);font-size:12px}
+.qc-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.qc-pick label{display:grid;gap:4px;font-size:12px;color:var(--sl-muted)}
+.qc-h{font:600 11px var(--sl-font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--sl-yellow-ink)}
+.qc-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* Ink Notes tile (iPad Home) */
+.inknotes{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.inknote{display:flex;flex-direction:column;gap:6px;min-height:96px;padding:10px 12px;border-radius:var(--sl-radius-sm);
+  background:var(--sl-surface-2);border:1px solid var(--sl-line);color:var(--sl-text);text-decoration:none;min-width:0}
+.inknote .hand{font:600 20px/1.15 var(--sl-font-hand);color:var(--sl-yellow-ink);overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.inknote .lk{margin-top:auto;font:500 11px var(--sl-font-mono);color:var(--sl-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inknote-new{align-items:center;justify-content:center;border-style:dashed;cursor:pointer;font:inherit;color:var(--sl-muted)}

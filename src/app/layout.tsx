@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 // instead of covering it, so the field being typed in stays visible. Others ignore it; useKeepFocusVisible covers them.
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: APP_COLORS.navy, interactiveWidget: "resizes-content" };
 
-const FONTS_URL = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Cinzel:wght@500;600;700&family=Great+Vibes&family=Allura&family=Dancing+Script:wght@600&family=Homemade+Apple&display=swap";
+const FONTS_URL = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Cinzel:wght@500;600;700&family=Great+Vibes&family=Allura&family=Dancing+Script:wght@600&family=Homemade+Apple&family=Caveat:wght@600&display=swap";
 
 const themeInit = `try{var t=localStorage.getItem('sl-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`;
 

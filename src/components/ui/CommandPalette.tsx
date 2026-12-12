@@ -1,4 +1,5 @@
 "use client";
+import { openQuickCapture } from "@/components/ink/QuickCapture";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "./Icon";
@@ -124,6 +125,8 @@ export function CommandPalette({ nav }: { nav: PaletteNav[] }) {
       make("/services?new=1", `New ${t("catalogService")}`, "layers", "item catalog"),
       make("/documents?new=proposal", `New ${t("proposal")}`, "doc", "estimate quote"),
       make("/documents?new=invoice", `New ${t("invoice")}`, "money", "bill"),
+      { key: "act:capture", group: "Actions", title: "Quick Capture", sub: "Write A Note", icon: "edit", keywords: "ink pencil note jot write capture task",
+        run: () => { hide(false); openQuickCapture(); } },
       ...(canRearrange ? [{ key: "act:rearrange", group: "Actions" as const, title: "Rearrange Tiles", sub: "This Page", icon: "layers", keywords: "layout move resize edit board",
         run: () => { hide(false); rearrangeTargets()[0]?.start(); } }] : []),
       { key: "act:theme", group: "Actions", title: theme === "dark" ? "Switch To Light Mode" : "Switch To Dark Mode", sub: "Appearance", icon: "sun", keywords: "theme dark light mode appearance",

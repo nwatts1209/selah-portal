@@ -14,7 +14,10 @@ import { saveRecord } from "@/lib/actions";
 import { docRow, engagementRow, taskRow } from "@/lib/details";
 import { expectedValue } from "../engagements/EngagementsView";
 import { intakePct } from "../companies/CompaniesView";
-import type { Company, Engagement, Meeting, Task } from "@/lib/types";
+import type { Company, Contact, Engagement, Meeting, Task } from "@/lib/types";
+import type { InkNote } from "@/lib/ink";
+import { InkNotesCard } from "@/components/ink/InkNotesCard";
+import { openQuickCapture } from "@/components/ink/QuickCapture";
 import { STAGES, fmtDate, fmtTime, money } from "@/lib/types";
 import { term } from "@/lib/terms";
 
@@ -30,10 +33,12 @@ const shortMoney = (n: number) => (n >= 1000 ? `$${(n / 1000).toFixed(n >= 10000
 
 /**
  * iPad Studio Home (design/mockups/ipad/Main.dc.html): Today River, Money rings, Needs You, the stage constellation and
- * a flip Savings tile. Every card is a tile (Rearrange Tiles, resize). Ink Notes and Capture come with Phase 4.
+ * a flip Savings tile and Ink Notes (Apple Pencil, Phase 4). Every card is a tile (Rearrange Tiles, resize).
  */
-export function StudioHome({ userName, engagements, companies, docs, tasks, meetings, findings }: {
-  userName: string; engagements: Engagement[]; companies: Company[]; docs: Doc[]; tasks: Task[]; meetings: Meeting[]; findings: HomeFinding[];
+export function StudioHome({ userName, engagements, companies, contacts, docs, tasks, meetings, findings, inkNotes }: {
+  userName: string; engagements: Engagement[]; companies: Company[]; contacts: Contact[]; docs: Doc[]; tasks: Task[]; meetings: Meeting[]; findings: HomeFinding[];
+  /** null until the Phase 4 migration (ink_notes) is applied: the tile stays hidden. */
+  inkNotes: InkNote[] | null;
 }) {
   const [editing, setEditing] = useState(false);
   const [day, setDay] = useState(0);
@@ -195,6 +200,11 @@ export function StudioHome({ userName, engagements, companies, docs, tasks, meet
     details={() => { const by = active.map((e) => ({ e, v: live.filter((f) => f.engagement_id === e.id).reduce((a, f) => a + Number(f.annual_impact ?? 0), 0) })).filter((r) => r.v > 0).sort((a, b) => b.v - a.v); const max = Math.max(1, ...by.map((r) => r.v));
       return { sub: `${live.length} ${fnd.plural} · ${saveCos} ${saveCos === 1 ? co.singular : co.plural}`, rows: by.map(({ e, v }) => engagementRow(e, coById[e.company_id]?.name, { value: v, max })), empty: `No ${fnd.inSentencePlural} with $ impact yet.` }; }} />;
 
+  const inkNames = {
+    companies: Object.fromEntries(companies.map((c) => [c.id, c.name])),
+    contacts: Object.fromEntries(contacts.map((c) => [c.id, [c.first_name, c.last_name].filter(Boolean).join(" ")])),
+    engagements: Object.fromEntries(engagements.map((e) => [e.id, e.name])),
+  };
   const waiting = tasks.filter((t) => t.client_action && t.status === "Waiting On Client");
   const tiles: TileDef[] = [
     { id: "river", title: "Today River", w: 16, bare: true, body: <section className="card">{river}</section> },
@@ -202,6 +212,7 @@ export function StudioHome({ userName, engagements, companies, docs, tasks, meet
     { id: "needs", title: "Needs You", w: 8, bare: true, body: <section className="card">{needsCard}</section> },
     { id: "stages", title: `Where Every ${eng.singular} Stands`, w: 10, bare: true, body: <section className="card">{constel}</section> },
     { id: "savings", title: "Savings Found", w: 6, bare: true, body: savingsTile },
+    ...(inkNotes ? [{ id: "ink", title: "Ink Notes", w: 16, bare: true, body: <section className="card"><InkNotesCard notes={inkNotes} names={inkNames} /></section> }] : []),
     { id: "waiting", title: "Waiting On Clients", w: 6, bare: true, startHidden: true, body: <KpiTile title="Waiting On Clients" value={waiting.length} color="var(--sl-yellow-ink)" back="Things you've asked clients for and are still waiting on."
       details={() => ({ rows: waiting.map((t) => { const e = engById[t.engagement_id]; return taskRow(t, e?.name, coById[e?.company_id ?? ""]?.name, today); }), groups: ["Late", "Waiting On Client"], empty: "Nothing waiting on clients." })} /> },
   ];
@@ -218,6 +229,7 @@ export function StudioHome({ userName, engagements, companies, docs, tasks, meet
           { label: `New ${term("proposal").singular}`, icon: <Icon name="doc" />, onSelect: () => router.push("/documents?new=proposal") },
           { label: `New ${inv.singular}`, icon: <Icon name="money" />, onSelect: () => router.push("/documents?new=invoice") },
           { label: `Upload ${term("file").plural}`, icon: <Icon name="upload" />, onSelect: () => router.push("/files") },
+          { label: "Quick Capture", icon: <Icon name="edit" />, onSelect: () => openQuickCapture() },
         ]} />
       </header>
       <KpiGroup className="studio-home">
