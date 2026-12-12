@@ -124,7 +124,7 @@ export function InkTools({ tool, setTool, tools = ["pen", "hi", "eraser"], strok
 
 /** A drawing pad with its tools (Quick Capture). */
 export function InkPad({ strokes, onChange, height = 220, label = "Drawing Pad", toolbar = true }: {
-  strokes: InkStroke[]; onChange: (s: InkStroke[]) => void; height?: number; label?: string; toolbar?: boolean;
+  strokes: InkStroke[]; onChange: (s: InkStroke[]) => void; /** px, or any CSS height */ height?: number | string; label?: string; toolbar?: boolean;
 }) {
   const [tool, setTool] = useState<InkTool>("pen");
   return (
