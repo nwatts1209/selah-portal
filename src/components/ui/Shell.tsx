@@ -13,10 +13,11 @@ import { UnsavedHost } from "./UnsavedHost";
 import { CommandPalette, openPalette } from "./CommandPalette";
 import { QuickCaptureHost, openQuickCapture } from "@/components/ink/QuickCapture";
 
-type Item = { href: string; label: string; short?: string; icon: string; soon?: boolean; badge?: "all" | "leads"; top?: boolean; tab?: boolean };
+type Item = { href: string; label: string; short?: string; icon: string; soon?: boolean; badge?: "all" | "leads"; top?: boolean; tab?: boolean; rail?: boolean };
 /**
  * The one menu list, shared by every layout (side menu, Forge top bar, phone tab bar). Built at render time so renamed terms show up.
- * top = shown in the Forge top bar (the rest go under More); tab = shown in the phone tab bar (the rest go under More).
+ * top = shown in the Forge top bar (the rest go under More); tab = shown in the phone tab bar (the rest go under More);
+ * rail = also shown on the iPad Studio rail (top items always are).
  */
 const sections = (): { label?: string; items: Item[] }[] => [
   { items: [{ href: "/home", label: "Home", icon: "home", top: true, tab: true }, { href: "/notifications", label: "Notifications", icon: "bell", badge: "all" }] },
@@ -30,7 +31,8 @@ const sections = (): { label?: string; items: Item[] }[] => [
     { href: "/services", label: term("catalogService").plural, icon: "layers", top: true },
     { href: "/services/questions", label: `${term("question").singular} Library`, icon: "edit" },
     { href: "/documents", label: term("document").plural, icon: "doc", top: true },
-    { href: "/money", label: "Money", icon: "money" },
+    { href: "/research", label: "Research Bench", short: "Research", icon: "target", rail: true },
+    { href: "/money", label: "Money", icon: "money", rail: true },
     { href: "/tools", label: "Tools", icon: "calc" },
   ] },
   { label: "Marketing", items: [
@@ -85,7 +87,7 @@ export function Shell({ children, userName, userId }: { children: React.ReactNod
               it.soon ? (
                 <button key={it.href} className="navitem soon" onClick={() => toast("Coming In A Later Phase")}><Icon name={it.icon} /><span className="nl">{it.label}</span><span className="soon-t">Later</span></button>
               ) : (
-                <Link key={it.href} href={it.href} title={it.label} className={isOn(path, it.href) ? "on" : ""} data-rail={it.top || it.href === "/notifications" ? "" : undefined}><Icon name={it.icon} /><span className="nl">{it.label}</span>{badge(it)}</Link>
+                <Link key={it.href} href={it.href} title={it.label} className={isOn(path, it.href) ? "on" : ""} data-rail={it.top || it.rail || it.href === "/notifications" ? "" : undefined}><Icon name={it.icon} /><span className="nl">{it.label}</span>{badge(it)}</Link>
               ),
             )}
           </nav>

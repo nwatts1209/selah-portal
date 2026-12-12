@@ -1,0 +1,84 @@
+/* Meeting Mode (design/mockups/ipad/Meeting.dc.html). Theme tokens only. */
+.mm{display:grid;gap:var(--sl-gap);min-width:0}
+.mm-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.mm-back{width:44px;height:44px;font-size:24px;line-height:1;flex:none}
+.mm-title{flex:1;min-width:180px}
+.mm-title .st-eb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm-title h1{margin:2px 0 0;font:700 clamp(20px,2.4vw,27px)/1.15 var(--sl-font-display)}
+.mm-top .btn{min-height:44px}
+.mm-clock{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:99px;font:600 13px var(--sl-font-mono);
+  color:var(--sl-text);background:var(--sl-surface-2);border:1px solid var(--sl-line)}
+.mm-clock i{width:8px;height:8px;border-radius:50%;background:var(--sl-red);box-shadow:0 0 0 4px color-mix(in srgb,var(--sl-red) 25%,transparent)}
+
+.mm-grid{display:grid;grid-template-columns:minmax(200px,240px) minmax(0,1fr) minmax(240px,300px);gap:var(--sl-gap);align-items:start;min-width:0}
+.mm.present .mm-grid{grid-template-columns:minmax(0,1fr)}
+.mm.present .mm-main{max-width:900px;width:100%;justify-self:center}
+
+.mm-agenda ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
+.mm-agenda li button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 8px;border:0;border-radius:var(--sl-radius-sm);
+  background:none;color:var(--sl-muted);font:inherit;text-align:left;cursor:pointer}
+.mm-agenda li button .mk{width:26px;height:26px;flex:none;display:grid;place-items:center;border-radius:50%;font-size:12px;font-weight:700;border:2px solid var(--sl-line-strong)}
+.mm-agenda li button .t{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
+.mm-agenda li button .m{font:500 11px var(--sl-font-mono);color:var(--sl-faint)}
+.mm-agenda li button.done{color:var(--sl-text)}
+.mm-agenda li button.done .mk{background:var(--sl-lime);border-color:var(--sl-lime);color:var(--sl-panel)}
+.mm-agenda li button.now{color:var(--sl-text);background:color-mix(in srgb,var(--sl-yellow) 12%,transparent)}
+.mm-agenda li button.now .mk{border-color:var(--sl-yellow)}
+.mm-call{margin-top:14px;display:grid;gap:8px}
+.mm-call .row{display:flex;gap:6px;flex-wrap:wrap}
+
+.mm-find{display:grid;gap:12px;touch-action:pan-y}
+.mm-fhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
+.mm-find h2{margin:0;font:700 clamp(20px,2.6vw,28px)/1.2 var(--sl-font-display);overflow-wrap:anywhere}
+.mm-why{margin:0;font-size:16px;line-height:1.5;color:var(--sl-muted);overflow-wrap:anywhere}
+.mm-bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 12px;align-items:center}
+.mm-bars .l,.mm-nums .l,.mm-proof .l{font-size:12px;color:var(--sl-muted)}
+.mm-bars .bar{height:12px;border-radius:99px;background:var(--sl-surface-2);overflow:hidden}
+.mm-bars .bar i{display:block;height:100%;border-radius:inherit}
+.mm-bars b{font:600 13px var(--sl-font-mono);white-space:nowrap}
+.mm-proof{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mm-proof .chip{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:99px;font-size:12px;background:var(--sl-surface-2);border:1px solid var(--sl-line);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm-nums{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.mm-nums b{font:700 18px var(--sl-font-mono)}
+.mm-nums .grow{flex:1}
+.mm-nums .save{text-align:right}
+.mm-nums .save b{font-size:clamp(24px,3.4vw,34px);color:var(--sl-lime)}
+.mm-choices{display:flex;align-items:center;gap:8px}
+.mm-choices .btn.icon{width:48px;height:56px;flex:none;font-size:24px}
+.mm-choice{flex:1;min-width:0;min-height:56px;padding:0 10px;border-radius:var(--sl-radius-sm);font:600 15px var(--sl-font);cursor:pointer;
+  color:var(--sl-text);background:var(--sl-surface-2);border:1px solid var(--sl-line-strong);overflow-wrap:anywhere}
+.mm-choice.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 22%,transparent);box-shadow:0 0 0 1px var(--c) inset}
+.mm-dots{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.mm-dots span{width:8px;height:8px;border-radius:99px;transition:width .2s}
+.mm-dots span.cur{width:28px}
+.mm-empty{display:grid;gap:10px;justify-items:start}
+.mm-empty h2{margin:0;font:600 20px var(--sl-font-display)}
+
+.mm-notes{display:grid;gap:10px}
+.mm-notes textarea.mm-ink{width:100%;min-height:200px;resize:vertical;border-radius:var(--sl-radius-sm);padding:10px 12px;
+  font:600 20px/1.35 var(--sl-font-hand);color:var(--sl-paper-ink);background:var(--sl-paper);border:1px solid var(--sl-paper-line);
+  background-image:repeating-linear-gradient(to bottom,transparent 0 26px,var(--sl-paper-line) 26px 27px);background-attachment:local}
+.mm-tally{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mm-tally span{display:grid;justify-items:center;gap:2px;padding:8px 4px;border-radius:var(--sl-radius-sm);font-size:12px;color:var(--sl-muted);
+  background:color-mix(in srgb,var(--c) 12%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.mm-tally b{font:700 20px var(--sl-font-mono);color:var(--c)}
+
+.mm-recap{display:grid;gap:14px}
+.mm-recap ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.mm-recap li{display:flex;gap:10px;justify-content:space-between}
+.mm-recap li span{min-width:0;overflow-wrap:anywhere}
+.mm-recap li b{font-family:var(--sl-font-mono);white-space:nowrap}
+
+/* Portrait iPad: the finding takes the full width; agenda and notes sit side by side under it. */
+@media (max-width: 1100px){
+  .mm-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .mm-main{grid-column:1 / -1;order:-1}
+}
+@media (max-width: 640px){
+  .mm-grid{grid-template-columns:minmax(0,1fr)}
+  .mm-choices{flex-wrap:wrap}
+  .mm-choice{flex:1 1 100%}
+  .mm-choices .btn.icon{flex:1 1 calc(50% - 4px);height:48px}
+  .mm-choices .btn.icon:first-child{order:1}
+  .mm-choices .btn.icon:last-child{order:2}
+}

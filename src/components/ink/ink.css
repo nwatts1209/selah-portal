@@ -8,6 +8,9 @@
   touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;cursor:crosshair;
   background-image:repeating-linear-gradient(to bottom,transparent 0 31px,var(--sl-paper-line) 31px 32px)}
 .ink-surface.tool-eraser{cursor:cell}
+.ink-surface.finger-scroll{touch-action:pan-x pan-y pinch-zoom}
+.ink-surface.tool-hand{cursor:grab}
+.ink-lasso{fill:color-mix(in srgb,var(--sl-blue-soft) 12%,transparent);stroke:var(--sl-blue-soft);stroke-dasharray:8 6;stroke-linecap:round;stroke-linejoin:round}
 .ink-surface svg{position:absolute;inset:0;width:100%;height:100%}
 .ink-pen{fill:none;stroke:var(--sl-paper-ink);stroke-linecap:round;stroke-linejoin:round}
 .ink-hi{fill:none;stroke:var(--sl-yellow);stroke-opacity:.38;stroke-linecap:round;stroke-linejoin:round}
