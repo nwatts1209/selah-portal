@@ -77,7 +77,7 @@ begin
     get diagnostics n = row_count; counts := counts || jsonb_build_object('companies', n);
 
     -- Numbering starts over.
-    delete from public.doc_counters;
+    delete from public.doc_counters where true;
 
     if dry_run then raise exception using errcode = 'P0001', message = '__reset_dry_run__'; end if;
   exception when sqlstate 'P0001' then
